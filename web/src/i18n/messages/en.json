@@ -6,9 +6,64 @@
   "language": {
     "label": "Language"
   },
-  "home": {
-    "welcome": "Welcome",
-    "intro": "This is where the internal platform of Wich Immobilien GmbH is being built.",
+  "auth": {
+    "email": "Email address",
+    "password": "Password",
+    "passwordConfirm": "Repeat password",
+    "passwordHint": "At least 12 characters.",
+    "pending": "Please wait …",
+    "login": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "forgot": "Forgot your password?",
+      "noAccount": "No account yet?",
+      "register": "Register"
+    },
+    "register": {
+      "title": "Register",
+      "intro": "Only approved email addresses of Wich Immobilien GmbH can create an account.",
+      "submit": "Create account",
+      "success": "Almost done! We have sent you an email. Please click the link in it to confirm your email address.",
+      "haveAccount": "Already have an account?",
+      "login": "Sign in"
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "intro": "Enter your email address. We will send you a link to set a new password.",
+      "submit": "Send link",
+      "success": "If an account with this email address exists, we have sent you a link.",
+      "back": "Back to sign in"
+    },
+    "newPassword": {
+      "title": "Set a new password",
+      "submit": "Save password"
+    },
+    "errors": {
+      "missingFields": "Please fill in all fields.",
+      "invalidCredentials": "Email address or password is incorrect.",
+      "emailNotConfirmed": "Please confirm your email address first. You will find the link in your inbox.",
+      "notAllowed": "This email address is not approved. Please contact an admin.",
+      "weakPassword": "This password is too weak. Please choose a longer or less common password.",
+      "passwordTooShort": "The password must be at least 12 characters long.",
+      "passwordsDontMatch": "The two passwords do not match.",
+      "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+      "linkInvalid": "The link is invalid or has expired. Please request a new one.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "confirm": {
+      "emailTitle": "Confirm email address",
+      "emailText": "Click the button to confirm your email address and sign in.",
+      "emailButton": "Confirm email address",
+      "recoveryTitle": "Reset password",
+      "recoveryText": "Click the button to continue and set a new password.",
+      "recoveryButton": "Continue"
+    }
+  },
+  "dashboard": {
+    "hello": "Welcome",
+    "signedInAs": "Signed in as",
+    "logout": "Sign out",
+    "nextStep": "Next: setting up the authenticator app (Update 3b). After that, your roles will be shown here.",
     "statusTitle": "System status",
     "dbOk": "Database connection is working.",
     "dbFail": "No database connection. Please check the web/.env file."

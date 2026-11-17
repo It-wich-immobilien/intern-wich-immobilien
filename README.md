@@ -27,7 +27,7 @@ Interne Plattform der Wich Immobilien GmbH: Dokumentation, Onboarding, KI-Chat.
 | `web/package.json` | Liste der Pakete |
 | `web/package-lock.json` | Exakte Version jedes Pakets – wird mit hochgeladen |
 | `web/node_modules/` | Installierte Pakete, nur lokal – wird nie hochgeladen |
-| `web/.env` | Schlüssel – nur lokal, nie hochladen |
+| `web/.env` | Schlüssel und `SITE_URL` – nur lokal, nie hochladen |
 
 ## App lokal starten
 Voraussetzung: Node.js 26 (LTS) (siehe `.nvmrc`).
@@ -45,6 +45,22 @@ Neues Paket hinzufügen: `npm install paketname` – trägt es automatisch in
 ## Texte ändern oder neue Texte hinzufügen
 Jeder Text steht in **beiden** Dateien `de.json` und `en.json` unter demselben Schlüssel.
 Fehlt ein Text auf Englisch, meldet die App beim Bauen einen Fehler.
+
+## Seiten
+| Adresse | Inhalt | Ohne Anmeldung erreichbar |
+|---|---|---|
+| `/` | Dashboard | nein |
+| `/anmelden` | Anmeldung | ja |
+| `/registrieren` | Registrierung (nur Freigabeliste) | ja |
+| `/passwort-vergessen` | Link zum Zurücksetzen anfordern | ja |
+| `/passwort-neu` | Neues Passwort festlegen (über E-Mail-Link) | nein |
+| `/auth/confirm` | Nimmt Links aus E-Mails entgegen und leitet weiter | ja |
+| `/auth/bestaetigen` | Bestätigen-Button für Links aus E-Mails | ja |
+
+Der Türsteher steht in `web/src/proxy.ts` → `web/src/lib/supabase/proxy.ts`.
+
+## Supabase-Einstellungen
+Siehe `docs/supabase-e-mail-vorlagen.md` (URLs, E-Mail-Vorlagen, Passwort-Regeln).
 
 ## Änderungen
 Siehe `CHANGELOG.md`.

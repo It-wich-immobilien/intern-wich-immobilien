@@ -1,11 +1,9 @@
 // Reads the chosen language (from the cookie) and returns the matching texts.
 // Server-only: uses next/headers.
 import { cookies } from "next/headers";
-import { DEFAULT_LOCALE, LOCALES, LOCALE_COOKIE, type Locale } from "./config";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_COOKIE, type Locale, type Messages } from "./config";
 import de from "./messages/de.json";
 import en from "./messages/en.json";
-
-export type Messages = typeof de;
 
 // Typed so that en.json MUST contain every key that de.json has.
 // A missing English text becomes a build error instead of a blank button.

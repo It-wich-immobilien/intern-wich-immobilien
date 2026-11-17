@@ -6,9 +6,64 @@
   "language": {
     "label": "Sprache"
   },
-  "home": {
-    "welcome": "Willkommen",
-    "intro": "Hier entsteht die interne Plattform der Wich Immobilien GmbH.",
+  "auth": {
+    "email": "E-Mail-Adresse",
+    "password": "Passwort",
+    "passwordConfirm": "Passwort wiederholen",
+    "passwordHint": "Mindestens 12 Zeichen.",
+    "pending": "Bitte warten …",
+    "login": {
+      "title": "Anmelden",
+      "submit": "Anmelden",
+      "forgot": "Passwort vergessen?",
+      "noAccount": "Noch kein Konto?",
+      "register": "Registrieren"
+    },
+    "register": {
+      "title": "Registrieren",
+      "intro": "Nur freigeschaltete E-Mail-Adressen der Wich Immobilien GmbH können ein Konto anlegen.",
+      "submit": "Konto anlegen",
+      "success": "Fast geschafft! Wir haben dir eine E-Mail geschickt. Bitte klicke auf den Link darin, um deine E-Mail-Adresse zu bestätigen.",
+      "haveAccount": "Schon ein Konto?",
+      "login": "Anmelden"
+    },
+    "forgot": {
+      "title": "Passwort vergessen",
+      "intro": "Gib deine E-Mail-Adresse ein. Wir schicken dir einen Link, mit dem du ein neues Passwort festlegen kannst.",
+      "submit": "Link senden",
+      "success": "Falls ein Konto mit dieser E-Mail-Adresse existiert, haben wir dir einen Link geschickt.",
+      "back": "Zurück zur Anmeldung"
+    },
+    "newPassword": {
+      "title": "Neues Passwort festlegen",
+      "submit": "Passwort speichern"
+    },
+    "errors": {
+      "missingFields": "Bitte fülle alle Felder aus.",
+      "invalidCredentials": "E-Mail-Adresse oder Passwort ist falsch.",
+      "emailNotConfirmed": "Bitte bestätige zuerst deine E-Mail-Adresse. Den Link findest du in deinem Postfach.",
+      "notAllowed": "Diese E-Mail-Adresse ist nicht freigeschaltet. Bitte wende dich an einen Admin.",
+      "weakPassword": "Dieses Passwort ist zu schwach. Bitte wähle ein längeres oder weniger gängiges Passwort.",
+      "passwordTooShort": "Das Passwort muss mindestens 12 Zeichen lang sein.",
+      "passwordsDontMatch": "Die beiden Passwörter stimmen nicht überein.",
+      "rateLimited": "Zu viele Versuche. Bitte warte ein paar Minuten und versuche es dann erneut.",
+      "linkInvalid": "Der Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an.",
+      "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    },
+    "confirm": {
+      "emailTitle": "E-Mail-Adresse bestätigen",
+      "emailText": "Klicke auf den Button, um deine E-Mail-Adresse zu bestätigen und dich anzumelden.",
+      "emailButton": "E-Mail-Adresse bestätigen",
+      "recoveryTitle": "Passwort zurücksetzen",
+      "recoveryText": "Klicke auf den Button, um fortzufahren und ein neues Passwort festzulegen.",
+      "recoveryButton": "Weiter"
+    }
+  },
+  "dashboard": {
+    "hello": "Willkommen",
+    "signedInAs": "Angemeldet als",
+    "logout": "Abmelden",
+    "nextStep": "Als Nächstes: Einrichtung der Authenticator-App (Update 3b). Danach werden hier deine Rollen angezeigt.",
     "statusTitle": "Systemstatus",
     "dbOk": "Verbindung zur Datenbank steht.",
     "dbFail": "Keine Verbindung zur Datenbank. Bitte die Datei web/.env prüfen."
