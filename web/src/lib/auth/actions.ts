@@ -18,8 +18,10 @@ export type AuthErrorKey =
 
 export type AuthState =
   | { status: "idle" }
-  | { status: "error"; error: AuthErrorKey }
-  | { status: "success" };
+  | { status: "error"; error: AuthErrorKey; email?: string }
+  | { status: "success"; email?: string };
+
+export type ResendState = { status: "idle" } | { status: "sent" } | { status: "error"; error: "rateLimited" | "generic" };
 
 const MIN_PASSWORD_LENGTH = 12;
 
@@ -64,7 +66,11 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { status: "error", error: toErrorKey(error) };
+  if (error) {
+    const key = toErrorKey(error);
+    // Keep the email so the page can offer "send confirmation email again".
+    return key === "emailNotConfirmed" ? { status: "error", error: key, email } : { status: "error", error: key };
+  }
 
   await supabase.rpc("log_event", { p_action: "login", p_entity: "session" });
   redirect("/");
@@ -87,7 +93,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   });
   if (error) return { status: "error", error: toErrorKey(error) };
 
-  return { status: "success" };
+  return { status: "success", email };
 }
 
 export async function requestPasswordReset(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -102,7 +108,7 @@ export async function requestPasswordReset(_prev: AuthState, formData: FormData)
   // so nobody can find out which email addresses have an account.
   if (error && toErrorKey(error) === "rateLimited") return { status: "error", error: "rateLimited" };
 
-  return { status: "success" };
+  return { status: "success", email };
 }
 
 export async function updatePassword(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -147,4 +153,25 @@ export async function confirmEmailLink(formData: FormData) {
     p_entity: "user",
   });
   redirect(next);
+}
+
+// "Send again" button: confirmation email (kind=signup) or password reset email (kind=recovery).
+export async function resendEmail(_prev: ResendState, formData: FormData): Promise<ResendState> {
+  const email = field(formData, "email").toLowerCase();
+  const kind = field(formData, "kind");
+  if (!email) return { status: "error", error: "generic" };
+
+  const supabase = await createClient();
+  const { error } =
+    kind === "recovery"
+      ? await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${siteUrl()}/auth/confirm?next=/passwort-neu` })
+      : await supabase.auth.resend({
+          type: "signup",
+          email,
+          options: { emailRedirectTo: `${siteUrl()}/auth/confirm` },
+        });
+
+  if (error && toErrorKey(error) === "rateLimited") return { status: "error", error: "rateLimited" };
+  // Other errors are not shown, so nobody can find out which addresses have an account.
+  return { status: "sent" };
 }

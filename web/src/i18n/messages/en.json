@@ -57,15 +57,58 @@
       "recoveryTitle": "Reset password",
       "recoveryText": "Click the button to continue and set a new password.",
       "recoveryButton": "Continue"
+    },
+    "resend": {
+      "button": "Send email again",
+      "sending": "Sending …",
+      "wait": "Send again in {s} s",
+      "sent": "We have sent you a new email.",
+      "notReceived": "Didn't get an email? Please also check your spam folder.",
+      "rateLimited": "Please wait a moment before requesting another email."
     }
   },
   "dashboard": {
     "hello": "Welcome",
     "signedInAs": "Signed in as",
     "logout": "Sign out",
-    "nextStep": "Next: setting up the authenticator app (Update 3b). After that, your roles will be shown here.",
     "statusTitle": "System status",
     "dbOk": "Database connection is working.",
-    "dbFail": "No database connection. Please check the web/.env file."
+    "dbFail": "No database connection. Please check the web/.env file.",
+    "rolesTitle": "Your roles",
+    "noRoles": "No roles have been assigned to you yet."
+  },
+  "mfa": {
+    "codeLabel": "6-digit code from the app",
+    "appsHint": "You need an authenticator app on your phone, e.g. Microsoft Authenticator or Google Authenticator (free in the App Store / Play Store).",
+    "setup": {
+      "title": "Set up authenticator app",
+      "intro": "For your security, every sign-in also needs a code from your phone. Setup takes about one minute.",
+      "start": "Start setup",
+      "step1": "Open the authenticator app on your phone.",
+      "step2": "Tap “+” or “Add account” and scan this QR code.",
+      "step3": "Enter the 6-digit code the app now shows.",
+      "qrAlt": "QR code for the authenticator app",
+      "manual": "Can't scan the QR code? Enter this key manually:",
+      "submit": "Confirm and finish"
+    },
+    "check": {
+      "title": "Enter code",
+      "intro": "Open your authenticator app and enter the current 6-digit code for “Wich Intern”.",
+      "submit": "Confirm",
+      "lostPhone": "Lost your phone or got a new one? Please contact an admin – they will reset your authenticator."
+    },
+    "errors": {
+      "invalidCode": "The code is wrong or has expired. Please enter the current code from the app.",
+      "missingFields": "Please enter the code.",
+      "enrollFailed": "Setup could not be started. Please reload the page and try again.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "roles": {
+    "admin": "Admin",
+    "management": "Management",
+    "sales": "Sales",
+    "office": "Office",
+    "everyone": "Everyone"
   }
 }

@@ -6,6 +6,7 @@ import type { Messages } from "@/i18n/config";
 import { Field } from "@/components/ui/Field";
 import { Alert } from "@/components/ui/Alert";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { ResendButton } from "@/components/auth/ResendButton";
 
 export function ForgotPasswordForm({ t }: { t: Messages["auth"] }) {
   const [state, action] = useActionState<AuthState, FormData>(requestPasswordReset, { status: "idle" });
@@ -13,7 +14,10 @@ export function ForgotPasswordForm({ t }: { t: Messages["auth"] }) {
   return (
     <div className="space-y-4">
       {state.status === "success" ? (
-        <Alert kind="success">{t.forgot.success}</Alert>
+        <>
+          <Alert kind="success">{t.forgot.success}</Alert>
+          {state.email && <ResendButton email={state.email} kind="recovery" t={t.resend} startWithCooldown />}
+        </>
       ) : (
         <form action={action} className="space-y-4">
           {state.status === "error" && <Alert kind="error">{t.errors[state.error]}</Alert>}

@@ -56,8 +56,17 @@ Fehlt ein Text auf Englisch, meldet die App beim Bauen einen Fehler.
 | `/passwort-neu` | Neues Passwort festlegen (über E-Mail-Link) | nein |
 | `/auth/confirm` | Nimmt Links aus E-Mails entgegen und leitet weiter | ja |
 | `/auth/bestaetigen` | Bestätigen-Button für Links aus E-Mails | ja |
+| `/mfa/einrichten` | Authenticator-App einrichten (erste Anmeldung) | nein |
+| `/mfa/pruefen` | Code aus der Authenticator-App eingeben | nein |
 
 Der Türsteher steht in `web/src/proxy.ts` → `web/src/lib/supabase/proxy.ts`.
+
+## Anmeldung in drei Stufen
+1. E-Mail + Passwort
+2. Code aus der Authenticator-App (Pflicht für alle)
+3. Erst dann gibt die Datenbank Daten frei (Regel `aal2` in `0001_foundation.sql`)
+
+Authenticator verloren → `docs/admin-authenticator-zuruecksetzen.md`
 
 ## Supabase-Einstellungen
 Siehe `docs/supabase-e-mail-vorlagen.md` (URLs, E-Mail-Vorlagen, Passwort-Regeln).

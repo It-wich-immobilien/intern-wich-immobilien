@@ -6,12 +6,20 @@ import type { Messages } from "@/i18n/config";
 import { Field } from "@/components/ui/Field";
 import { Alert } from "@/components/ui/Alert";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { ResendButton } from "@/components/auth/ResendButton";
 
 export function RegisterForm({ t }: { t: Messages["auth"] }) {
   const [state, action] = useActionState<AuthState, FormData>(signUp, { status: "idle" });
 
   // After a successful sign-up, only show the "check your inbox" message.
-  if (state.status === "success") return <Alert kind="success">{t.register.success}</Alert>;
+  if (state.status === "success") {
+    return (
+      <div className="space-y-4">
+        <Alert kind="success">{t.register.success}</Alert>
+        {state.email && <ResendButton email={state.email} kind="signup" t={t.resend} startWithCooldown />}
+      </div>
+    );
+  }
 
   return (
     <form action={action} className="space-y-4">

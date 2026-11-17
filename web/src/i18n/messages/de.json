@@ -57,15 +57,58 @@
       "recoveryTitle": "Passwort zurücksetzen",
       "recoveryText": "Klicke auf den Button, um fortzufahren und ein neues Passwort festzulegen.",
       "recoveryButton": "Weiter"
+    },
+    "resend": {
+      "button": "E-Mail erneut senden",
+      "sending": "Wird gesendet …",
+      "wait": "Erneut senden in {s} s",
+      "sent": "Wir haben dir eine neue E-Mail geschickt.",
+      "notReceived": "Keine E-Mail bekommen? Schau auch im Spam-Ordner nach.",
+      "rateLimited": "Bitte warte einen Moment, bevor du eine weitere E-Mail anforderst."
     }
   },
   "dashboard": {
     "hello": "Willkommen",
     "signedInAs": "Angemeldet als",
     "logout": "Abmelden",
-    "nextStep": "Als Nächstes: Einrichtung der Authenticator-App (Update 3b). Danach werden hier deine Rollen angezeigt.",
     "statusTitle": "Systemstatus",
     "dbOk": "Verbindung zur Datenbank steht.",
-    "dbFail": "Keine Verbindung zur Datenbank. Bitte die Datei web/.env prüfen."
+    "dbFail": "Keine Verbindung zur Datenbank. Bitte die Datei web/.env prüfen.",
+    "rolesTitle": "Deine Rollen",
+    "noRoles": "Dir sind noch keine Rollen zugewiesen."
+  },
+  "mfa": {
+    "codeLabel": "6-stelliger Code aus der App",
+    "appsHint": "Du brauchst eine Authenticator-App auf deinem Handy, z. B. Microsoft Authenticator oder Google Authenticator (kostenlos im App Store / Play Store).",
+    "setup": {
+      "title": "Authenticator-App einrichten",
+      "intro": "Zu deiner Sicherheit braucht jede Anmeldung zusätzlich einen Code vom Handy. Die Einrichtung dauert etwa eine Minute.",
+      "start": "Einrichtung starten",
+      "step1": "Öffne die Authenticator-App auf deinem Handy.",
+      "step2": "Tippe auf „+“ bzw. „Konto hinzufügen“ und scanne diesen QR-Code.",
+      "step3": "Gib den 6-stelligen Code ein, den die App jetzt anzeigt.",
+      "qrAlt": "QR-Code für die Authenticator-App",
+      "manual": "QR-Code lässt sich nicht scannen? Diesen Schlüssel manuell eingeben:",
+      "submit": "Bestätigen und fertig"
+    },
+    "check": {
+      "title": "Code eingeben",
+      "intro": "Öffne deine Authenticator-App und gib den aktuellen 6-stelligen Code für „Wich Intern“ ein.",
+      "submit": "Bestätigen",
+      "lostPhone": "Handy verloren oder neues Handy? Bitte wende dich an einen Admin – er setzt deinen Authenticator zurück."
+    },
+    "errors": {
+      "invalidCode": "Der Code ist falsch oder abgelaufen. Bitte gib den aktuellen Code aus der App ein.",
+      "missingFields": "Bitte gib den Code ein.",
+      "enrollFailed": "Die Einrichtung konnte nicht gestartet werden. Bitte lade die Seite neu und versuche es erneut.",
+      "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    }
+  },
+  "roles": {
+    "admin": "Admin",
+    "management": "Geschäftsführung",
+    "sales": "Vertrieb",
+    "office": "Office",
+    "everyone": "Alle"
   }
 }

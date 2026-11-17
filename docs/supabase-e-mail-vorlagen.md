@@ -60,9 +60,29 @@ Grund: E-Mail-Sicherheitsfilter (z. B. Microsoft Defender) öffnen jeden Link au
 die Person ihn sieht. Würde schon das Öffnen den Link einlösen, wäre er beim echten Klick
 bereits verbraucht („Link ungültig“). Filter klicken keine Buttons – deshalb der Zwischenschritt.
 
-## 5. Absender (SMTP)
+## 5. Absender (SMTP) – über Brevo
 Supabase → **Authentication → Emails → SMTP Settings** – gilt **pro Projekt**.
-Ohne eigenes SMTP kommen die E-Mails von Supabase und nur sehr wenige pro Stunde.
-- Enable custom SMTP: an
-- Absender: Wich-Adresse (z. B. `noreply@wich-immobilien.de`), Name: `Wich Intern`
-- Zugangsdaten: ALL-INKL-Postfach (im Passwort-Manager)
+
+| Feld | Wert |
+|---|---|
+| Sender email | `it@wich-immobilien.de` (in Brevo als Absender bestätigt) |
+| Sender name | `Wich Intern` |
+| Host | `smtp-relay.brevo.com` |
+| Port | `587` |
+| Username | SMTP-Login aus Brevo (Settings → SMTP & API) |
+| Password | SMTP-Schlüssel aus Brevo (im Passwort-Manager) |
+
+### Brevo-Einstellungen (wichtig)
+- **Settings → Security → Authorized IPs:** Blockierung für **SMTP keys deaktiviert**
+  (Supabase sendet von wechselnden IP-Adressen; sonst Fehler `525 Unauthorized IP address`).
+  Blockierung für **API keys bleibt aktiv**.
+- **Domain `wich-immobilien.de` authentifiziert** (17.11.2026). DNS bei ALL-INKL:
+  - TXT `@` → `brevo-code:…`
+  - CNAME `brevo1._domainkey` → `b1.wich-immobilien-de.dkim.brevo.com`
+  - CNAME `brevo2._domainkey` → `b2.wich-immobilien-de.dkim.brevo.com`
+  - `_dmarc` ergänzt um `rua=mailto:rua@dmarc.brevo.com` (vorher `v=DMARC1; p=none;`).
+    Rückgängig: Wert wieder auf `v=DMARC1; p=none;` setzen.
+
+## Fehlersuche
+Supabase → **Logs → Auth** → Eintrag öffnen → **Raw** → Feld `error`.
+Brevo → **Transactional → Logs** zeigt jede E-Mail mit Status.
