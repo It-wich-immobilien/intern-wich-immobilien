@@ -1,0 +1,13 @@
+# Geheime Schlüssel – niemals hochladen
+.env
+.env.*
+!.env.example
+
+# Wird automatisch erzeugt
+node_modules/
+.next/
+output/
+
+# System
+.DS_Store
+Thumbs.db
