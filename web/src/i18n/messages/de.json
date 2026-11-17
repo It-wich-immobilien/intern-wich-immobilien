@@ -1,0 +1,16 @@
+{
+  "app": {
+    "name": "Wich Intern",
+    "tagline": "Dokumentation, Onboarding und Wissen an einem Ort."
+  },
+  "language": {
+    "label": "Sprache"
+  },
+  "home": {
+    "welcome": "Willkommen",
+    "intro": "Hier entsteht die interne Plattform der Wich Immobilien GmbH.",
+    "statusTitle": "Systemstatus",
+    "dbOk": "Verbindung zur Datenbank steht.",
+    "dbFail": "Keine Verbindung zur Datenbank. Bitte die Datei web/.env prüfen."
+  }
+}

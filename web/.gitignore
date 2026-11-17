@@ -1,0 +1,26 @@
+# Abhängigkeiten
+/node_modules
+/.pnp
+.pnp.*
+
+# Tests
+/coverage
+
+# Build-Ausgabe
+/.next/
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+
+# Geheime Schlüssel – niemals hochladen
+.env
+.env.*
+!.env.example
+*.pem
+
+# Logs und System
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vercel

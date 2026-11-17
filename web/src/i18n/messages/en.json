@@ -1,0 +1,16 @@
+{
+  "app": {
+    "name": "Wich Intern",
+    "tagline": "Documentation, onboarding and knowledge in one place."
+  },
+  "language": {
+    "label": "Language"
+  },
+  "home": {
+    "welcome": "Welcome",
+    "intro": "This is where the internal platform of Wich Immobilien GmbH is being built.",
+    "statusTitle": "System status",
+    "dbOk": "Database connection is working.",
+    "dbFail": "No database connection. Please check the web/.env file."
+  }
+}
