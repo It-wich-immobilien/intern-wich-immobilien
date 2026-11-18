@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-18"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 2
+version: 4
 exportiert_am: "2026-11-18"
 ---
 
@@ -20,12 +20,15 @@ exportiert_am: "2026-11-18"
 - **Lesen:** oben auf **Wiki** klicken, links im Seitenbaum navigieren. Mit **▶** klappst du Bereiche auf und zu.
 - **Neue Seite:** auf einer Seite **„Unterseite vorschlagen“** – nach Freigabe durch einen Admin ist sie für alle sichtbar.
 - **Ändern:** **„Änderung vorschlagen“** erscheint nur bei Seiten, die du bearbeiten darfst. Die alte Version bleibt online, bis ein Admin freigibt.
+- **🔒 Vertraulich:** Bereiche mit Schloss sehen nur namentlich eingetragene Personen – auch Admins nicht.
 
 ## Wer darf was?
 | | Lesen | Bestehende Seite ändern | Neue Seite anlegen |
 |---|---|---|---|
 | **Admin** | alles | direkt, sofort online | direkt, sofort online |
 | **Alle anderen** | Seiten, die für dich freigegeben sind | eigene Seiten und Seiten deines Bereichs – **mit Freigabe** | unter jeder Seite, die du lesen kannst – **mit Freigabe** |
+| **Eingetragen in 🔒 vertraulichem Bereich** | diesen Bereich | direkt, sofort online | direkt, sofort online |
+| **Admin, nicht eingetragen** | 🔒 Bereich **nicht** sichtbar | – | – |
 
 Ob du eine Seite bearbeiten darfst, hängt ab von:
 1. Du hast sie **selbst angelegt**, oder
@@ -46,6 +49,22 @@ flowchart LR
 - Reiter **Markdown:** Inhalt als Text bearbeiten (für Fortgeschrittene).
 - Reiter **Vorschau:** so sieht die Seite nach dem Speichern aus.
 
+## Bilder, PDFs und Zeichnungen
+Im Editor über den Textfeld-Reitern:
+- **📎 Bild oder PDF hochladen** – Bilder erscheinen auf der Seite, PDFs als Link „📄 Dateiname“.
+  Im Editor geht es auch mit **„/“ → Bild**, per **Ziehen und Ablegen** oder **Einfügen (Strg+V)** eines Screenshots.
+- **✏️ Neue Zeichnung** – öffnet eine Zeichenfläche (Excalidraw): Kästen, Pfeile, Text, freies Zeichnen.
+  **„Zeichnung übernehmen“** fügt sie als Bild in die Seite ein.
+- **Zeichnung bearbeiten** – für jede Zeichnung der Seite gibt es einen Knopf mit Vorschaubild; danach ersetzt die neue Fassung die alte.
+
+Regeln:
+- Erlaubt: **PNG, JPG, WebP, GIF, PDF**, höchstens **10 MB** pro Datei.
+- Eine Datei hat **denselben Zugriff wie ihre Seite** – in 🔒 Bereichen sehen sie nur die eingetragenen Personen.
+  (Bei einem Vorschlag für eine **neue** Seite gilt der Zugriff der Seite darüber.)
+- Dateien werden **nie gelöscht oder überschrieben**: Ältere Versionen einer Seite zeigen weiter ihre Bilder.
+- **Vorher prüfen:** keine Passwörter, Schlüssel oder fremden Kundendaten auf Screenshots.
+- Klick auf ein Bild öffnet es in voller Größe.
+
 ## Meine Vorschläge
 Links unten im Wiki: **„Meine Vorschläge“** zeigt den Status:
 **Wartet auf Freigabe** · **Freigegeben** · **Abgelehnt** (mit Kommentar) · **Zurückgezogen**.
@@ -63,13 +82,30 @@ Bei freigegebenen Vorschlägen steht dort die Person, die den Vorschlag geschrie
 - **Rückgängig machen (Admins):** bei der neuesten Version **„Diese Änderung rückgängig machen“**,
   bei älteren Versionen **„Diese Version wiederherstellen“**. Dabei entsteht eine neue Version – nichts geht verloren.
 
+## Zugriff einstellen
+Auf jeder Seite (Admins; in 🔒 Bereichen die eingetragenen Personen): Knopf **„Zugriff“**.
+- **Sichtbar für Rollen** – z. B. „Alle“ oder nur „Verkauf“ und „Geschäftsführung“.
+- **Sichtbar für einzelne Personen** – zusätzlich zu den Rollen.
+- **Bereich bearbeiten (Änderungen vorschlagen)** – diese Rollen dürfen die Seite und alle Unterseiten bearbeiten (mit Freigabe).
+- **Auch für alle Unterseiten übernehmen** – überschreibt den Zugriff aller Unterseiten (🔒 Unterbereiche bleiben unberührt).
+- Neue Unterseiten übernehmen automatisch den Zugriff der Seite darüber.
+
+## Vertrauliche Bereiche 🔒
+Für Inhalte wie Gehälter oder Bewerbungen. **Vertraulich stellen** (unten auf der Zugriffs-Seite, nur Admins):
+1. Personen auswählen, die den Bereich sehen dürfen (mindestens eine).
+2. Bestätigen: „Admins sehen diesen Bereich danach nicht mehr“ – **auch du nicht**, wenn du dich nicht auswählst.
+
+Danach gilt für die Seite **und alle Unterseiten**:
+- Nur die eingetragenen Personen sehen sie – im Seitenbaum, in Versionen, im Änderungsprotokoll.
+- Eingetragene Personen ändern **direkt** (ohne Freigabe), legen Unterseiten an, stellen Versionen wieder her und verwalten die Personenliste.
+- **Aufheben** kann nur eine eingetragene Person. Danach sehen Admins den Bereich wieder.
+- Vertrauliche Bereiche werden **nicht** nach Git exportiert und von Doku-Updates nie verändert.
+
+> **Grenze:** Der Schutz gilt in der App. Wer direkten Zugang zur Datenbank hat (Supabase-Projekt, Secret Key, Datenbank-Passwort), kann technisch alles lesen. Siehe „Offene Punkte“.
+
 ## Für Admins
 - **Wiki → Freigaben** (rote Zahl = offene Vorschläge): links aktuelle Version, rechts Vorschlag → **Freigeben** oder **Ablehnen** mit Kommentar.
 - Warnung „Seite wurde geändert, nachdem der Vorschlag begonnen wurde“: Beim Freigeben würde die neuere Version überschrieben – vorher abgleichen.
 - **⚠ Konflikt · Doku-Update (Entwicklung):** Ein Doku-Update aus der Entwicklung traf auf eine Seite, die im Wiki geändert wurde. Nichts wurde überschrieben – vergleichen, dann **Freigeben** (Doku-Update übernehmen) oder **Ablehnen** (Wiki-Version behalten).
-- **Bereichs-Bearbeiter festlegen** (bis es dafür eine Oberfläche gibt) im SQL Editor:
-  ```sql
-  insert into public.page_editors (page_id, role)
-  select id, 'sales' from public.pages where path = 'vertrieb';
-  ```
+- **Sichtbarkeit und Bereichs-Bearbeiter** festlegen: Knopf **„Zugriff“** auf der Seite (siehe oben).
 

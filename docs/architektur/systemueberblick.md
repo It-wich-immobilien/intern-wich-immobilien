@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 2
+version: 3
 exportiert_am: "2026-11-18"
 ---
 
@@ -70,6 +70,9 @@ intern-wich-immobilien/
 - Seitenbaum links, Brotkrumen oben, „Zuletzt geändert“ und „Sichtbar für“ im Kopf jeder Seite.
 - **Editor:** BlockNote (Block-Editor wie Notion/Confluence), speichert Markdown + Editor-Format. Eigene Liste der Code-Sprachen inkl. **Mermaid** – sonst gingen Diagramme beim Bearbeiten verloren.
 - **Bearbeiten mit Freigabe:** Admins direkt; alle anderen über Vorschläge (siehe [Wiki benutzen](../ueberblick/wiki-benutzen.md)).
+- **Dateien:** Bilder und PDFs in **Supabase Storage** (privat, EU), Auslieferung über `/wiki/datei/…` mit den Rechten der Seite.
+- **Zeichnungen:** **Excalidraw** (Open Source) als Zeichenfläche im Editor; gespeichert als Bild + Zeichnungsdaten.
+  Schriften kommen vom eigenen Server (`public/excalidraw/fonts`, beim `npm install` kopiert) – kein fremdes CDN (DSGVO).
 
 ## Sprachen (Deutsch / Englisch)
 - Alle Texte stehen in `web/src/i18n/messages/de.json` und `en.json` – **nie direkt im Code**.

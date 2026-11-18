@@ -8,18 +8,29 @@ import type { Messages } from "@/i18n/config";
 import { Alert } from "@/components/ui/Alert";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { MarkdownPreview } from "./MarkdownPreview";
+import {
+  ACCEPT,
+  drawingsIn,
+  markdownFor,
+  sceneUrlOf,
+  uploadWikiFile,
+  UploadError,
+  type UploadErrorCode,
+} from "@/lib/wiki/files";
 
 // The editor only works in the browser (not on the server).
 const BlockEditor = dynamic(() => import("./BlockEditor"), {
   ssr: false,
   loading: () => <div className="h-64 animate-pulse rounded-md bg-neutral-100" />,
 });
+// Drawing board (large) – only loaded when someone opens it.
+const DrawingEditor = dynamic(() => import("./DrawingEditor"), { ssr: false });
 
 type Props = {
   t: Messages["wikiEdit"];
   pending: string;
   locale: "de" | "en";
-  isAdmin: boolean;
+  direct: boolean; // true = goes live immediately, false = suggestion
   mode: "new" | "edit";
   initialTitle: string;
   initialMarkdown: string;
@@ -29,6 +40,7 @@ type Props = {
   baseUpdatedAt?: string;
   cancelHref: string;
   contextLabel: string; // e.g. "Neue Seite unter: Überblick"
+  folder: string; // uploads get the access of this page (the page itself, or the parent for new pages)
 };
 
 export function PageEditor(props: Props) {
@@ -40,6 +52,43 @@ export function PageEditor(props: Props) {
   const [tab, setTab] = useState<"editor" | "markdown" | "preview">("editor");
   // Each switch back to the editor re-reads the Markdown (key forces a fresh editor).
   const [editorKey, setEditorKey] = useState(0);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<UploadErrorCode | "empty" | null>(null);
+  // null = closed, "new" = new drawing, otherwise the picture URL of the drawing being edited
+  const [drawing, setDrawing] = useState<string | null>(null);
+  const drawings = drawingsIn(markdown);
+
+  // Change the Markdown from outside the editor (upload, drawing) → editor reloads it
+  function changeMarkdown(next: (current: string) => string) {
+    setMarkdown(next);
+    if (tab === "editor") {
+      setJson(null);
+      setEditorKey((k) => k + 1);
+    }
+  }
+
+  async function onPickFiles(files: FileList | null) {
+    if (!files?.length) return;
+    setUploading(true);
+    setUploadError(null);
+    const snippets: string[] = [];
+    for (const file of Array.from(files)) {
+      try {
+        snippets.push(markdownFor(await uploadWikiFile(props.folder, file), file.name));
+      } catch (e) {
+        setUploadError(e instanceof UploadError ? e.code : "failed");
+      }
+    }
+    if (snippets.length) changeMarkdown((m) => `${m.trimEnd()}\n\n${snippets.join("\n\n")}\n`);
+    setUploading(false);
+  }
+
+  function onDrawingSaved(pngUrl: string) {
+    const old = drawing;
+    setDrawing(null);
+    if (old && old !== "new") changeMarkdown((m) => m.split(old).join(pngUrl));
+    else changeMarkdown((m) => `${m.trimEnd()}\n\n![${t.files.drawingAlt}](${pngUrl})\n`);
+  }
 
   function switchTab(next: "editor" | "markdown" | "preview") {
     if (next === "editor" && tab === "markdown") {
@@ -49,7 +98,7 @@ export function PageEditor(props: Props) {
     setTab(next);
   }
 
-  const submitLabel = props.isAdmin && !props.requestId ? t.publish : t.submitForApproval;
+  const submitLabel = props.direct && !props.requestId ? t.publish : t.submitForApproval;
 
   return (
     <form action={action} className="space-y-6">
@@ -63,7 +112,7 @@ export function PageEditor(props: Props) {
 
       <p className="text-sm text-neutral-500">{props.contextLabel}</p>
 
-      {!props.isAdmin && <Alert kind="success">{t.approvalHint}</Alert>}
+      {!props.direct && <Alert kind="success">{t.approvalHint}</Alert>}
       {state.status === "error" && <Alert kind="error">{t.errors[state.error]}</Alert>}
 
       <div>
@@ -100,6 +149,50 @@ export function PageEditor(props: Props) {
           ))}
         </div>
 
+        {/* Upload images / PDFs and drawings */}
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+          <label className="cursor-pointer rounded-md border border-neutral-300 px-3 py-1.5 hover:bg-neutral-100">
+            📎 {uploading ? t.files.uploading : t.files.upload}
+            <input
+              type="file"
+              accept={ACCEPT}
+              multiple
+              className="sr-only"
+              disabled={uploading}
+              onChange={(e) => {
+                onPickFiles(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => setDrawing("new")}
+            className="rounded-md border border-neutral-300 px-3 py-1.5 hover:bg-neutral-100"
+          >
+            ✏️ {t.files.newDrawing}
+          </button>
+          {drawings.map((url, i) => (
+            <button
+              key={url}
+              type="button"
+              onClick={() => setDrawing(url)}
+              title={t.files.editDrawing}
+              className="flex items-center gap-2 rounded-md border border-neutral-300 px-2 py-1 hover:bg-neutral-100"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={url} alt="" className="h-7 w-10 rounded bg-white object-contain" />
+              {t.files.editDrawing} {drawings.length > 1 ? i + 1 : ""}
+            </button>
+          ))}
+          <span className="text-xs text-neutral-500">{t.files.hint}</span>
+        </div>
+        {uploadError && (
+          <div className="mb-3">
+            <Alert kind="error">{t.files.errors[uploadError]}</Alert>
+          </div>
+        )}
+
         {tab === "editor" && (
           <div className="min-h-64 rounded-md border border-neutral-200 bg-white py-4">
             <BlockEditor
@@ -110,6 +203,8 @@ export function PageEditor(props: Props) {
                 setMarkdown(md);
                 setJson(blocks);
               }}
+              folder={props.folder}
+              onUploadError={setUploadError}
             />
             <p className="px-6 pt-2 text-xs text-neutral-500">{t.editorHint}</p>
           </div>
@@ -134,6 +229,17 @@ export function PageEditor(props: Props) {
           </div>
         )}
       </div>
+
+      {drawing && (
+        <DrawingEditor
+          t={t.files}
+          folder={props.folder}
+          locale={props.locale}
+          sceneUrl={drawing === "new" ? null : sceneUrlOf(drawing)}
+          onSaved={onDrawingSaved}
+          onClose={() => setDrawing(null)}
+        />
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="w-64">

@@ -62,6 +62,8 @@ Fehlt ein Text auf Englisch, meldet die App beim Bauen einen Fehler.
 | `/wiki/bearbeiten/<id>`, `/wiki/neu`, `/wiki/versionen/<id>` | Bearbeiten, neue Seite, Versionen | nein |
 | `/wiki/vorschlaege`, `/wiki/freigaben` | Meine Vorschläge, Freigaben (Admins) | nein |
 | `/wiki/protokoll` | Änderungsprotokoll | nein |
+| `/wiki/zugriff/<id>` | Zugriff einer Seite, vertraulich stellen (Admins; in 🔒 Bereichen die Mitglieder) | nein |
+| `/wiki/datei/<seite>/<datei>` | Hochgeladene Bilder, PDFs, Zeichnungen (Zugriff wie die Seite) | nein |
 
 Der Türsteher steht in `web/src/proxy.ts` → `web/src/lib/supabase/proxy.ts`.
 

@@ -32,7 +32,7 @@ export default async function VersionsPage({
   const { id } = await params;
   const { v, ansicht } = await searchParams;
   const supabase = await createClient();
-  const { isAdmin } = await getWikiRights();
+  const { manageAccess: canRestore } = await getWikiRights(id);
   const tv = t.wikiVersions;
 
   const [{ data: page }, { data }] = await Promise.all([
@@ -129,7 +129,7 @@ export default async function VersionsPage({
           </div>
         </div>
 
-        {isAdmin && (
+        {canRestore && (
           <div className="mb-6 flex flex-wrap gap-3">
             {selected.version === latest && previous && (
               <form action={restoreVersion} className="w-72">

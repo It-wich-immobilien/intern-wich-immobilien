@@ -1,6 +1,7 @@
 "use server";
 // Wiki: saving pages, suggestions, approvals, restoring versions.
-// Admins change pages directly. Everyone else creates a change request for approval.
+// Admins (and members of a confidential area) change pages directly.
+// Everyone else creates a change request for approval.
 // The database checks every step again (row-level security + functions).
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -21,9 +22,11 @@ function parseJson(value: string) {
   }
 }
 
-async function isAdmin() {
+// Live immediately? Admins outside confidential areas, members inside them.
+async function canDirectEdit(pageId: string) {
+  if (!pageId) return false;
   const supabase = await createClient();
-  const { data } = await supabase.rpc("is_admin");
+  const { data } = await supabase.rpc("can_direct_edit", { p_page: pageId });
   return data === true;
 }
 
@@ -41,10 +44,10 @@ export async function savePage(_prev: SaveState, formData: FormData): Promise<Sa
   if (!title) return { status: "error", error: "missingTitle" };
 
   const supabase = await createClient();
-  const admin = await isAdmin();
+  const direct = await canDirectEdit(mode === "new" ? parentId : pageId);
   let target = "";
 
-  if (admin && !requestId) {
+  if (direct && !requestId) {
     if (mode === "new") {
       const { data: newId, error } = await supabase.rpc("wiki_admin_create_page", {
         p_parent: parentId,
@@ -122,7 +125,7 @@ export async function withdrawRequest(formData: FormData) {
   redirect("/wiki/vorschlaege");
 }
 
-// Admin: restore an older version, or undo one change (= restore the version before it).
+// Admins / members of a confidential area: restore an older version, or undo one change (= restore the version before it).
 // Both create a NEW version on top, so nothing is ever lost.
 export async function restoreVersion(formData: FormData) {
   const pageId = str(formData, "page_id");

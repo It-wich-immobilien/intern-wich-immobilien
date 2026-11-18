@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 3
+version: 4
 exportiert_am: "2026-11-18"
 ---
 
@@ -104,6 +104,7 @@ flowchart TD
 | `/wiki/vorschlaege` | Meine Vorschläge | nein |
 | `/wiki/protokoll` | Änderungsprotokoll (alle Änderungen) | nein |
 | `/wiki/freigaben` | Freigaben (nur Admins) | nein |
+| `/wiki/zugriff/<id>` | Zugriff einer Seite, vertraulich stellen/aufheben (Admins; in 🔒 Bereichen Mitglieder) | nein |
 
 ## Sicherheitsmaßnahmen im Überblick
 | Maßnahme | Schutz gegen |
@@ -114,6 +115,7 @@ flowchart TD
 | Passwort min. 12 Zeichen | Erratbare Passwörter |
 | Zugriffsregeln in der Datenbank (`aal2` + Rollen) | Fehler in der App, direkter Datenbankzugriff |
 | Protokoll (`audit_log`) | Unklare Änderungen – wer, was, wann |
+| Vertrauliche Bereiche (nur namentlich, auch nicht Admins) | Einblick in Gehälter, Bewerbungen u. Ä. über die App |
 | Weiterleitungen nur innerhalb der App | Phishing über manipulierte Links |
 | Neutrale Meldung bei „Passwort vergessen“ | Ausspähen, welche Adressen Konten haben |
 | Max. 1 E-Mail pro Minute und Person | Missbrauch des E-Mail-Versands |

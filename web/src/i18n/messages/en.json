@@ -148,7 +148,11 @@
     "collapse": "Collapse",
     "createdBy": "Created by",
     "changedBy": "Last changed by",
-    "changeLog": "Change log"
+    "changeLog": "Change log",
+    "access": "Access",
+    "confidential": "Confidential",
+    "confidentialArea": "area",
+    "confidentialOnly": "visible only to"
   },
   "wikiEdit": {
     "titleLabel": "Title",
@@ -170,6 +174,23 @@
       "missingTitle": "Please enter a title.",
       "notAllowed": "You are not allowed to do this here – or the page does not exist.",
       "generic": "Saving failed. Please try again."
+    },
+    "files": {
+      "upload": "Upload image or PDF",
+      "uploading": "Uploading …",
+      "newDrawing": "New drawing",
+      "editDrawing": "Edit drawing",
+      "drawingAlt": "Drawing",
+      "hint": "Max. 10 MB · PNG, JPG, WebP, GIF, PDF · images also by drag & drop or paste (Ctrl+V) in the editor",
+      "cancel": "Cancel",
+      "saveDrawing": "Use drawing",
+      "saving": "Saving …",
+      "errors": {
+        "type": "This file type is not allowed (PNG, JPG, WebP, GIF, PDF only).",
+        "size": "The file is larger than 10 MB.",
+        "failed": "Upload failed. Please try again.",
+        "empty": "The drawing is empty."
+      }
     }
   },
   "wikiVersions": {
@@ -237,5 +258,37 @@
     "compare": "Compare",
     "newer": "Newer",
     "older": "Older"
+  },
+  "wikiAccess": {
+    "title": "Access",
+    "intro": "Who may see this page and who may suggest changes in this section. Admins see and change all non-confidential pages.",
+    "introVault": "Confidential area: only the listed people see this page and all subpages – admins do not. Listed people edit directly, without approval.",
+    "viewRoles": "Visible to roles",
+    "viewRolesHint": "“Everyone” = every person with an account.",
+    "viewUsers": "Visible to individual people",
+    "viewUsersHint": "In addition to the roles.",
+    "editorRoles": "Edit section (suggest changes)",
+    "editorRolesHint": "These roles may edit this page and all subpages. Their changes go to “Approvals” as suggestions.",
+    "applyChildren": "Apply to all subpages too",
+    "applyChildrenHint": "Overwrites the access of all subpages. Confidential sub-areas stay unchanged.",
+    "save": "Save",
+    "saved": "Saved.",
+    "members": "Listed people",
+    "membersHint": "Only these people see the area. At least one person must stay listed.",
+    "confidentialTitle": "Make confidential",
+    "confidentialText": "Afterwards ONLY the selected people see this page and everything below it – not admins, and not you unless you select yourself. Only listed people can undo this. Open suggestions in this area are withdrawn, and the area is not exported to Git.",
+    "confidentialConfirm": "I understand that admins will no longer see this area.",
+    "confidentialButton": "Make confidential",
+    "liftTitle": "Remove confidentiality",
+    "liftText": "The area becomes a normal area again: visible to the listed people and to all admins. You can then grant roles.",
+    "liftConfirm": "I understand that admins will see this area again.",
+    "liftButton": "Remove confidentiality",
+    "technicalNote": "Technical note: this protection applies in the app. Anyone with direct database access (Supabase project, secret key, database password) can technically read everything.",
+    "errors": {
+      "confirm": "Please tick the confirmation box.",
+      "needPerson": "Please select at least one person.",
+      "notAllowed": "You do not have permission for this.",
+      "generic": "Saving failed. Please try again."
+    }
   }
 }

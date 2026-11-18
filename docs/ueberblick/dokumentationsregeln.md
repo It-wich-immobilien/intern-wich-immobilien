@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 3
+version: 4
 exportiert_am: "2026-11-18"
 ---
 
@@ -68,8 +68,8 @@ Vertrauliche Bereiche (Geschäftsführung, Finanzen, Personal) werden **nicht** 
 - **Neue Seiten** immer aus der [Seitenvorlage](../vorlagen/seitenvorlage.md).
 - **Kopfbereich** (`titel`, `bereich`, `zugriff`, `stand`, `autor`) immer ausfüllen und `stand` aktualisieren.
 - **Diagramme** als Mermaid (Text) – lassen sich ändern und in Git vergleichen.
-- **Bilder** (Screenshots) in `docs/bilder/<bereich>/` ablegen und einbinden:
-  `![Beschreibung](../bilder/04-betrieb/brevo-smtp.png)`.
+- **Bilder** (Screenshots) direkt im Wiki hochladen (📎 im Editor). Der Git-Export legt eine Kopie unter
+  `docs/bilder/wiki/` ab.
   **Vorher prüfen:** keine Passwörter, Schlüssel, Kundendaten oder E-Mail-Adressen Dritter im Bild.
 
 ## Was NIE in die Doku gehört

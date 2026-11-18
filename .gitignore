@@ -11,3 +11,5 @@ output/
 # System
 .DS_Store
 Thumbs.db
+
+/public/excalidraw/

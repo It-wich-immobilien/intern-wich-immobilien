@@ -27,7 +27,7 @@ export default async function WikiPage({ params }: { params: Promise<{ path: str
   }
 
   const crumbs = ancestors(await listPages(), page.id);
-  const { isAdmin, canEdit } = await getWikiRights(page.id);
+  const { direct, canEdit, manageAccess, vaultRoot } = await getWikiRights(page.id);
 
   // Who created the page and who changed it last (from the version history)
   const supabase = await createClient();
@@ -43,12 +43,20 @@ export default async function WikiPage({ params }: { params: Promise<{ path: str
     supabase.from("pages").select("created_by").eq("id", page.id).maybeSingle(),
   ]);
   const creatorId = owner?.created_by ?? first?.created_by ?? null;
-  const names = await namesFor([creatorId, last?.created_by]);
+
+  // Confidential area: who is in it (the list is kept on the top page of the area)
+  const { data: vault } = vaultRoot
+    ? await supabase.from("pages").select("id, title, path, access:page_access(user_id)").eq("id", vaultRoot).maybeSingle()
+    : { data: null };
+  const vaultMembers = ((vault?.access ?? []) as { user_id: string | null }[]).map((a) => a.user_id);
+  const personIds = page.access.map((a) => a.user_id);
+
+  const names = await namesFor([creatorId, last?.created_by, ...vaultMembers, ...personIds]);
   const who = (id: string | null | undefined) => (id ? names.get(id) ?? "–" : t.wikiVersions.system);
   const roleName = (key: string) => t.roles[key as keyof typeof t.roles] ?? key;
-  const visibleFor = page.access
-    .map((a) => (a.role ? roleName(a.role) : t.wiki.individualPerson))
-    .join(", ");
+  const visibleFor = vaultRoot
+    ? vaultMembers.map((id) => who(id)).join(", ")
+    : page.access.map((a) => (a.role ? roleName(a.role) : a.user_id ? who(a.user_id) : "")).filter(Boolean).join(", ");
   const fmtDate = (d: string) =>
     new Date(d).toLocaleDateString(locale === "de" ? "de-DE" : "en-GB", { day: "2-digit", month: "2-digit", year: "numeric" });
   const updated = fmtDate(last?.created_at ?? page.updated_at);
@@ -77,14 +85,14 @@ export default async function WikiPage({ params }: { params: Promise<{ path: str
                 href={`/wiki/bearbeiten/${page.id}`}
                 className="rounded-md bg-neutral-900 px-3 py-1.5 font-medium text-white hover:bg-neutral-700"
               >
-                {isAdmin ? t.wiki.edit : t.wiki.suggestEdit}
+                {direct ? t.wiki.edit : t.wiki.suggestEdit}
               </Link>
             )}
             <Link
               href={`/wiki/neu?unter=${page.id}`}
               className="rounded-md border border-neutral-300 px-3 py-1.5 font-medium hover:bg-neutral-100"
             >
-              {isAdmin ? t.wiki.addSubpage : t.wiki.suggestSubpage}
+              {direct ? t.wiki.addSubpage : t.wiki.suggestSubpage}
             </Link>
             <Link
               href={`/wiki/versionen/${page.id}`}
@@ -92,8 +100,31 @@ export default async function WikiPage({ params }: { params: Promise<{ path: str
             >
               {t.wiki.versions}
             </Link>
+            {manageAccess && (
+              <Link
+                href={`/wiki/zugriff/${vaultRoot ?? page.id}`}
+                className="rounded-md border border-neutral-300 px-3 py-1.5 font-medium hover:bg-neutral-100"
+              >
+                {t.wiki.access}
+              </Link>
+            )}
           </div>
         </div>
+        {vault && (
+          <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
+            🔒 <span className="font-semibold">{t.wiki.confidential}</span>
+            {vault.id !== page.id && (
+              <>
+                {" "}
+                · {t.wiki.confidentialArea}{" "}
+                <Link href={`/wiki/${vault.path}`} className="underline">
+                  {vault.title}
+                </Link>
+              </>
+            )}
+            {" "}· {t.wiki.confidentialOnly}: <span className="font-medium">{visibleFor}</span>
+          </div>
+        )}
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-neutral-500">
           <span>
             {t.wiki.createdBy} <span className="font-medium text-neutral-700">{who(creatorId)}</span>
@@ -107,7 +138,7 @@ export default async function WikiPage({ params }: { params: Promise<{ path: str
               </Link>
             )}
           </span>
-          {visibleFor && (
+          {visibleFor && !vault && (
             <span>
               {t.wiki.visibleFor}: <span className="font-medium text-neutral-700">{visibleFor}</span>
             </span>

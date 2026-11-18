@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 4
+version: 6
 exportiert_am: "2026-11-18"
 ---
 
@@ -155,10 +155,46 @@ erDiagram
 | `page_versions.note` | Erstellt · Vorschlag freigegeben · Wiederhergestellt: Version n · Rückgängig: Version n · Doku-Update |
 | `page_versions.is_doc_sync` | Version stammt aus einem Doku-Update der Entwicklung (Basis für den Konflikt-Check) |
 | `page_change_requests.source` | `user` oder `doc-sync` (Doku-Update mit Konflikt) |
-| `wiki_restore_version()` | Admin: Version wiederherstellen / Änderung rückgängig machen – nur mit Authenticator-Code |
+| `wiki_restore_version()` | Version wiederherstellen / Änderung rückgängig machen – Admin (in vertraulichen Bereichen: Mitglied), nur mit Authenticator-Code |
 | `wiki_doc_sync()` | Doku-Update: überschreibt nur, wenn seit dem letzten Doku-Update niemand die Seite geändert hat; sonst markierter Vorschlag |
 
 Ins Protokoll (`audit_log`) wird bei Seiten nur geschrieben **wer was** geändert hat – der Text selbst steht in `page_versions`.
+
+## Dateien: Bilder, PDFs, Zeichnungen (WICH-1.2 Update 6, `0009_wiki_dateien.sql`)
+| Was | Zweck |
+|---|---|
+| Storage-Bucket `wiki-files` | **Privat**, max. 10 MB, nur PNG, JPG, WebP, GIF, PDF (+ JSON für Zeichnungen) |
+| Ablage `<Seiten-ID>/<Datei-ID>.<endung>` | Ordner = Seite → Zugriff wie die Seite |
+| Zeichnung `<id>.drawing.png` + `<id>.drawing.json` | Bild für die Seite + Excalidraw-Daten zum Weiterbearbeiten |
+| `wiki_file_name_ok(name)` | Nur gültige Namen (keine fremden Pfade) |
+| `wiki_can_read_file(name)` | Seite existiert **und** `can_view_page()` – gilt auch für 🔒 Bereiche |
+| Regeln auf `storage.objects` | Lesen und Hochladen nur mit `wiki_can_read_file` und Authenticator-Code (`aal2`); **kein** Ändern, **kein** Löschen |
+
+Auslieferung über die App: `/wiki/datei/<Seiten-ID>/<Datei>` liest die Datei **mit dem Login der Person** –
+Supabase prüft die Regeln. Antwort mit `nosniff`, Sandbox und privatem Cache (Dateien ändern sich nie).
+Getestet am 18.11.2026 (lokale Postgres-Kopie): Admin kann in 🔒 Bereichen weder lesen noch hochladen;
+ohne Code nichts sichtbar; falsche Namen und Dateitypen abgewiesen; Löschen/Ändern nicht möglich.
+
+## Zugriff und vertrauliche Bereiche (WICH-1.2 Update 5, `0008_wiki_zugriff.sql`)
+| Spalte / Funktion | Zweck |
+|---|---|
+| `pages.confidential` | Oberste Seite eines **vertraulichen Bereichs** (gilt für alle Unterseiten) |
+| `page_vault_root(page)` | Nächste vertrauliche Seite über (oder gleich) dieser Seite, sonst leer |
+| `is_vault_member(page)` | Angemeldete Person ist auf der obersten vertraulichen Seite namentlich eingetragen |
+| `can_view_page(page)` | Vertraulich: **nur** Mitglieder (kein Admin-Vorrang). Sonst: Admin, Rolle oder Person |
+| `can_direct_edit(page)` | Ändert ohne Freigabe: Admin außerhalb, Mitglied innerhalb vertraulicher Bereiche |
+| `can_manage_access(page)` | Darf Zugriff einstellen (wie oben + Authenticator-Code) |
+| `wiki_page_rights(page)` | Alle Rechte einer Seite für die Oberfläche in einem Aufruf |
+| `wiki_set_access(...)` | Sichtbar-für-Rollen, einzelne Personen, Bereichs-Bearbeiter; optional für alle Unterseiten |
+| `wiki_set_confidential(page, an/aus, personen)` | Vertraulich stellen (Admin, mind. 1 Person) / aufheben (nur Mitglied) |
+| Trigger `pages_guard` | `confidential` nur über die Funktion änderbar; kein Verschieben in/aus vertraulichen Bereichen |
+
+Weitere Regeln:
+- Alle Zugriffsregeln (Seiten, Versionen, Zugriffslisten, Bearbeiter, Vorschläge) prüfen „vertraulich?“ zuerst – der Admin-Vorrang gilt nur **außerhalb**.
+- In vertraulichen Bereichen gibt es **keine Vorschläge**; beim Vertraulich-Stellen werden offene zurückgezogen.
+- `audit_log` speichert bei vertraulichen Seiten **keinen Titel und keinen Pfad**, nur die ID.
+- `wiki_doc_sync()` und der Git-Export lassen vertrauliche Bereiche aus.
+- Getestet am 18.11.2026 gegen eine lokale Postgres-Kopie: Admin sieht vertraulichen Bereich nicht (Seiten, Versionen, Protokoll-Titel), kann ihn nicht ändern oder aufheben; Mitglied (ohne Admin-Rolle) liest, ändert direkt, legt Unterseiten an; leere Personenliste und Vorschläge im Bereich werden abgewiesen.
 
 Getestet am 17.11.2026 gegen eine lokale Postgres-Kopie: Fremde Adressen werden abgewiesen,
 ohne Code ist nichts sichtbar, ein normaler Nutzer kann sich nicht selbst zum Admin machen,

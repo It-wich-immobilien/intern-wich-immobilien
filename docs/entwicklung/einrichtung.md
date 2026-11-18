@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 2
+version: 3
 exportiert_am: "2026-11-18"
 ---
 
@@ -63,7 +63,7 @@ Danach VS Code **komplett schließen und neu öffnen**, sonst findet das Termina
 |---|---|---|
 | Doku-Update ins Wiki | `npm run doku:sync` | `SUPABASE_SECRET_KEY` |
 | Wiki-Sicherung nach Git | `npm run wiki:export` | `SUPABASE_SECRET_KEY` |
-| Datenbank-Änderungen (`supabase/migrations/`) | `npx supabase db push` (im Hauptordner) | Supabase-Login + Datenbank-Passwort |
+| Datenbank-Änderungen (`supabase/migrations/`) | `npx supabase db push --remote` (im Hauptordner) | Supabase-Login + Datenbank-Passwort |
 
 **Warum zwei Schlüssel?** Der Secret Key darf Daten lesen/schreiben und Funktionen aufrufen,
 aber **keine Tabellen oder Funktionen anlegen**. Dafür braucht es das **Datenbank-Passwort** (Supabase CLI).
@@ -74,11 +74,12 @@ npx supabase login
 npx supabase init
 npx supabase link --project-ref <projekt-id>
 ```
-Bereits von Hand ausgeführte Dateien als erledigt markieren (Nummern anpassen):
+Bereits von Hand ausgeführte Dateien als erledigt markieren (Nummern anpassen).
+Mit `--remote` (die CLI ab Version 3 zielt sonst auf eine lokale Test-Datenbank mit Docker):
 ```bash
-npx supabase migration repair --status applied 0001 0002 0003 0004 0005 0006 0007
+npx supabase migration repair --status applied 0001 0002 0003 0004 0005 0006 0007 --remote
 ```
-Danach bei jedem Update nur noch: `npx supabase db push`.
+Danach bei jedem Update nur noch: `npx supabase db push --remote`.
 
 ### Nur für Admins: Wiki-Export nach Git
 Für `npm run wiki:export` zusätzlich in `web/.env`:
@@ -102,6 +103,11 @@ npm run dev
 → http://localhost:3000 · Beenden: `Ctrl+C` im Terminal.
 
 Das Terminal muss in `…\web>` stehen. Steht es woanders: `cd web`.
+
+## Zeichen-Schriften (Excalidraw)
+`npm install` kopiert die Schriften der Zeichenfläche automatisch nach `web/public/excalidraw/fonts`
+(Skript `scripts/copy-excalidraw-fonts.mjs`, in `package.json` als `"postinstall"`).
+Der Ordner wird erzeugt und steht in `.gitignore`. Fehlen Schriften in Zeichnungen: `npm install` erneut ausführen.
 
 ## Neues Paket hinzufügen
 ```bash

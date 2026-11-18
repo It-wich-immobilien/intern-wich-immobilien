@@ -1,4 +1,4 @@
-// /wiki/bearbeiten/<pageId> – edit a page (admins: live; others: suggestion)
+// /wiki/bearbeiten/<pageId> – edit a page (admins / confidential-area members: live; others: suggestion)
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getWikiRights } from "@/lib/wiki/permissions";
@@ -9,7 +9,7 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
   const { t, locale } = await getMessages();
   const { id } = await params;
   const supabase = await createClient();
-  const { isAdmin, canEdit } = await getWikiRights(id);
+  const { direct, canEdit } = await getWikiRights(id);
 
   const { data: page } = await supabase
     .from("pages")
@@ -23,7 +23,7 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
 
   // Non-admins: continue an own open suggestion for this page instead of starting a second one.
   let request: { id: string; title: string; content_md: string } | null = null;
-  if (!isAdmin) {
+  if (!direct) {
     const { data } = await supabase
       .from("page_change_requests")
       .select("id, title, content_md")
@@ -47,11 +47,12 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
         t={t.wikiEdit}
         pending={t.auth.pending}
         locale={locale}
-        isAdmin={isAdmin}
+        direct={direct}
         mode="edit"
         initialTitle={request?.title ?? page.title}
         initialMarkdown={request?.content_md ?? page.content_md}
         pageId={page.id}
+        folder={page.id}
         requestId={request?.id}
         baseUpdatedAt={page.updated_at}
         cancelHref={`/wiki/${page.path}`}

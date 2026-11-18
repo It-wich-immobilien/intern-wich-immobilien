@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 3
+version: 5
 exportiert_am: "2026-11-18"
 ---
 
@@ -18,6 +18,13 @@ Jede wichtige Entscheidung in einer Zeile: **was**, **warum**, **wer**. Neueste 
 
 | Datum | Entscheidung | Begründung | Entschieden von |
 |---|---|---|---|
+| 18.11.2026 | Uploads: Bilder (PNG, JPG, WebP, GIF) + PDFs, max. **10 MB** | Screenshots, Fotos, Formulare; das Wiki wird kein zweites Laufwerk | Caleb |
+| 18.11.2026 | Dateien werden nie gelöscht/überschrieben | Ältere Seitenversionen zeigen weiter ihre Bilder; Aufräumen später, falls Speicher knapp | Caleb |
+| 18.11.2026 | Excalidraw-Schriften vom eigenen Server statt CDN | Keine Besucherdaten an Dritte (DSGVO, vgl. Google-Fonts-Urteil) | Caleb |
+| 18.11.2026 | Reihenfolge Rest WICH-1.2: Zugriff + Vertraulich → Bilder + Excalidraw → Suche | Sicherheit vor Inhalten: Personal/Finanzen erst füllen, wenn „vertraulich“ existiert | Caleb |
+| 18.11.2026 | Vertraulich = nur namentlich eingetragene Personen, auch keine Admins; aufheben nur durch Mitglieder | Vorgabe Niclas: Gehälter und Bewerbungen nicht für IT/Admin sichtbar | Caleb (Info an Niclas) |
+| 18.11.2026 | Zeichnungen mit **Excalidraw** (bestätigt) | Freies Zeichnen im Wiki, Open Source, kein externer Dienst | Caleb |
+| 18.11.2026 | Datenbank-Änderungen über Supabase CLI (`db push --remote`), Doku über `npm run doku:sync` | Kein SQL mehr von Hand kopieren; Reihenfolge und Stand nachvollziehbar | Caleb |
 | 18.11.2026 | Updates automatisch: Doku per `npm run doku:sync` (Secret Key), Datenbank-Änderungen per Supabase CLI `db push` (Datenbank-Passwort) statt SQL Editor | Weniger Handarbeit, weniger Fehler; API-Schlüssel dürfen keine Tabellen anlegen | Caleb |
 | 18.11.2026 | **Quelle der Doku = Wiki (Supabase)**; Git bekommt einen automatischen Export (`npm run wiki:export`) als Sicherung | Kolleg:innen bearbeiten im Browser; Supabase Free hat keine Backups; GitHub zeigt Verlauf | Caleb |
 | 18.11.2026 | Doku-Updates aus der Entwicklung über `wiki_doc_sync()`: geänderte Seiten werden nie überschrieben, sondern als markierter Vorschlag („Konflikt“) in die Freigaben gelegt | Änderungen im Wiki gehen nie verloren; Unterschiede werden sichtbar | Caleb |

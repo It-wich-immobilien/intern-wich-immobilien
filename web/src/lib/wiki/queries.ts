@@ -7,7 +7,7 @@ export async function listPages(): Promise<PageListItem[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("pages")
-    .select("id, parent_id, path, title, position, status")
+    .select("id, parent_id, path, title, position, status, confidential")
     .order("position");
   return (data ?? []) as PageListItem[];
 }
@@ -22,7 +22,7 @@ export async function getPageByPath(path: string): Promise<WikiPage | null> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("pages")
-    .select("id, parent_id, path, title, position, status, content_md, updated_at, access:page_access(role, user_id)")
+    .select("id, parent_id, path, title, position, status, confidential, content_md, updated_at, access:page_access(role, user_id)")
     .eq("path", path)
     .maybeSingle();
   return (data as WikiPage | null) ?? null;

@@ -6,6 +6,7 @@ export type PageListItem = {
   title: string;
   position: number;
   status: string;
+  confidential?: boolean; // top of a confidential area (🔒)
 };
 
 export type TreeNode = PageListItem & { children: TreeNode[] };

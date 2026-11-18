@@ -148,7 +148,11 @@
     "collapse": "Zuklappen",
     "createdBy": "Erstellt von",
     "changedBy": "Zuletzt geändert von",
-    "changeLog": "Änderungsprotokoll"
+    "changeLog": "Änderungsprotokoll",
+    "access": "Zugriff",
+    "confidential": "Vertraulich",
+    "confidentialArea": "Bereich",
+    "confidentialOnly": "nur sichtbar für"
   },
   "wikiEdit": {
     "titleLabel": "Titel",
@@ -170,6 +174,23 @@
       "missingTitle": "Bitte gib einen Titel ein.",
       "notAllowed": "Das darfst du hier nicht – oder die Seite gibt es nicht.",
       "generic": "Speichern fehlgeschlagen. Bitte versuche es erneut."
+    },
+    "files": {
+      "upload": "Bild oder PDF hochladen",
+      "uploading": "Wird hochgeladen …",
+      "newDrawing": "Neue Zeichnung",
+      "editDrawing": "Zeichnung bearbeiten",
+      "drawingAlt": "Zeichnung",
+      "hint": "Max. 10 MB · PNG, JPG, WebP, GIF, PDF · Bilder auch per Ziehen oder Einfügen (Strg+V) im Editor",
+      "cancel": "Abbrechen",
+      "saveDrawing": "Zeichnung übernehmen",
+      "saving": "Wird gespeichert …",
+      "errors": {
+        "type": "Dieser Dateityp ist nicht erlaubt (nur PNG, JPG, WebP, GIF, PDF).",
+        "size": "Die Datei ist größer als 10 MB.",
+        "failed": "Hochladen fehlgeschlagen. Bitte erneut versuchen.",
+        "empty": "Die Zeichnung ist leer."
+      }
     }
   },
   "wikiVersions": {
@@ -237,5 +258,37 @@
     "compare": "Vergleichen",
     "newer": "Neuere",
     "older": "Ältere"
+  },
+  "wikiAccess": {
+    "title": "Zugriff",
+    "intro": "Wer diese Seite sehen darf und wer im Bereich Änderungen vorschlagen darf. Admins sehen und ändern alle nicht vertraulichen Seiten.",
+    "introVault": "Vertraulicher Bereich: Nur die eingetragenen Personen sehen diese Seite und alle Unterseiten – auch Admins nicht. Eingetragene Personen ändern direkt, ohne Freigabe.",
+    "viewRoles": "Sichtbar für Rollen",
+    "viewRolesHint": "„Alle“ = jede Person mit Konto.",
+    "viewUsers": "Sichtbar für einzelne Personen",
+    "viewUsersHint": "Zusätzlich zu den Rollen.",
+    "editorRoles": "Bereich bearbeiten (Änderungen vorschlagen)",
+    "editorRolesHint": "Diese Rollen dürfen diese Seite und alle Unterseiten bearbeiten. Ihre Änderungen gehen als Vorschlag in „Freigaben“.",
+    "applyChildren": "Auch für alle Unterseiten übernehmen",
+    "applyChildrenHint": "Überschreibt den Zugriff aller Unterseiten. Vertrauliche Unterbereiche bleiben unverändert.",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "members": "Eingetragene Personen",
+    "membersHint": "Nur diese Personen sehen den Bereich. Mindestens eine Person muss eingetragen bleiben.",
+    "confidentialTitle": "Vertraulich stellen",
+    "confidentialText": "Danach sehen NUR die ausgewählten Personen diese Seite und alles darunter – auch Admins nicht, du selbst auch nicht, wenn du dich nicht auswählst. Nur eingetragene Personen können das wieder aufheben. Offene Vorschläge in diesem Bereich werden zurückgezogen, und der Bereich wird nicht nach Git exportiert.",
+    "confidentialConfirm": "Ich habe verstanden, dass Admins diesen Bereich danach nicht mehr sehen.",
+    "confidentialButton": "Vertraulich stellen",
+    "liftTitle": "Vertraulichkeit aufheben",
+    "liftText": "Danach ist der Bereich wieder ein normaler Bereich: sichtbar für die eingetragenen Personen und für alle Admins. Danach kannst du Rollen freigeben.",
+    "liftConfirm": "Ich habe verstanden, dass Admins diesen Bereich danach wieder sehen.",
+    "liftButton": "Vertraulichkeit aufheben",
+    "technicalNote": "Technischer Hinweis: Dieser Schutz gilt in der App. Wer direkten Zugang zur Datenbank hat (Supabase-Projekt, Secret Key, Datenbank-Passwort), kann technisch alles lesen.",
+    "errors": {
+      "confirm": "Bitte das Kästchen zur Bestätigung anhaken.",
+      "needPerson": "Bitte mindestens eine Person auswählen.",
+      "notAllowed": "Dafür fehlt dir die Berechtigung.",
+      "generic": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+    }
   }
 }

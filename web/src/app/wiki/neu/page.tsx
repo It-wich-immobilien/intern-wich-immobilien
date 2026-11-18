@@ -10,7 +10,6 @@ export default async function NewPage({ searchParams }: { searchParams: Promise<
   const { t, locale } = await getMessages();
   const { unter, vorschlag } = await searchParams;
   const supabase = await createClient();
-  const { isAdmin } = await getWikiRights();
 
   let request: { id: string; parent_id: string; title: string; content_md: string } | null = null;
   if (vorschlag) {
@@ -32,6 +31,7 @@ export default async function NewPage({ searchParams }: { searchParams: Promise<
   if (!parent) {
     return <Alert kind="error">{t.wikiEdit.errors.notAllowed}</Alert>;
   }
+  const { direct } = await getWikiRights(parent.id);
 
   return (
     <div className="rounded-lg border border-neutral-200 bg-white p-6 md:p-10">
@@ -39,11 +39,12 @@ export default async function NewPage({ searchParams }: { searchParams: Promise<
         t={t.wikiEdit}
         pending={t.auth.pending}
         locale={locale}
-        isAdmin={isAdmin}
+        direct={direct}
         mode="new"
         initialTitle={request?.title ?? ""}
         initialMarkdown={request?.content_md ?? ""}
         parentId={parent.id}
+        folder={parent.id}
         requestId={request?.id}
         cancelHref={`/wiki/${parent.path}`}
         contextLabel={`${t.wikiEdit.newUnder}: ${parent.title}`}

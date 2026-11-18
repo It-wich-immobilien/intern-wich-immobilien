@@ -8,8 +8,9 @@
 // The secret key bypasses all access rules – it stays ONLY on the admin's laptop and in the
 // password manager, never in the app code and never with NEXT_PUBLIC_.
 //
-// Confidential pages (not visible to "everyone" or "admin", e.g. Finanzen, Personal,
-// Geschäftsführung) are NOT exported.
+// Confidential pages (🔒 areas, or not visible to "everyone"/"admin", e.g. Finanzen, Personal,
+// Geschäftsführung) are NOT exported – and their names are never printed.
+// Images / PDFs used in exported pages are copied to docs/bilder/wiki/.
 import fs from "node:fs";
 import path from "node:path";
 import { loadSupabaseEnv, authHeaders } from "./env.mjs";
@@ -31,11 +32,40 @@ function yaml(value) {
 // /wiki/a/b → relative link to a/b.md from the current file
 function rewriteLinks(md, fromPath) {
   const fromDir = path.posix.dirname(fromPath);
-  return md.replace(/\]\(\/wiki\/([^)\s#]+)(#[^)\s]*)?\)/g, (_, target, anchor = "") => {
+  return md.replace(/\]\(\/wiki\/(?!datei\/)([^)\s#]+)(#[^)\s]*)?\)/g, (_, target, anchor = "") => {
     let rel = path.posix.relative(fromDir, `${target}.md`);
     if (!rel.startsWith(".")) rel = `./${rel}`;
     return `](${rel}${anchor})`;
   });
+}
+
+// Uploaded images / PDFs (/wiki/datei/<page>/<file>) → downloaded to docs/bilder/wiki/<page>/<file>,
+// links point to the local copy. Files never change, so existing copies are kept.
+const fileProblems = [];
+async function downloadFile(name, target) {
+  if (fs.existsSync(target)) return true;
+  const u = `${URL_}/storage/v1/object/wiki-files/${name}`;
+  let res = await fetch(u, { headers: { apikey: KEY } });
+  if (!res.ok) res = await fetch(u, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } });
+  if (!res.ok) return false;
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, Buffer.from(await res.arrayBuffer()));
+  return true;
+}
+async function exportFiles(md, fromPath) {
+  const names = [...new Set((md.match(/\/wiki\/datei\/[0-9a-f-]{36}\/[0-9a-f-]{36}(?:\.drawing)?\.[a-z]+/g) ?? []))];
+  for (const link of names) {
+    const name = link.slice("/wiki/datei/".length);
+    const target = path.join(OUT, "bilder", "wiki", name);
+    if (!(await downloadFile(name, target))) {
+      fileProblems.push(`${fromPath}: ${name}`);
+      continue;
+    }
+    let rel = path.posix.relative(path.posix.dirname(fromPath), `bilder/wiki/${name}`);
+    if (!rel.startsWith(".")) rel = `./${rel}`;
+    md = md.split(link).join(rel);
+  }
+  return md;
 }
 
 function removeMarkdownFiles(dir) {
@@ -53,7 +83,7 @@ function removeMarkdownFiles(dir) {
 }
 
 const [pages, versions, profiles] = await Promise.all([
-  get("pages", "select=id,parent_id,path,title,content_md,status,position,created_by,page_access(role,user_id),page_editors(role)&order=path"),
+  get("pages", "select=id,parent_id,path,title,content_md,status,position,created_by,confidential,page_access(role,user_id),page_editors(role)&order=path"),
   get("page_versions", "select=page_id,version,created_by,created_at&order=page_id,version"),
   get("profiles", "select=id,full_name,email"),
 ]);
@@ -66,7 +96,16 @@ for (const v of versions) {
   byPage.get(v.page_id).push(v);
 }
 
-const isExportable = (p) => p.page_access.some((a) => a.role === "everyone" || a.role === "admin");
+// Vertrauliche Bereiche (Seite oder eine Seite darüber ist vertraulich) werden NIE exportiert.
+const pageById = new Map(pages.map((p) => [p.id, p]));
+const inVault = (p) => {
+  for (let cur = p, depth = 0; cur && depth < 50; cur = pageById.get(cur.parent_id), depth++) {
+    if (cur.confidential) return true;
+  }
+  return false;
+};
+const isExportable = (p) =>
+  !inVault(p) && p.page_access.some((a) => a.role === "everyone" || a.role === "admin");
 const exported = pages.filter((p) => p.status === "published" && isExportable(p));
 const skipped = pages.filter((p) => !exported.includes(p));
 const exportedIds = new Set(exported.map((p) => p.id));
@@ -100,7 +139,7 @@ for (const p of exported) {
   ].join("\n");
   const file = path.join(OUT, `${p.path}.md`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, front + rewriteLinks(p.content_md, p.path) + "\n");
+  fs.writeFileSync(file, front + rewriteLinks(await exportFiles(p.content_md, p.path), p.path) + "\n");
 }
 
 // Index: page tree as nested list
@@ -134,5 +173,10 @@ fs.writeFileSync(
 );
 
 console.log(`✔ ${exported.length} Seiten nach docs/ exportiert`);
-if (skipped.length) console.log(`  ${skipped.length} ausgelassen (vertraulich oder Entwurf): ${skipped.map((p) => p.path).join(", ")}`);
+// Names of pages in confidential areas are never printed – only how many there are.
+const skippedVault = skipped.filter(inVault);
+const skippedOther = skipped.filter((p) => !inVault(p));
+if (skippedOther.length) console.log(`  ${skippedOther.length} ausgelassen (nur bestimmte Rollen oder Entwurf): ${skippedOther.map((p) => p.path).join(", ")}`);
+if (skippedVault.length) console.log(`  ${skippedVault.length} in vertraulichen Bereichen 🔒 ausgelassen`);
+if (fileProblems.length) console.log(`⚠ ${fileProblems.length} Datei(en) nicht heruntergeladen (Link bleibt): ${fileProblems.join(", ")}`);
 console.log("  Jetzt: Änderungen in VS Code prüfen → committen → pushen.");
