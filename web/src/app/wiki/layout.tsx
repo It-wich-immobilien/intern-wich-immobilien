@@ -28,11 +28,19 @@ export default async function WikiLayout({ children }: { children: ReactNode }) 
         <nav aria-label={t.wiki.treeTitle} className="md:sticky md:top-6">
           <h2 className="mb-3 px-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">{t.wiki.treeTitle}</h2>
           {tree.length > 0 ? (
-            <PageTree nodes={tree} draftLabel={t.wiki.status.draft} />
+            <PageTree
+              nodes={tree}
+              draftLabel={t.wiki.status.draft}
+              expandLabel={t.wiki.expand}
+              collapseLabel={t.wiki.collapse}
+            />
           ) : (
             <p className="px-2 text-sm text-neutral-500">{t.wiki.empty}</p>
           )}
           <div className="mt-6 space-y-1 border-t border-neutral-200 pt-4 text-sm">
+            <Link href="/wiki/protokoll" className="block rounded px-2 py-1 text-neutral-700 hover:bg-neutral-100">
+              {t.wiki.changeLog}
+            </Link>
             <Link href="/wiki/vorschlaege" className="block rounded px-2 py-1 text-neutral-700 hover:bg-neutral-100">
               {t.wiki.mySuggestions}
             </Link>

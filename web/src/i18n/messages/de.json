@@ -109,8 +109,13 @@
   "roles": {
     "admin": "Admin",
     "management": "Geschäftsführung",
-    "sales": "Vertrieb",
-    "office": "Office",
+    "bizdev": "Business Development",
+    "marketing": "Marketing",
+    "akquise": "Akquise",
+    "sales": "Verkauf",
+    "finance": "Finanzen",
+    "hr": "Personal",
+    "office": "Organisation",
     "everyone": "Alle"
   },
   "nav": {
@@ -138,7 +143,12 @@
     "suggestSubpage": "Unterseite vorschlagen",
     "versions": "Versionen",
     "mySuggestions": "Meine Vorschläge",
-    "approvals": "Freigaben"
+    "approvals": "Freigaben",
+    "expand": "Aufklappen",
+    "collapse": "Zuklappen",
+    "createdBy": "Erstellt von",
+    "changedBy": "Zuletzt geändert von",
+    "changeLog": "Änderungsprotokoll"
   },
   "wikiEdit": {
     "titleLabel": "Titel",
@@ -171,7 +181,20 @@
     "current": "aktuell",
     "version": "Version",
     "restore": "Diese Version wiederherstellen",
-    "system": "System / Import"
+    "system": "System / Import",
+    "what": "Was",
+    "approvedBy": "freigegeben von",
+    "noteCreated": "Erstellt",
+    "noteEdited": "Bearbeitet",
+    "showChanges": "Änderungen",
+    "showContent": "Inhalt",
+    "undo": "Diese Änderung rückgängig machen",
+    "undoNote": "Rückgängig: Version",
+    "comparedTo": "Verglichen mit Version",
+    "titleChanged": "Titel geändert",
+    "noChanges": "Keine Änderung am Inhalt.",
+    "linesHidden": "{n} unveränderte Zeilen",
+    "firstVersion": "Erste Version – es gibt nichts zu vergleichen. „Inhalt“ zeigt den Text."
   },
   "wikiReview": {
     "title": "Freigaben",
@@ -186,7 +209,10 @@
     "comment": "Kommentar (optional, sieht die Person)",
     "approve": "Freigeben",
     "reject": "Ablehnen",
-    "outdated": "Achtung: Die Seite wurde geändert, nachdem dieser Vorschlag begonnen wurde. Beim Freigeben wird die aktuelle Version überschrieben."
+    "outdated": "Achtung: Die Seite wurde geändert, nachdem dieser Vorschlag begonnen wurde. Beim Freigeben wird die aktuelle Version überschrieben.",
+    "conflictBadge": "Konflikt",
+    "docSyncAuthor": "Doku-Update (Entwicklung)",
+    "conflictText": "Doku-Update aus der Entwicklung: Diese Seite wurde im Wiki geändert, seit die Dokumentation zuletzt aktualisiert wurde. Nichts wurde überschrieben. Vergleiche beide Versionen – Freigeben ersetzt die aktuelle Version, Ablehnen behält sie."
   },
   "wikiMine": {
     "title": "Meine Vorschläge",
@@ -203,5 +229,13 @@
       "rejected": "Abgelehnt",
       "withdrawn": "Zurückgezogen"
     }
+  },
+  "wikiLog": {
+    "title": "Änderungsprotokoll",
+    "intro": "Alle Änderungen im Wiki: wer hat wann welche Seite geändert. „Vergleichen“ zeigt, was sich geändert hat – Admins können dort Änderungen rückgängig machen.",
+    "page": "Seite",
+    "compare": "Vergleichen",
+    "newer": "Neuere",
+    "older": "Ältere"
   }
 }

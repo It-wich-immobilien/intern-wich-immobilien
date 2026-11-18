@@ -122,23 +122,18 @@ export async function withdrawRequest(formData: FormData) {
   redirect("/wiki/vorschlaege");
 }
 
-// Admin: restore an older version (creates a new version on top)
+// Admin: restore an older version, or undo one change (= restore the version before it).
+// Both create a NEW version on top, so nothing is ever lost.
 export async function restoreVersion(formData: FormData) {
   const pageId = str(formData, "page_id");
   const version = Number(str(formData, "version"));
+  const note = str(formData, "note");
+  const back = str(formData, "back");
   const supabase = await createClient();
-  const { data: v } = await supabase
-    .from("page_versions")
-    .select("title, content_md, content_json")
-    .eq("page_id", pageId)
-    .eq("version", version)
-    .single();
-  if (!v) redirect(`/wiki/versionen/${pageId}`);
-  const { data: page } = await supabase
-    .from("pages")
-    .update({ title: v.title, content_md: v.content_md, content_json: v.content_json })
-    .eq("id", pageId)
-    .select("path")
-    .single();
-  redirect(page ? `/wiki/${page.path}` : `/wiki/versionen/${pageId}`);
+  const { data: path } = await supabase.rpc("wiki_restore_version", {
+    p_page: pageId,
+    p_version: version,
+    p_note: note || null,
+  });
+  redirect(back || (path ? `/wiki/${path}` : `/wiki/versionen/${pageId}`));
 }

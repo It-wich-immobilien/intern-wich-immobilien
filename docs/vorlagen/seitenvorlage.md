@@ -1,13 +1,19 @@
 ---
-titel: Seitentitel
-bereich: 1 Überblick | 2 Architektur | 3 Entwicklung | 4 Betrieb | 5 Admin | 6 Entscheidungen
-zugriff: alle | admin | management | sales | office
-stand: TT.MM.JJJJ
-autor: Vorname Nachname
+titel: "Seitenvorlage"
+pfad: "/wiki/vorlagen/seitenvorlage"
+sichtbar_fuer: "everyone"
+bearbeiter_rollen: ""
+erstellt_von: "System / Doku-Update"
+erstellt_am: "2026-11-17"
+zuletzt_geaendert_von: "System / Doku-Update"
+zuletzt_geaendert_am: "2026-11-18"
+version: 2
+exportiert_am: "2026-11-18"
 ---
 
-# Seitentitel
+> Automatischer Export aus dem Wiki (Wich Intern). **Nicht hier bearbeiten** – Änderungen bitte im Wiki.
 
+# Seitenvorlage
 **Worum geht es?** Ein bis zwei Sätze: Was steht auf dieser Seite, für wen ist sie?
 
 ## Kurz und knapp
@@ -33,4 +39,5 @@ Screenshot einbinden (in der Plattform: Bild einfügen; in Git so):
 | … | … |
 
 ## Verwandte Seiten
-- [Startseite](../README.md)
+- [Startseite](../start.md)
+

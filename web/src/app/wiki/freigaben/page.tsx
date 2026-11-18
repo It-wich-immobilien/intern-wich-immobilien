@@ -14,6 +14,7 @@ type Row = {
   content_md: string;
   created_at: string;
   base_updated_at: string | null;
+  source: "user" | "doc-sync";
   requester: { full_name: string | null; email: string } | null;
   page: { title: string; path: string; content_md: string; updated_at: string } | null;
   parent: { title: string; path: string } | null;
@@ -28,7 +29,7 @@ export default async function ApprovalsPage() {
   const { data } = await supabase
     .from("page_change_requests")
     .select(
-      "id, kind, title, content_md, created_at, base_updated_at, " +
+      "id, kind, title, content_md, created_at, base_updated_at, source, " +
         "requester:profiles!page_change_requests_created_by_fkey(full_name, email), " +
         "page:pages!page_change_requests_page_id_fkey(title, path, content_md, updated_at), " +
         "parent:pages!page_change_requests_parent_id_fkey(title, path)"
@@ -58,8 +59,11 @@ export default async function ApprovalsPage() {
               <span className={"rounded px-2 py-0.5 font-medium " + (r.kind === "new" ? "bg-blue-100 text-blue-800" : "bg-amber-100 text-amber-800")}>
                 {r.kind === "new" ? tr.kindNew : tr.kindEdit}
               </span>
+              {r.source === "doc-sync" && (
+                <span className="rounded bg-red-100 px-2 py-0.5 font-medium text-red-800">⚠ {tr.conflictBadge}</span>
+              )}
               <span className="text-neutral-600">
-                {r.requester?.full_name || r.requester?.email} · {fmt(r.created_at)}
+                {r.source === "doc-sync" ? tr.docSyncAuthor : r.requester?.full_name || r.requester?.email} · {fmt(r.created_at)}
               </span>
             </div>
             <h2 className="mt-2 text-xl font-bold">{r.title}</h2>
@@ -75,7 +79,12 @@ export default async function ApprovalsPage() {
                 </>
               )}
             </p>
-            {outdated && (
+            {r.source === "doc-sync" && (
+              <div className="mt-3">
+                <Alert kind="error">{tr.conflictText}</Alert>
+              </div>
+            )}
+            {outdated && r.source !== "doc-sync" && (
               <div className="mt-3">
                 <Alert kind="error">{tr.outdated}</Alert>
               </div>

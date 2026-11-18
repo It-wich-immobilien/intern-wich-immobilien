@@ -5,6 +5,8 @@ import { getPageByPath, listPages } from "@/lib/wiki/queries";
 import { ancestors } from "@/lib/wiki/tree";
 import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { getWikiRights } from "@/lib/wiki/permissions";
+import { createClient } from "@/lib/supabase/server";
+import { namesFor } from "@/lib/wiki/people";
 
 export default async function WikiPage({ params }: { params: Promise<{ path: string[] }> }) {
   const { t, locale } = await getMessages();
@@ -26,15 +28,30 @@ export default async function WikiPage({ params }: { params: Promise<{ path: str
 
   const crumbs = ancestors(await listPages(), page.id);
   const { isAdmin, canEdit } = await getWikiRights(page.id);
+
+  // Who created the page and who changed it last (from the version history)
+  const supabase = await createClient();
+  const [{ data: first }, { data: last }, { data: owner }] = await Promise.all([
+    supabase.from("page_versions").select("created_by, created_at").eq("page_id", page.id).order("version").limit(1).maybeSingle(),
+    supabase
+      .from("page_versions")
+      .select("version, created_by, created_at")
+      .eq("page_id", page.id)
+      .order("version", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase.from("pages").select("created_by").eq("id", page.id).maybeSingle(),
+  ]);
+  const creatorId = owner?.created_by ?? first?.created_by ?? null;
+  const names = await namesFor([creatorId, last?.created_by]);
+  const who = (id: string | null | undefined) => (id ? names.get(id) ?? "–" : t.wikiVersions.system);
   const roleName = (key: string) => t.roles[key as keyof typeof t.roles] ?? key;
   const visibleFor = page.access
     .map((a) => (a.role ? roleName(a.role) : t.wiki.individualPerson))
     .join(", ");
-  const updated = new Date(page.updated_at).toLocaleDateString(locale === "de" ? "de-DE" : "en-GB", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
+  const fmtDate = (d: string) =>
+    new Date(d).toLocaleDateString(locale === "de" ? "de-DE" : "en-GB", { day: "2-digit", month: "2-digit", year: "numeric" });
+  const updated = fmtDate(last?.created_at ?? page.updated_at);
 
   return (
     <article className="rounded-lg border border-neutral-200 bg-white p-6 md:p-10">
@@ -79,7 +96,16 @@ export default async function WikiPage({ params }: { params: Promise<{ path: str
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-neutral-500">
           <span>
-            {t.wiki.lastUpdated}: {updated}
+            {t.wiki.createdBy} <span className="font-medium text-neutral-700">{who(creatorId)}</span>
+            {first && <> · {fmtDate(first.created_at)}</>}
+          </span>
+          <span>
+            {t.wiki.changedBy} <span className="font-medium text-neutral-700">{who(last?.created_by)}</span> · {updated}
+            {last && (
+              <Link href={`/wiki/versionen/${page.id}`} className="ml-1 underline">
+                (v{last.version})
+              </Link>
+            )}
           </span>
           {visibleFor && (
             <span>

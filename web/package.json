@@ -2,12 +2,15 @@
   "name": "web",
   "version": "0.1.0",
   "private": true,
-  "scripts": {
+    "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
-  },
+    "lint": "eslint",
+    "wiki:export": "node --env-file=.env scripts/export-wiki.mjs",
+    "doku:sync": "node --env-file=.env scripts/doku-sync.mjs"
+  }, 
+  
   "dependencies": {
     "@blocknote/core": "^0.57.0",
     "@blocknote/mantine": "^0.57.0",

@@ -1,0 +1,166 @@
+---
+titel: "Datenbank, Rollen und Zugriffsrechte"
+pfad: "/wiki/architektur/datenbank"
+sichtbar_fuer: "everyone"
+bearbeiter_rollen: ""
+erstellt_von: "System / Doku-Update"
+erstellt_am: "2026-11-17"
+zuletzt_geaendert_von: "System / Doku-Update"
+zuletzt_geaendert_am: "2026-11-18"
+version: 4
+exportiert_am: "2026-11-18"
+---
+
+> Automatischer Export aus dem Wiki (Wich Intern). **Nicht hier bearbeiten** – Änderungen bitte im Wiki.
+
+# Datenbank, Rollen und Zugriffsrechte
+Quellen: `supabase/migrations/0001_foundation.sql` (Login, Rollen) · `0002_wiki.sql` (Wiki) · `0003_wiki_import_docs.sql` (Import der Doku)
+
+## Tabellen
+```mermaid
+erDiagram
+  AUTH_USERS ||--|| PROFILES : "1 Profil pro Konto"
+  PROFILES ||--o{ USER_ROLES : "hat"
+  ROLES ||--o{ USER_ROLES : "wird vergeben als"
+  ALLOWED_EMAILS }o..o| AUTH_USERS : "erlaubt Registrierung"
+  PROFILES ||--o{ AUDIT_LOG : "handelt (actor)"
+
+  ALLOWED_EMAILS {
+    text email PK "nur kleingeschrieben"
+    text full_name
+    text_array roles "Startrollen"
+  }
+  PROFILES {
+    uuid id PK
+    text email
+    text full_name
+    bool is_active
+  }
+  ROLES {
+    text key PK
+    text label
+  }
+  USER_ROLES {
+    uuid user_id PK
+    text role PK
+    uuid granted_by
+  }
+  AUDIT_LOG {
+    bigint id PK
+    timestamptz at
+    uuid actor
+    text action
+    text entity
+    jsonb old_data
+    jsonb new_data
+  }
+```
+
+| Tabelle | Zweck |
+|---|---|
+| `roles` | Rollen: `admin`, `management` (Geschäftsführung), `bizdev` (Business Development), `marketing`, `akquise`, `sales` (Verkauf), `finance` (Finanzen), `hr` (Personal), `office` (Organisation), `everyone` (Alle) |
+| `allowed_emails` | **Freigabeliste.** Nur diese Adressen können ein Konto anlegen; legt auch die Startrollen fest |
+| `profiles` | Ein Profil pro Person. `is_active = false` beim Austritt |
+| `user_roles` | Wer hat welche Rolle (mehrere möglich; `everyone` immer) |
+| `audit_log` | **Protokoll:** wer hat was wann geändert. Kann von niemandem bearbeitet oder gelöscht werden |
+
+## Automatik in der Datenbank
+| Name | Wann | Was |
+|---|---|---|
+| `hook_before_user_created` | vor jeder Registrierung | Prüft die Freigabeliste; fremde Adressen bekommen „nicht freigeschaltet“ |
+| `handle_new_user` | nach jeder Registrierung | Legt das Profil an und vergibt die Rollen aus der Freigabeliste |
+| `audit_trigger` | bei jeder Änderung an den Tabellen oben | Schreibt automatisch ins Protokoll |
+| `log_event()` | aus der App aufgerufen | Protokolliert App-Ereignisse: `login`, `logout`, `login_mfa`, `mfa_enrolled`, `email_confirmed`, `password_changed` |
+
+## Zugriffsregeln (Row Level Security)
+Die Regeln stehen **in der Datenbank**, nicht nur in der App. Selbst bei einem Fehler in der App
+oder direktem Zugriff gibt die Datenbank nichts heraus, was die Person nicht sehen darf.
+
+1. **Ohne Authenticator-Code nichts:** Jede Tabelle verlangt Sicherheitsstufe `aal2`
+   (Passwort **und** Code). Mit nur Passwort (`aal1`) sind alle Tabellen leer.
+2. **Rollen-Regeln:**
+
+| Tabelle | Lesen | Ändern |
+|---|---|---|
+| `roles` | alle | Admins |
+| `allowed_emails` | Admins | Admins |
+| `profiles` | alle (Kolleg:innen sehen sich gegenseitig) | Admins |
+| `user_roles` | eigene Rollen; Admins alle | Admins |
+| `audit_log` | Admins | niemand (nur die Automatik schreibt) |
+
+## Wiki-Tabellen (WICH-1.2)
+```mermaid
+erDiagram
+  PAGES ||--o{ PAGES : "Unterseiten (parent_id)"
+  PAGES ||--o{ PAGE_ACCESS : "wer darf sehen"
+  PAGES ||--o{ PAGE_VERSIONS : "Versionen"
+  ROLES ||--o{ PAGE_ACCESS : "Rolle"
+  PROFILES ||--o{ PAGE_ACCESS : "oder Person"
+  PAGES {
+    uuid id PK
+    uuid parent_id FK
+    text path "Adresse /wiki/<path>"
+    text title
+    text content_md "Inhalt als Markdown"
+    jsonb content_json "Editor-Format (ab Update 2)"
+    page_status status "draft, in_review, published, archived"
+    int position
+  }
+  PAGE_ACCESS {
+    uuid page_id FK
+    text role "entweder Rolle"
+    uuid user_id "oder Person"
+  }
+  PAGE_VERSIONS {
+    uuid page_id FK
+    int version
+    text title
+    text content_md
+    page_status status
+  }
+```
+
+| Tabelle | Zweck |
+|---|---|
+| `pages` | Wiki-Seiten als Baum (`parent_id`). `path` ist die Adresse, z. B. `admin/benutzer-verwalten`. Volltextsuche (Deutsch) über `search` |
+| `page_access` | Wer eine Seite sehen darf: **Rolle** (z. B. `everyone`, `admin`) **oder** einzelne **Person** |
+| `page_versions` | Jede Änderung an Titel, Inhalt oder Status wird automatisch als neue Version gespeichert |
+
+**Regeln für Seiten:**
+| | Lesen | Ändern |
+|---|---|---|
+| Admins | alle Seiten, auch Entwürfe | alles |
+| Alle anderen | nur **veröffentlichte** Seiten mit passender Rolle oder persönlichem Eintrag | nur über **Vorschläge** mit Freigabe (siehe unten) |
+
+## Bearbeiten mit Freigabe (WICH-1.2 Update 2, `0004_wiki_editing.sql`)
+| Tabelle / Funktion | Zweck |
+|---|---|
+| `page_editors` | Welche **Rolle** einen Bereich bearbeiten darf – gilt für die Seite **und alle Unterseiten** |
+| `page_change_requests` | **Vorschläge:** neue Seite (`kind = new`) oder Änderung (`kind = edit`), Status `pending` → `approved` / `rejected` / `withdrawn` |
+| `can_edit_page()` | Darf die Person diese Seite bearbeiten? Admin · selbst angelegt · Rolle ist Bearbeiter des Bereichs |
+| `wiki_admin_create_page()` | Admin legt eine Seite direkt an (eindeutige Adresse, gleiche Sichtbarkeit wie die übergeordnete Seite) |
+| `wiki_review_change()` | Admin gibt frei oder lehnt ab – **nur mit Authenticator-Code** |
+
+**Regeln für Vorschläge:**
+- Einreichen: Änderung nur bei Seiten mit Bearbeitungsrecht; neue Seite unter jeder lesbaren Seite.
+- Lesen: eigene Vorschläge; Admins alle.
+- Eigene offene Vorschläge: ändern oder zurückziehen – **niemals selbst freigeben**.
+- Bei Freigabe einer neuen Seite wird die vorschlagende Person **Ersteller** und darf die Seite künftig (mit Freigabe) ändern.
+
+## Verlauf, Rückgängig, Doku-Abgleich (WICH-1.2 Update 4, `0007_wiki_verlauf.sql`)
+| Spalte / Funktion | Zweck |
+|---|---|
+| `page_versions.created_by` | **Autor:in** der Änderung – bei freigegebenen Vorschlägen die vorschlagende Person |
+| `page_versions.approved_by` | Admin, der den Vorschlag freigegeben hat |
+| `page_versions.note` | Erstellt · Vorschlag freigegeben · Wiederhergestellt: Version n · Rückgängig: Version n · Doku-Update |
+| `page_versions.is_doc_sync` | Version stammt aus einem Doku-Update der Entwicklung (Basis für den Konflikt-Check) |
+| `page_change_requests.source` | `user` oder `doc-sync` (Doku-Update mit Konflikt) |
+| `wiki_restore_version()` | Admin: Version wiederherstellen / Änderung rückgängig machen – nur mit Authenticator-Code |
+| `wiki_doc_sync()` | Doku-Update: überschreibt nur, wenn seit dem letzten Doku-Update niemand die Seite geändert hat; sonst markierter Vorschlag |
+
+Ins Protokoll (`audit_log`) wird bei Seiten nur geschrieben **wer was** geändert hat – der Text selbst steht in `page_versions`.
+
+Getestet am 17.11.2026 gegen eine lokale Postgres-Kopie: Fremde Adressen werden abgewiesen,
+ohne Code ist nichts sichtbar, ein normaler Nutzer kann sich nicht selbst zum Admin machen,
+das Protokoll lässt sich nicht löschen.
+

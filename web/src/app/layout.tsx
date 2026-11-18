@@ -1,10 +1,17 @@
 // The frame around every page: header with app name, navigation (when logged in) and language switch.
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+
+// Phones: correct width and zoom; the on-screen keyboard resizes the page (needed by the editor).
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getMessages();

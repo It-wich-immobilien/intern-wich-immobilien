@@ -1,49 +1,46 @@
----
-titel: Startseite – Wich Intern Dokumentation
-bereich: Start
-zugriff: alle
-stand: 17.11.2026
-autor: Caleb James
----
+# Wich Intern – Wiki-Export
 
-# Wich Intern – Dokumentation
-
-Willkommen! Hier steht alles zur internen Plattform der Wich Immobilien GmbH:
-was sie kann, wie sie gebaut ist, wie man sie betreibt und warum sie so gebaut ist.
-
-> **Neu im Projekt?** Lies zuerst [Projekt und Ziele](01-ueberblick/projekt-und-ziele.md),
-> dann [Arbeitsweise](01-ueberblick/arbeitsweise.md) und richte dir danach die
-> [Entwicklungsumgebung](03-entwicklung/einrichtung.md) ein.
+Automatischer Export aus dem Wiki am 2026-11-18. **Quelle ist das Wiki in der App** – hier nichts bearbeiten.
+Vertrauliche Bereiche (Geschäftsführung, Finanzen, Personal) werden nicht exportiert.
 
 ## Seitenbaum
 
-| Bereich | Seite | Für wen |
-|---|---|---|
-| **1 Überblick** | [Projekt und Ziele](01-ueberblick/projekt-und-ziele.md) | alle |
-| | [Arbeitsweise: Tickets, Updates, Git](01-ueberblick/arbeitsweise.md) | Entwicklung |
-| | [Dokumentationsregeln](01-ueberblick/dokumentationsregeln.md) | Entwicklung |
-| | [Wiki benutzen: Lesen, Bearbeiten, Vorschlagen](01-ueberblick/wiki-benutzen.md) | alle |
-| **2 Architektur** | [Systemüberblick](02-architektur/systemueberblick.md) | Entwicklung |
-| | [Datenbank, Rollen und Zugriffsrechte](02-architektur/datenbank.md) | Entwicklung |
-| | [Anmeldung und Sicherheit](02-architektur/anmeldung-und-sicherheit.md) | Entwicklung |
-| **3 Entwicklung** | [Entwicklungsumgebung einrichten](03-entwicklung/einrichtung.md) | Entwicklung |
-| | [Fehlerbehebung – bekannte Probleme](03-entwicklung/fehlerbehebung.md) | Entwicklung |
-| **4 Betrieb** | [Konten und Dienste](04-betrieb/konten-und-dienste.md) | Admin |
-| | [E-Mail-Versand (Supabase + Brevo)](04-betrieb/e-mail-versand.md) | Admin |
-| **5 Admin** | [Benutzer verwalten](05-admin/benutzer-verwalten.md) | Admin |
-| | [Authenticator zurücksetzen](05-admin/authenticator-zuruecksetzen.md) | Admin |
-| **6 Entscheidungen** | [Entscheidungslog](06-entscheidungen/entscheidungslog.md) | alle |
-| | [Offene Punkte](06-entscheidungen/offene-punkte.md) | alle |
-| **Vorlagen** | [Seitenvorlage](vorlagen/seitenvorlage.md) | Entwicklung |
-
-Änderungen am Code stehen im [CHANGELOG](../CHANGELOG.md).
-
-## In der App lesen
-Diese Seiten sind auch **in der App** unter **Wiki** zu finden – mit Seitenbaum, gezeichneten Diagrammen
-und Zugriffsrechten (Admin-Seiten sehen nur Admins).
-
-## Hinweis zum Format
-Jede Seite beginnt mit einem Kopfbereich (`titel`, `bereich`, `zugriff`, `stand`, `autor`).
-Diese Angaben übernimmt die Dokumentationsplattform (WICH-1.2) beim Import –
-`zugriff` legt fest, wer die Seite später sehen darf.
-Diagramme sind im Format **Mermaid** geschrieben; GitHub und später die Plattform zeigen sie als Grafik an.
+- [Startseite](./start.md)
+- [Allgemein](./allgemein.md)
+  - [Wiki benutzen: Lesen, Bearbeiten, Vorschlagen](./ueberblick/wiki-benutzen.md)
+- [Business Development](./business-development.md)
+  - [Entwicklung](./business-development/entwicklung.md)
+    - [Wich Intern – Technische Dokumentation](./business-development/entwicklung/wich-intern.md)
+    - [Projekt & Arbeitsweise](./ueberblick.md)
+      - [Arbeitsweise: Tickets, Updates, Git](./ueberblick/arbeitsweise.md)
+      - [Dokumentationsregeln](./ueberblick/dokumentationsregeln.md)
+      - [Projekt und Ziele](./ueberblick/projekt-und-ziele.md)
+    - [Architektur](./architektur.md)
+      - [Anmeldung und Sicherheit](./architektur/anmeldung-und-sicherheit.md)
+      - [Datenbank, Rollen und Zugriffsrechte](./architektur/datenbank.md)
+      - [Systemüberblick](./architektur/systemueberblick.md)
+    - [Entwicklungsumgebung](./entwicklung.md)
+      - [Entwicklungsumgebung einrichten](./entwicklung/einrichtung.md)
+      - [Fehlerbehebung – bekannte Probleme](./entwicklung/fehlerbehebung.md)
+    - [Entscheidungen](./entscheidungen.md)
+      - [Entscheidungslog](./entscheidungen/entscheidungslog.md)
+      - [Offene Punkte](./entscheidungen/offene-punkte.md)
+    - [Vorlagen](./vorlagen.md)
+      - [Seitenvorlage](./vorlagen/seitenvorlage.md)
+  - [IT & Infrastruktur](./business-development/it-infrastruktur.md)
+    - [Betrieb](./betrieb.md)
+      - [E-Mail-Versand (Supabase + Brevo)](./betrieb/e-mail-versand.md)
+      - [Konten und Dienste](./betrieb/konten-und-dienste.md)
+    - [Admin](./admin.md)
+      - [Authenticator einer Person zurücksetzen](./admin/authenticator-zuruecksetzen.md)
+      - [Benutzer verwalten](./admin/benutzer-verwalten.md)
+- [Marketing](./marketing.md)
+  - [Performance Marketing](./marketing/performance-marketing.md)
+  - [Foto- / Videograf · Social + Content](./marketing/foto-video-social-content.md)
+- [Akquise](./akquise.md)
+  - [Akquisiteur](./akquise/akquisiteur.md)
+  - [Setter](./akquise/setter.md)
+- [Verkauf](./verkauf.md)
+  - [Verkaufsmakler](./verkauf/verkaufsmakler.md)
+- [Organisation](./organisation.md)
+  - [Backoffice](./organisation/backoffice.md)

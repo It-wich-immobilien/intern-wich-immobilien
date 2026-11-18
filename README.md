@@ -61,6 +61,7 @@ Fehlt ein Text auf Englisch, meldet die App beim Bauen einen Fehler.
 | `/wiki` | Dokumentation (Wiki) mit Seitenbaum | nein |
 | `/wiki/bearbeiten/<id>`, `/wiki/neu`, `/wiki/versionen/<id>` | Bearbeiten, neue Seite, Versionen | nein |
 | `/wiki/vorschlaege`, `/wiki/freigaben` | Meine Vorschläge, Freigaben (Admins) | nein |
+| `/wiki/protokoll` | Änderungsprotokoll | nein |
 
 Der Türsteher steht in `web/src/proxy.ts` → `web/src/lib/supabase/proxy.ts`.
 
@@ -72,7 +73,12 @@ Der Türsteher steht in `web/src/proxy.ts` → `web/src/lib/supabase/proxy.ts`.
 Authenticator verloren → `docs/05-admin/authenticator-zuruecksetzen.md`
 
 ## Dokumentation
-Ausführliche Dokumentation: **[docs/README.md](docs/README.md)** (Seitenbaum wie in Confluence).
+**Quelle ist das Wiki in der App** (`/wiki`). Der Ordner `docs/` ist ein automatischer Export als Sicherung:
+```bash
+cd web
+npm run wiki:export   # vor jedem Push
+```
+Nicht von Hand in `docs/` arbeiten – Änderungen im Wiki machen.
 
 ## Änderungen
 Siehe `CHANGELOG.md`.

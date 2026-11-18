@@ -109,8 +109,13 @@
   "roles": {
     "admin": "Admin",
     "management": "Management",
+    "bizdev": "Business Development",
+    "marketing": "Marketing",
+    "akquise": "Acquisition",
     "sales": "Sales",
-    "office": "Office",
+    "finance": "Finance",
+    "hr": "HR",
+    "office": "Organisation",
     "everyone": "Everyone"
   },
   "nav": {
@@ -138,7 +143,12 @@
     "suggestSubpage": "Suggest a subpage",
     "versions": "Versions",
     "mySuggestions": "My suggestions",
-    "approvals": "Approvals"
+    "approvals": "Approvals",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "createdBy": "Created by",
+    "changedBy": "Last changed by",
+    "changeLog": "Change log"
   },
   "wikiEdit": {
     "titleLabel": "Title",
@@ -171,7 +181,20 @@
     "current": "current",
     "version": "Version",
     "restore": "Restore this version",
-    "system": "System / import"
+    "system": "System / import",
+    "what": "What",
+    "approvedBy": "approved by",
+    "noteCreated": "Created",
+    "noteEdited": "Edited",
+    "showChanges": "Changes",
+    "showContent": "Content",
+    "undo": "Undo this change",
+    "undoNote": "Undone: version",
+    "comparedTo": "Compared to version",
+    "titleChanged": "Title changed",
+    "noChanges": "No change to the content.",
+    "linesHidden": "{n} unchanged lines",
+    "firstVersion": "First version – nothing to compare. “Content” shows the text."
   },
   "wikiReview": {
     "title": "Approvals",
@@ -186,7 +209,10 @@
     "comment": "Comment (optional, visible to the person)",
     "approve": "Approve",
     "reject": "Reject",
-    "outdated": "Note: the page was changed after this suggestion was started. Approving will overwrite the current version."
+    "outdated": "Note: the page was changed after this suggestion was started. Approving will overwrite the current version.",
+    "conflictBadge": "Conflict",
+    "docSyncAuthor": "Documentation update (development)",
+    "conflictText": "Documentation update from development: this page was changed in the wiki since the documentation was last updated. Nothing was overwritten. Compare both versions – Approve replaces the current version, Reject keeps it."
   },
   "wikiMine": {
     "title": "My suggestions",
@@ -203,5 +229,13 @@
       "rejected": "Rejected",
       "withdrawn": "Withdrawn"
     }
+  },
+  "wikiLog": {
+    "title": "Change log",
+    "intro": "All changes in the wiki: who changed which page and when. “Compare” shows what changed – admins can undo changes there.",
+    "page": "Page",
+    "compare": "Compare",
+    "newer": "Newer",
+    "older": "Older"
   }
 }
