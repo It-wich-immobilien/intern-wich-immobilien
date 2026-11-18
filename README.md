@@ -58,6 +58,9 @@ Fehlt ein Text auf Englisch, meldet die App beim Bauen einen Fehler.
 | `/auth/bestaetigen` | Bestätigen-Button für Links aus E-Mails | ja |
 | `/mfa/einrichten` | Authenticator-App einrichten (erste Anmeldung) | nein |
 | `/mfa/pruefen` | Code aus der Authenticator-App eingeben | nein |
+| `/wiki` | Dokumentation (Wiki) mit Seitenbaum | nein |
+| `/wiki/bearbeiten/<id>`, `/wiki/neu`, `/wiki/versionen/<id>` | Bearbeiten, neue Seite, Versionen | nein |
+| `/wiki/vorschlaege`, `/wiki/freigaben` | Meine Vorschläge, Freigaben (Admins) | nein |
 
 Der Türsteher steht in `web/src/proxy.ts` → `web/src/lib/supabase/proxy.ts`.
 
@@ -66,10 +69,10 @@ Der Türsteher steht in `web/src/proxy.ts` → `web/src/lib/supabase/proxy.ts`.
 2. Code aus der Authenticator-App (Pflicht für alle)
 3. Erst dann gibt die Datenbank Daten frei (Regel `aal2` in `0001_foundation.sql`)
 
-Authenticator verloren → `docs/admin-authenticator-zuruecksetzen.md`
+Authenticator verloren → `docs/05-admin/authenticator-zuruecksetzen.md`
 
-## Supabase-Einstellungen
-Siehe `docs/supabase-e-mail-vorlagen.md` (URLs, E-Mail-Vorlagen, Passwort-Regeln).
+## Dokumentation
+Ausführliche Dokumentation: **[docs/README.md](docs/README.md)** (Seitenbaum wie in Confluence).
 
 ## Änderungen
 Siehe `CHANGELOG.md`.

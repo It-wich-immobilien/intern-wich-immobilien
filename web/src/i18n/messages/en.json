@@ -75,7 +75,9 @@
     "dbOk": "Database connection is working.",
     "dbFail": "No database connection. Please check the web/.env file.",
     "rolesTitle": "Your roles",
-    "noRoles": "No roles have been assigned to you yet."
+    "noRoles": "No roles have been assigned to you yet.",
+    "wikiTitle": "Documentation",
+    "wikiText": "Guides, company knowledge and technical documentation – like Confluence."
   },
   "mfa": {
     "codeLabel": "6-digit code from the app",
@@ -110,5 +112,96 @@
     "sales": "Sales",
     "office": "Office",
     "everyone": "Everyone"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "wiki": "Wiki"
+  },
+  "wiki": {
+    "treeTitle": "Pages",
+    "empty": "No pages yet.",
+    "notFoundTitle": "Page not found",
+    "notFound": "This page does not exist – or you do not have access to it.",
+    "backToStart": "Back to the documentation start page",
+    "lastUpdated": "Last updated",
+    "visibleFor": "Visible to",
+    "individualPerson": "individual person",
+    "status": {
+      "draft": "Draft",
+      "in_review": "In review",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "edit": "Edit",
+    "suggestEdit": "Suggest a change",
+    "addSubpage": "Add subpage",
+    "suggestSubpage": "Suggest a subpage",
+    "versions": "Versions",
+    "mySuggestions": "My suggestions",
+    "approvals": "Approvals"
+  },
+  "wikiEdit": {
+    "titleLabel": "Title",
+    "publish": "Publish",
+    "submitForApproval": "Submit for approval",
+    "cancel": "Cancel",
+    "approvalHint": "Your change becomes visible only after an admin approves it. Until then, the current version stays online.",
+    "continuingSuggestion": "You already have an open suggestion for this page – you are continuing it.",
+    "newUnder": "New page under",
+    "editing": "Editing",
+    "tabs": {
+      "editor": "Editor",
+      "markdown": "Markdown",
+      "preview": "Preview"
+    },
+    "editorHint": "Tip: type “/” for heading, list, table, code or diagram (code block → language “Mermaid (Diagramm)”).",
+    "markdownHint": "Advanced: edit the content directly as Markdown. Diagrams as ```mermaid … ```.",
+    "errors": {
+      "missingTitle": "Please enter a title.",
+      "notAllowed": "You are not allowed to do this here – or the page does not exist.",
+      "generic": "Saving failed. Please try again."
+    }
+  },
+  "wikiVersions": {
+    "title": "Versions",
+    "when": "When",
+    "who": "Who",
+    "pageTitle": "Title",
+    "view": "View",
+    "current": "current",
+    "version": "Version",
+    "restore": "Restore this version",
+    "system": "System / import"
+  },
+  "wikiReview": {
+    "title": "Approvals",
+    "intro": "Suggestions from colleagues. They become visible only after your approval.",
+    "empty": "No open suggestions.",
+    "kindNew": "New page",
+    "kindEdit": "Change",
+    "under": "under",
+    "page": "Page",
+    "current": "Currently online",
+    "proposed": "Suggestion",
+    "comment": "Comment (optional, visible to the person)",
+    "approve": "Approve",
+    "reject": "Reject",
+    "outdated": "Note: the page was changed after this suggestion was started. Approving will overwrite the current version."
+  },
+  "wikiMine": {
+    "title": "My suggestions",
+    "intro": "What you have suggested and whether it was approved.",
+    "empty": "You have not suggested anything yet.",
+    "submitted": "Thanks! Your suggestion was submitted and is waiting for approval.",
+    "adminComment": "Comment",
+    "openPage": "Open page",
+    "continueEditing": "Continue editing",
+    "withdraw": "Withdraw",
+    "status": {
+      "pending": "Waiting for approval",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn"
+    }
   }
 }

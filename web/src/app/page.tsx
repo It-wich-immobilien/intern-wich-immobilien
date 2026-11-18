@@ -2,6 +2,7 @@
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/lib/auth/actions";
+import Link from "next/link";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 
 // Asks Supabase "are you there?" using the URL and key from web/.env.
@@ -51,6 +52,14 @@ export default async function DashboardPage() {
           <SubmitButton label={t.dashboard.logout} pendingLabel={t.auth.pending} />
         </form>
       </section>
+
+      <Link
+        href="/wiki"
+        className="block rounded-lg border border-neutral-200 bg-white p-5 transition-colors hover:border-neutral-900"
+      >
+        <h2 className="text-lg font-semibold">{t.dashboard.wikiTitle} →</h2>
+        <p className="mt-1 text-sm text-neutral-600">{t.dashboard.wikiText}</p>
+      </Link>
 
       <section className="rounded-lg border border-neutral-200 bg-white p-5">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">{t.dashboard.rolesTitle}</h2>

@@ -75,7 +75,9 @@
     "dbOk": "Verbindung zur Datenbank steht.",
     "dbFail": "Keine Verbindung zur Datenbank. Bitte die Datei web/.env prüfen.",
     "rolesTitle": "Deine Rollen",
-    "noRoles": "Dir sind noch keine Rollen zugewiesen."
+    "noRoles": "Dir sind noch keine Rollen zugewiesen.",
+    "wikiTitle": "Dokumentation",
+    "wikiText": "Anleitungen, Firmenwissen und technische Dokumentation – wie in Confluence."
   },
   "mfa": {
     "codeLabel": "6-stelliger Code aus der App",
@@ -110,5 +112,96 @@
     "sales": "Vertrieb",
     "office": "Office",
     "everyone": "Alle"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "wiki": "Wiki"
+  },
+  "wiki": {
+    "treeTitle": "Seiten",
+    "empty": "Noch keine Seiten vorhanden.",
+    "notFoundTitle": "Seite nicht gefunden",
+    "notFound": "Diese Seite gibt es nicht – oder du hast keinen Zugriff darauf.",
+    "backToStart": "Zur Startseite der Dokumentation",
+    "lastUpdated": "Zuletzt geändert",
+    "visibleFor": "Sichtbar für",
+    "individualPerson": "einzelne Person",
+    "status": {
+      "draft": "Entwurf",
+      "in_review": "In Prüfung",
+      "published": "Veröffentlicht",
+      "archived": "Archiviert"
+    },
+    "edit": "Bearbeiten",
+    "suggestEdit": "Änderung vorschlagen",
+    "addSubpage": "Unterseite anlegen",
+    "suggestSubpage": "Unterseite vorschlagen",
+    "versions": "Versionen",
+    "mySuggestions": "Meine Vorschläge",
+    "approvals": "Freigaben"
+  },
+  "wikiEdit": {
+    "titleLabel": "Titel",
+    "publish": "Veröffentlichen",
+    "submitForApproval": "Zur Freigabe einreichen",
+    "cancel": "Abbrechen",
+    "approvalHint": "Deine Änderung wird erst nach Freigabe durch einen Admin sichtbar. Bis dahin bleibt die bisherige Version online.",
+    "continuingSuggestion": "Du hast für diese Seite bereits einen offenen Vorschlag – du bearbeitest ihn weiter.",
+    "newUnder": "Neue Seite unter",
+    "editing": "Bearbeiten",
+    "tabs": {
+      "editor": "Editor",
+      "markdown": "Markdown",
+      "preview": "Vorschau"
+    },
+    "editorHint": "Tipp: „/“ tippen für Überschrift, Liste, Tabelle, Code oder Diagramm (Code-Block → Sprache „Mermaid (Diagramm)“).",
+    "markdownHint": "Für Fortgeschrittene: Inhalt direkt als Markdown bearbeiten. Diagramme als ```mermaid … ```.",
+    "errors": {
+      "missingTitle": "Bitte gib einen Titel ein.",
+      "notAllowed": "Das darfst du hier nicht – oder die Seite gibt es nicht.",
+      "generic": "Speichern fehlgeschlagen. Bitte versuche es erneut."
+    }
+  },
+  "wikiVersions": {
+    "title": "Versionen",
+    "when": "Wann",
+    "who": "Wer",
+    "pageTitle": "Titel",
+    "view": "Ansehen",
+    "current": "aktuell",
+    "version": "Version",
+    "restore": "Diese Version wiederherstellen",
+    "system": "System / Import"
+  },
+  "wikiReview": {
+    "title": "Freigaben",
+    "intro": "Vorschläge von Kolleg:innen. Erst nach deiner Freigabe werden sie sichtbar.",
+    "empty": "Keine offenen Vorschläge.",
+    "kindNew": "Neue Seite",
+    "kindEdit": "Änderung",
+    "under": "unter",
+    "page": "Seite",
+    "current": "Aktuell online",
+    "proposed": "Vorschlag",
+    "comment": "Kommentar (optional, sieht die Person)",
+    "approve": "Freigeben",
+    "reject": "Ablehnen",
+    "outdated": "Achtung: Die Seite wurde geändert, nachdem dieser Vorschlag begonnen wurde. Beim Freigeben wird die aktuelle Version überschrieben."
+  },
+  "wikiMine": {
+    "title": "Meine Vorschläge",
+    "intro": "Hier siehst du, was du vorgeschlagen hast und ob es freigegeben wurde.",
+    "empty": "Du hast noch nichts vorgeschlagen.",
+    "submitted": "Danke! Dein Vorschlag wurde eingereicht und wartet auf Freigabe.",
+    "adminComment": "Kommentar",
+    "openPage": "Seite öffnen",
+    "continueEditing": "Weiter bearbeiten",
+    "withdraw": "Zurückziehen",
+    "status": {
+      "pending": "Wartet auf Freigabe",
+      "approved": "Freigegeben",
+      "rejected": "Abgelehnt",
+      "withdrawn": "Zurückgezogen"
+    }
   }
 }
