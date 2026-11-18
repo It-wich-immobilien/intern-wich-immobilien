@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 7
+version: 9
 exportiert_am: "2026-11-18"
 ---
 
@@ -159,6 +159,18 @@ erDiagram
 | `wiki_doc_sync()` | Doku-Update: überschreibt nur, wenn seit dem letzten Doku-Update niemand die Seite geändert hat; sonst markierter Vorschlag |
 
 Ins Protokoll (`audit_log`) wird bei Seiten nur geschrieben **wer was** geändert hat – der Text selbst steht in `page_versions`.
+
+## KI-Chat (WICH-1.3, `0011_ki_chat.sql`)
+| Was | Zweck |
+|---|---|
+| `ai_search_context(begriffe)` | Seiten für eine Frage (ODER-Suche, beste zuerst, max. 8000 Zeichen je Seite). **SECURITY INVOKER** + **ohne 🔒 Bereiche** |
+| `ai_usage` | Nur Anzahl Fragen/Tokens pro Person und Tag; nur eigene lesbar; nach 30 Tagen gelöscht |
+| `ai_chats`, `ai_messages` (`0012`) | Gespeicherte Chats; **nur die eigene Person** liest/ändert/löscht (kein Admin-Zugriff); 6 Monate unbenutzt → gelöscht |
+| `ai_count_question()` (`0012`) | Frage zählen (kein Limit) + Aufräumen |
+| `ai_add_tokens(ein, aus)` | Tokens nachtragen |
+| `ai_usage_totals(tage)` | Admins: Summen pro Tag für alle (keine Einzelauswertung) |
+
+Details: [KI-Chat](./ki-chat.md).
 
 ## Suche, Verschieben, Benachrichtigungen (WICH-1.2 Update 7, `0010_wiki_suche_verschieben_hinweise.sql`)
 | Was | Zweck |

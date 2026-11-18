@@ -67,6 +67,7 @@ Fehlt ein Text auf Englisch, meldet die App beim Bauen einen Fehler.
 | `/wiki/suche?q=…` | Suche | nein |
 | `/wiki/verschieben/<id>` | Seite verschieben | nein |
 | `/benachrichtigungen` | Benachrichtigungen 🔔 | nein |
+| `/chat` | Öffnet das KI-Chat-Fenster (WICH-1.3; der Chat ist auf jeder Seite unten rechts) | nein |
 
 Der Türsteher steht in `web/src/proxy.ts` → `web/src/lib/supabase/proxy.ts`.
 

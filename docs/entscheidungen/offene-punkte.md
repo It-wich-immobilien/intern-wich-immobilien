@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 6
+version: 8
 exportiert_am: "2026-11-18"
 ---
 
@@ -18,7 +18,8 @@ exportiert_am: "2026-11-18"
 |---|---|---|---|
 | 1 | **Info an Niclas:** Brevo (neuer Dienst, kostenlos), DNS-Einträge, DMARC-Ergänzung | Caleb | sofort |
 | 2 | Brevo: Auftragsverarbeitungsvertrag (AVV) abschließen, bevor echte Mitarbeiter-E-Mails darüber laufen | Caleb / Niclas | vor Livegang |
-| 3 | OpenRouter: unterschriebenes DPA ablegen | Caleb | vor WICH-1.3 |
+| 3 | OpenRouter: unterschriebenes DPA ablegen | Caleb | **vor Nutzung des KI-Chats durch das Team** |
+| 16 | KI-Chat: **Freigabe Kosten durch Niclas** + **Monatslimit** für den OpenRouter-Schlüssel festlegen (einziger Kostenschutz, da kein Limit pro Person) | Niclas | vor Freischaltung fürs Team |
 | 4 | DNS-Fund: Zeile `include:spf.easybill-mail.de` steht allein und wirkt nicht – gehört vermutlich in den SPF-Eintrag (easybill-Rechnungs-E-Mails) | Niclas / Zuständige:r easybill | nicht dringend |
 | 5 | Live-Projekt `wich-prod` anlegen, Backups klären (Supabase Pro) | Caleb, Kosten → Niclas | vor Livegang |
 | 6 | Hosting (Cloudflare) und Firmen-Subdomain | Caleb | WICH-1.4 |

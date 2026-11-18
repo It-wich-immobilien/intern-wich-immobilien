@@ -19,6 +19,7 @@ Vertrauliche Bereiche (Geschäftsführung, Finanzen, Personal) werden nicht expo
       - [Anmeldung und Sicherheit](./architektur/anmeldung-und-sicherheit.md)
       - [Datenbank, Rollen und Zugriffsrechte](./architektur/datenbank.md)
       - [Systemüberblick](./architektur/systemueberblick.md)
+      - [KI-Chat „Frag das Wiki“](./architektur/ki-chat.md)
     - [Entwicklungsumgebung](./entwicklung.md)
       - [Entwicklungsumgebung einrichten](./entwicklung/einrichtung.md)
       - [Fehlerbehebung – bekannte Probleme](./entwicklung/fehlerbehebung.md)

@@ -67,6 +67,14 @@ export function PageTree({ nodes, labels, canArrange }: { nodes: TreeNode[]; lab
     }
   }, []);
 
+  // When you open a page, its parent sections are opened once – after that you can close them freely.
+  // (Before: they were forced open as long as the page was shown, so ▼ did nothing.)
+  useEffect(() => {
+    const parents = activeTrail.slice(0, -1);
+    if (parents.length === 0) return;
+    setOpen((prev) => (parents.every((id) => prev.has(id)) ? prev : new Set([...prev, ...parents])));
+  }, [activeTrail]);
+
   function toggle(id: string) {
     setOpen((prev) => {
       const next = new Set(prev);
@@ -156,7 +164,7 @@ export function PageTree({ nodes, labels, canArrange }: { nodes: TreeNode[]; lab
         nodes={nodes}
         pathname={pathname}
         depth={0}
-        isOpen={(id) => open.has(id) || activeTrail.slice(0, -1).includes(id)}
+        isOpen={(id) => open.has(id)}
         toggle={toggle}
         labels={labels}
         dnd={dnd}

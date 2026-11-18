@@ -121,7 +121,8 @@
   "nav": {
     "dashboard": "Dashboard",
     "wiki": "Wiki",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "chat": "AI chat"
   },
   "wiki": {
     "treeTitle": "Pages",
@@ -333,5 +334,38 @@
       "request_rejected": "Your suggestion was rejected",
       "docsync_conflict": "Documentation update with conflict"
     }
+  },
+  "chat": {
+    "title": "AI chat",
+    "welcome": "Ask a question – I answer from the wiki and name the sources. Links open the page, the chat stays open.",
+    "examples": [
+      "How do I reset someone's authenticator?",
+      "How do I suggest a new wiki page?",
+      "Which tools does sales use?"
+    ],
+    "placeholder": "Type a question … (Enter = send, Shift+Enter = new line)",
+    "send": "Send",
+    "thinking": "Searching the wiki …",
+    "sources": "Sources",
+    "newChat": "New chat",
+    "disclaimer": "Answers only from wiki pages you may see – never from 🔒 areas. AI can make mistakes: open the source if in doubt. Do not enter customer data or passwords.",
+    "errors": {
+      "notConfigured": "The AI chat is not set up yet (key missing).",
+      "unauthorized": "Please sign in again.",
+      "badRequest": "The question could not be read.",
+      "ai": "The AI is not reachable right now. Please try again in a moment."
+    },
+    "chats": "My chats",
+    "noChats": "No chats yet.",
+    "rename": "Rename",
+    "delete": "Delete",
+    "deleteConfirm": "Delete chat?",
+    "yes": "Yes",
+    "no": "No",
+    "close": "Close (chat stays saved)",
+    "modeFloat": "Floating window (move it, resize at the lower right corner)",
+    "modeSide": "Docked on the right",
+    "modeFull": "Full screen",
+    "keepHint": "Only you see your chats. Chats not used for 6 months are deleted automatically."
   }
 }

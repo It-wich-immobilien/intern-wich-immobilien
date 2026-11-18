@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 5
+version: 6
 exportiert_am: "2026-11-18"
 ---
 
@@ -109,6 +109,7 @@ flowchart TD
 | `/wiki/suche?q=…` | Suche | nein |
 | `/wiki/verschieben/<id>` | Seite verschieben (Admins; in 🔒 Bereichen Mitglieder) | nein |
 | `/benachrichtigungen` | Benachrichtigungen 🔔 | nein |
+| `/chat` | KI-Chat „Frag das Wiki“ | nein |
 
 ## Sicherheitsmaßnahmen im Überblick
 | Maßnahme | Schutz gegen |

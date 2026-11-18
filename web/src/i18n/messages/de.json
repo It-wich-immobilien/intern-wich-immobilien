@@ -121,7 +121,8 @@
   "nav": {
     "dashboard": "Dashboard",
     "wiki": "Wiki",
-    "notifications": "Benachrichtigungen"
+    "notifications": "Benachrichtigungen",
+    "chat": "KI-Chat"
   },
   "wiki": {
     "treeTitle": "Seiten",
@@ -333,5 +334,38 @@
       "request_rejected": "Dein Vorschlag wurde abgelehnt",
       "docsync_conflict": "Doku-Update mit Konflikt"
     }
+  },
+  "chat": {
+    "title": "KI-Chat",
+    "welcome": "Stell eine Frage – ich antworte aus dem Wiki und nenne die Quellen. Links öffnen die Seite, der Chat bleibt offen.",
+    "examples": [
+      "Wie setze ich den Authenticator einer Person zurück?",
+      "Wie schlage ich eine neue Wiki-Seite vor?",
+      "Welche Tools nutzt der Verkauf?"
+    ],
+    "placeholder": "Frage eingeben … (Enter = senden, Umschalt+Enter = neue Zeile)",
+    "send": "Senden",
+    "thinking": "Sucht im Wiki …",
+    "sources": "Quellen",
+    "newChat": "Neuer Chat",
+    "disclaimer": "Antworten nur aus Wiki-Seiten, die du sehen darfst – nie aus 🔒 Bereichen. KI kann Fehler machen: im Zweifel die Quelle öffnen. Keine Kundendaten oder Passwörter eingeben.",
+    "errors": {
+      "notConfigured": "Der KI-Chat ist noch nicht eingerichtet (Schlüssel fehlt).",
+      "unauthorized": "Bitte neu anmelden.",
+      "badRequest": "Die Frage konnte nicht gelesen werden.",
+      "ai": "Die KI ist gerade nicht erreichbar. Bitte gleich nochmal versuchen."
+    },
+    "chats": "Meine Chats",
+    "noChats": "Noch keine Chats.",
+    "rename": "Umbenennen",
+    "delete": "Löschen",
+    "deleteConfirm": "Chat löschen?",
+    "yes": "Ja",
+    "no": "Nein",
+    "close": "Schließen (Chat bleibt gespeichert)",
+    "modeFloat": "Schwebendes Fenster (verschiebbar, Größe unten rechts ändern)",
+    "modeSide": "Am rechten Rand",
+    "modeFull": "Vollbild",
+    "keepHint": "Nur du siehst deine Chats. Chats, die 6 Monate nicht benutzt wurden, werden automatisch gelöscht."
   }
 }

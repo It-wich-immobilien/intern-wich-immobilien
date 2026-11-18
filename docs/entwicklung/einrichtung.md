@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 4
+version: 5
 exportiert_am: "2026-11-18"
 ---
 
@@ -57,6 +57,7 @@ Danach VS Code **komplett schließen und neu öffnen**, sonst findet das Termina
    - **Nie** den Secret Key (`sb_secret_…`) eintragen.
    - Optional für E-Mail-Benachrichtigungen (nur wer sie testen muss): `BREVO_API_KEY=xkeysib-…`
      (eigener Brevo-API-Schlüssel, nur im Passwort-Manager, **nie** mit `NEXT_PUBLIC_`). Ohne ihn gibt es nur 🔔 in der App.
+   - Für den KI-Chat: `OPENROUTER_API_KEY=sk-or-…` (siehe [KI-Chat](../architektur/ki-chat.md)). Ohne ihn zeigt der Chat „noch nicht eingerichtet“.
 6. **Freischalten lassen:** Ein Admin trägt deine E-Mail in die Freigabeliste ein
    (siehe [Benutzer verwalten](../admin/benutzer-verwalten.md)).
 

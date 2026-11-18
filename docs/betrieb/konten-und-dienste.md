@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 3
+version: 4
 exportiert_am: "2026-11-18"
 ---
 
@@ -23,7 +23,7 @@ Alle Konten laufen über **Firmen-E-Mail und Firmenzahlung**. Zugangsdaten und S
 | **Supabase** | Anmeldung + Datenbank + Wiki (Quelle der Doku) | Projekt **wich-dev** (Frankfurt) | Free (**keine Backups** → Wiki-Export nach Git) | Hook „Before User Created“ an; E-Mail-Bestätigung an; TOTP an; Passwort min. 12; Custom SMTP über Brevo |
 | **Brevo** | System-E-Mails (Supabase über SMTP; Wiki-Benachrichtigungen über die API) | Absender `it@wich-immobilien.de` | Free (300 E-Mails/Tag) | Domain authentifiziert; IP-Sperre für SMTP-Schlüssel aus, für API-Schlüssel an (API-Schlüssel `wich-intern-app`: siehe offene Punkte) |
 | **ALL-INKL** | Domain, DNS, Postfächer | `wich-immobilien.de` | bestehend | DNS-Einträge für Brevo (siehe [E-Mail-Versand](./e-mail-versand.md)) |
-| **OpenRouter** | KI-Modelle (ab WICH-1.3) | Firmenkonto | Business (8 % Gebühr auf Guthaben, kein Abo) | **ZDR only**; Guardrail „EU only – Wich“ (Region Europa) für den ganzen Workspace; Adresse `eu.openrouter.ai`; DPA angefragt |
+| **OpenRouter** | KI-Modelle (ab WICH-1.3) | Firmenkonto | Business (8 % Gebühr auf Guthaben, kein Abo) | **ZDR only**; Guardrail „EU only – Wich“ (Region Europa) für den ganzen Workspace; Adresse `eu.openrouter.ai`; DPA angefragt; App-Schlüssel `wich-intern-app` mit Monatslimit (KI-Chat) |
 | **Cloudflare** | Hosting (später) | Firmenkonto | Free | noch nicht genutzt |
 | **onOffice** | CRM | API-Benutzer angelegt, Token + Secret vorhanden | enterprise | noch **nicht** angebunden (Phase 2, vorher Freigabe Niclas) |
 

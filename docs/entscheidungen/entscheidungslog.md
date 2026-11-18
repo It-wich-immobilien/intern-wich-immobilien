@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 6
+version: 8
 exportiert_am: "2026-11-18"
 ---
 
@@ -18,6 +18,13 @@ Jede wichtige Entscheidung in einer Zeile: **was**, **warum**, **wer**. Neueste 
 
 | Datum | Entscheidung | Begründung | Entschieden von |
 |---|---|---|---|
+| 18.11.2026 | KI-Chat als **Fenster**, das beim Navigieren offen bleibt (schwebend/verschiebbar, rechter Rand, Vollbild) | Doku lesen und gleichzeitig fragen | Caleb |
+| 18.11.2026 | **Gespeicherte Chats** pro Person (mehrere, mit Gesprächsverlauf); nur für die Person selbst sichtbar; 6 Monate unbenutzt → automatisch gelöscht | Arbeiten an mehreren Themen; DSGVO: nicht länger als nötig | Caleb |
+| 18.11.2026 | **Kein Fragen-Limit** pro Person (ersetzt 50/Tag) | Nicht ausbremsen; Kostenschutz über Monatslimit am OpenRouter-Schlüssel | Caleb (Kosten → Niclas) |
+| 18.11.2026 | KI-Chat findet Seiten über **unsere Suche** (KI macht Suchbegriffe), keine Embeddings | Kein weiterer Dienst, Rechte der Person gelten automatisch; später ausbaubar | Caleb |
+| 18.11.2026 | 🔒 vertrauliche Bereiche gehen **nie** an die KI – auch nicht für Mitglieder | Gehälter/Bewerbungen verlassen nie unsere Systeme (Vorgabe Niclas) | Caleb |
+| 18.11.2026 | ~~Chat-Gespräche werden nicht gespeichert~~ (ersetzt, s. oben); Admins sehen nur Summen der Nutzung | Datensparsamkeit; keine Leistungskontrolle Einzelner | Caleb |
+| 18.11.2026 | Start-Modell **Claude Haiku 5.5** (EU-Route) | Schnell und günstig für Antworten aus vorgegebenen Seiten; jederzeit änderbar | Caleb (Kosten → Niclas) |
 | 18.11.2026 | Benachrichtigungen in der App (🔔) **und** per E-Mail | Admins sehen neue Vorschläge sofort; Verfasser:innen erfahren das Ergebnis | Caleb |
 | 18.11.2026 | E-Mails der App über die **Brevo-API** (nicht SMTP) | Läuft bei jedem Hosting (auch Cloudflare); kein Zusatzpaket | Caleb |
 | 18.11.2026 | Verschobene Seiten: alte Adressen leiten weiter | Links in anderen Seiten und Lesezeichen bleiben gültig | Caleb |

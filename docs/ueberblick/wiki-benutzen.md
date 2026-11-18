@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-18"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 5
+version: 6
 exportiert_am: "2026-11-18"
 ---
 
@@ -20,6 +20,7 @@ exportiert_am: "2026-11-18"
 - **Lesen:** oben auf **Wiki** klicken, links im Seitenbaum navigieren. Mit **▶** klappst du Bereiche auf und zu.
 - **Suchen:** Suchfeld 🔍 über dem Seitenbaum – findet Titel und Text, auch Wortanfänge („prov“ → „Provision“).
 - **🔔 oben rechts:** Benachrichtigungen zu deinen Vorschlägen (rote Zahl = neu).
+- **KI-Chat** (oben in der Navigation): Fragen stellen, Antwort aus dem Wiki mit Quellen – siehe [KI-Chat](../architektur/ki-chat.md).
 - **Neue Seite:** auf einer Seite **„Unterseite vorschlagen“** – nach Freigabe durch einen Admin ist sie für alle sichtbar.
 - **Ändern:** **„Änderung vorschlagen“** erscheint nur bei Seiten, die du bearbeiten darfst. Die alte Version bleibt online, bis ein Admin freigibt.
 - **🔒 Vertraulich:** Bereiche mit Schloss sehen nur namentlich eingetragene Personen – auch Admins nicht.
