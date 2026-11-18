@@ -64,6 +64,9 @@ Fehlt ein Text auf Englisch, meldet die App beim Bauen einen Fehler.
 | `/wiki/protokoll` | Änderungsprotokoll | nein |
 | `/wiki/zugriff/<id>` | Zugriff einer Seite, vertraulich stellen (Admins; in 🔒 Bereichen die Mitglieder) | nein |
 | `/wiki/datei/<seite>/<datei>` | Hochgeladene Bilder, PDFs, Zeichnungen (Zugriff wie die Seite) | nein |
+| `/wiki/suche?q=…` | Suche | nein |
+| `/wiki/verschieben/<id>` | Seite verschieben | nein |
+| `/benachrichtigungen` | Benachrichtigungen 🔔 | nein |
 
 Der Türsteher steht in `web/src/proxy.ts` → `web/src/lib/supabase/proxy.ts`.
 

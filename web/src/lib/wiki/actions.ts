@@ -4,6 +4,7 @@
 // Everyone else creates a change request for approval.
 // The database checks every step again (row-level security + functions).
 import { redirect } from "next/navigation";
+import { emailNotifications } from "@/lib/notify/email";
 import { createClient } from "@/lib/supabase/server";
 import { slugify } from "./slug";
 
@@ -90,8 +91,9 @@ export async function savePage(_prev: SaveState, formData: FormData): Promise<Sa
       mode === "new"
         ? { kind: "new", parent_id: parentId, slug: slugify(title), title, content_md: contentMd, content_json: contentJson }
         : { kind: "edit", page_id: pageId, title, content_md: contentMd, content_json: contentJson, base_updated_at: baseUpdatedAt };
-    const { error } = await supabase.from("page_change_requests").insert(row);
-    if (error) return { status: "error", error: "notAllowed" };
+    const { data: created, error } = await supabase.from("page_change_requests").insert(row).select("id").single();
+    if (error || !created) return { status: "error", error: "notAllowed" };
+    await emailNotifications(created.id); // admins: new suggestion
   }
   redirect("/wiki/vorschlaege?eingereicht=1");
 }
@@ -107,6 +109,7 @@ export async function reviewChange(formData: FormData) {
     p_approve: approve,
     p_comment: comment || null,
   });
+  await emailNotifications(id); // author: approved / rejected
   if (approve && pageId) {
     const { data: page } = await supabase.from("pages").select("path").eq("id", pageId).single();
     if (page) redirect(`/wiki/${page.path}`);

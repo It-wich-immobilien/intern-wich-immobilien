@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 4
+version: 5
 exportiert_am: "2026-11-18"
 ---
 
@@ -105,6 +105,10 @@ flowchart TD
 | `/wiki/protokoll` | Änderungsprotokoll (alle Änderungen) | nein |
 | `/wiki/freigaben` | Freigaben (nur Admins) | nein |
 | `/wiki/zugriff/<id>` | Zugriff einer Seite, vertraulich stellen/aufheben (Admins; in 🔒 Bereichen Mitglieder) | nein |
+| `/wiki/datei/<seite>/<datei>` | Bilder, PDFs, Zeichnungen (Zugriff wie die Seite) | nein |
+| `/wiki/suche?q=…` | Suche | nein |
+| `/wiki/verschieben/<id>` | Seite verschieben (Admins; in 🔒 Bereichen Mitglieder) | nein |
+| `/benachrichtigungen` | Benachrichtigungen 🔔 | nein |
 
 ## Sicherheitsmaßnahmen im Überblick
 | Maßnahme | Schutz gegen |

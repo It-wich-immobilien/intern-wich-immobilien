@@ -28,6 +28,16 @@ export default async function RootLayout({
   const { data } = await supabase.auth.getClaims();
   const loggedIn = data?.claims?.aal === "aal2";
 
+  // Unread notifications (🔔)
+  let unread = 0;
+  if (loggedIn) {
+    const { count } = await supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .is("read_at", null);
+    unread = count ?? 0;
+  }
+
   return (
     <html lang={locale}>
       <body className="min-h-screen bg-neutral-50 text-neutral-900 antialiased">
@@ -48,7 +58,24 @@ export default async function RootLayout({
                 </nav>
               )}
             </div>
-            <LanguageSwitcher current={locale} label={t.language.label} />
+            <div className="flex items-center gap-4">
+              {loggedIn && (
+                <Link
+                  href="/benachrichtigungen"
+                  aria-label={`${t.nav.notifications}${unread ? ` (${unread})` : ""}`}
+                  title={t.nav.notifications}
+                  className="relative rounded-md p-1.5 text-lg leading-none hover:bg-neutral-100"
+                >
+                  <span aria-hidden>🔔</span>
+                  {unread > 0 && (
+                    <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-600 px-1.5 py-0.5 text-center text-[10px] font-semibold leading-none text-white">
+                      {unread > 99 ? "99+" : unread}
+                    </span>
+                  )}
+                </Link>
+              )}
+              <LanguageSwitcher current={locale} label={t.language.label} />
+            </div>
           </div>
         </header>
         <main className="mx-auto max-w-7xl px-6 py-10">{children}</main>

@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-18"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 4
+version: 5
 exportiert_am: "2026-11-18"
 ---
 
@@ -18,6 +18,8 @@ exportiert_am: "2026-11-18"
 
 ## Kurz und knapp
 - **Lesen:** oben auf **Wiki** klicken, links im Seitenbaum navigieren. Mit **▶** klappst du Bereiche auf und zu.
+- **Suchen:** Suchfeld 🔍 über dem Seitenbaum – findet Titel und Text, auch Wortanfänge („prov“ → „Provision“).
+- **🔔 oben rechts:** Benachrichtigungen zu deinen Vorschlägen (rote Zahl = neu).
 - **Neue Seite:** auf einer Seite **„Unterseite vorschlagen“** – nach Freigabe durch einen Admin ist sie für alle sichtbar.
 - **Ändern:** **„Änderung vorschlagen“** erscheint nur bei Seiten, die du bearbeiten darfst. Die alte Version bleibt online, bis ein Admin freigibt.
 - **🔒 Vertraulich:** Bereiche mit Schloss sehen nur namentlich eingetragene Personen – auch Admins nicht.
@@ -64,6 +66,30 @@ Regeln:
 - Dateien werden **nie gelöscht oder überschrieben**: Ältere Versionen einer Seite zeigen weiter ihre Bilder.
 - **Vorher prüfen:** keine Passwörter, Schlüssel oder fremden Kundendaten auf Screenshots.
 - Klick auf ein Bild öffnet es in voller Größe.
+
+## Suche
+- Suchfeld über dem Seitenbaum, Enter drücken. Treffer zeigen Titel, Adresse und Textausschnitt mit markierten Wörtern.
+- Mehrere Wörter = alle müssen vorkommen. Groß-/Kleinschreibung egal; deutsche Wortformen werden erkannt.
+- Du findest **nur Seiten, die du sehen darfst** – 🔒 Bereiche nur, wenn du eingetragen bist.
+
+## Seiten verschieben und ordnen
+- **Am Computer (Admins):** unter dem Seitenbaum **„⇅ Seiten ordnen“** → Seite ziehen:
+  an den **oberen Rand** einer Seite = davor, **unteren Rand** = dahinter, **Mitte** = als Unterseite.
+  „Hierher ziehen: oberste Ebene“ für ganz oben. **„Fertig“** beendet den Modus.
+- **Auf jedem Gerät:** auf der Seite **„Verschieben“** → neuen Platz wählen → am Anfang oder am Ende.
+- Unterseiten ziehen mit um. Zugriff und Inhalt bleiben gleich.
+- **Alte Links funktionieren weiter:** die alte Adresse leitet automatisch zur neuen.
+- In 🔒 Bereiche hinein oder heraus kann nicht verschoben werden. Innerhalb eines 🔒 Bereichs dürfen die eingetragenen Personen verschieben (über „Verschieben“).
+
+## Benachrichtigungen 🔔
+| Ereignis | Wer wird benachrichtigt |
+|---|---|
+| Neuer Vorschlag | alle Admins (außer der Person selbst) |
+| Vorschlag freigegeben / abgelehnt (mit Kommentar) | die Person, die vorgeschlagen hat |
+| Doku-Update mit Konflikt | alle Admins (nur in der App) |
+
+In der App unter 🔔 oben rechts; zusätzlich **per E-Mail** (von `it@wich-immobilien.de`), sobald der E-Mail-Versand eingerichtet ist.
+Beim Öffnen der Liste werden alle als gelesen markiert.
 
 ## Meine Vorschläge
 Links unten im Wiki: **„Meine Vorschläge“** zeigt den Status:

@@ -120,7 +120,8 @@
   },
   "nav": {
     "dashboard": "Dashboard",
-    "wiki": "Wiki"
+    "wiki": "Wiki",
+    "notifications": "Notifications"
   },
   "wiki": {
     "treeTitle": "Pages",
@@ -152,7 +153,8 @@
     "access": "Access",
     "confidential": "Confidential",
     "confidentialArea": "area",
-    "confidentialOnly": "visible only to"
+    "confidentialOnly": "visible only to",
+    "move": "Move"
   },
   "wikiEdit": {
     "titleLabel": "Title",
@@ -289,6 +291,47 @@
       "needPerson": "Please select at least one person.",
       "notAllowed": "You do not have permission for this.",
       "generic": "Saving failed. Please try again."
+    }
+  },
+  "wikiSearch": {
+    "title": "Search",
+    "placeholder": "Search the wiki …",
+    "button": "Search",
+    "hint": "Type at least 2 characters. Titles and texts are searched – word beginnings too (e.g. “prov” finds “Provision”).",
+    "none": "No results for “{q}”.",
+    "count": "{n} results for “{q}”"
+  },
+  "wikiMove": {
+    "title": "Move",
+    "intro": "The page moves together with all its subpages. Old links forward to the new address automatically.",
+    "newParent": "New place: below the page",
+    "topLevel": "— Top level —",
+    "position": "Position",
+    "atStart": "At the start",
+    "atEnd": "At the end",
+    "redirectHint": "Access and content stay the same. Pages cannot be moved into or out of 🔒 confidential areas.",
+    "submit": "Move",
+    "arrange": "Arrange pages",
+    "arrangeDone": "Done",
+    "arrangeHint": "Drag a page: to the upper edge = before, lower edge = after, middle = as a subpage.",
+    "dropTop": "Drop here: top level",
+    "moving": "Moving …",
+    "errors": {
+      "notAllowed": "Not allowed (e.g. into or out of a 🔒 confidential area).",
+      "loop": "A page cannot be moved below itself or its subpages.",
+      "exists": "There is already a page with the same address there.",
+      "generic": "Moving failed. Please try again."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications yet.",
+    "new": "new",
+    "kinds": {
+      "request_new": "New suggestion",
+      "request_approved": "Your suggestion is live",
+      "request_rejected": "Your suggestion was rejected",
+      "docsync_conflict": "Documentation update with conflict"
     }
   }
 }

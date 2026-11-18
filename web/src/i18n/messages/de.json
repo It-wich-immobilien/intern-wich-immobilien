@@ -120,7 +120,8 @@
   },
   "nav": {
     "dashboard": "Dashboard",
-    "wiki": "Wiki"
+    "wiki": "Wiki",
+    "notifications": "Benachrichtigungen"
   },
   "wiki": {
     "treeTitle": "Seiten",
@@ -152,7 +153,8 @@
     "access": "Zugriff",
     "confidential": "Vertraulich",
     "confidentialArea": "Bereich",
-    "confidentialOnly": "nur sichtbar für"
+    "confidentialOnly": "nur sichtbar für",
+    "move": "Verschieben"
   },
   "wikiEdit": {
     "titleLabel": "Titel",
@@ -289,6 +291,47 @@
       "needPerson": "Bitte mindestens eine Person auswählen.",
       "notAllowed": "Dafür fehlt dir die Berechtigung.",
       "generic": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+    }
+  },
+  "wikiSearch": {
+    "title": "Suche",
+    "placeholder": "Wiki durchsuchen …",
+    "button": "Suchen",
+    "hint": "Mindestens 2 Zeichen eingeben. Gesucht wird in Titeln und Texten – auch Wortanfänge (z. B. „prov“ findet „Provision“).",
+    "none": "Keine Treffer für „{q}“.",
+    "count": "{n} Treffer für „{q}“"
+  },
+  "wikiMove": {
+    "title": "Verschieben",
+    "intro": "Die Seite zieht mit allen Unterseiten um. Alte Links leiten automatisch an die neue Adresse weiter.",
+    "newParent": "Neuer Platz: unter der Seite",
+    "topLevel": "— Oberste Ebene —",
+    "position": "Position",
+    "atStart": "Am Anfang",
+    "atEnd": "Am Ende",
+    "redirectHint": "Zugriff und Inhalte bleiben unverändert. In 🔒 vertrauliche Bereiche hinein oder heraus kann nicht verschoben werden.",
+    "submit": "Verschieben",
+    "arrange": "Seiten ordnen",
+    "arrangeDone": "Fertig",
+    "arrangeHint": "Seite ziehen: an den oberen Rand = davor, unteren Rand = dahinter, Mitte = als Unterseite.",
+    "dropTop": "Hierher ziehen: oberste Ebene",
+    "moving": "Wird verschoben …",
+    "errors": {
+      "notAllowed": "Nicht erlaubt (z. B. in oder aus einem 🔒 vertraulichen Bereich).",
+      "loop": "Eine Seite kann nicht unter sich selbst oder ihre Unterseiten verschoben werden.",
+      "exists": "Dort gibt es schon eine Seite mit derselben Adresse.",
+      "generic": "Verschieben fehlgeschlagen. Bitte erneut versuchen."
+    }
+  },
+  "notifications": {
+    "title": "Benachrichtigungen",
+    "empty": "Noch keine Benachrichtigungen.",
+    "new": "neu",
+    "kinds": {
+      "request_new": "Neuer Vorschlag",
+      "request_approved": "Dein Vorschlag ist online",
+      "request_rejected": "Dein Vorschlag wurde abgelehnt",
+      "docsync_conflict": "Doku-Update mit Konflikt"
     }
   }
 }

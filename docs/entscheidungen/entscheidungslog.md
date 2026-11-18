@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 5
+version: 6
 exportiert_am: "2026-11-18"
 ---
 
@@ -18,6 +18,10 @@ Jede wichtige Entscheidung in einer Zeile: **was**, **warum**, **wer**. Neueste 
 
 | Datum | Entscheidung | Begründung | Entschieden von |
 |---|---|---|---|
+| 18.11.2026 | Benachrichtigungen in der App (🔔) **und** per E-Mail | Admins sehen neue Vorschläge sofort; Verfasser:innen erfahren das Ergebnis | Caleb |
+| 18.11.2026 | E-Mails der App über die **Brevo-API** (nicht SMTP) | Läuft bei jedem Hosting (auch Cloudflare); kein Zusatzpaket | Caleb |
+| 18.11.2026 | Verschobene Seiten: alte Adressen leiten weiter | Links in anderen Seiten und Lesezeichen bleiben gültig | Caleb |
+| 18.11.2026 | `npm audit`: 17 Warnungen aus Excalidraw akzeptiert, **kein** `audit fix --force` | Geprüft: keine im Browser ausnutzbar (Mermaid-Funktion in Excalidraw, Build-Werkzeuge, interne IDs). `--force` würde auf Excalidraw 0.17 zurückstufen und die Zeichenfläche brechen. Vor Livegang neu prüfen | Caleb |
 | 18.11.2026 | Uploads: Bilder (PNG, JPG, WebP, GIF) + PDFs, max. **10 MB** | Screenshots, Fotos, Formulare; das Wiki wird kein zweites Laufwerk | Caleb |
 | 18.11.2026 | Dateien werden nie gelöscht/überschrieben | Ältere Seitenversionen zeigen weiter ihre Bilder; Aufräumen später, falls Speicher knapp | Caleb |
 | 18.11.2026 | Excalidraw-Schriften vom eigenen Server statt CDN | Keine Besucherdaten an Dritte (DSGVO, vgl. Google-Fonts-Urteil) | Caleb |

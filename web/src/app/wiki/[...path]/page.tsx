@@ -1,5 +1,6 @@
 // /wiki/<path> – shows one documentation page.
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { getPageByPath, listPages } from "@/lib/wiki/queries";
 import { ancestors } from "@/lib/wiki/tree";
@@ -15,6 +16,16 @@ export default async function WikiPage({ params }: { params: Promise<{ path: str
 
   const page = await getPageByPath(pagePath);
   if (!page) {
+    // Moved page? Old addresses forward to the new place.
+    const supabase = await createClient();
+    const { data: moved } = await supabase
+      .from("page_redirects")
+      .select("page:pages(path)")
+      .eq("old_path", pagePath)
+      .maybeSingle();
+    const target = (moved?.page as { path: string } | { path: string }[] | null | undefined);
+    const newPath = Array.isArray(target) ? target[0]?.path : target?.path;
+    if (newPath) redirect(`/wiki/${newPath}`);
     return (
       <div className="rounded-lg border border-neutral-200 bg-white p-8">
         <h1 className="text-2xl font-bold">{t.wiki.notFoundTitle}</h1>
@@ -100,6 +111,14 @@ export default async function WikiPage({ params }: { params: Promise<{ path: str
             >
               {t.wiki.versions}
             </Link>
+            {direct && (
+              <Link
+                href={`/wiki/verschieben/${page.id}`}
+                className="rounded-md border border-neutral-300 px-3 py-1.5 font-medium hover:bg-neutral-100"
+              >
+                {t.wiki.move}
+              </Link>
+            )}
             {manageAccess && (
               <Link
                 href={`/wiki/zugriff/${vaultRoot ?? page.id}`}

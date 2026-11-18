@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 5
+version: 6
 exportiert_am: "2026-11-18"
 ---
 
@@ -24,7 +24,9 @@ exportiert_am: "2026-11-18"
 | 6 | Hosting (Cloudflare) und Firmen-Subdomain | Caleb | WICH-1.4 |
 | 7 | Admin-Seite in der App (Personen freischalten, Rollen, Authenticator zurücksetzen) statt SQL | Caleb | nach WICH-1.2 |
 | 8 | Abnahme WICH-1.1 durch Niclas | Niclas | mit WICH-1.4 |
-| 10 | WICH-1.2: Suche, Benachrichtigung bei neuen Vorschlägen (Zugriff ✔, Bilder/PDFs/Zeichnungen ✔ 18.11.) | Caleb | bis 04.12.2026 |
+| 10 | WICH-1.2 fertig gebaut (18.11.): Zugriff, 🔒, Bilder/PDFs/Zeichnungen, Suche, Verschieben, Benachrichtigungen. **Abnahme durch Niclas** | Niclas | bis 04.12.2026 |
+| 14 | Brevo-API-Schlüssel für App-E-Mails: IP-Sperre für API-Schlüssel – Server-IP freigeben (nach Hosting-Entscheidung) oder Sperre für API-Schlüssel aus. Bis dahin nur 🔔 | Caleb | mit Hosting (WICH-1.4) |
+| 15 | `npm audit --omit=dev` vor Livegang erneut prüfen (Excalidraw-Abhängigkeiten) | Caleb | vor Livegang |
 | 13 | Speicher beobachten (kostenlos: 1 GB). Ggf. später Aufräumen nicht mehr verwendeter Dateien | Caleb | monatlich |
 | 11 | Vertraulich-Einstellung ist gebaut (18.11.). **Niclas entscheidet:** welche Bereiche (z. B. Personal, Teile von Finanzen) vertraulich werden und wer eingetragen wird – Niclas stellt sie selbst vertraulich oder sagt Caleb die Namen. **Grenze:** Wer Zugang zur Datenbank hat (Supabase-Konto, Secret Key, DB-Passwort – derzeit Caleb), kann technisch alles lesen. Optionen: (A) Niclas als Owner des Supabase-Projekts, Caleb ohne Zugriff auf `wich-prod`-Daten; (B) Inhalte vertraulicher Bereiche zusätzlich verschlüsseln. | Niclas | vor Nutzung Personal/Finanzen |
 | 12 | Wiki-Export regelmäßig ausführen (vor jedem Push); später automatisch (geplanter Job) | Caleb | laufend |

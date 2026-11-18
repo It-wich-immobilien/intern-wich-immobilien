@@ -26,13 +26,31 @@ export default async function WikiLayout({ children }: { children: ReactNode }) 
     <div className="flex flex-col gap-8 md:flex-row">
       <aside className="md:w-64 md:shrink-0">
         <nav aria-label={t.wiki.treeTitle} className="md:sticky md:top-6">
+          <form action="/wiki/suche" role="search" className="mb-4">
+            <input
+              name="q"
+              type="search"
+              placeholder={`🔍 ${t.wikiSearch.placeholder}`}
+              aria-label={t.wikiSearch.title}
+              className="w-full rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+            />
+          </form>
           <h2 className="mb-3 px-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">{t.wiki.treeTitle}</h2>
           {tree.length > 0 ? (
             <PageTree
               nodes={tree}
-              draftLabel={t.wiki.status.draft}
-              expandLabel={t.wiki.expand}
-              collapseLabel={t.wiki.collapse}
+              canArrange={isAdmin}
+              labels={{
+                draftLabel: t.wiki.status.draft,
+                expandLabel: t.wiki.expand,
+                collapseLabel: t.wiki.collapse,
+                arrange: t.wikiMove.arrange,
+                arrangeDone: t.wikiMove.arrangeDone,
+                arrangeHint: t.wikiMove.arrangeHint,
+                dropTop: t.wikiMove.dropTop,
+                moving: t.wikiMove.moving,
+                moveErrors: t.wikiMove.errors,
+              }}
             />
           ) : (
             <p className="px-2 text-sm text-neutral-500">{t.wiki.empty}</p>

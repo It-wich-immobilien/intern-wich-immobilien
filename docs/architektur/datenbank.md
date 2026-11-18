@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 6
+version: 7
 exportiert_am: "2026-11-18"
 ---
 
@@ -159,6 +159,21 @@ erDiagram
 | `wiki_doc_sync()` | Doku-Update: überschreibt nur, wenn seit dem letzten Doku-Update niemand die Seite geändert hat; sonst markierter Vorschlag |
 
 Ins Protokoll (`audit_log`) wird bei Seiten nur geschrieben **wer was** geändert hat – der Text selbst steht in `page_versions`.
+
+## Suche, Verschieben, Benachrichtigungen (WICH-1.2 Update 7, `0010_wiki_suche_verschieben_hinweise.sql`)
+| Was | Zweck |
+|---|---|
+| `wiki_search(text)` | Volltextsuche (deutsch + Wortanfänge) mit Textausschnitt. **SECURITY INVOKER** → es gelten die Zugriffsregeln der suchenden Person (🔒 inklusive) |
+| `page_redirects` | Alte Adresse → Seite. Wird beim Verschieben gefüllt; `/wiki/<alt>` leitet weiter. Lesen nur, wer die Seite sehen darf |
+| `wiki_move_page(seite, neue_eltern, vor)` | Verschieben/Ordnen: Admin (in 🔒 Bereichen Mitglied), Authenticator-Code; keine Schleifen; Adressen aller Unterseiten werden umgeschrieben |
+| `pages_touch` (geändert) | Nur Ort/Reihenfolge geändert → zählt nicht als „bearbeitet“ |
+| `wiki_doc_sync` (geändert) | Findet verschobene Seiten über die alte Adresse |
+| `notifications` | Benachrichtigungen je Person; lesen nur die eigenen; schreiben nur Trigger/Funktionen |
+| Trigger `change_requests_notify` | Neuer Vorschlag → Admins; freigegeben/abgelehnt → Verfasser:in; Doku-Konflikt → Admins |
+| `notifications_mark_read()` | Eigene als gelesen markieren |
+| `notifications_take_emails(vorschlag)` | Liefert der App die noch nicht gemailten Benachrichtigungen **dieses** Vorschlags (nur für die Person, die ihn eingereicht/entschieden hat) und markiert sie – jede E-Mail genau einmal |
+
+Getestet am 18.11.2026 (lokale Postgres-Kopie): Suche zeigt keine 🔒 Seiten für Nicht-Mitglieder; Verschieben samt Unterseiten, Weiterleitung, Zurückschieben; Schleife und 🔒-Grenze abgewiesen; Nicht-Admin darf nicht verschieben; Benachrichtigungen an die richtigen Personen, E-Mails nur einmal, fremde Benachrichtigungen nicht lesbar oder änderbar.
 
 ## Dateien: Bilder, PDFs, Zeichnungen (WICH-1.2 Update 6, `0009_wiki_dateien.sql`)
 | Was | Zweck |

@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 3
+version: 4
 exportiert_am: "2026-11-18"
 ---
 
@@ -55,6 +55,8 @@ Danach VS Code **komplett schließen und neu öffnen**, sonst findet das Termina
    ```
    - Ohne `/` am Ende, ohne Anführungszeichen, ohne Leerzeichen.
    - **Nie** den Secret Key (`sb_secret_…`) eintragen.
+   - Optional für E-Mail-Benachrichtigungen (nur wer sie testen muss): `BREVO_API_KEY=xkeysib-…`
+     (eigener Brevo-API-Schlüssel, nur im Passwort-Manager, **nie** mit `NEXT_PUBLIC_`). Ohne ihn gibt es nur 🔔 in der App.
 6. **Freischalten lassen:** Ein Admin trägt deine E-Mail in die Freigabeliste ein
    (siehe [Benutzer verwalten](../admin/benutzer-verwalten.md)).
 
