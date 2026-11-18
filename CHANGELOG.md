@@ -2,6 +2,9 @@
 
 ## WICH-1 Dokumentationsplattform
 
+### WICH-1.4 Anleitung und Abnahme
+- **Update 1** (18.11.2026): **Admin-Dashboard** unter `/admin` (Navigation „Admin“, nur Rolle Admin): Übersicht (Personen, Wiki, KI-Chat-Summen, OpenRouter-Guthaben), Personen (einladen, Rollen, deaktivieren, Authenticator zurücksetzen, sichtbare Seiten, Änderungen), Wer sieht was, Aktivitäten mit Namen. **Zugriff vergeben nur noch Admins** (auch nicht Mitglieder von 🔒 Bereichen). Keine Chat-Inhalte, keine KI-Nutzung pro Person. Datenbank: `0013_admin_dashboard.sql`. Doku: neue Seite „Admin-Dashboard“, Doku-Update `doku-updates/2026-11-18g.json`.
+
 ### WICH-1.3 KI-Chat
 - **Update 2** (18.11.2026): KI-Chat als **Fenster**, das beim Navigieren offen bleibt: schwebend (verschiebbar, Größe änderbar), am rechten Rand (Seite rückt nach links) oder Vollbild; Links öffnen die Seite dahinter. **Gespeicherte Chats** wie bei ChatGPT/Claude (Liste, öffnen, umbenennen, löschen, neuer Chat), jeder Chat mit Gesprächsverlauf; nur für die Person selbst sichtbar, 6 Monate unbenutzt → gelöscht. **Kein Fragen-Limit** mehr. Datenbank: `0012_ki_chat_verlauf.sql`. Doku-Update `doku-updates/2026-11-18f.json`.
 - **Update 2.1** (18.11.2026): KI antwortet natürlicher: Begrüßung kurz zurück + „Wie kann ich helfen?“ (ohne Vorschläge, ohne Suche); nicht im Wiki oder sensibel (z. B. Gehalt) → nur „Dazu habe ich keine Informationen.“; keine Kommentare über Suche/Quellen/leere Seiten; „Wer bin ich?“ mit Name und Rollen; nur tatsächlich benutzte Quellen werden angezeigt. App nutzt die **ganze Bildschirmbreite** (vorher mittig begrenzt).

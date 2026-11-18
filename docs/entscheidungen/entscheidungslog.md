@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 8
+version: 9
 exportiert_am: "2026-11-18"
 ---
 
@@ -18,6 +18,9 @@ Jede wichtige Entscheidung in einer Zeile: **was**, **warum**, **wer**. Neueste 
 
 | Datum | Entscheidung | Begründung | Entschieden von |
 |---|---|---|---|
+| 18.11.2026 | **Admin-Dashboard** für alle mit Rolle Admin: Personen, Zugriff, Aktivitäten mit Namen, KI-Kosten | Überblick und Nachvollziehbarkeit ohne SQL | Caleb |
+| 18.11.2026 | **Zugriff vergeben nur Admins** (auch nicht Mitglieder von 🔒 Bereichen) | Sehen/Bearbeiten ≠ Rechte vergeben | Caleb |
+| 18.11.2026 | Pro Person sichtbar: **letzte Anmeldung + Änderungen**; KI nur Summen, keine Chat-Inhalte, keine Lesezugriffe | Nachvollziehbarkeit ja, Leistungskontrolle nein (DSGVO, § 87 BetrVG) | Caleb |
 | 18.11.2026 | KI-Chat als **Fenster**, das beim Navigieren offen bleibt (schwebend/verschiebbar, rechter Rand, Vollbild) | Doku lesen und gleichzeitig fragen | Caleb |
 | 18.11.2026 | **Gespeicherte Chats** pro Person (mehrere, mit Gesprächsverlauf); nur für die Person selbst sichtbar; 6 Monate unbenutzt → automatisch gelöscht | Arbeiten an mehreren Themen; DSGVO: nicht länger als nötig | Caleb |
 | 18.11.2026 | **Kein Fragen-Limit** pro Person (ersetzt 50/Tag) | Nicht ausbremsen; Kostenschutz über Monatslimit am OpenRouter-Schlüssel | Caleb (Kosten → Niclas) |

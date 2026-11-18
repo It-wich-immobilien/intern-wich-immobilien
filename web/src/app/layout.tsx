@@ -29,9 +29,12 @@ export default async function RootLayout({
   const { data } = await supabase.auth.getClaims();
   const loggedIn = data?.claims?.aal === "aal2";
 
-  // Unread notifications (🔔)
+  // Unread notifications (🔔) and admin link
   let unread = 0;
+  let isAdmin = false;
   if (loggedIn) {
+    const { data: admin } = await supabase.rpc("is_admin");
+    isAdmin = admin === true;
     const { count } = await supabase
       .from("notifications")
       .select("id", { count: "exact", head: true })
@@ -57,6 +60,11 @@ export default async function RootLayout({
                     {t.nav.wiki}
                   </Link>
                   <OpenChatButton label={t.nav.chat} />
+                  {isAdmin && (
+                    <Link href="/admin" className="hover:text-neutral-900">
+                      {t.nav.admin}
+                    </Link>
+                  )}
                 </nav>
               )}
             </div>

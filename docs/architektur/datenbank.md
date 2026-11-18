@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 9
+version: 10
 exportiert_am: "2026-11-18"
 ---
 
@@ -159,6 +159,17 @@ erDiagram
 | `wiki_doc_sync()` | Doku-Update: überschreibt nur, wenn seit dem letzten Doku-Update niemand die Seite geändert hat; sonst markierter Vorschlag |
 
 Ins Protokoll (`audit_log`) wird bei Seiten nur geschrieben **wer was** geändert hat – der Text selbst steht in `page_versions`.
+
+## Admin-Dashboard (WICH-1.4, `0013_admin_dashboard.sql`)
+| Was | Zweck |
+|---|---|
+| `can_manage_access` (geändert) | **Nur Admins** (in 🔒 Bereichen: eingetragene Admins) vergeben Zugriff |
+| `wiki_set_confidential` (geändert) | Aufheben nur durch eingetragene Admins |
+| `wiki_restore_version` (geändert) | Wiederherstellen = Bearbeiten: wer direkt ändern darf |
+| `wiki_can_view_as(seite, person)` | „Sieht Person X die Seite?“ (intern, für das Dashboard) |
+| `admin_*` | Übersicht, Personen, Einladen, Rollen, Aktiv/Inaktiv (sperrt Anmeldung + meldet ab), Authenticator zurücksetzen, Wer sieht was, Aktivitäten – nur Admins mit Code; Schutz vor Selbst-Aussperren |
+
+Details: [Admin-Dashboard](../admin/admin-dashboard.md).
 
 ## KI-Chat (WICH-1.3, `0011_ki_chat.sql`)
 | Was | Zweck |

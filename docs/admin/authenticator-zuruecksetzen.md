@@ -6,8 +6,8 @@ bearbeiter_rollen: ""
 erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
-zuletzt_geaendert_am: "2026-11-17"
-version: 1
+zuletzt_geaendert_am: "2026-11-18"
+version: 2
 exportiert_am: "2026-11-18"
 ---
 
@@ -20,7 +20,9 @@ exportiert_am: "2026-11-18"
 (persönlich oder per Anruf) – sonst könnte jemand Fremdes ein Konto übernehmen.
 
 ## Schritte
-Supabase → **SQL Editor** → **New query** → E-Mail-Adresse ersetzen → **Run**:
+**Normalfall:** [Admin-Dashboard](./admin-dashboard.md) → *Personen* → Name → **Authenticator zurücksetzen** → Bestätigung anhaken → **Zurücksetzen**. Die Person wird abgemeldet und richtet beim nächsten Anmelden einen neuen Authenticator ein. Steht mit deinem Namen in den Aktivitäten.
+
+**Notfall-Weg** (kein anderer Admin verfügbar): Supabase → **SQL Editor** → **New query** → E-Mail-Adresse ersetzen → **Run**:
 ```sql
 -- 1) Protokolleintrag
 insert into public.audit_log (action, entity, entity_id, details)

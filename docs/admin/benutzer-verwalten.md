@@ -7,15 +7,16 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 3
+version: 4
 exportiert_am: "2026-11-18"
 ---
 
 > Automatischer Export aus dem Wiki (Wich Intern). **Nicht hier bearbeiten** – Änderungen bitte im Wiki.
 
 # Benutzer verwalten
-Bis es eine Admin-Seite in der App gibt, laufen diese Handgriffe über den
-**Supabase SQL Editor** (Projekt auswählen → SQL Editor → New query → Run).
+> **Ab 18.11.2026 im [Admin-Dashboard](./admin-dashboard.md):** Einladen, Rollen, Deaktivieren und Authenticator zurücksetzen gehen dort per Klick – mit Namen in den Aktivitäten. Die SQL-Befehle unten sind nur noch der **Notfall-Weg** (z. B. wenn kein Admin mehr Zugang hat).
+
+Notfall-Weg über den **Supabase SQL Editor** (Projekt auswählen → SQL Editor → New query → Run).
 Jede Änderung landet automatisch im Protokoll.
 
 ## Neue Person freischalten

@@ -35,6 +35,7 @@ Vertrauliche Bereiche (Geschäftsführung, Finanzen, Personal) werden nicht expo
     - [Admin](./admin.md)
       - [Authenticator einer Person zurücksetzen](./admin/authenticator-zuruecksetzen.md)
       - [Benutzer verwalten](./admin/benutzer-verwalten.md)
+      - [Admin-Dashboard](./admin/admin-dashboard.md)
 - [Marketing](./marketing.md)
   - [Performance Marketing](./marketing/performance-marketing.md)
   - [Foto- / Videograf · Social + Content](./marketing/foto-video-social-content.md)

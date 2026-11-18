@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 8
+version: 9
 exportiert_am: "2026-11-18"
 ---
 
@@ -23,7 +23,7 @@ exportiert_am: "2026-11-18"
 | 4 | DNS-Fund: Zeile `include:spf.easybill-mail.de` steht allein und wirkt nicht – gehört vermutlich in den SPF-Eintrag (easybill-Rechnungs-E-Mails) | Niclas / Zuständige:r easybill | nicht dringend |
 | 5 | Live-Projekt `wich-prod` anlegen, Backups klären (Supabase Pro) | Caleb, Kosten → Niclas | vor Livegang |
 | 6 | Hosting (Cloudflare) und Firmen-Subdomain | Caleb | WICH-1.4 |
-| 7 | Admin-Seite in der App (Personen freischalten, Rollen, Authenticator zurücksetzen) statt SQL | Caleb | nach WICH-1.2 |
+| 7 | ~~Admin-Seite in der App~~ ✔ 18.11. (Admin-Dashboard). Offen: Mitarbeitende in der Anleitung informieren, was aufgezeichnet wird (Anmeldezeit, Änderungen mit Namen); ggf. Betriebsrat | Caleb / Niclas | WICH-1.4 |
 | 8 | Abnahme WICH-1.1 durch Niclas | Niclas | mit WICH-1.4 |
 | 10 | WICH-1.2 fertig gebaut (18.11.): Zugriff, 🔒, Bilder/PDFs/Zeichnungen, Suche, Verschieben, Benachrichtigungen. **Abnahme durch Niclas** | Niclas | bis 04.12.2026 |
 | 14 | Brevo-API-Schlüssel für App-E-Mails: IP-Sperre für API-Schlüssel – Server-IP freigeben (nach Hosting-Entscheidung) oder Sperre für API-Schlüssel aus. Bis dahin nur 🔔 | Caleb | mit Hosting (WICH-1.4) |

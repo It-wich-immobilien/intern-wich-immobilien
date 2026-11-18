@@ -7,7 +7,7 @@ erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-18"
 zuletzt_geaendert_von: "System / Doku-Update"
 zuletzt_geaendert_am: "2026-11-18"
-version: 6
+version: 7
 exportiert_am: "2026-11-18"
 ---
 
@@ -110,7 +110,8 @@ Bei freigegebenen Vorschlägen steht dort die Person, die den Vorschlag geschrie
   bei älteren Versionen **„Diese Version wiederherstellen“**. Dabei entsteht eine neue Version – nichts geht verloren.
 
 ## Zugriff einstellen
-Auf jeder Seite (Admins; in 🔒 Bereichen die eingetragenen Personen): Knopf **„Zugriff“**.
+Auf jeder Seite (**nur Admins**; in 🔒 Bereichen nur Admins, die eingetragen sind): Knopf **„Zugriff“**.
+Wer eine Seite sehen und bearbeiten darf, darf deshalb noch **keinen Zugriff vergeben**. Überblick über alles: Admin-Dashboard → *Wer sieht was*.
 - **Sichtbar für Rollen** – z. B. „Alle“ oder nur „Verkauf“ und „Geschäftsführung“.
 - **Sichtbar für einzelne Personen** – zusätzlich zu den Rollen.
 - **Bereich bearbeiten (Änderungen vorschlagen)** – diese Rollen dürfen die Seite und alle Unterseiten bearbeiten (mit Freigabe).
@@ -124,8 +125,8 @@ Für Inhalte wie Gehälter oder Bewerbungen. **Vertraulich stellen** (unten auf 
 
 Danach gilt für die Seite **und alle Unterseiten**:
 - Nur die eingetragenen Personen sehen sie – im Seitenbaum, in Versionen, im Änderungsprotokoll.
-- Eingetragene Personen ändern **direkt** (ohne Freigabe), legen Unterseiten an, stellen Versionen wieder her und verwalten die Personenliste.
-- **Aufheben** kann nur eine eingetragene Person. Danach sehen Admins den Bereich wieder.
+- Eingetragene Personen ändern **direkt** (ohne Freigabe), legen Unterseiten an und stellen Versionen wieder her.
+- Die **Personenliste ändern** und die Vertraulichkeit **aufheben** können nur **Admins, die eingetragen sind**. Danach sehen alle Admins den Bereich wieder.
 - Vertrauliche Bereiche werden **nicht** nach Git exportiert und von Doku-Updates nie verändert.
 
 > **Grenze:** Der Schutz gilt in der App. Wer direkten Zugang zur Datenbank hat (Supabase-Projekt, Secret Key, Datenbank-Passwort), kann technisch alles lesen. Siehe „Offene Punkte“.
