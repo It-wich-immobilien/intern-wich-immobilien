@@ -12,6 +12,7 @@
 /build
 *.tsbuildinfo
 next-env.d.ts
+/public/excalidraw/
 
 # Geheime Schlüssel – niemals hochladen
 .env
