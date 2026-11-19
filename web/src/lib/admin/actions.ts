@@ -1,0 +1,62 @@
+"use server";
+// Admin dashboard actions. Every function in the database checks again: admin + authenticator code.
+// Every change is written to the activity log with the admin's name.
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+
+function code(message: string) {
+  if (message.includes("already registered")) return "alreadyRegistered";
+  if (message.includes("invalid email")) return "invalidEmail";
+  if (message.includes("selbst entziehen")) return "selfAdmin";
+  if (message.includes("selbst deaktivieren")) return "selfDeactivate";
+  if (message.includes("aktiver Admin")) return "lastAdmin";
+  if (message.includes("anderer Admin")) return "selfMfa";
+  if (message.includes("not allowed")) return "notAllowed";
+  return "generic";
+}
+
+function back(path: string, error?: { message: string } | null, ok = "1") {
+  revalidatePath("/admin", "layout");
+  redirect(`${path}?${error ? `fehler=${code(error.message)}` : `ok=${ok}`}`);
+}
+
+const roles = (formData: FormData) => formData.getAll("role").map(String).filter(Boolean);
+
+export async function inviteAction(formData: FormData) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_invite", {
+    p_email: String(formData.get("email") ?? ""),
+    p_name: String(formData.get("full_name") ?? ""),
+    p_roles: roles(formData),
+  });
+  back("/admin/personen", error, "invited");
+}
+
+export async function removeInviteAction(formData: FormData) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_remove_invite", { p_email: String(formData.get("email") ?? "") });
+  back("/admin/personen", error);
+}
+
+export async function setRolesAction(formData: FormData) {
+  const userId = String(formData.get("user_id") ?? "");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_roles", { p_user: userId, p_roles: roles(formData) });
+  back(`/admin/personen/${userId}`, error);
+}
+
+export async function setActiveAction(formData: FormData) {
+  const userId = String(formData.get("user_id") ?? "");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_active", { p_user: userId, p_active: formData.get("active") === "1" });
+  back(`/admin/personen/${userId}`, error);
+}
+
+export async function resetMfaAction(formData: FormData) {
+  const userId = String(formData.get("user_id") ?? "");
+  if (formData.get("confirm") !== "on") redirect(`/admin/personen/${userId}?fehler=confirm`);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_reset_mfa", { p_user: userId });
+  back(`/admin/personen/${userId}`, error);
+}

@@ -1,0 +1,94 @@
+// /admin – overview: people, wiki, AI chat (totals only), credit, latest activity.
+import Link from "next/link";
+import { getMessages } from "@/i18n/server";
+import { createClient } from "@/lib/supabase/server";
+import { getOpenRouterCredit } from "@/lib/admin/credit";
+import { ActivityList } from "@/components/admin/ActivityList";
+import type { ActivityRow } from "@/lib/admin/activity";
+
+function Tile({ label, value, hint, href }: { label: string; value: string | number; hint?: string; href?: string }) {
+  const body = (
+    <div className="h-full rounded-lg border border-neutral-200 bg-white p-4 hover:border-neutral-400">
+      <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">{label}</p>
+      <p className="mt-1 text-2xl font-bold">{value}</p>
+      {hint && <p className="mt-1 text-xs text-neutral-500">{hint}</p>}
+    </div>
+  );
+  return href ? <Link href={href}>{body}</Link> : body;
+}
+
+export default async function AdminOverview() {
+  const { t, locale } = await getMessages();
+  const ta = t.admin;
+  const supabase = await createClient();
+  const [{ data: o }, credit, { data: activity }] = await Promise.all([
+    supabase.rpc("admin_overview"),
+    getOpenRouterCredit(),
+    supabase.rpc("admin_activity", { p_user: null, p_before: null, p_limit: 12 }),
+  ]);
+  const v = (o ?? {}) as Record<string, number>;
+  const usd = (n: number | null | undefined) =>
+    n == null ? "–" : n.toLocaleString(locale === "de" ? "de-DE" : "en-GB", { style: "currency", currency: "USD" });
+  const num = (n: number | undefined) => (n ?? 0).toLocaleString(locale === "de" ? "de-DE" : "en-GB");
+
+  return (
+    <div className="space-y-8">
+      <section>
+        <h2 className="mb-3 font-semibold">{ta.sections.people}</h2>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <Tile label={ta.k.usersActive} value={num(v.users_active)} hint={`${num(v.users_inactive)} ${ta.k.inactive}`} href="/admin/personen" />
+          <Tile label={ta.k.admins} value={num(v.admins)} href="/admin/personen" />
+          <Tile label={ta.k.invites} value={num(v.invites_open)} href="/admin/personen" />
+          <Tile label={ta.k.logins7d} value={num(v.logins_7d)} />
+          <Tile label={ta.k.changes7d} value={num(v.changes_7d)} href="/admin/aktivitaeten" />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-3 font-semibold">{ta.sections.wiki}</h2>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <Tile label={ta.k.pages} value={num(v.pages)} href="/admin/zugriff" />
+          <Tile label={ta.k.vaults} value={num(v.vault_areas)} href="/admin/zugriff" />
+          <Tile label={ta.k.requests} value={num(v.requests_open)} href="/wiki/freigaben" />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-3 font-semibold">{ta.sections.ai}</h2>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <Tile label={ta.k.aiQuestions} value={num(v.ai_questions_month)} hint={ta.k.thisMonth} />
+          <Tile label={ta.k.aiPeople} value={num(v.ai_people_month)} hint={ta.k.thisMonth} />
+          <Tile label={ta.k.aiChats} value={num(v.ai_chats)} />
+          <Tile label={ta.k.voiceMinutes} value={num(v.voice_minutes_month)} hint={ta.k.thisMonth} />
+          <Tile label={ta.k.ttsChars} value={num(v.tts_chars_month)} hint={ta.k.thisMonth} />
+          <Tile
+            label={ta.k.aiTokens}
+            value={num((v.ai_tokens_in_month ?? 0) + (v.ai_tokens_out_month ?? 0))}
+            hint={`${num(v.ai_tokens_in_month)} in · ${num(v.ai_tokens_out_month)} out`}
+          />
+          <Tile
+            label={ta.k.creditUsed}
+            value={credit ? usd(credit.usageMonthly ?? credit.usage) : "–"}
+            hint={credit ? (credit.usageMonthly != null ? ta.k.thisMonth : ta.k.total) : ta.k.noCredit}
+          />
+          <Tile
+            label={ta.k.creditLeft}
+            value={credit?.remaining != null ? usd(credit.remaining) : "–"}
+            hint={credit?.limit != null ? `${ta.k.limit}: ${usd(credit.limit)}` : ta.k.noLimit}
+          />
+        </div>
+        <p className="mt-2 text-xs text-neutral-500">{ta.aiPrivacy}</p>
+      </section>
+
+      <section className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-semibold">{ta.sections.latest}</h2>
+          <Link href="/admin/aktivitaeten" className="text-sm underline">
+            {ta.showAll}
+          </Link>
+        </div>
+        <ActivityList rows={(activity ?? []) as ActivityRow[]} t={ta} roles={t.roles} locale={locale} />
+      </section>
+    </div>
+  );
+}
