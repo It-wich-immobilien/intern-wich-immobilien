@@ -6,9 +6,9 @@ bearbeiter_rollen: ""
 erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
-zuletzt_geaendert_am: "2026-11-18"
-version: 3
-exportiert_am: "2026-11-18"
+zuletzt_geaendert_am: "2026-11-19"
+version: 4
+exportiert_am: "2026-11-19"
 ---
 
 > Automatischer Export aus dem Wiki (Wich Intern). **Nicht hier bearbeiten** – Änderungen bitte im Wiki.
@@ -37,12 +37,12 @@ flowchart LR
 
 | Baustein | Aufgabe | Wo |
 |---|---|---|
-| **Next.js 16** (React, TypeScript, Tailwind) | Die App: Seiten, Formulare, Türsteher | `web/` |
+| **Next.js 16** (React, TypeScript, Tailwind) | Wich Immobilien Intern: Seiten, Formulare, Türsteher | `web/` |
 | **Supabase** | Anmeldung (Auth), Datenbank (Postgres), Zugriffsregeln | Projekt `wich-dev`, Region Frankfurt |
 | **Brevo** | Versendet System-E-Mails (Bestätigung, Passwort) | Absender `it@wich-immobilien.de` |
 | **ALL-INKL** | Domain und DNS von `wich-immobilien.de` | KAS → Tools → DNS-Einstellungen |
 | **OpenRouter** (später) | KI-Modelle für den Chat, nur EU, keine Datenspeicherung | Business-Plan |
-| **Cloudflare** (später) | Hosting der App unter einer Firmen-Subdomain | – |
+| **Cloudflare** (später) | Hosting von Wich Immobilien Intern unter einer Firmen-Subdomain | – |
 
 ## Ordnerstruktur des Repos
 ```text
@@ -52,7 +52,7 @@ intern-wich-immobilien/
 ├── CHANGELOG.md              Alle Updates in einfachen Worten
 ├── docs/                     Diese Dokumentation
 ├── supabase/migrations/      Datenbank-Änderungen, nummeriert
-└── web/                      Die App
+└── web/                      Wich Immobilien Intern
     ├── .env                  Schlüssel (nur lokal, nie hochladen)
     ├── next.config.ts        Tailwind-Anbindung, kein Vorab-Rendering
     └── src/

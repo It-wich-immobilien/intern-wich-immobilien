@@ -6,14 +6,34 @@
 // web/.env (server only – never with NEXT_PUBLIC_, keep in the password manager):
 //   OPENROUTER_API_KEY=sk-or-…
 //   OPENROUTER_MODEL=anthropic/claude-haiku-5.5   (optional; check the exact name on openrouter.ai)
+//   OPENROUTER_STT_MODEL=mistralai/voxtral-mini-transcribe-3-0   (optional; speech → text)
+//   VOICE_LANGUAGES=de,en          (optional; languages you can choose for speaking, first = default; e.g. de,en,tr,pl)
+//   OPENROUTER_TTS_MODEL=mistralai/voxtral-mini-tts-2603          (optional; text → speech)
+//   OPENROUTER_TTS_VOICE_DE=<German voice>, OPENROUTER_TTS_VOICE_EN=<English voice>
+//     (needed for the natural voice; OPENROUTER_TTS_VOICE is used for both if set; without any the device voice is used)
 const BASE = "https://eu.openrouter.ai/api/v1/chat/completions";
+const EU = "https://eu.openrouter.ai/api/v1";
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
+
+// Languages people can choose for speaking (ISO-639-1). Default: German and English.
+export function voiceLanguages(): string[] {
+  const list = (process.env.VOICE_LANGUAGES || "de,en")
+    .split(",")
+    .map((x) => x.trim().toLowerCase())
+    .filter((x) => /^[a-z]{2}$/.test(x));
+  return list.length ? Array.from(new Set<string>(list)) : ["de", "en"];
+}
 
 export function aiConfig() {
   return {
     key: process.env.OPENROUTER_API_KEY ?? "",
     model: process.env.OPENROUTER_MODEL || "anthropic/claude-haiku-5.5",
+    sttModel: process.env.OPENROUTER_STT_MODEL || "mistralai/voxtral-mini-transcribe-3-0",
+    voiceLanguages: voiceLanguages(),
+    ttsModel: process.env.OPENROUTER_TTS_MODEL || "mistralai/voxtral-mini-tts-2603",
+    ttsVoiceDe: process.env.OPENROUTER_TTS_VOICE_DE || process.env.OPENROUTER_TTS_VOICE || "",
+    ttsVoiceEn: process.env.OPENROUTER_TTS_VOICE_EN || process.env.OPENROUTER_TTS_VOICE || "",
   };
 }
 
@@ -102,4 +122,37 @@ export async function stream(
     }
   }
   return { tokensIn, tokensOut };
+}
+
+// Speech → text (Voxtral, EU). Audio is only passed through, never stored.
+// The spoken language is always given (no guessing) – otherwise German was sometimes taken for another language.
+export async function transcribe(wavBase64: string, language: string): Promise<{ text: string; seconds: number }> {
+  const { key, sttModel } = aiConfig();
+  const res = await fetch(`${EU}/audio/transcriptions`, {
+    method: "POST",
+    headers: headers(key),
+    body: JSON.stringify({ model: sttModel, input_audio: { data: wavBase64, format: "wav" }, language }),
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!res.ok) throw new Error(`OpenRouter STT ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  return { text: String(data?.text ?? "").trim(), seconds: Number(data?.usage?.seconds ?? 0) };
+}
+
+// Text → speech (natural voice, EU). Returns the MP3 audio stream, or null if not set up / not available.
+export async function speak(text: string, lang: "de" | "en"): Promise<Response | null> {
+  const { key, ttsModel, ttsVoiceDe, ttsVoiceEn } = aiConfig();
+  const ttsVoice = lang === "en" ? ttsVoiceEn : ttsVoiceDe;
+  if (!ttsVoice) return null;
+  const res = await fetch(`${EU}/audio/speech`, {
+    method: "POST",
+    headers: headers(key),
+    body: JSON.stringify({ model: ttsModel, input: text, voice: ttsVoice, response_format: "mp3", speed: 1 }),
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!res.ok || !res.body) {
+    console.error(`[Sprache] TTS ${res.status}: ${await res.text().catch(() => "")}`);
+    return null;
+  }
+  return res;
 }

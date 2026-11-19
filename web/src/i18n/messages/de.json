@@ -344,7 +344,7 @@
       "Wie schlage ich eine neue Wiki-Seite vor?",
       "Welche Tools nutzt der Verkauf?"
     ],
-    "placeholder": "Frage eingeben … (Enter = senden, Umschalt+Enter = neue Zeile)",
+    "placeholder": "Frage eingeben … (Enter = senden, Umschalt + Enter = neue Zeile)",
     "send": "Senden",
     "thinking": "Sucht im Wiki …",
     "sources": "Quellen",
@@ -367,7 +367,31 @@
     "modeFloat": "Schwebendes Fenster (verschiebbar, Größe unten rechts ändern)",
     "modeSide": "Am rechten Rand",
     "modeFull": "Vollbild",
-    "keepHint": "Nur du siehst deine Chats. Chats, die 6 Monate nicht benutzt wurden, werden automatisch gelöscht."
+    "keepHint": "Nur du siehst deine Chats. Chats, die 6 Monate nicht benutzt wurden, werden automatisch gelöscht.",
+    "voice": {
+      "dictate": "Diktieren",
+      "shortcut": "Strg + Leertaste gedrückt halten",
+      "conversation": "Gespräch per Sprache starten",
+      "end": "Beenden",
+      "listening": "Ich höre zu …",
+      "transcribing": "Wird in Text umgewandelt …",
+      "thinking": "Denkt nach …",
+      "speaking": "Spricht …",
+      "done": "Fertig gesprochen",
+      "interrupt": "Unterbrechen",
+      "hint": "Tipp: Strg + Leertaste gedrückt halten = diktieren (überall). „Gespräch starten“ = freihändig sprechen, Antworten werden vorgelesen.",
+      "micDenied": "Kein Zugriff aufs Mikrofon. Bitte im Browser erlauben (Schloss-Symbol neben der Adresse).",
+      "errors": {
+        "tooLong": "Zu lang – bitte höchstens 2 Minuten am Stück sprechen.",
+        "notConfigured": "Spracherkennung ist noch nicht eingerichtet (Schlüssel fehlt).",
+        "unauthorized": "Bitte neu anmelden.",
+        "badRequest": "Die Aufnahme konnte nicht gelesen werden.",
+        "failed": "Spracherkennung gerade nicht erreichbar. Bitte nochmal versuchen."
+      },
+      "language": "Sprache, in der du sprichst",
+      "startConversation": "Gespräch starten",
+      "stopDictate": "Stopp"
+    }
   },
   "admin": {
     "title": "Admin-Dashboard",
@@ -404,7 +428,9 @@
       "creditLeft": "Guthaben übrig",
       "limit": "Limit",
       "noLimit": "kein Limit gesetzt!",
-      "noCredit": "Schlüssel fehlt"
+      "noCredit": "Schlüssel fehlt",
+      "voiceMinutes": "Sprache (Minuten)",
+      "ttsChars": "Vorgelesen (Zeichen)"
     },
     "aiPrivacy": "Nur Summen für alle – keine Auswertung einzelner Personen, keine Chat-Inhalte (Entscheidung 18.11.).",
     "showAll": "Alle anzeigen",

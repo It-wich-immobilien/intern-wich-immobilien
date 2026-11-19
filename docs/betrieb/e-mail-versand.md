@@ -6,9 +6,9 @@ bearbeiter_rollen: ""
 erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
-zuletzt_geaendert_am: "2026-11-17"
-version: 1
-exportiert_am: "2026-11-18"
+zuletzt_geaendert_am: "2026-11-19"
+version: 2
+exportiert_am: "2026-11-19"
 ---
 
 > Automatischer Export aus dem Wiki (Wich Intern). **Nicht hier bearbeiten** – Änderungen bitte im Wiki.
@@ -16,7 +16,7 @@ exportiert_am: "2026-11-18"
 # E-Mail-Versand (Supabase + Brevo)
 ```mermaid
 flowchart LR
-  A[App] -->|"Bitte E-Mail senden"| S[Supabase Auth]
+  A[Wich Immobilien Intern] -->|"Bitte E-Mail senden"| S[Supabase Auth]
   S -->|SMTP, Port 587| B[Brevo]
   B -->|"signiert mit DKIM<br/>für wich-immobilien.de"| M[Postfach der Person]
   D[DNS ALL-INKL] -. "DKIM: Brevo darf senden" .-> M

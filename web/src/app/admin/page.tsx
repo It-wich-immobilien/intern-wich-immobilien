@@ -59,6 +59,8 @@ export default async function AdminOverview() {
           <Tile label={ta.k.aiQuestions} value={num(v.ai_questions_month)} hint={ta.k.thisMonth} />
           <Tile label={ta.k.aiPeople} value={num(v.ai_people_month)} hint={ta.k.thisMonth} />
           <Tile label={ta.k.aiChats} value={num(v.ai_chats)} />
+          <Tile label={ta.k.voiceMinutes} value={num(v.voice_minutes_month)} hint={ta.k.thisMonth} />
+          <Tile label={ta.k.ttsChars} value={num(v.tts_chars_month)} hint={ta.k.thisMonth} />
           <Tile
             label={ta.k.aiTokens}
             value={num((v.ai_tokens_in_month ?? 0) + (v.ai_tokens_out_month ?? 0))}

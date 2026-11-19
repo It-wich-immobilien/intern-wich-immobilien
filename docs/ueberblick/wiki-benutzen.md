@@ -6,9 +6,9 @@ bearbeiter_rollen: ""
 erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-18"
 zuletzt_geaendert_von: "System / Doku-Update"
-zuletzt_geaendert_am: "2026-11-18"
-version: 7
-exportiert_am: "2026-11-18"
+zuletzt_geaendert_am: "2026-11-19"
+version: 9
+exportiert_am: "2026-11-19"
 ---
 
 > Automatischer Export aus dem Wiki (Wich Intern). **Nicht hier bearbeiten** – Änderungen bitte im Wiki.
@@ -20,7 +20,7 @@ exportiert_am: "2026-11-18"
 - **Lesen:** oben auf **Wiki** klicken, links im Seitenbaum navigieren. Mit **▶** klappst du Bereiche auf und zu.
 - **Suchen:** Suchfeld 🔍 über dem Seitenbaum – findet Titel und Text, auch Wortanfänge („prov“ → „Provision“).
 - **🔔 oben rechts:** Benachrichtigungen zu deinen Vorschlägen (rote Zahl = neu).
-- **KI-Chat** (oben in der Navigation): Fragen stellen, Antwort aus dem Wiki mit Quellen – siehe [KI-Chat](../architektur/ki-chat.md).
+- **KI-Chat** (Knopf 💬 unten rechts): Fragen stellen, Antwort aus dem Wiki mit Quellen – siehe [KI-Chat](../architektur/ki-chat.md).
 - **Neue Seite:** auf einer Seite **„Unterseite vorschlagen“** – nach Freigabe durch einen Admin ist sie für alle sichtbar.
 - **Ändern:** **„Änderung vorschlagen“** erscheint nur bei Seiten, die du bearbeiten darfst. Die alte Version bleibt online, bis ein Admin freigibt.
 - **🔒 Vertraulich:** Bereiche mit Schloss sehen nur namentlich eingetragene Personen – auch Admins nicht.
@@ -87,9 +87,9 @@ Regeln:
 |---|---|
 | Neuer Vorschlag | alle Admins (außer der Person selbst) |
 | Vorschlag freigegeben / abgelehnt (mit Kommentar) | die Person, die vorgeschlagen hat |
-| Doku-Update mit Konflikt | alle Admins (nur in der App) |
+| Doku-Update mit Konflikt | alle Admins (nur in Wich Immobilien Intern) |
 
-In der App unter 🔔 oben rechts; zusätzlich **per E-Mail** (von `it@wich-immobilien.de`), sobald der E-Mail-Versand eingerichtet ist.
+In Wich Immobilien Intern unter 🔔 oben rechts; zusätzlich **per E-Mail** (von `it@wich-immobilien.de`), sobald der E-Mail-Versand eingerichtet ist.
 Beim Öffnen der Liste werden alle als gelesen markiert.
 
 ## Meine Vorschläge
@@ -129,7 +129,7 @@ Danach gilt für die Seite **und alle Unterseiten**:
 - Die **Personenliste ändern** und die Vertraulichkeit **aufheben** können nur **Admins, die eingetragen sind**. Danach sehen alle Admins den Bereich wieder.
 - Vertrauliche Bereiche werden **nicht** nach Git exportiert und von Doku-Updates nie verändert.
 
-> **Grenze:** Der Schutz gilt in der App. Wer direkten Zugang zur Datenbank hat (Supabase-Projekt, Secret Key, Datenbank-Passwort), kann technisch alles lesen. Siehe „Offene Punkte“.
+> **Grenze:** Der Schutz gilt in Wich Immobilien Intern. Wer direkten Zugang zur Datenbank hat (Supabase-Projekt, Secret Key, Datenbank-Passwort), kann technisch alles lesen. Siehe „Offene Punkte“.
 
 ## Für Admins
 - **Wiki → Freigaben** (rote Zahl = offene Vorschläge): links aktuelle Version, rechts Vorschlag → **Freigeben** oder **Ablehnen** mit Kommentar.

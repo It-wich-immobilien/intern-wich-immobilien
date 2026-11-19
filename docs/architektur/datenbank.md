@@ -6,9 +6,9 @@ bearbeiter_rollen: ""
 erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
-zuletzt_geaendert_am: "2026-11-18"
-version: 10
-exportiert_am: "2026-11-18"
+zuletzt_geaendert_am: "2026-11-19"
+version: 12
+exportiert_am: "2026-11-19"
 ---
 
 > Automatischer Export aus dem Wiki (Wich Intern). **Nicht hier bearbeiten** – Änderungen bitte im Wiki.
@@ -70,10 +70,10 @@ erDiagram
 | `hook_before_user_created` | vor jeder Registrierung | Prüft die Freigabeliste; fremde Adressen bekommen „nicht freigeschaltet“ |
 | `handle_new_user` | nach jeder Registrierung | Legt das Profil an und vergibt die Rollen aus der Freigabeliste |
 | `audit_trigger` | bei jeder Änderung an den Tabellen oben | Schreibt automatisch ins Protokoll |
-| `log_event()` | aus der App aufgerufen | Protokolliert App-Ereignisse: `login`, `logout`, `login_mfa`, `mfa_enrolled`, `email_confirmed`, `password_changed` |
+| `log_event()` | aus von Wich Immobilien Intern aufgerufen | Protokolliert App-Ereignisse: `login`, `logout`, `login_mfa`, `mfa_enrolled`, `email_confirmed`, `password_changed` |
 
 ## Zugriffsregeln (Row Level Security)
-Die Regeln stehen **in der Datenbank**, nicht nur in der App. Selbst bei einem Fehler in der App
+Die Regeln stehen **in der Datenbank**, nicht nur in Wich Immobilien Intern. Selbst bei einem Fehler in Wich Immobilien Intern
 oder direktem Zugriff gibt die Datenbank nichts heraus, was die Person nicht sehen darf.
 
 1. **Ohne Authenticator-Code nichts:** Jede Tabelle verlangt Sicherheitsstufe `aal2`
@@ -178,6 +178,7 @@ Details: [Admin-Dashboard](../admin/admin-dashboard.md).
 | `ai_usage` | Nur Anzahl Fragen/Tokens pro Person und Tag; nur eigene lesbar; nach 30 Tagen gelöscht |
 | `ai_chats`, `ai_messages` (`0012`) | Gespeicherte Chats; **nur die eigene Person** liest/ändert/löscht (kein Admin-Zugriff); 6 Monate unbenutzt → gelöscht |
 | `ai_count_question()` (`0012`) | Frage zählen (kein Limit) + Aufräumen |
+| `ai_usage.audio_seconds`, `tts_chars`, `ai_add_voice()` (`0014`) | Sprache: Sekunden erkannt / Zeichen vorgelesen pro Tag (Kosten); keine Aufnahmen |
 | `ai_add_tokens(ein, aus)` | Tokens nachtragen |
 | `ai_usage_totals(tage)` | Admins: Summen pro Tag für alle (keine Einzelauswertung) |
 
@@ -194,7 +195,7 @@ Details: [KI-Chat](./ki-chat.md).
 | `notifications` | Benachrichtigungen je Person; lesen nur die eigenen; schreiben nur Trigger/Funktionen |
 | Trigger `change_requests_notify` | Neuer Vorschlag → Admins; freigegeben/abgelehnt → Verfasser:in; Doku-Konflikt → Admins |
 | `notifications_mark_read()` | Eigene als gelesen markieren |
-| `notifications_take_emails(vorschlag)` | Liefert der App die noch nicht gemailten Benachrichtigungen **dieses** Vorschlags (nur für die Person, die ihn eingereicht/entschieden hat) und markiert sie – jede E-Mail genau einmal |
+| `notifications_take_emails(vorschlag)` | Liefert Wich Immobilien Intern die noch nicht gemailten Benachrichtigungen **dieses** Vorschlags (nur für die Person, die ihn eingereicht/entschieden hat) und markiert sie – jede E-Mail genau einmal |
 
 Getestet am 18.11.2026 (lokale Postgres-Kopie): Suche zeigt keine 🔒 Seiten für Nicht-Mitglieder; Verschieben samt Unterseiten, Weiterleitung, Zurückschieben; Schleife und 🔒-Grenze abgewiesen; Nicht-Admin darf nicht verschieben; Benachrichtigungen an die richtigen Personen, E-Mails nur einmal, fremde Benachrichtigungen nicht lesbar oder änderbar.
 
@@ -208,7 +209,7 @@ Getestet am 18.11.2026 (lokale Postgres-Kopie): Suche zeigt keine 🔒 Seiten f�
 | `wiki_can_read_file(name)` | Seite existiert **und** `can_view_page()` – gilt auch für 🔒 Bereiche |
 | Regeln auf `storage.objects` | Lesen und Hochladen nur mit `wiki_can_read_file` und Authenticator-Code (`aal2`); **kein** Ändern, **kein** Löschen |
 
-Auslieferung über die App: `/wiki/datei/<Seiten-ID>/<Datei>` liest die Datei **mit dem Login der Person** –
+Auslieferung über Wich Immobilien Intern: `/wiki/datei/<Seiten-ID>/<Datei>` liest die Datei **mit dem Login der Person** –
 Supabase prüft die Regeln. Antwort mit `nosniff`, Sandbox und privatem Cache (Dateien ändern sich nie).
 Getestet am 18.11.2026 (lokale Postgres-Kopie): Admin kann in 🔒 Bereichen weder lesen noch hochladen;
 ohne Code nichts sichtbar; falsche Namen und Dateitypen abgewiesen; Löschen/Ändern nicht möglich.

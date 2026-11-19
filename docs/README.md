@@ -1,6 +1,6 @@
 # Wich Intern – Wiki-Export
 
-Automatischer Export aus dem Wiki am 2026-11-18. **Quelle ist das Wiki in der App** – hier nichts bearbeiten.
+Automatischer Export aus dem Wiki am 2026-11-19. **Quelle ist das Wiki in der App** – hier nichts bearbeiten.
 Vertrauliche Bereiche (Geschäftsführung, Finanzen, Personal) werden nicht exportiert.
 
 ## Seitenbaum

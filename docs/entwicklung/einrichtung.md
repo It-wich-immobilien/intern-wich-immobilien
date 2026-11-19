@@ -6,9 +6,9 @@ bearbeiter_rollen: ""
 erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
-zuletzt_geaendert_am: "2026-11-18"
-version: 5
-exportiert_am: "2026-11-18"
+zuletzt_geaendert_am: "2026-11-19"
+version: 6
+exportiert_am: "2026-11-19"
 ---
 
 > Automatischer Export aus dem Wiki (Wich Intern). **Nicht hier bearbeiten** – Änderungen bitte im Wiki.
@@ -19,10 +19,10 @@ Für neue Entwickler:innen – Schritt für Schritt auf einem Windows-Firmenger�
 ## Voraussetzungen
 | Programm | Wofür | Installation |
 |---|---|---|
-| **Node.js 26 (LTS)** | Führt die App aus; enthält `npm` (wie `pip`) und `npx` | `winget install OpenJS.NodeJS.LTS` oder nodejs.org |
+| **Node.js 26 (LTS)** | Führt Wich Immobilien Intern aus; enthält `npm` (wie `pip`) und `npx` | `winget install OpenJS.NodeJS.LTS` oder nodejs.org |
 | **Git** | Versionsverwaltung | git-scm.com |
 | **VS Code** | Editor, Git-Bedienung | code.visualstudio.com |
-| **Authenticator-App** | Login in die App | Microsoft / Google Authenticator auf dem Handy |
+| **Authenticator-App** | Login in Wich Immobilien Intern | Microsoft / Google Authenticator auf dem Handy |
 
 Danach VS Code **komplett schließen und neu öffnen**, sonst findet das Terminal `node` nicht.
 
@@ -56,7 +56,7 @@ Danach VS Code **komplett schließen und neu öffnen**, sonst findet das Termina
    - Ohne `/` am Ende, ohne Anführungszeichen, ohne Leerzeichen.
    - **Nie** den Secret Key (`sb_secret_…`) eintragen.
    - Optional für E-Mail-Benachrichtigungen (nur wer sie testen muss): `BREVO_API_KEY=xkeysib-…`
-     (eigener Brevo-API-Schlüssel, nur im Passwort-Manager, **nie** mit `NEXT_PUBLIC_`). Ohne ihn gibt es nur 🔔 in der App.
+     (eigener Brevo-API-Schlüssel, nur im Passwort-Manager, **nie** mit `NEXT_PUBLIC_`). Ohne ihn gibt es nur 🔔 in Wich Immobilien Intern.
    - Für den KI-Chat: `OPENROUTER_API_KEY=sk-or-…` (siehe [KI-Chat](../architektur/ki-chat.md)). Ohne ihn zeigt der Chat „noch nicht eingerichtet“.
 6. **Freischalten lassen:** Ein Admin trägt deine E-Mail in die Freigabeliste ein
    (siehe [Benutzer verwalten](../admin/benutzer-verwalten.md)).

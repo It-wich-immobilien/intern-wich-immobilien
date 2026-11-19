@@ -6,9 +6,9 @@ bearbeiter_rollen: ""
 erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
-zuletzt_geaendert_am: "2026-11-17"
-version: 1
-exportiert_am: "2026-11-18"
+zuletzt_geaendert_am: "2026-11-19"
+version: 2
+exportiert_am: "2026-11-19"
 ---
 
 > Automatischer Export aus dem Wiki (Wich Intern). **Nicht hier bearbeiten** – Änderungen bitte im Wiki.
@@ -23,10 +23,10 @@ Probleme, die beim Aufbau aufgetreten sind – mit Ursache und Lösung.
 | `Make sure you configure your "user.name" and "user.email"` | Git-Identität fehlt | `git config --global user.name/user.email` (siehe Einrichtung) |
 | `npm error enoent Could not read package.json` | Terminal steht im falschen Ordner | `cd web` |
 | `npm error Missing script: "dev"` | `create-next-app` lief nicht durch, `package.json` ist fast leer | `web` umbenennen, `create-next-app` neu ausführen, eigene Dateien zurückkopieren |
-| `create-next-app` verweigert den Ordner | Ordner ist nicht leer | App im eigenen Unterordner `web/` anlegen |
-| App ohne Design (nur schwarze Schrift) | Tailwind-Anbindung in `next.config.ts` fehlt | `turbopack.rules["*.css"]` mit `@tailwindcss/turbopack` muss in `next.config.ts` stehen. **Generierte Konfigurationsdateien nie komplett ersetzen, nur ergänzen** |
+| `create-next-app` verweigert den Ordner | Ordner ist nicht leer | Wich Immobilien Intern im eigenen Unterordner `web/` anlegen |
+| Wich Immobilien Intern ohne Design (nur schwarze Schrift) | Tailwind-Anbindung in `next.config.ts` fehlt | `turbopack.rules["*.css"]` mit `@tailwindcss/turbopack` muss in `next.config.ts` stehen. **Generierte Konfigurationsdateien nie komplett ersetzen, nur ergänzen** |
 | `Route "/": Next.js encountered runtime data during prerendering` | Next.js 16 will Seiten vorab bauen, unsere hängen aber vom Nutzer ab | `cacheComponents: false` in `next.config.ts` |
-| Roter Punkt „Keine Verbindung zur Datenbank“, im Terminal fehlt `- Environments: .env` | `.env` liegt nicht in `web/` oder heißt falsch | Datei muss genau `web/.env` heißen; nach Änderung App neu starten |
+| Roter Punkt „Keine Verbindung zur Datenbank“, im Terminal fehlt `- Environments: .env` | `.env` liegt nicht in `web/` oder heißt falsch | Datei muss genau `web/.env` heißen; nach Änderung Wich Immobilien Intern neu starten |
 | Browser: `DNS_PROBE_FINISHED_NXDOMAIN` für `xxxx.supabase.co` | Platzhalter statt echter Projekt-URL | Echte URL: Supabase → Project Settings → Data API |
 | `Cannot read properties of undefined (reading 'setup')` | `de.json`/`en.json` beim Kopieren nicht ersetzt | Texte-Dateien aus dem Update erneut kopieren, „Ersetzen“ wählen |
 | „Der Link ist ungültig oder abgelaufen“ | Alte E-Mail-Vorlage / Link schon benutzt / Scanner | Vorlagen mit `/auth/bestaetigen` speichern; neue E-Mail anfordern |

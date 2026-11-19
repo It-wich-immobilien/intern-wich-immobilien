@@ -5,7 +5,8 @@ import "./globals.css";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { ChatWidget, OpenChatButton } from "@/components/chat/ChatWidget";
+import { ChatWidget } from "@/components/chat/ChatWidget";
+import { voiceLanguages } from "@/lib/ai/openrouter";
 
 // Phones: correct width and zoom; the on-screen keyboard resizes the page (needed by the editor).
 export const viewport: Viewport = {
@@ -59,7 +60,6 @@ export default async function RootLayout({
                   <Link href="/wiki" className="hover:text-neutral-900">
                     {t.nav.wiki}
                   </Link>
-                  <OpenChatButton label={t.nav.chat} />
                   {isAdmin && (
                     <Link href="/admin" className="hover:text-neutral-900">
                       {t.nav.admin}
@@ -90,7 +90,7 @@ export default async function RootLayout({
         </header>
         <main className="w-full px-6 py-8">{children}</main>
         {/* KI-Chat: stays open while moving through the app */}
-        {loggedIn && <ChatWidget t={t.chat} locale={locale} />}
+        {loggedIn && <ChatWidget t={t.chat} locale={locale} voiceLanguages={voiceLanguages()} />}
       </body>
     </html>
   );

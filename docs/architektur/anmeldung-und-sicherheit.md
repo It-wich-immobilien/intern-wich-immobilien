@@ -6,9 +6,9 @@ bearbeiter_rollen: ""
 erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
-zuletzt_geaendert_am: "2026-11-18"
-version: 7
-exportiert_am: "2026-11-18"
+zuletzt_geaendert_am: "2026-11-19"
+version: 8
+exportiert_am: "2026-11-19"
 ---
 
 > Automatischer Export aus dem Wiki (Wich Intern). **Nicht hier bearbeiten** – Änderungen bitte im Wiki.
@@ -22,7 +22,7 @@ Nur freigeschaltete E-Mail-Adressen können ein Konto anlegen. Jede Anmeldung br
 ```mermaid
 sequenceDiagram
   actor P as Person
-  participant A as App
+  participant A as Wich Immobilien Intern
   participant S as Supabase
   participant B as Brevo
   P->>A: /registrieren – E-Mail + Passwort (min. 12 Zeichen)
@@ -53,7 +53,7 @@ bevor die Person klickt. Filter klicken keine Buttons.
 ```mermaid
 sequenceDiagram
   actor P as Person
-  participant A as App
+  participant A as Wich Immobilien Intern
   participant S as Supabase
   P->>A: /anmelden – E-Mail + Passwort
   A->>S: prüfen
@@ -119,10 +119,10 @@ flowchart TD
 | E-Mail-Bestätigung | Registrierung mit fremder Adresse |
 | Authenticator-Pflicht (TOTP) | Gestohlene Passwörter |
 | Passwort min. 12 Zeichen | Erratbare Passwörter |
-| Zugriffsregeln in der Datenbank (`aal2` + Rollen) | Fehler in der App, direkter Datenbankzugriff |
+| Zugriffsregeln in der Datenbank (`aal2` + Rollen) | Fehler in Wich Immobilien Intern, direkter Datenbankzugriff |
 | Protokoll (`audit_log`) | Unklare Änderungen – wer, was, wann |
-| Vertrauliche Bereiche (nur namentlich, auch nicht Admins) | Einblick in Gehälter, Bewerbungen u. Ä. über die App |
-| Weiterleitungen nur innerhalb der App | Phishing über manipulierte Links |
+| Vertrauliche Bereiche (nur namentlich, auch nicht Admins) | Einblick in Gehälter, Bewerbungen u. Ä. über Wich Immobilien Intern |
+| Weiterleitungen nur innerhalb von Wich Immobilien Intern | Phishing über manipulierte Links |
 | Neutrale Meldung bei „Passwort vergessen“ | Ausspähen, welche Adressen Konten haben |
 | Max. 1 E-Mail pro Minute und Person | Missbrauch des E-Mail-Versands |
 

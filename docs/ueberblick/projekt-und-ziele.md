@@ -6,9 +6,9 @@ bearbeiter_rollen: ""
 erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
-zuletzt_geaendert_am: "2026-11-18"
-version: 2
-exportiert_am: "2026-11-18"
+zuletzt_geaendert_am: "2026-11-19"
+version: 3
+exportiert_am: "2026-11-19"
 ---
 
 > Automatischer Export aus dem Wiki (Wich Intern). **Nicht hier bearbeiten** – Änderungen bitte im Wiki.
@@ -45,7 +45,7 @@ flowchart LR
 - **Datenschutz zuerst:** Echte Kundendaten erst nach Freigabe; Entwicklung nur mit Testdaten.
 - **Firmenkonten:** Nur Firmenkonten, Firmengeräte, Firmenzahlung.
 - **Mensch entscheidet:** KI bereitet vor, Menschen geben frei – bis sich ein Agent bewährt hat.
-- **Deutsch ist Arbeitssprache:** Die App ist auf Deutsch, mit Umschalter auf Englisch.
+- **Deutsch ist Arbeitssprache:** Wich Immobilien Intern ist auf Deutsch, mit Umschalter auf Englisch.
 - **Alles dokumentiert:** Jede Änderung wird hier festgehalten (siehe [Dokumentationsregeln](./dokumentationsregeln.md)).
 
 ## Beteiligte

@@ -6,9 +6,9 @@ bearbeiter_rollen: ""
 erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
-zuletzt_geaendert_am: "2026-11-18"
-version: 9
-exportiert_am: "2026-11-18"
+zuletzt_geaendert_am: "2026-11-19"
+version: 11
+exportiert_am: "2026-11-19"
 ---
 
 > Automatischer Export aus dem Wiki (Wich Intern). **Nicht hier bearbeiten** – Änderungen bitte im Wiki.
@@ -18,6 +18,9 @@ Jede wichtige Entscheidung in einer Zeile: **was**, **warum**, **wer**. Neueste 
 
 | Datum | Entscheidung | Begründung | Entschieden von |
 |---|---|---|---|
+| 19.11.2026 | **Sprache im KI-Chat:** Diktieren (Strg + Leertaste halten / 🎤) **und** Gespräch mit vorgelesenen Antworten (🎙) | Schneller als Tippen; unterwegs freihändig | Caleb (Kosten → Niclas) |
+| 19.11.2026 | Spracherkennung mit **Voxtral (Mistral) über OpenRouter EU**, nicht die Browser-Erkennung | Chrome schickt Audio an Google; Voxtral läuft in der EU über unser bestehendes Konto | Caleb |
+| 19.11.2026 | Vorlesen mit **natürlicher Stimme (Voxtral TTS)**, Ersatz Gerätestimme | Angenehmer zuzuhören; ohne EU-Verfügbarkeit bleibt nichts außerhalb des Geräts | Caleb |
 | 18.11.2026 | **Admin-Dashboard** für alle mit Rolle Admin: Personen, Zugriff, Aktivitäten mit Namen, KI-Kosten | Überblick und Nachvollziehbarkeit ohne SQL | Caleb |
 | 18.11.2026 | **Zugriff vergeben nur Admins** (auch nicht Mitglieder von 🔒 Bereichen) | Sehen/Bearbeiten ≠ Rechte vergeben | Caleb |
 | 18.11.2026 | Pro Person sichtbar: **letzte Anmeldung + Änderungen**; KI nur Summen, keine Chat-Inhalte, keine Lesezugriffe | Nachvollziehbarkeit ja, Leistungskontrolle nein (DSGVO, § 87 BetrVG) | Caleb |
@@ -28,8 +31,8 @@ Jede wichtige Entscheidung in einer Zeile: **was**, **warum**, **wer**. Neueste 
 | 18.11.2026 | 🔒 vertrauliche Bereiche gehen **nie** an die KI – auch nicht für Mitglieder | Gehälter/Bewerbungen verlassen nie unsere Systeme (Vorgabe Niclas) | Caleb |
 | 18.11.2026 | ~~Chat-Gespräche werden nicht gespeichert~~ (ersetzt, s. oben); Admins sehen nur Summen der Nutzung | Datensparsamkeit; keine Leistungskontrolle Einzelner | Caleb |
 | 18.11.2026 | Start-Modell **Claude Haiku 5.5** (EU-Route) | Schnell und günstig für Antworten aus vorgegebenen Seiten; jederzeit änderbar | Caleb (Kosten → Niclas) |
-| 18.11.2026 | Benachrichtigungen in der App (🔔) **und** per E-Mail | Admins sehen neue Vorschläge sofort; Verfasser:innen erfahren das Ergebnis | Caleb |
-| 18.11.2026 | E-Mails der App über die **Brevo-API** (nicht SMTP) | Läuft bei jedem Hosting (auch Cloudflare); kein Zusatzpaket | Caleb |
+| 18.11.2026 | Benachrichtigungen in Wich Immobilien Intern (🔔) **und** per E-Mail | Admins sehen neue Vorschläge sofort; Verfasser:innen erfahren das Ergebnis | Caleb |
+| 18.11.2026 | E-Mails von Wich Immobilien Intern über die **Brevo-API** (nicht SMTP) | Läuft bei jedem Hosting (auch Cloudflare); kein Zusatzpaket | Caleb |
 | 18.11.2026 | Verschobene Seiten: alte Adressen leiten weiter | Links in anderen Seiten und Lesezeichen bleiben gültig | Caleb |
 | 18.11.2026 | `npm audit`: 17 Warnungen aus Excalidraw akzeptiert, **kein** `audit fix --force` | Geprüft: keine im Browser ausnutzbar (Mermaid-Funktion in Excalidraw, Build-Werkzeuge, interne IDs). `--force` würde auf Excalidraw 0.17 zurückstufen und die Zeichenfläche brechen. Vor Livegang neu prüfen | Caleb |
 | 18.11.2026 | Uploads: Bilder (PNG, JPG, WebP, GIF) + PDFs, max. **10 MB** | Screenshots, Fotos, Formulare; das Wiki wird kein zweites Laufwerk | Caleb |
@@ -71,11 +74,11 @@ Jede wichtige Entscheidung in einer Zeile: **was**, **warum**, **wer**. Neueste 
 | 17.11.2026 | Authenticator-Pflicht für alle; Verlust → Admin setzt zurück | Schutz gegen gestohlene Passwörter; Backup-Codes gehen ebenso verloren | Caleb |
 | 17.11.2026 | Passwort mindestens 12 Zeichen | Aktuelle Empfehlung | Caleb |
 | 17.11.2026 | Seitenadressen auf Deutsch (`/anmelden` …) | Deutsch ist Arbeitssprache | Caleb |
-| 17.11.2026 | Next.js: `cacheComponents: false` | Interne App, jede Seite hängt vom Nutzer ab; einfacherer Code | Caleb |
+| 17.11.2026 | Next.js: `cacheComponents: false` | Interne Plattform, jede Seite hängt vom Nutzer ab; einfacherer Code | Caleb |
 | 17.11.2026 | Node.js **26 LTS** | Aktuelle LTS (Support bis 04/2029); Node 22 endet 04/2027 | Caleb |
-| 17.11.2026 | App im Ordner `web/`, Datenbank in `supabase/` | Saubere Trennung; Setup-Tool braucht leeren Ordner | Caleb |
+| 17.11.2026 | Wich Immobilien Intern im Ordner `web/`, Datenbank in `supabase/` | Saubere Trennung; Setup-Tool braucht leeren Ordner | Caleb |
 | 17.11.2026 | Schlüssel-Datei heißt `web/.env` | Teamkonvention | Caleb |
-| 17.11.2026 | Code und Dateinamen Englisch, App und Doku Deutsch (+ Englisch-Umschalter für die ganze App) | Entwickler-Standard + Arbeitssprache | Caleb |
+| 17.11.2026 | Code und Dateinamen Englisch, Oberfläche und Doku Deutsch (+ Englisch-Umschalter für ganz Wich Immobilien Intern) | Entwickler-Standard + Arbeitssprache | Caleb |
 | 17.11.2026 | Login: E-Mail-Freigabeliste + Passwort + Authenticator statt Microsoft-Login | Volle Kontrolle, keine Microsoft-App-Registrierung nötig | Caleb |
 | 17.11.2026 | Zwei Supabase-Projekte: `wich-dev` und (später) `wich-prod` | Tests verändern nie echte Daten | Caleb |
 | 17.11.2026 | Ein Branch pro großem Ticket; Merge in `main` nach Abnahme | `main` bleibt immer lauffähig | Caleb |

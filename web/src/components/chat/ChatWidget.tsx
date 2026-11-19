@@ -9,6 +9,8 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import type { Messages } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/client";
 import { MarkdownContent } from "@/components/wiki/MarkdownContent";
+import { SpeechQueue, startRecording, transcribeBlob, type Recorder } from "@/lib/voice/recorder";
+import { detectLang } from "@/lib/voice/lang";
 
 type Source = { n: number; title: string; path: string };
 type Turn = { role: "user" | "assistant"; content: string; sources?: Source[] | null; error?: string; pending?: boolean };
@@ -22,13 +24,13 @@ const UI_KEY = "ki-chat-ui";
 function citedIn(turn: Turn): Source[] {
   return (turn.sources ?? []).filter((s) => turn.content.includes(`[${s.n}]`) || turn.content.includes(`/wiki/${s.path})`));
 }
-const SIDE_WIDTH = 440;
+const SIDE_WIDTH = 480;
 
 export const OPEN_CHAT_EVENT = "ki-chat:open";
 
 function loadUi(): Ui {
-  const w = 420;
-  const h = 600;
+  const w = 460;
+  const h = 680;
   const fallback: Ui = {
     open: false,
     mode: "side",
@@ -45,7 +47,14 @@ function loadUi(): Ui {
   }
 }
 
-export function ChatWidget({ t, locale }: { t: Messages["chat"]; locale: "de" | "en" }) {
+// Names of speaking languages in their own language
+const LANG_NAMES: Record<string, string> = {
+  de: "Deutsch", en: "English", fr: "Français", es: "Español", it: "Italiano", pt: "Português", nl: "Nederlands",
+  pl: "Polski", tr: "Türkçe", ru: "Русский", uk: "Українська", ar: "العربية", hi: "हिन्दी", zh: "中文", ja: "日本語", ko: "한국어",
+};
+const VOICE_LANG_KEY = "ki-chat-voice-lang";
+
+export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"]; locale: "de" | "en"; voiceLanguages: string[] }) {
   const [ui, setUi] = useState<Ui | null>(null); // null until loaded in the browser
   const [view, setView] = useState<"chat" | "list">("chat");
   const [chats, setChats] = useState<ChatItem[]>([]);
@@ -121,6 +130,7 @@ export function ChatWidget({ t, locale }: { t: Messages["chat"]; locale: "de" | 
         .order("id")
         .limit(500);
       if (error || !data) {
+        chatIdRef.current = null;
         patch({ chatId: null }); // deleted or not ours
         return;
       }
@@ -137,9 +147,18 @@ export function ChatWidget({ t, locale }: { t: Messages["chat"]; locale: "de" | 
     setTurns((all) => [...all.slice(0, -1), fn(all[all.length - 1])]);
   }
 
-  async function ask(question: string) {
+  // Refs: the conversation loop runs across many renders and must see the current values
+  const chatIdRef = useRef<string | null>(null);
+  const busyRef = useRef(false);
+  // Follow the open chat exactly – including "no chat" after ＋ (before: "??" kept the old chat,
+  // so a new chat was written into the previous one)
+  if (ui) chatIdRef.current = ui.chatId;
+
+  async function ask(question: string, onDelta?: (text: string) => void): Promise<string> {
     const q = question.trim();
-    if (!q || busy || !ui) return;
+    if (!q || busyRef.current) return "";
+    busyRef.current = true;
+    let answer = "";
     setView("chat");
     setTurns((all) => [...all.filter((x) => !x.error), { role: "user", content: q }, { role: "assistant", content: "", pending: true }]);
     setInput("");
@@ -148,7 +167,7 @@ export function ChatWidget({ t, locale }: { t: Messages["chat"]; locale: "de" | 
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chatId: ui.chatId, message: q, locale }),
+        body: JSON.stringify({ chatId: chatIdRef.current, message: q, locale }),
       });
       if (!res.body) throw new Error("no body");
       const reader = res.body.getReader();
@@ -166,10 +185,13 @@ export function ChatWidget({ t, locale }: { t: Messages["chat"]; locale: "de" | 
           const ev = JSON.parse(line);
           if (ev.type === "chat") {
             loadedFor.current = ev.id;
+            chatIdRef.current = ev.id;
             patch({ chatId: ev.id });
           } else if (ev.type === "sources") {
             update((a) => ({ ...a, sources: ev.sources }));
           } else if (ev.type === "delta") {
+            answer += ev.text;
+            onDelta?.(ev.text);
             update((a) => ({ ...a, content: a.content + ev.text }));
           } else if (ev.type === "error") {
             const key = (ev.error in t.errors ? ev.error : "ai") as keyof typeof t.errors;
@@ -181,10 +203,201 @@ export function ChatWidget({ t, locale }: { t: Messages["chat"]; locale: "de" | 
       update((a) => ({ ...a, error: t.errors.ai }));
     } finally {
       update((a) => ({ ...a, pending: false }));
+      busyRef.current = false;
       setBusy(false);
       loadChats();
     }
+    return answer;
   }
+
+  // ---------- voice: which language do I speak? (remembered in this browser) ----------
+  const [voiceLang, setVoiceLangState] = useState<string>(() => (voiceLanguages.includes(locale) ? locale : voiceLanguages[0]));
+  const voiceLangRef = useRef(voiceLang);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(VOICE_LANG_KEY);
+      if (saved && voiceLanguages.includes(saved)) {
+        voiceLangRef.current = saved;
+        setVoiceLangState(saved);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [voiceLanguages]);
+  const setVoiceLang = (l: string) => {
+    voiceLangRef.current = l;
+    setVoiceLangState(l);
+    try {
+      localStorage.setItem(VOICE_LANG_KEY, l);
+    } catch {
+      /* ignore */
+    }
+  };
+  const langPicker =
+    voiceLanguages.length > 1 ? (
+      <select
+        value={voiceLang}
+        onChange={(e) => setVoiceLang(e.target.value)}
+        title={t.voice.language}
+        aria-label={t.voice.language}
+        className="rounded-full border border-neutral-300 bg-white px-2 py-1.5 text-xs"
+      >
+        {voiceLanguages.map((l) => (
+          <option key={l} value={l}>
+            {l.toUpperCase()} – {LANG_NAMES[l] ?? l}
+          </option>
+        ))}
+      </select>
+    ) : null;
+
+  // ---------- voice: dictate (hold Ctrl + Space, or 🎤) ----------
+  const [dictation, setDictation] = useState<"idle" | "recording" | "transcribing">("idle");
+  const [level, setLevel] = useState(0);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const dictRef = useRef<Recorder | null>(null);
+  const dictStateRef = useRef<"idle" | "recording" | "transcribing">("idle");
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const setDict = (s: "idle" | "recording" | "transcribing") => {
+    dictStateRef.current = s;
+    setDictation(s);
+  };
+
+  async function startDictation() {
+    if (dictStateRef.current !== "idle" || convRef.current) return;
+    setVoiceError(null);
+    setDict("recording");
+    try {
+      dictRef.current = await startRecording({ onLevel: setLevel, onLimit: () => stopDictation() });
+      if ((dictStateRef.current as string) !== "recording") dictRef.current.cancel(); // released before the mic was ready
+    } catch {
+      setDict("idle");
+      setVoiceError(t.voice.micDenied);
+    }
+  }
+
+  async function stopDictation() {
+    if (dictStateRef.current !== "recording") return;
+    const rec = dictRef.current;
+    dictRef.current = null;
+    if (!rec) return setDict("idle");
+    setDict("transcribing");
+    setLevel(0);
+    const result = await transcribeBlob(await rec.stop(), voiceLangRef.current);
+    setDict("idle");
+    if (result.error) return setVoiceError(t.voice.errors[(result.error in t.voice.errors ? result.error : "failed") as keyof typeof t.voice.errors]);
+    if (result.text) {
+      setInput((cur) => (cur.trim() ? `${cur.trimEnd()} ${result.text}` : result.text!));
+      setTimeout(() => inputRef.current?.focus(), 0);
+    }
+  }
+
+  // Shortcut anywhere in the app: hold Ctrl + Space = talk, release = text in the chat
+  const startRef = useRef(startDictation);
+  const stopRef = useRef(stopDictation);
+  startRef.current = startDictation;
+  stopRef.current = stopDictation;
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.code === "Space" && e.ctrlKey && !e.altKey && !e.metaKey) {
+        e.preventDefault();
+        if (e.repeat) return;
+        patch({ open: true });
+        setView("chat");
+        startRef.current();
+      }
+    };
+    const up = (e: KeyboardEvent) => {
+      if (dictStateRef.current === "recording" && (e.code === "Space" || e.key === "Control")) stopRef.current();
+    };
+    const blur = () => {
+      if (dictStateRef.current === "recording") stopRef.current();
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", blur);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", blur);
+    };
+  }, [patch]);
+
+  // ---------- voice: conversation (🎙, hands-free, answers out loud) ----------
+  const [conv, setConv] = useState<null | "listening" | "thinking" | "speaking">(null);
+  const convRef = useRef(false);
+  const convRec = useRef<Recorder | null>(null);
+  const endListening = useRef<(() => void) | null>(null);
+  const speaker = useRef<{ stop: () => void } | null>(null);
+
+  async function startConversation() {
+    if (convRef.current || dictStateRef.current !== "idle") return;
+    convRef.current = true;
+    setVoiceError(null);
+    setView("chat");
+    while (convRef.current) {
+      // 1. listen until a pause (or "Fertig")
+      setConv("listening");
+      let rec: Recorder;
+      const heard = new Promise<void>((resolve) => (endListening.current = resolve));
+      try {
+        rec = await startRecording({ onLevel: setLevel, onSilence: () => endListening.current?.(), onLimit: () => endListening.current?.(), maxSeconds: 90 });
+      } catch {
+        setVoiceError(t.voice.micDenied);
+        break;
+      }
+      convRec.current = rec;
+      await heard;
+      convRec.current = null;
+      const wav = await rec.stop();
+      setLevel(0);
+      if (!convRef.current) break;
+      // 2. text → answer
+      setConv("thinking");
+      const result = await transcribeBlob(wav, voiceLangRef.current);
+      if (!convRef.current) break;
+      if (result.error) {
+        setVoiceError(t.voice.errors[(result.error in t.voice.errors ? result.error : "failed") as keyof typeof t.voice.errors]);
+        break;
+      }
+      if (!result.text) continue; // nothing understood → listen again
+      // 3. answer: read aloud sentence by sentence WHILE it is still being written
+      const voice = new SpeechQueue(detectLang(result.text, locale));
+      speaker.current = voice;
+      let started = false;
+      const answer = await ask(result.text, (piece) => {
+        voice.push(piece);
+        if (!started) {
+          started = true;
+          setConv("speaking");
+        }
+      });
+      voice.end();
+      if (!convRef.current || !answer) {
+        voice.stop();
+        break;
+      }
+      setConv("speaking");
+      await voice.done;
+      speaker.current = null;
+    }
+    endConversation();
+  }
+
+  function endConversation() {
+    convRef.current = false;
+    endListening.current?.();
+    convRec.current?.cancel();
+    convRec.current = null;
+    speaker.current?.stop();
+    speaker.current = null;
+    setLevel(0);
+    setConv(null);
+  }
+
+  // Stop everything when the window is closed
+  useEffect(() => {
+    if (ui && !ui.open && convRef.current) endConversation();
+  }, [ui?.open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- chat list actions ----------
   async function rename(id: string, title: string) {
@@ -197,7 +410,10 @@ export function ChatWidget({ t, locale }: { t: Messages["chat"]; locale: "de" | 
   async function remove(id: string) {
     setConfirmDelete(null);
     await createClient().from("ai_chats").delete().eq("id", id);
-    if (ui?.chatId === id) patch({ chatId: null });
+    if (ui?.chatId === id) {
+      chatIdRef.current = null;
+      patch({ chatId: null });
+    }
     loadChats();
   }
 
@@ -280,6 +496,7 @@ export function ChatWidget({ t, locale }: { t: Messages["chat"]; locale: "de" | 
         <button
           type="button"
           onClick={() => {
+            chatIdRef.current = null; // new chat: the next question creates it
             patch({ chatId: null });
             setView("chat");
           }}
@@ -347,6 +564,7 @@ export function ChatWidget({ t, locale }: { t: Messages["chat"]; locale: "de" | 
                     <button
                       type="button"
                       onClick={() => {
+                        chatIdRef.current = c.id;
                         patch({ chatId: c.id });
                         setView("chat");
                       }}
@@ -421,35 +639,104 @@ export function ChatWidget({ t, locale }: { t: Messages["chat"]; locale: "de" | 
         </div>
       )}
 
-      {/* Input */}
+      {/* Conversation mode: status instead of the input */}
+      {conv ? (
+        <div className="border-t border-neutral-200 p-3">
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden
+              className={
+                "flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-xl transition-transform " +
+                (conv === "listening" ? "bg-red-100" : conv === "speaking" ? "bg-blue-100" : "bg-neutral-100 animate-pulse")
+              }
+              style={conv === "listening" ? { transform: `scale(${1 + level * 0.6})` } : undefined}
+            >
+              {conv === "listening" ? "🎙" : conv === "speaking" ? "🔊" : "…"}
+            </span>
+            <p className="flex-1 text-sm font-medium">
+              {conv === "listening" ? t.voice.listening : conv === "speaking" ? t.voice.speaking : t.voice.thinking}
+            </p>
+            {conv === "listening" && langPicker}
+            {conv === "listening" && (
+              <button type="button" onClick={() => endListening.current?.()} className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100">
+                {t.voice.done}
+              </button>
+            )}
+            {conv === "speaking" && (
+              <button type="button" onClick={() => speaker.current?.stop()} className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100">
+                {t.voice.interrupt}
+              </button>
+            )}
+            <button type="button" onClick={endConversation} className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700">
+              {t.voice.end}
+            </button>
+          </div>
+          {voiceError && <p className="mt-2 text-xs text-red-700">{voiceError}</p>}
+        </div>
+      ) : (
       <form
         onSubmit={(e) => {
           e.preventDefault();
           ask(input);
         }}
-        className="border-t border-neutral-200 p-2"
+        className="space-y-2 border-t border-neutral-200 bg-neutral-50 p-3"
       >
-        <div className="flex items-end gap-2">
-          <textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                ask(input);
-              }
-            }}
-            rows={2}
-            maxLength={4000}
-            placeholder={t.placeholder}
-            className="min-h-[2.5rem] w-full resize-none rounded-md border border-neutral-300 px-2 py-1.5 text-sm outline-none focus:border-neutral-900"
-          />
-          <button type="submit" disabled={busy || !input.trim()} className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-50">
-            {busy ? "…" : t.send}
+        <textarea
+          ref={inputRef}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              ask(input);
+            }
+          }}
+          rows={3}
+          maxLength={4000}
+          placeholder={dictation === "recording" ? t.voice.listening : dictation === "transcribing" ? t.voice.transcribing : t.placeholder}
+          className={
+            "block min-h-[5.5rem] w-full resize-y rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900 " +
+            (dictation === "recording" ? "border-red-400" : "border-neutral-300")
+          }
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Voice conversation – clearly visible */}
+          <button
+            type="button"
+            onClick={startConversation}
+            disabled={busy || dictation !== "idle"}
+            className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
+          >
+            🎙 {t.voice.startConversation}
+          </button>
+          {/* Dictate */}
+          <button
+            type="button"
+            onClick={() => (dictation === "recording" ? stopDictation() : startDictation())}
+            disabled={dictation === "transcribing"}
+            title={`${t.voice.dictate} (${t.voice.shortcut})`}
+            className={
+              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm disabled:opacity-50 " +
+              (dictation === "recording" ? "border-red-400 bg-red-50 text-red-700" : "border-neutral-300 bg-white hover:bg-neutral-100")
+            }
+            style={dictation === "recording" ? { boxShadow: `0 0 0 ${2 + level * 6}px rgba(220,38,38,0.25)` } : undefined}
+          >
+            🎤 {dictation === "recording" ? t.voice.stopDictate : dictation === "transcribing" ? "…" : t.voice.dictate}
+          </button>
+          {langPicker}
+          <button
+            type="submit"
+            disabled={busy || !input.trim()}
+            className="ml-auto rounded-lg bg-neutral-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-40"
+          >
+            {busy ? "…" : `${t.send} ➤`}
           </button>
         </div>
-        <p className="mt-1 text-[11px] leading-snug text-neutral-500">{t.disclaimer}</p>
+        {voiceError && <p className="text-xs text-red-700">{voiceError}</p>}
+        <p className="text-[11px] text-neutral-500">{t.voice.hint}</p>
+        <p className="text-[11px] leading-snug text-neutral-400">{t.disclaimer}</p>
       </form>
+      )}
     </div>
   );
 }

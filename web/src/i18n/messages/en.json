@@ -344,7 +344,7 @@
       "How do I suggest a new wiki page?",
       "Which tools does sales use?"
     ],
-    "placeholder": "Type a question … (Enter = send, Shift+Enter = new line)",
+    "placeholder": "Type a question … (Enter = send, Shift + Enter = new line)",
     "send": "Send",
     "thinking": "Searching the wiki …",
     "sources": "Sources",
@@ -367,7 +367,31 @@
     "modeFloat": "Floating window (move it, resize at the lower right corner)",
     "modeSide": "Docked on the right",
     "modeFull": "Full screen",
-    "keepHint": "Only you see your chats. Chats not used for 6 months are deleted automatically."
+    "keepHint": "Only you see your chats. Chats not used for 6 months are deleted automatically.",
+    "voice": {
+      "dictate": "Dictate",
+      "shortcut": "hold Ctrl + Space",
+      "conversation": "Start a voice conversation",
+      "end": "End",
+      "listening": "Listening …",
+      "transcribing": "Turning speech into text …",
+      "thinking": "Thinking …",
+      "speaking": "Speaking …",
+      "done": "Done talking",
+      "interrupt": "Interrupt",
+      "hint": "Tip: hold Ctrl + Space = dictate (anywhere). “Start conversation” = talk hands-free, answers are read aloud.",
+      "micDenied": "No access to the microphone. Please allow it in the browser (lock icon next to the address).",
+      "errors": {
+        "tooLong": "Too long – please speak at most 2 minutes at a time.",
+        "notConfigured": "Speech recognition is not set up yet (key missing).",
+        "unauthorized": "Please sign in again.",
+        "badRequest": "The recording could not be read.",
+        "failed": "Speech recognition is not reachable right now. Please try again."
+      },
+      "language": "Language you speak",
+      "startConversation": "Start conversation",
+      "stopDictate": "Stop"
+    }
   },
   "admin": {
     "title": "Admin dashboard",
@@ -404,7 +428,9 @@
       "creditLeft": "Credit left",
       "limit": "Limit",
       "noLimit": "no limit set!",
-      "noCredit": "key missing"
+      "noCredit": "key missing",
+      "voiceMinutes": "Speech (minutes)",
+      "ttsChars": "Read aloud (characters)"
     },
     "aiPrivacy": "Totals for everyone only – no evaluation of individuals, no chat content (decision 18.11.).",
     "showAll": "Show all",

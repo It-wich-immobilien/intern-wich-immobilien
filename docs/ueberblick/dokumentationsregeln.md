@@ -6,9 +6,9 @@ bearbeiter_rollen: ""
 erstellt_von: "System / Doku-Update"
 erstellt_am: "2026-11-17"
 zuletzt_geaendert_von: "System / Doku-Update"
-zuletzt_geaendert_am: "2026-11-18"
-version: 4
-exportiert_am: "2026-11-18"
+zuletzt_geaendert_am: "2026-11-19"
+version: 5
+exportiert_am: "2026-11-19"
 ---
 
 > Automatischer Export aus dem Wiki (Wich Intern). **Nicht hier bearbeiten** – Änderungen bitte im Wiki.
@@ -23,7 +23,7 @@ flowchart LR
   K["Kolleg:innen<br/>Bearbeiten / Vorschlagen"] --> W
   W -->|npm run wiki:export| G["Git: docs/<br/>Sicherung + Verlauf"]
 ```
-- **Das Wiki in der App ist die Quelle.** Dort wird gelesen und bearbeitet.
+- **Das Wiki in Wich Immobilien Intern ist die Quelle.** Dort wird gelesen und bearbeitet.
 - **`docs/` im Repo ist ein automatischer Export** – nicht von Hand bearbeiten, er wird beim nächsten Export überschrieben.
 - **Doku-Updates aus der Entwicklung** kommen als Datei in `doku-updates/` (z. B. `2026-11-18.json`) und werden eingespielt mit:
   ```bash
