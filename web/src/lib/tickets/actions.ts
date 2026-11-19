@@ -1,5 +1,6 @@
 "use server";
-// IT tickets: report, create own WICH ticket, change status/priority, comment, register files.
+// Tickets: report a problem (IT), create a development ticket (WICH) or a task (AUF), change, comment,
+// add/remove people, register files.
 // Every rule is checked again in the database (functions it_*). With "Ansicht als …" in test mode
 // the action is done for the shown person and saved as "Caleb als Andreas".
 import { revalidatePath } from "next/cache";
@@ -13,6 +14,7 @@ type Result = { ok: true; id: string; key: string } | { ok: false; error: string
 
 function code(message: string) {
   if (message.includes("act as not allowed")) return "previewOnly";
+  if (message.includes("open subtickets")) return "openSubs";
   if (message.includes("not allowed")) return "notAllowed";
   if (message.includes("check constraint") || message.includes("violates")) return "invalid";
   return "generic";
@@ -58,6 +60,10 @@ export async function reportProblem(input: {
   return { ok: true, id: r.id, key: r.key };
 }
 
+const ids = (formData: FormData, key: string) => [...new Set(formData.getAll(key).map(String).filter(Boolean))];
+const date = (v: FormDataEntryValue | null) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v ?? "")) ? String(v) : null);
+
+// Development ticket WICH-x (Admin + Geschäftsführung), optionally for someone else
 export async function createOwnTicket(formData: FormData) {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("it_create", {
@@ -65,25 +71,105 @@ export async function createOwnTicket(formData: FormData) {
     p_description: String(formData.get("description") ?? "").slice(0, 10000),
     p_priority: pick(PRIORITIES, formData.get("priority"), "normal"),
     p_status: pick(STATUSES, formData.get("status"), "neu"),
+    p_assignee: String(formData.get("assignee") ?? "") || null,
+    p_due: date(formData.get("due")),
+    p_participants: ids(formData, "people"),
   });
   if (error || !data) redirect(`/board/neu?fehler=${code(error?.message ?? "")}`);
-  revalidatePath("/board");
-  redirect(`/tickets/${(data as { key: string }).key}`);
+  const r = data as { id: string; key: string };
+  await emailTicketNotifications(r.id);
+  revalidatePath("/", "layout");
+  redirect(`/tickets/${r.key}`);
+}
+
+// Task AUF-x: to yourself or a colleague
+export async function createTask(formData: FormData) {
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect("/aufgaben/neu?fehler=previewOnly");
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("it_task", {
+    p_title: String(formData.get("title") ?? "").slice(0, 200),
+    p_description: String(formData.get("description") ?? "").slice(0, 10000),
+    p_priority: pick(PRIORITIES, formData.get("priority"), "normal"),
+    p_due: date(formData.get("due")),
+    p_assignee: String(formData.get("assignee") ?? "") || null,
+    p_participants: ids(formData, "people"),
+    p_as: as,
+  });
+  if (error || !data) redirect(`/aufgaben/neu?fehler=${code(error?.message ?? "")}`);
+  const r = data as { id: string; key: string };
+  await emailTicketNotifications(r.id); // only for "dringend"
+  revalidatePath("/", "layout");
+  redirect(`/tickets/${r.key}?neu=1`);
+}
+
+// Sub-ticket (one level, same series, own number) – by whoever may change the parent
+export async function createSubticket(formData: FormData) {
+  const parent = String(formData.get("parent") ?? "");
+  const parentKey = String(formData.get("parent_key") ?? "");
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(`/tickets/${parentKey}?fehler=previewOnly`);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("it_subticket", {
+    p_parent: parent,
+    p_title: String(formData.get("title") ?? "").slice(0, 200),
+    p_description: String(formData.get("description") ?? "").slice(0, 10000),
+    p_priority: pick(PRIORITIES, formData.get("priority"), "normal"),
+    p_due: date(formData.get("due")),
+    p_assignee: String(formData.get("assignee") ?? "") || null,
+    p_as: as,
+  });
+  revalidatePath("/", "layout");
+  if (error || !data) redirect(`/tickets/${parentKey}?fehler=${code(error?.message ?? "")}`);
+  redirect(`/tickets/${parentKey}`);
+}
+
+export async function addPeople(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const key = String(formData.get("key") ?? "");
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(`/tickets/${key}?fehler=previewOnly`);
+  const people = ids(formData, "people");
+  if (people.length) {
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("it_add_people", { p_ticket: id, p_users: people, p_as: as });
+    if (error) redirect(`/tickets/${key}?fehler=${code(error.message)}`);
+  }
+  revalidatePath(`/tickets/${key}`);
+  redirect(`/tickets/${key}`);
+}
+
+export async function removePerson(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const key = String(formData.get("key") ?? "");
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(`/tickets/${key}?fehler=previewOnly`);
+  const supabase = await createClient();
+  const user = String(formData.get("user") ?? "");
+  const { error } = await supabase.rpc("it_remove_person", { p_ticket: id, p_user: user, p_as: as });
+  revalidatePath("/", "layout");
+  if (error) redirect(`/tickets/${key}?fehler=${code(error.message)}`);
+  const self = user === (as ?? (await getViewer())?.id);
+  redirect(self ? "/aufgaben" : `/tickets/${key}`); // took yourself out → you may no longer see it
 }
 
 // Drag & drop on the board, or the buttons on the ticket page
-export async function moveTicket(id: string, status: string): Promise<{ ok: boolean }> {
+export async function moveTicket(id: string, status: string): Promise<{ ok: boolean; error?: string }> {
+  const { as, blocked } = await actingFor();
+  if (blocked) return { ok: false, error: "previewOnly" };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("it_update", { p_ticket: id, p_status: pick(STATUSES, status, "neu") });
+  const { error } = await supabase.rpc("it_update", { p_ticket: id, p_status: pick(STATUSES, status, "neu"), p_as: as });
   revalidatePath("/board");
   revalidatePath("/", "layout");
-  return { ok: !error };
+  return error ? { ok: false, error: code(error.message) } : { ok: true };
 }
 
 export async function updateTicketForm(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const key = String(formData.get("key") ?? "");
   const has = (k: string) => formData.has(k);
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(`/tickets/${key}?fehler=previewOnly`);
   const supabase = await createClient();
   const { error } = await supabase.rpc("it_update", {
     p_ticket: id,
@@ -91,6 +177,10 @@ export async function updateTicketForm(formData: FormData) {
     p_priority: has("priority") ? pick(PRIORITIES, formData.get("priority"), "normal") : null,
     p_title: has("title") ? String(formData.get("title")).slice(0, 200) : null,
     p_description: has("description") ? String(formData.get("description")).slice(0, 10000) : null,
+    p_due: has("due") ? date(formData.get("due")) : null,
+    p_clear_due: has("due") && !date(formData.get("due")),
+    p_assignee: has("assignee") ? String(formData.get("assignee")) || null : null,
+    p_as: as,
   });
   revalidatePath("/", "layout");
   redirect(`/tickets/${key}${error ? `?fehler=${code(error.message)}` : ""}`);

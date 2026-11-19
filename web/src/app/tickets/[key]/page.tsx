@@ -1,13 +1,16 @@
-// /tickets/<key> (e.g. /tickets/IT-3, /tickets/WICH-5) – one ticket: details, answers, screenshots,
-// history + comments. Admins change status/priority/text here. Reporters see their own IT tickets.
+// /tickets/<key> (e.g. /tickets/IT-3, /tickets/WICH-5, /tickets/AUF-2) – one ticket: details, answers, screenshots,
+// people involved, history + comments. Who may change what is decided by the database (ticket_rights):
+// WICH/IT → admins + responsible person; AUF → responsible person + creator. Everyone involved can comment.
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
-import { updateTicketForm } from "@/lib/tickets/actions";
+import { addPeople, createSubticket, removePerson, updateTicketForm } from "@/lib/tickets/actions";
+import { getPeople } from "@/lib/tickets/people";
+import { PeopleSelect } from "@/components/tickets/PeopleSelect";
 import { ticketFileUrl } from "@/lib/tickets/files";
-import { isKey, nameOf, one, PRIORITIES, STATUSES, TICKET_SELECT, type Person, type Ticket } from "@/lib/tickets/types";
+import { isKey, nameOf, one, PRIORITIES, STATUSES, TICKET_SELECT, todayBerlin, type Person, type Ticket } from "@/lib/tickets/types";
 import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
 import { CommentBox } from "@/components/tickets/CommentBox";
 import { Alert } from "@/components/ui/Alert";
@@ -15,6 +18,7 @@ import { Alert } from "@/components/ui/Alert";
 type Comment = { id: string; body: string; created_at: string; author: Person | Person[]; acted: Person | Person[] };
 type Event = { id: number; kind: string; old_value: string | null; new_value: string | null; at: string; actor: Person | Person[]; as_user: Person | Person[] };
 type FileRow = { id: string; path: string; name: string; mime: string | null; created_at: string };
+type Participant = { user_id: string; person: Person | Person[] };
 
 export default async function TicketPage({
   params,
@@ -47,7 +51,7 @@ export default async function TicketPage({
     );
   }
 
-  const [{ data: c }, { data: e }, { data: f }] = await Promise.all([
+  const [{ data: c }, { data: e }, { data: f }, { data: pp }, { data: rightsRow }, { data: subData }] = await Promise.all([
     supabase
       .from("it_ticket_comments")
       .select("id, body, created_at, author:profiles!it_ticket_comments_author_fkey(id, full_name, email), acted:profiles!it_ticket_comments_acted_by_fkey(id, full_name, email)")
@@ -60,12 +64,39 @@ export default async function TicketPage({
       .not("kind", "in", "(comment,file)")
       .order("id"),
     supabase.from("it_ticket_files").select("id, path, name, mime, created_at").eq("ticket_id", ticket.id).order("created_at"),
+    supabase
+      .from("it_ticket_participants")
+      .select("user_id, person:profiles!it_ticket_participants_user_id_fkey(id, full_name, email)")
+      .eq("ticket_id", ticket.id)
+      .order("added_at"),
+    supabase.rpc("ticket_rights", { p_ticket: ticket.id, p_user: viewer.id }),
+    supabase.from("it_tickets").select(TICKET_SELECT).eq("parent_id", ticket.id).order("number"),
   ]);
+  const subtickets = (subData ?? []) as unknown as Ticket[];
+  const openSubs = subtickets.filter((x) => x.status !== "erledigt").length;
+  const participants = (pp ?? []) as Participant[];
+  const rights = (rightsRow ?? { manage: false, people: false }) as { manage: boolean; people: boolean };
+  const people = rights.manage || rights.people ? await getPeople(viewer) : [];
+  const involvedIds = [ticket.reporter?.id, ticket.assignee?.id, ...participants.map((p) => p.user_id)].filter(Boolean) as string[];
+  const isParticipant = participants.some((p) => p.user_id === viewer.id);
   const comments = (c ?? []) as Comment[];
   const events = (e ?? []) as Event[];
+  // names for "added X", "responsible: X" in the history
+  const idsInEvents = [...new Set(events.filter((x) => ["assignee", "participant_added", "participant_removed"].includes(x.kind))
+    .flatMap((x) => [x.old_value, x.new_value]).filter((v): v is string => !!v && /^[0-9a-f-]{36}$/.test(v)))];
+  const { data: named } = idsInEvents.length
+    ? await supabase.from("profiles").select("id, full_name, email").in("id", idsInEvents)
+    : { data: [] };
+  const nameById = new Map(((named ?? []) as { id: string; full_name: string | null; email: string }[]).map((p) => [p.id, p.full_name || p.email]));
+  const personName = (id: string | null) => (id ? nameById.get(id) ?? "–" : "–");
   const files = (f ?? []) as FileRow[];
 
   const admin = viewer.isAdmin && viewer.viewAdmin; // not while viewing as a non-admin
+  const backHref = ticket.series === "AUF" ? "/aufgaben" : admin ? "/board" : ticket.series === "IT" && ticket.reporter?.id === viewer.id ? "/tickets" : "/aufgaben";
+  const backLabel = backHref === "/board" ? tt.board : backHref === "/tickets" ? tt.mine : t.tasks.title;
+  const today = todayBerlin();
+  const fmtDay = (d: string) =>
+    new Date(`${d}T12:00:00`).toLocaleDateString(locale === "de" ? "de-DE" : "en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
   const fmt = (d: string) =>
     new Date(d).toLocaleString(locale === "de" ? "de-DE" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Berlin" });
   const who = (p: Person | Person[], as?: Person | Person[]) => {
@@ -84,6 +115,16 @@ export default async function TicketPage({
         return tt.ev.priority.replace("{from}", p(ev.old_value)).replace("{to}", p(ev.new_value));
       case "title":
         return tt.ev.title.replace("{to}", ev.new_value ?? "");
+      case "assignee":
+        return tt.ev.assignee.replace("{to}", personName(ev.new_value));
+      case "due":
+        return ev.new_value ? tt.ev.due.replace("{to}", fmtDay(ev.new_value)) : tt.ev.dueRemoved;
+      case "participant_added":
+        return tt.ev.added.replace("{person}", personName(ev.new_value));
+      case "subticket":
+        return tt.ev.sub.replace("{key}", ev.new_value ?? "");
+      case "participant_removed":
+        return tt.ev.removed.replace("{person}", personName(ev.old_value));
       default:
         return tt.ev.description;
     }
@@ -101,15 +142,25 @@ export default async function TicketPage({
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <p className="text-sm">
-        <Link href={admin ? "/board" : "/tickets"} className="text-neutral-500 hover:underline">
-          ← {admin ? tt.board : tt.mine}
+        <Link href={backHref} className="text-neutral-500 hover:underline">
+          ← {backLabel}
         </Link>
       </p>
-      {neu && <Alert kind="success">{tt.sent.replace("{key}", ticket.key)}</Alert>}
+      {neu && <Alert kind="success">{(ticket.series === "AUF" ? t.tasks.created : tt.sent).replace("{key}", ticket.key)}</Alert>}
       {fehler && <Alert kind="error">{fehler === "upload" ? tt.fileErrors.failed : tt.errors[fehler as keyof typeof tt.errors] ?? tt.errors.generic}</Alert>}
 
       <section className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
-        <p className="text-sm font-semibold text-neutral-500">{ticket.key}</p>
+        <p className="text-sm font-semibold text-neutral-500">
+          {ticket.parent && (
+            <>
+              <Link href={`/tickets/${ticket.parent.key}`} className="hover:underline">
+                {ticket.parent.key} {ticket.parent.title}
+              </Link>
+              {" / "}
+            </>
+          )}
+          {ticket.key}
+        </p>
         <h1 className="mt-1 text-2xl font-bold">{ticket.title}</h1>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-neutral-600">
           <StatusBadge status={ticket.status} label={tt.statuses[ticket.status]} />
@@ -118,6 +169,16 @@ export default async function TicketPage({
           <span>
             · {ticket.series === "IT" ? tt.reportedBy : tt.createdBy} <b>{nameOf(ticket.reporter)}</b> · {fmt(ticket.created_at)}
           </span>
+          {ticket.assignee && ticket.series !== "IT" && (
+            <span>
+              · {tt.responsible} <b>{nameOf(ticket.assignee)}</b>
+            </span>
+          )}
+          {ticket.due_date && (
+            <span className={ticket.status !== "erledigt" && ticket.due_date < today ? "font-medium text-red-700" : ""}>
+              · 📅 {tt.dueOn} {fmtDay(ticket.due_date)}
+            </span>
+          )}
           {ticket.done_at && <span>· {tt.doneAt} {fmt(ticket.done_at)}</span>}
         </div>
 
@@ -149,7 +210,7 @@ export default async function TicketPage({
         )}
       </section>
 
-      {admin && (
+      {rights.manage && (
         <section className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
           <div className="flex flex-wrap items-center gap-2">
             <span className="mr-2 text-sm font-medium">{tt.setStatus}</span>
@@ -160,10 +221,15 @@ export default async function TicketPage({
                 <input type="hidden" name="status" value={s} />
                 <button
                   type="submit"
-                  disabled={s === ticket.status}
+                  disabled={s === ticket.status || (s === "erledigt" && openSubs > 0)}
+                  title={s === "erledigt" && openSubs > 0 ? tt.errors.openSubs : undefined}
                   className={
                     "rounded-md border px-3 py-1.5 text-sm " +
-                    (s === ticket.status ? "border-brand bg-brand/10 font-medium text-brand" : "border-neutral-300 hover:bg-neutral-100")
+                    (s === ticket.status
+                      ? "border-brand bg-brand/10 font-medium text-brand"
+                      : s === "erledigt" && openSubs > 0
+                        ? "cursor-not-allowed border-neutral-200 text-neutral-400"
+                        : "border-neutral-300 hover:bg-neutral-100")
                   }
                 >
                   {tt.statuses[s]}
@@ -186,6 +252,26 @@ export default async function TicketPage({
               {tt.save}
             </button>
           </form>
+          {ticket.series !== "IT" && (
+            <form action={updateTicketForm} className="flex flex-wrap items-center gap-2">
+              <input type="hidden" name="id" value={ticket.id} />
+              <input type="hidden" name="key" value={ticket.key} />
+              <span className="mr-2 text-sm font-medium">{tt.responsible}</span>
+              <select name="assignee" defaultValue={ticket.assignee?.id ?? ""} className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm">
+                {people.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                    {p.isTest ? " · Test" : ""}
+                  </option>
+                ))}
+              </select>
+              <span className="ml-2 mr-2 text-sm font-medium">{t.tasks.due}</span>
+              <input type="date" name="due" defaultValue={ticket.due_date ?? ""} className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm" />
+              <button type="submit" className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100">
+                {tt.save}
+              </button>
+            </form>
+          )}
           <details>
             <summary className="cursor-pointer text-sm font-medium">{tt.editText}</summary>
             <form action={updateTicketForm} className="mt-3 space-y-3">
@@ -200,6 +286,117 @@ export default async function TicketPage({
           </details>
         </section>
       )}
+
+      {!ticket.parent && (subtickets.length > 0 || rights.manage) && (
+        <section className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+          <h2 className="flex items-center gap-3 font-semibold">
+            🧩 {tt.subs}
+            {subtickets.length > 0 && (
+              <span className="text-xs font-normal text-neutral-500">
+                {subtickets.length - openSubs}/{subtickets.length} {tt.statuses.erledigt.toLowerCase()}
+              </span>
+            )}
+          </h2>
+          {openSubs > 0 && rights.manage && <p className="text-xs text-neutral-500">{tt.subsRule}</p>}
+          {subtickets.length > 0 && (
+            <ul className="divide-y divide-neutral-200 rounded-md border border-neutral-200">
+              {subtickets.map((x) => (
+                <li key={x.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm">
+                  <Link href={`/tickets/${x.key}`} className="min-w-0 flex-1 hover:underline">
+                    <span className="mr-2 text-xs font-semibold text-neutral-500">{x.key}</span>
+                    <span className={x.status === "erledigt" ? "text-neutral-400 line-through" : ""}>{x.title}</span>
+                  </Link>
+                  {x.assignee && <span className="text-xs text-neutral-500">{nameOf(x.assignee)}</span>}
+                  {x.due_date && <span className="text-xs text-neutral-500">📅 {fmtDay(x.due_date)}</span>}
+                  <PriorityBadge priority={x.priority} label={tt.priorities[x.priority]} />
+                  <StatusBadge status={x.status} label={tt.statuses[x.status]} />
+                </li>
+              ))}
+            </ul>
+          )}
+          {rights.manage && (
+            <details>
+              <summary className="cursor-pointer text-sm font-medium">＋ {tt.addSub}</summary>
+              <form action={createSubticket} className="mt-3 grid gap-3 md:grid-cols-2">
+                <input type="hidden" name="parent" value={ticket.id} />
+                <input type="hidden" name="parent_key" value={ticket.key} />
+                <input name="title" required maxLength={200} placeholder={tt.fields.title} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm md:col-span-2" />
+                <textarea name="description" rows={3} placeholder={tt.fields.description} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm md:col-span-2" />
+                <label className="text-sm">
+                  {t.tasks.forWhom}
+                  <select name="assignee" defaultValue={ticket.series === "IT" ? "" : viewer.id} className="mt-1 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2">
+                    {ticket.series === "IT" && <option value="">–</option>}
+                    {people.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                        {p.isTest ? " · Test" : ""}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="text-sm">
+                    {t.tasks.due}
+                    <input type="date" name="due" className="mt-1 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2" />
+                  </label>
+                  <label className="text-sm">
+                    {tt.priority}
+                    <select name="priority" defaultValue="normal" className="mt-1 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2">
+                      {PRIORITIES.map((p) => (
+                        <option key={p} value={p}>
+                          {tt.priorities[p]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <div>
+                  <button type="submit" className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700">
+                    {tt.createSub}
+                  </button>
+                </div>
+              </form>
+            </details>
+          )}
+        </section>
+      )}
+
+      <section className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+        <h2 className="font-semibold">👥 {tt.peopleTitle}</h2>
+        <p className="text-xs text-neutral-500">{tt.peopleHint}</p>
+        {participants.length === 0 ? (
+          <p className="text-sm text-neutral-500">{tt.noPeople}</p>
+        ) : (
+          <ul className="flex flex-wrap gap-2">
+            {participants.map((p) => (
+              <li key={p.user_id} className="flex items-center gap-2 rounded-full bg-neutral-100 px-3 py-1 text-sm">
+                {nameOf(one(p.person))}
+                {(rights.people || p.user_id === viewer.id) && (
+                  <form action={removePerson}>
+                    <input type="hidden" name="id" value={ticket.id} />
+                    <input type="hidden" name="key" value={ticket.key} />
+                    <input type="hidden" name="user" value={p.user_id} />
+                    <button type="submit" title={p.user_id === viewer.id ? tt.leave : tt.removePerson} className="text-neutral-500 hover:text-red-700">
+                      ✕
+                    </button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {rights.people && (
+          <form action={addPeople} className="space-y-2 border-t border-neutral-200 pt-3">
+            <input type="hidden" name="id" value={ticket.id} />
+            <input type="hidden" name="key" value={ticket.key} />
+            <PeopleSelect name="people" people={people} exclude={involvedIds} t={t.tasks.picker} />
+            <button type="submit" className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100">
+              {tt.addPeople}
+            </button>
+          </form>
+        )}
+        {isParticipant && !rights.people && <p className="text-xs text-neutral-500">{tt.leaveHint}</p>}
+      </section>
 
       <section className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
         <h2 className="mb-4 font-semibold">{tt.history}</h2>

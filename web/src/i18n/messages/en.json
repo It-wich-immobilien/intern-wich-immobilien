@@ -336,7 +336,9 @@
       "docsync_conflict": "Documentation update with conflict",
       "ticket_new": "New IT ticket",
       "ticket_status": "Status changed",
-      "ticket_comment": "New comment"
+      "ticket_comment": "New comment",
+      "task_new": "New task for you",
+      "ticket_added": "You were added"
     }
   },
   "chat": {
@@ -548,7 +550,10 @@
         "in_arbeit": "In progress",
         "wartet": "Waiting",
         "erledigt": "Done"
-      }
+      },
+      "ticketTask": "created the task {ticket}{as}",
+      "ticketPeople": "changed the people on {ticket}{as}",
+      "ticketSub": "created the sub-ticket {ticket} for {parent}{as}"
     },
     "testAccount": "Test account",
     "viewAs": "View as …",
@@ -594,12 +599,14 @@
     "cards": {
       "dueToday": "Due today",
       "overdue": "Overdue",
-      "waiting": "Waiting for me",
+      "waiting": "Open for me",
       "tickets": "Open tickets"
     },
     "soon": "Coming with {ticket}",
     "ticketsBoard": "on the IT board",
-    "ticketsMine": "problems you reported"
+    "ticketsMine": "problems you reported",
+    "tasksHint": "your tasks",
+    "openHint": "open tasks for you"
   },
   "tickets": {
     "reportTitle": "Report a problem",
@@ -696,7 +703,13 @@
       "status": "changed the status: {from} → {to}",
       "priority": "changed the priority: {from} → {to}",
       "title": "changed the title: “{to}”",
-      "description": "changed the description"
+      "description": "changed the description",
+      "assignee": "made {to} responsible",
+      "due": "set the deadline: {to}",
+      "dueRemoved": "removed the deadline",
+      "added": "added {person}",
+      "removed": "removed {person}",
+      "sub": "created the sub-ticket {key}"
     },
     "board": "IT board",
     "boardIntro": "All tickets. Drag cards to another column to change the status. “Done” shows the last 30 days.",
@@ -715,7 +728,56 @@
       "generic": "That didn't work. Please try again.",
       "notAllowed": "You don't have permission for this.",
       "previewOnly": "“View as …” is set to “Preview only” – nothing is done on behalf of others.",
-      "invalid": "Please fill in all required fields."
-    }
+      "invalid": "Please fill in all required fields.",
+      "openSubs": "There are still open sub-tickets – finish those first."
+    },
+    "responsible": "responsible:",
+    "dueOn": "due",
+    "peopleTitle": "People involved",
+    "peopleHint": "People involved see everything, get 🔔 and can comment. The responsible person changes the status.",
+    "noPeople": "Nobody added yet.",
+    "addPeople": "Add",
+    "removePerson": "Remove",
+    "leave": "Take me off",
+    "leaveHint": "Use ✕ next to your name to take yourself off.",
+    "subOf": "part of",
+    "subs": "Sub-tickets",
+    "subsRule": "“Done” is only possible when all sub-tickets are done.",
+    "addSub": "Add sub-ticket",
+    "createSub": "Create sub-ticket"
+  },
+  "tasks": {
+    "title": "Tasks",
+    "intro": "What you have to do, what you gave to others and where you're involved.",
+    "new": "New task",
+    "newIntro": "For yourself or a colleague. The number (AUF-x) is assigned automatically.",
+    "tabs": {
+      "forMe": "For me",
+      "fromMe": "Given by me",
+      "involved": "Involved"
+    },
+    "showDone": "Show done",
+    "hideDone": "Hide done",
+    "empty": "Nothing open here right now. 🎉",
+    "for": "for",
+    "from": "from",
+    "today": "today",
+    "forWhom": "For whom?",
+    "me": "me",
+    "titlePh": "e.g. check exposé Musterstraße",
+    "due": "Deadline",
+    "people": "People involved (optional)",
+    "peopleHint": "They see the task, get 🔔 on changes and can comment.",
+    "urgentHint": "With priority “Urgent” the responsible person also gets an email.",
+    "create": "Create task",
+    "devHint": "Create a development ticket (WICH-x) for IT?",
+    "devLink": "Go here",
+    "picker": {
+      "search": "Search name …",
+      "none": "Nobody found",
+      "remove": "Remove",
+      "test": "Test"
+    },
+    "created": "Task {key} is created. The responsible person gets a 🔔 notification."
   }
 }

@@ -11,12 +11,14 @@ import { PriorityBadge } from "./Badges";
 export type Card = {
   id: string;
   key: string;
-  series: "WICH" | "IT";
+  series: "WICH" | "IT" | "AUF";
   title: string;
   priority: Priority;
   status: Status;
   reporter: string;
   age: string;
+  parentKey: string | null; // sub-ticket of …
+  subs: { done: number; total: number } | null; // has sub-tickets
 };
 
 const RANK: Record<Priority, number> = { dringend: 0, hoch: 1, normal: 2, niedrig: 3 };
@@ -24,7 +26,7 @@ const RANK: Record<Priority, number> = { dringend: 0, hoch: 1, normal: 2, niedri
 export function Board({ cards: initial, t }: { cards: Card[]; t: Messages["tickets"] }) {
   const [cards, setCards] = useState(initial);
   const [over, setOver] = useState<Status | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState("");
   const [, startTransition] = useTransition();
 
   function drop(id: string, status: Status) {
@@ -37,14 +39,14 @@ export function Board({ cards: initial, t }: { cards: Card[]; t: Messages["ticke
       const res = await moveTicket(id, status);
       if (!res.ok) {
         setCards(before);
-        setError(true);
-      }
+        setError(t.errors[res.error as keyof typeof t.errors] ?? t.errors.generic);
+      } else setError("");
     });
   }
 
   return (
     <div>
-      {error && <p className="mb-3 text-sm text-red-700">{t.errors.generic}</p>}
+      {error && <p className="mb-3 text-sm text-red-700">{error}</p>}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {STATUSES.map((status) => {
           const list = cards
@@ -84,7 +86,16 @@ export function Board({ cards: initial, t }: { cards: Card[]; t: Messages["ticke
                         <span className={"font-semibold " + (c.series === "WICH" ? "text-brand" : "text-neutral-500")}>{c.key}</span>
                         <PriorityBadge priority={c.priority} label={t.priorities[c.priority]} />
                       </p>
+                      {c.parentKey && <p className="mt-1 text-xs text-neutral-500">↳ {t.subOf} {c.parentKey}</p>}
                       <p className="mt-1 text-sm font-medium hover:underline">{c.title}</p>
+                      {c.subs && (
+                        <p className="mt-2 flex items-center gap-2 text-xs text-neutral-500">
+                          <span className="h-1.5 w-16 overflow-hidden rounded-full bg-neutral-200">
+                            <span className="block h-full bg-brand" style={{ width: `${(c.subs.done / c.subs.total) * 100}%` }} />
+                          </span>
+                          {c.subs.done}/{c.subs.total}
+                        </p>
+                      )}
                       <p className="mt-2 text-xs text-neutral-500">
                         {c.reporter} · {c.age}
                       </p>

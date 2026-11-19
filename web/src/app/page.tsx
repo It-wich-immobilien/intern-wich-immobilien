@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { createClient } from "@/lib/supabase/server";
+import { todayBerlin } from "@/lib/tickets/types";
 
 // Asks Supabase "are you there?" using the URL and key from web/.env.
 async function isSupabaseReachable(): Promise<boolean> {
@@ -41,12 +42,21 @@ export default async function TodayPage() {
   const board = viewer.isAdmin && viewer.viewAdmin;
   let ticketQuery = supabase.from("it_tickets").select("id", { count: "exact", head: true }).neq("status", "erledigt");
   if (!board) ticketQuery = ticketQuery.eq("series", "IT").eq("reporter", viewer.id);
-  const { count: openTickets } = await ticketQuery;
+  // Tasks for me (AUF + WICH where I'm responsible): due today, overdue, all open
+  const today = todayBerlin();
+  const mine = () => supabase.from("it_tickets").select("id", { count: "exact", head: true })
+    .eq("assignee", viewer.id).neq("series", "IT").neq("status", "erledigt");
+  const [{ count: openTickets }, { count: dueToday }, { count: overdue }, { count: openTasks }] = await Promise.all([
+    ticketQuery,
+    mine().eq("due_date", today),
+    mine().lt("due_date", today),
+    mine(),
+  ]);
 
   const cards: { key: keyof typeof td.cards; icon: string; soon?: string; value?: number; href?: string; hint?: string }[] = [
-    { key: "dueToday", icon: "📅", soon: "WICH-3.2" },
-    { key: "overdue", icon: "⏰", soon: "WICH-3.2" },
-    { key: "waiting", icon: "📨", soon: "WICH-3.2" },
+    { key: "dueToday", icon: "📅", value: dueToday ?? 0, href: "/aufgaben", hint: td.tasksHint },
+    { key: "overdue", icon: "⏰", value: overdue ?? 0, href: "/aufgaben", hint: td.tasksHint },
+    { key: "waiting", icon: "📨", value: openTasks ?? 0, href: "/aufgaben", hint: td.openHint },
     { key: "tickets", icon: "🎫", value: openTickets ?? 0, href: board ? "/board" : "/tickets", hint: board ? td.ticketsBoard : td.ticketsMine },
   ];
 

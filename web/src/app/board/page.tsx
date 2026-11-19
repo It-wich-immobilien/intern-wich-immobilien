@@ -23,11 +23,21 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
   let query = supabase
     .from("it_tickets")
     .select(TICKET_SELECT)
+    .in("series", ["WICH", "IT"]) // tasks (AUF) are under "Aufgaben"
     .or(`status.neq.erledigt,done_at.gte."${since}"`)
     .order("created_at");
   if (series) query = query.eq("series", series);
   const { data } = await query;
   const tickets = (data ?? []) as unknown as Ticket[];
+  // progress of sub-tickets (also done ones older than 30 days)
+  const { data: subRows } = await supabase.from("it_tickets").select("parent_id, status").not("parent_id", "is", null);
+  const subs = new Map<string, { done: number; total: number }>();
+  for (const r of (subRows ?? []) as { parent_id: string; status: string }[]) {
+    const s = subs.get(r.parent_id) ?? { done: 0, total: 0 };
+    s.total += 1;
+    if (r.status === "erledigt") s.done += 1;
+    subs.set(r.parent_id, s);
+  }
 
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const age = (d: string) => {
@@ -45,8 +55,10 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
     title: x.title,
     priority: x.priority,
     status: x.status,
-    reporter: nameOf(x.reporter),
+    reporter: x.series === "WICH" && x.assignee ? `→ ${nameOf(x.assignee)}` : nameOf(x.reporter),
     age: age(x.created_at),
+    parentKey: x.parent?.key ?? null,
+    subs: subs.get(x.id) ?? null,
   }));
 
   const tab = (value: string | null, label: string) => (

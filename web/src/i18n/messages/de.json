@@ -336,7 +336,9 @@
       "docsync_conflict": "Doku-Update mit Konflikt",
       "ticket_new": "Neues IT-Ticket",
       "ticket_status": "Status geändert",
-      "ticket_comment": "Neuer Kommentar"
+      "ticket_comment": "Neuer Kommentar",
+      "task_new": "Neue Aufgabe für dich",
+      "ticket_added": "Du wurdest hinzugefügt"
     }
   },
   "chat": {
@@ -548,7 +550,10 @@
         "in_arbeit": "In Arbeit",
         "wartet": "Wartet",
         "erledigt": "Erledigt"
-      }
+      },
+      "ticketTask": "hat die Aufgabe {ticket} angelegt{as}",
+      "ticketPeople": "hat die Beteiligten bei {ticket} geändert{as}",
+      "ticketSub": "hat die Unteraufgabe {ticket} zu {parent} angelegt{as}"
     },
     "testAccount": "Testkonto",
     "viewAs": "Ansicht als …",
@@ -594,12 +599,14 @@
     "cards": {
       "dueToday": "Heute fällig",
       "overdue": "Überfällig",
-      "waiting": "Wartet auf mich",
+      "waiting": "Offen für mich",
       "tickets": "Offene Tickets"
     },
     "soon": "Kommt mit {ticket}",
     "ticketsBoard": "auf dem IT-Board",
-    "ticketsMine": "deine gemeldeten Probleme"
+    "ticketsMine": "deine gemeldeten Probleme",
+    "tasksHint": "deine Aufgaben",
+    "openHint": "offene Aufgaben für dich"
   },
   "tickets": {
     "reportTitle": "Problem melden",
@@ -696,7 +703,13 @@
       "status": "hat den Status geändert: {from} → {to}",
       "priority": "hat die Priorität geändert: {from} → {to}",
       "title": "hat den Titel geändert: „{to}“",
-      "description": "hat die Beschreibung geändert"
+      "description": "hat die Beschreibung geändert",
+      "assignee": "hat {to} als verantwortlich eingetragen",
+      "due": "hat die Frist gesetzt: {to}",
+      "dueRemoved": "hat die Frist entfernt",
+      "added": "hat {person} hinzugefügt",
+      "removed": "hat {person} entfernt",
+      "sub": "hat die Unteraufgabe {key} angelegt"
     },
     "board": "IT-Board",
     "boardIntro": "Alle Tickets. Karten in eine andere Spalte ziehen, um den Status zu ändern. „Erledigt“ zeigt die letzten 30 Tage.",
@@ -715,7 +728,56 @@
       "generic": "Das hat nicht geklappt. Bitte noch einmal versuchen.",
       "notAllowed": "Dafür fehlt dir die Berechtigung.",
       "previewOnly": "„Ansicht als …“ steht auf „Nur Vorschau“ – im Namen anderer wird nichts ausgeführt.",
-      "invalid": "Bitte alle Pflichtfelder ausfüllen."
-    }
+      "invalid": "Bitte alle Pflichtfelder ausfüllen.",
+      "openSubs": "Noch offene Unteraufgaben – zuerst diese erledigen."
+    },
+    "responsible": "verantwortlich:",
+    "dueOn": "fällig",
+    "peopleTitle": "Beteiligte",
+    "peopleHint": "Beteiligte sehen alles, bekommen 🔔 und können kommentieren. Den Status ändert die verantwortliche Person.",
+    "noPeople": "Noch niemand hinzugefügt.",
+    "addPeople": "Hinzufügen",
+    "removePerson": "Entfernen",
+    "leave": "Mich herausnehmen",
+    "leaveHint": "Mit ✕ bei deinem Namen nimmst du dich heraus.",
+    "subOf": "Teil von",
+    "subs": "Unteraufgaben",
+    "subsRule": "„Erledigt“ geht erst, wenn alle Unteraufgaben erledigt sind.",
+    "addSub": "Unteraufgabe hinzufügen",
+    "createSub": "Unteraufgabe anlegen"
+  },
+  "tasks": {
+    "title": "Aufgaben",
+    "intro": "Was du zu tun hast, was du anderen gegeben hast und wo du beteiligt bist.",
+    "new": "Neue Aufgabe",
+    "newIntro": "Für dich selbst oder für eine Kollegin / einen Kollegen. Die Nummer (AUF-x) wird automatisch vergeben.",
+    "tabs": {
+      "forMe": "Für mich",
+      "fromMe": "Von mir vergeben",
+      "involved": "Beteiligt"
+    },
+    "showDone": "Erledigte anzeigen",
+    "hideDone": "Erledigte ausblenden",
+    "empty": "Hier ist gerade nichts offen. 🎉",
+    "for": "für",
+    "from": "von",
+    "today": "heute",
+    "forWhom": "Für wen?",
+    "me": "ich",
+    "titlePh": "z. B. Exposé Musterstraße prüfen",
+    "due": "Frist",
+    "people": "Beteiligte (optional)",
+    "peopleHint": "Sie sehen die Aufgabe, bekommen 🔔 bei Änderungen und können kommentieren.",
+    "urgentHint": "Bei Priorität „Dringend“ bekommt die verantwortliche Person zusätzlich eine E-Mail.",
+    "create": "Aufgabe anlegen",
+    "devHint": "Ein Entwicklungs-Ticket (WICH-x) für die IT anlegen?",
+    "devLink": "Hier entlang",
+    "picker": {
+      "search": "Name suchen …",
+      "none": "Niemand gefunden",
+      "remove": "Entfernen",
+      "test": "Test"
+    },
+    "created": "Aufgabe {key} ist angelegt. Die verantwortliche Person bekommt eine 🔔 Benachrichtigung."
   }
 }

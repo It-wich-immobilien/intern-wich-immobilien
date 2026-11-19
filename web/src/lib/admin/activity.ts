@@ -36,8 +36,9 @@ export function describe(row: ActivityRow, ta: Messages["admin"]["act"], roleNam
     const ticket = `${s(d.key)} „${s(d.title)}“`;
     const as = row.subject_name ? fill(ta.ticketAs, { person: row.subject_name }) : "";
     const tpl = { ticket_report: ta.ticketReport, ticket_create: ta.ticketCreate, ticket_status: ta.ticketStatus,
-                  ticket_edit: ta.ticketEdit, ticket_comment: ta.ticketComment }[row.action];
-    if (tpl) return fill(tpl, { ticket, as, to: (ta.statusNames as Record<string, string>)[s(d.to)] ?? s(d.to) });
+                  ticket_edit: ta.ticketEdit, ticket_comment: ta.ticketComment,
+                  ticket_task: ta.ticketTask, ticket_people: ta.ticketPeople, ticket_sub: ta.ticketSub }[row.action];
+    if (tpl) return fill(tpl, { ticket, as, parent: s(d.parent), to: (ta.statusNames as Record<string, string>)[s(d.to)] ?? s(d.to) });
   }
   if (row.entity === "app_settings" && s(n.key) === "act_as_mode")
     return n.value === "full" ? ta.actModeFull : ta.actModePreview;
