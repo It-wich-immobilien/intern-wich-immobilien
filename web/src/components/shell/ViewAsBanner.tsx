@@ -1,0 +1,29 @@
+// Yellow bar while an admin looks at the app "as" another person. Always visible, with "Beenden".
+import { endViewAs } from "@/lib/shell/actions";
+
+export function ViewAsBanner({
+  name,
+  isTest,
+  mode,
+  t,
+}: {
+  name: string;
+  isTest: boolean;
+  mode: "full" | "preview";
+  t: { viewingAs: string; test: string; modeFull: string; modePreview: string; end: string };
+}) {
+  return (
+    <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-amber-300 bg-amber-100 px-4 py-2 text-sm text-amber-900 md:px-6">
+      <p>
+        👁️ {t.viewingAs} <b>{name}</b>
+        {isTest && <span className="ml-2 rounded bg-amber-300/60 px-1.5 py-0.5 text-xs">{t.test}</span>}
+        <span className="ml-2 text-xs">· {mode === "full" ? t.modeFull : t.modePreview}</span>
+      </p>
+      <form action={endViewAs}>
+        <button type="submit" className="rounded-md border border-amber-800/40 px-3 py-1 text-xs font-medium hover:bg-amber-300/40">
+          {t.end}
+        </button>
+      </form>
+    </div>
+  );
+}

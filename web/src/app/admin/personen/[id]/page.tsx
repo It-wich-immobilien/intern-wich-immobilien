@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { resetMfaAction, setActiveAction, setRolesAction } from "@/lib/admin/actions";
+import { resetMfaAction, setActiveAction, setPersonMetaAction, setRolesAction } from "@/lib/admin/actions";
+import { startViewAs } from "@/lib/shell/actions";
 import { RoleCheckboxes } from "@/components/admin/RoleCheckboxes";
 import { ActivityList } from "@/components/admin/ActivityList";
 import type { ActivityRow } from "@/lib/admin/activity";
@@ -13,6 +14,7 @@ import { Alert } from "@/components/ui/Alert";
 type User = {
   id: string; email: string; full_name: string | null; is_active: boolean; roles: string[]; created_at: string;
   last_sign_in_at: string | null; has_mfa: boolean; changes_30d: number;
+  onoffice_user_id: string | null; is_test: boolean;
 };
 type PageRow = { id: string | null; path: string | null; title: string | null; hidden_count: number | null };
 
@@ -53,7 +55,20 @@ export default async function PersonPage({
         </Link>
       </p>
       <div className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
-        <h2 className="text-xl font-bold">{user.full_name || user.email}</h2>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h2 className="text-xl font-bold">
+            {user.full_name || user.email}
+            {user.is_test && <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 align-middle text-xs font-medium text-amber-900">{ta.testAccount}</span>}
+          </h2>
+          {!self && user.is_active && (
+            <form action={startViewAs}>
+              <input type="hidden" name="user_id" value={user.id} />
+              <button type="submit" className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:border-brand hover:text-brand">
+                👁️ {ta.viewAs}
+              </button>
+            </form>
+          )}
+        </div>
         <p className="text-sm text-neutral-600">{user.email}</p>
         <p className="mt-2 text-sm text-neutral-600">
           {ta.col.lastLogin}: <b>{fmt(user.last_sign_in_at)}</b> · {ta.col.mfa}: <b>{user.has_mfa ? "✓" : ta.col.mfaMissing}</b> ·{" "}
@@ -75,8 +90,27 @@ export default async function PersonPage({
           </div>
         </form>
 
-        {/* Active / authenticator */}
+        {/* Active / authenticator / onOffice */}
         <div className="space-y-4">
+          <form action={setPersonMetaAction} className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+            <input type="hidden" name="user_id" value={user.id} />
+            <h3 className="font-semibold">{ta.metaTitle}</h3>
+            <label className="block text-sm">
+              {ta.onofficeUser}
+              <input
+                name="onoffice_user_id"
+                defaultValue={user.onoffice_user_id ?? ""}
+                className="mt-1 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2 sm:w-72"
+              />
+              <span className="mt-1 block text-xs text-neutral-500">{ta.onofficeHint}</span>
+            </label>
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" name="is_test" defaultChecked={user.is_test} className="mt-0.5 h-4 w-4" /> {ta.isTest}
+            </label>
+            <div className="sm:w-56">
+              <SubmitButton label={ta.saveMeta} pendingLabel={t.auth.pending} />
+            </div>
+          </form>
           {!self && (
             <form action={setActiveAction} className="space-y-2 rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
               <input type="hidden" name="user_id" value={user.id} />

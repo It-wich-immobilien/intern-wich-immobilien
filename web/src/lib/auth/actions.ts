@@ -3,6 +3,7 @@
 // The forms call these functions; they return an error key or redirect.
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthErrorKey =
@@ -130,6 +131,7 @@ export async function signOut() {
   const supabase = await createClient();
   await supabase.rpc("log_event", { p_action: "logout", p_entity: "session" });
   await supabase.auth.signOut();
+  (await cookies()).delete("view_as"); // end "Ansicht als …" on sign-out
   redirect("/anmelden");
 }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## WICH-3 Ticketsystem
+
+### WICH-3.1 Grundgerüst
+- **Fix 1** (19.11.2026): Seitenmenü am Computer wurde nach links verschoben/zusammengedrückt (Symbole und Name abgeschnitten) – jetzt feste Breite. Wiki-Text im Dunkelmodus war kaum lesbar – jetzt helle Schrift.
+- **Update 1** (19.11.2026): Neues **gemeinsames Layout** für alle: Seitenmenü links (auf dem Handy über ☰), Menü je Rolle (Mein Tag, Wiki, KI-Chat, Admin; Aufgaben/Tickets/IT-Board erscheinen mit WICH-3.2/3.3). **Hell-/Dunkelmodus** (🌙/☀️ oben, Standard hell, pro Browser gemerkt). Startseite heißt jetzt **„Mein Tag“** (Begrüßung, Rollen, Platzhalter-Kacheln für Aufgaben/Tickets). Personen im Admin: **onOffice-Benutzer** und **Testkonto** je Person; **„Ansicht als …“** (Admins sehen Wich Immobilien Intern wie eine andere Person, gelbe Leiste, Start/Ende im Protokoll); Modus im Admin-Bereich: Testmodus (im Namen handeln, nur wich-dev) oder „Nur Vorschau“. Skript `npm run testkonten` legt Testkonten je Rolle an (nur wich-dev, erfundene Daten, Anmeldung gesperrt). Datenbank: `0015_grundgeruest.sql`.
+
 ## WICH-1 Dokumentationsplattform
 
 ### WICH-1.4 Anleitung und Abnahme

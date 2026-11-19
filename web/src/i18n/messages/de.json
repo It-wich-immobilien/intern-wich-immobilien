@@ -528,7 +528,60 @@
       "suggestionRejected": "hat den Vorschlag {title} abgelehnt",
       "suggestionWithdrawn": "hat den Vorschlag {title} zurückgezogen",
       "suggestionEdited": "hat den Vorschlag {title} überarbeitet",
-      "roleDefChanged": "hat die Rolle {role} geändert"
+      "roleDefChanged": "hat die Rolle {role} geändert",
+      "viewAsStart": "hat die Ansicht als {person} gestartet",
+      "viewAsEnd": "hat die Ansicht als {person} beendet",
+      "actModeFull": "hat „Ansicht als …“ auf Testmodus (im Namen handeln) gestellt",
+      "actModePreview": "hat „Ansicht als …“ auf „Nur Vorschau“ gestellt",
+      "metaChanged": "hat onOffice-Benutzer/Testkonto von {person} geändert"
+    },
+    "testAccount": "Testkonto",
+    "viewAs": "Ansicht als …",
+    "metaTitle": "onOffice und Testkonto",
+    "onofficeUser": "onOffice-Benutzer (ID oder Kürzel)",
+    "onofficeHint": "Wird ab WICH-3.4 gebraucht, damit Termine und Objekte der richtigen Person angezeigt werden.",
+    "isTest": "Testkonto (erfundene Daten, nur zum Testen)",
+    "saveMeta": "Speichern",
+    "viewAsMode": {
+      "title": "„Ansicht als …“ – Modus",
+      "intro": "Admins können Wich Immobilien Intern so sehen wie eine andere Person (Button „Ansicht als …“ bei der Person). Start und Ende werden protokolliert.",
+      "full": "Testmodus: im Namen handeln (nur wich-dev)",
+      "preview": "Nur Vorschau",
+      "save": "Speichern",
+      "warning": "Vor dem Livegang auf „Nur Vorschau“ stellen."
     }
+  },
+  "shell": {
+    "menu": "Menü",
+    "darkMode": "Dunkelmodus",
+    "lightMode": "Hellmodus",
+    "nav": {
+      "today": "Mein Tag",
+      "tasks": "Aufgaben",
+      "tickets": "Problem melden",
+      "board": "IT-Board",
+      "wiki": "Wiki",
+      "chat": "KI-Chat",
+      "admin": "Admin"
+    },
+    "viewAs": {
+      "viewingAs": "Du siehst Wich Immobilien Intern als",
+      "test": "Testkonto",
+      "modeFull": "Testmodus: Handeln im Namen erlaubt (nur wich-dev), jede Aktion wird protokolliert",
+      "modePreview": "Nur Vorschau – nichts wird im Namen dieser Person ausgeführt",
+      "end": "Ansicht beenden"
+    }
+  },
+  "today": {
+    "morning": "Guten Morgen",
+    "day": "Hallo",
+    "evening": "Guten Abend",
+    "cards": {
+      "dueToday": "Heute fällig",
+      "overdue": "Überfällig",
+      "waiting": "Wartet auf mich",
+      "tickets": "Offene Tickets"
+    },
+    "soon": "Kommt mit {ticket}"
   }
 }

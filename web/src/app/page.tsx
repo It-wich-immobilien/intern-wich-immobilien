@@ -1,9 +1,10 @@
-// / – dashboard. Only reachable with password AND authenticator code (see proxy.ts).
-import { getMessages } from "@/i18n/server";
-import { createClient } from "@/lib/supabase/server";
-import { signOut } from "@/lib/auth/actions";
+// / – "Mein Tag": start page for everyone. Only reachable with password AND authenticator code (see proxy.ts).
+// WICH-3.1: frame only. Tasks (3.2), tickets (3.3), onOffice (3.4) and the role dashboards (3.5) fill the cards later.
+// With "Ansicht als …" the page shows the other person's name and roles.
 import Link from "next/link";
-import { SubmitButton } from "@/components/ui/SubmitButton";
+import { redirect } from "next/navigation";
+import { getMessages } from "@/i18n/server";
+import { getViewer } from "@/lib/shell/viewer";
 
 // Asks Supabase "are you there?" using the URL and key from web/.env.
 async function isSupabaseReachable(): Promise<boolean> {
@@ -18,55 +19,40 @@ async function isSupabaseReachable(): Promise<boolean> {
   }
 }
 
-export default async function DashboardPage() {
-  const { t } = await getMessages();
-  const supabase = await createClient();
+export default async function TodayPage() {
+  const { t, locale } = await getMessages();
+  const td = t.today;
+  const viewer = await getViewer();
+  if (!viewer) redirect("/anmelden");
 
-  const { data } = await supabase.auth.getClaims(); // verified identity of the logged-in user
-  const userId = typeof data?.claims?.sub === "string" ? data.claims.sub : "";
-  const email = typeof data?.claims?.email === "string" ? data.claims.email : "";
-
-  // These reads only work after the authenticator code (database rule "aal2").
-  const [{ data: profile }, { data: roleRows }] = await Promise.all([
-    supabase.from("profiles").select("full_name").eq("id", userId).maybeSingle(),
-    supabase.from("user_roles").select("role").eq("user_id", userId),
-  ]);
-  const roles = (roleRows ?? []).map((r) => r.role as string);
+  const roles = viewer.roles.filter((r) => r !== "everyone");
   const roleName = (key: string) => t.roles[key as keyof typeof t.roles] ?? key;
-
+  const firstName = viewer.name.split(" ")[0];
+  const hour = Number(new Date().toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: "Europe/Berlin" }));
+  const greeting = hour < 11 ? td.morning : hour < 18 ? td.day : td.evening;
+  const date = new Date().toLocaleDateString(locale === "de" ? "de-DE" : "en-GB", {
+    weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Berlin",
+  });
   const dbOk = await isSupabaseReachable();
+
+  const cards: { key: keyof typeof td.cards; icon: string; soon: string }[] = [
+    { key: "dueToday", icon: "📅", soon: "WICH-3.2" },
+    { key: "overdue", icon: "⏰", soon: "WICH-3.2" },
+    { key: "waiting", icon: "📨", soon: "WICH-3.2" },
+    { key: "tickets", icon: "🎫", soon: "WICH-3.3" },
+  ];
 
   return (
     <div className="space-y-8">
-      <section className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">
-            {t.dashboard.hello}
-            {profile?.full_name ? `, ${profile.full_name}` : ""}
-          </h1>
-          <p className="mt-2 text-neutral-600">
-            {t.dashboard.signedInAs} <span className="font-medium text-neutral-900">{email}</span>
-          </p>
-        </div>
-        <form action={signOut} className="w-40">
-          <SubmitButton label={t.dashboard.logout} pendingLabel={t.auth.pending} />
-        </form>
-      </section>
-
-      <Link
-        href="/wiki"
-        className="block rounded-lg border border-neutral-200 bg-white p-5 transition-colors hover:border-neutral-900"
-      >
-        <h2 className="text-lg font-semibold">{t.dashboard.wikiTitle} →</h2>
-        <p className="mt-1 text-sm text-neutral-600">{t.dashboard.wikiText}</p>
-      </Link>
-
-      <section className="rounded-lg border border-neutral-200 bg-white p-5">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">{t.dashboard.rolesTitle}</h2>
+      <section>
+        <p className="text-sm text-neutral-500">{date}</p>
+        <h1 className="mt-1 text-3xl font-bold">
+          {greeting}, {firstName}
+        </h1>
         {roles.length > 0 ? (
           <ul className="mt-3 flex flex-wrap gap-2">
             {roles.map((r) => (
-              <li key={r} className="rounded-full bg-neutral-900 px-3 py-1 text-sm font-medium text-white">
+              <li key={r} className="rounded-full bg-brand/10 px-3 py-1 text-sm font-medium text-brand">
                 {roleName(r)}
               </li>
             ))}
@@ -76,13 +62,34 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      <section className="rounded-lg border border-neutral-200 bg-white p-5">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">{t.dashboard.statusTitle}</h2>
-        <p className={"mt-2 flex items-center gap-2 " + (dbOk ? "text-green-700" : "text-red-700")}>
-          <span aria-hidden>●</span>
-          {dbOk ? t.dashboard.dbOk : t.dashboard.dbFail}
-        </p>
+      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {cards.map((c) => (
+          <div key={c.key} className="rounded-lg border border-neutral-200 bg-white p-4">
+            <p className="text-sm font-medium text-neutral-600">
+              <span aria-hidden>{c.icon}</span> {td.cards[c.key]}
+            </p>
+            <p className="mt-2 text-2xl font-bold text-neutral-300">–</p>
+            <p className="mt-1 text-xs text-neutral-500">{td.soon.replace("{ticket}", c.soon)}</p>
+          </div>
+        ))}
       </section>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Link
+          href="/wiki"
+          className="block rounded-lg border border-neutral-200 bg-white p-5 transition-colors hover:border-brand"
+        >
+          <h2 className="text-lg font-semibold">{t.dashboard.wikiTitle} →</h2>
+          <p className="mt-1 text-sm text-neutral-600">{t.dashboard.wikiText}</p>
+        </Link>
+        <section className="rounded-lg border border-neutral-200 bg-white p-5">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">{t.dashboard.statusTitle}</h2>
+          <p className={"mt-2 flex items-center gap-2 " + (dbOk ? "text-green-700" : "text-red-700")}>
+            <span aria-hidden>●</span>
+            {dbOk ? t.dashboard.dbOk : t.dashboard.dbFail}
+          </p>
+        </section>
+      </div>
     </div>
   );
 }

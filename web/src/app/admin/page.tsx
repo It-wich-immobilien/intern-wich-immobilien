@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getOpenRouterCredit } from "@/lib/admin/credit";
 import { ActivityList } from "@/components/admin/ActivityList";
 import type { ActivityRow } from "@/lib/admin/activity";
+import { setActAsModeAction } from "@/lib/admin/actions";
 
 function Tile({ label, value, hint, href }: { label: string; value: string | number; hint?: string; href?: string }) {
   const body = (
@@ -21,11 +22,13 @@ export default async function AdminOverview() {
   const { t, locale } = await getMessages();
   const ta = t.admin;
   const supabase = await createClient();
-  const [{ data: o }, credit, { data: activity }] = await Promise.all([
+  const [{ data: o }, credit, { data: activity }, { data: modeRow }] = await Promise.all([
     supabase.rpc("admin_overview"),
     getOpenRouterCredit(),
     supabase.rpc("admin_activity", { p_user: null, p_before: null, p_limit: 12 }),
+    supabase.from("app_settings").select("value").eq("key", "act_as_mode").maybeSingle(),
   ]);
+  const actMode = modeRow?.value === "full" ? "full" : "preview";
   const v = (o ?? {}) as Record<string, number>;
   const usd = (n: number | null | undefined) =>
     n == null ? "–" : n.toLocaleString(locale === "de" ? "de-DE" : "en-GB", { style: "currency", currency: "USD" });
@@ -78,6 +81,23 @@ export default async function AdminOverview() {
           />
         </div>
         <p className="mt-2 text-xs text-neutral-500">{ta.aiPrivacy}</p>
+      </section>
+
+      <section className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+        <h2 className="font-semibold">👁️ {ta.viewAsMode.title}</h2>
+        <p className="mt-1 text-sm text-neutral-600">{ta.viewAsMode.intro}</p>
+        <form action={setActAsModeAction} className="mt-3 flex flex-wrap items-center gap-4 text-sm">
+          <label className="flex items-center gap-2">
+            <input type="radio" name="mode" value="full" defaultChecked={actMode === "full"} /> {ta.viewAsMode.full}
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="radio" name="mode" value="preview" defaultChecked={actMode === "preview"} /> {ta.viewAsMode.preview}
+          </label>
+          <button type="submit" className="rounded-md bg-neutral-900 px-3 py-1.5 font-medium text-white hover:bg-neutral-700">
+            {ta.viewAsMode.save}
+          </button>
+        </form>
+        <p className="mt-2 text-xs text-amber-800">{ta.viewAsMode.warning}</p>
       </section>
 
       <section className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">

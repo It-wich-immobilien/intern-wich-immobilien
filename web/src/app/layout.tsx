@@ -1,12 +1,21 @@
-// The frame around every page: header with app name, navigation (when logged in) and language switch.
+// The frame around every page.
+// Logged in: side menu (different per role) + top bar (🔔, light/dark, language, name, sign out).
+// Not logged in (sign-in pages): only a slim top bar.
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import "./globals.css";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { voiceLanguages } from "@/lib/ai/openrouter";
+import { getViewer } from "@/lib/shell/viewer";
+import { menuFor } from "@/lib/shell/nav";
+import { Sidebar, MenuButton } from "@/components/shell/Sidebar";
+import { ThemeToggle, THEME_COOKIE } from "@/components/shell/ThemeToggle";
+import { ViewAsBanner } from "@/components/shell/ViewAsBanner";
+import { signOut } from "@/lib/auth/actions";
 
 // Phones: correct width and zoom; the on-screen keyboard resizes the page (needed by the editor).
 export const viewport: Viewport = {
@@ -24,18 +33,13 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const { locale, t } = await getMessages();
+  const theme = (await cookies()).get(THEME_COOKIE)?.value === "dark" ? "dark" : "light";
+  const viewer = await getViewer(); // null = not logged in (or authenticator code missing)
 
-  // Show the navigation only to logged-in people (the gatekeeper protects the pages anyway).
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const loggedIn = data?.claims?.aal === "aal2";
-
-  // Unread notifications (🔔) and admin link
+  // Unread notifications (🔔) – always those of the logged-in person
   let unread = 0;
-  let isAdmin = false;
-  if (loggedIn) {
-    const { data: admin } = await supabase.rpc("is_admin");
-    isAdmin = admin === true;
+  if (viewer) {
+    const supabase = await createClient();
     const { count } = await supabase
       .from("notifications")
       .select("id", { count: "exact", head: true })
@@ -43,54 +47,80 @@ export default async function RootLayout({
     unread = count ?? 0;
   }
 
+  const bar = (
+    <div className="flex items-center gap-2 md:gap-3">
+      {viewer && (
+        <Link
+          href="/benachrichtigungen"
+          aria-label={`${t.nav.notifications}${unread ? ` (${unread})` : ""}`}
+          title={t.nav.notifications}
+          className="relative rounded-md p-1.5 text-lg leading-none hover:bg-neutral-100"
+        >
+          <span aria-hidden>🔔</span>
+          {unread > 0 && (
+            <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-600 px-1.5 py-0.5 text-center text-[10px] font-semibold leading-none text-white">
+              {unread > 99 ? "99+" : unread}
+            </span>
+          )}
+        </Link>
+      )}
+      <ThemeToggle initial={theme} labels={{ dark: t.shell.darkMode, light: t.shell.lightMode }} />
+      <LanguageSwitcher current={locale} label={t.language.label} />
+    </div>
+  );
+
   return (
-    <html lang={locale}>
+    <html lang={locale} className={theme === "dark" ? "dark" : undefined}>
       <body className="min-h-screen bg-neutral-50 text-neutral-900 antialiased md:pr-[var(--chat-side,0px)]">
-        <header className="border-b border-neutral-200 bg-white">
-          <div className="flex w-full items-center justify-between gap-6 px-6 py-4">
-            <div className="flex items-center gap-8">
-              <Link href="/" className="text-lg font-semibold">
-                {t.app.name}
-              </Link>
-              {loggedIn && (
-                <nav className="flex gap-5 text-sm font-medium text-neutral-600">
-                  <Link href="/" className="hover:text-neutral-900">
-                    {t.nav.dashboard}
-                  </Link>
-                  <Link href="/wiki" className="hover:text-neutral-900">
-                    {t.nav.wiki}
-                  </Link>
-                  {isAdmin && (
-                    <Link href="/admin" className="hover:text-neutral-900">
-                      {t.nav.admin}
-                    </Link>
-                  )}
-                </nav>
+        {viewer ? (
+          <div className="flex min-h-screen">
+            <Sidebar
+              items={menuFor(viewer.roles, viewer.viewAdmin)}
+              labels={t.shell.nav}
+              footer={
+                <div className="space-y-2 px-2 text-sm">
+                  <p className="truncate font-medium" title={viewer.realName}>
+                    {viewer.realName}
+                  </p>
+                  <form action={signOut}>
+                    <button type="submit" className="text-neutral-500 hover:text-neutral-900 hover:underline">
+                      {t.dashboard.logout}
+                    </button>
+                  </form>
+                </div>
+              }
+            />
+            <div className="flex min-w-0 flex-1 flex-col">
+              {viewer.actingAs && (
+                <ViewAsBanner name={viewer.actingAs.name} isTest={viewer.actingAs.isTest} mode={viewer.actMode} t={t.shell.viewAs} />
               )}
-            </div>
-            <div className="flex items-center gap-4">
-              {loggedIn && (
-                <Link
-                  href="/benachrichtigungen"
-                  aria-label={`${t.nav.notifications}${unread ? ` (${unread})` : ""}`}
-                  title={t.nav.notifications}
-                  className="relative rounded-md p-1.5 text-lg leading-none hover:bg-neutral-100"
-                >
-                  <span aria-hidden>🔔</span>
-                  {unread > 0 && (
-                    <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-600 px-1.5 py-0.5 text-center text-[10px] font-semibold leading-none text-white">
-                      {unread > 99 ? "99+" : unread}
-                    </span>
-                  )}
-                </Link>
-              )}
-              <LanguageSwitcher current={locale} label={t.language.label} />
+              <header className="flex items-center justify-between gap-4 border-b border-neutral-200 bg-white px-4 py-3 md:px-6">
+                <div className="flex items-center gap-2">
+                  <MenuButton label={t.shell.menu} />
+                  <Link href="/" className="font-semibold md:hidden">
+                    {t.app.name}
+                  </Link>
+                </div>
+                {bar}
+              </header>
+              <main className="w-full flex-1 px-4 py-6 md:px-6 md:py-8">{children}</main>
             </div>
           </div>
-        </header>
-        <main className="w-full px-6 py-8">{children}</main>
+        ) : (
+          <>
+            <header className="border-b border-neutral-200 bg-white">
+              <div className="flex w-full items-center justify-between gap-6 px-6 py-4">
+                <Link href="/" className="text-lg font-semibold">
+                  {t.app.name}
+                </Link>
+                {bar}
+              </div>
+            </header>
+            <main className="w-full px-6 py-8">{children}</main>
+          </>
+        )}
         {/* KI-Chat: stays open while moving through the app */}
-        {loggedIn && <ChatWidget t={t.chat} locale={locale} voiceLanguages={voiceLanguages()} />}
+        {viewer && <ChatWidget t={t.chat} locale={locale} voiceLanguages={voiceLanguages()} />}
       </body>
     </html>
   );

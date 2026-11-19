@@ -9,6 +9,7 @@
     "lint": "eslint",
     "wiki:export": "node --env-file=.env scripts/export-wiki.mjs",
     "doku:sync": "node --env-file=.env scripts/doku-sync.mjs",
+    "testkonten": "node --env-file=.env scripts/testkonten.mjs",
     "postinstall": "node scripts/copy-excalidraw-fonts.mjs"
   },
   "dependencies": {

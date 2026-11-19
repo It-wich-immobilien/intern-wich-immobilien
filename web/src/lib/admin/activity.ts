@@ -29,6 +29,10 @@ export function describe(row: ActivityRow, ta: Messages["admin"]["act"], roleNam
 
   if (row.page_hidden) return ta.vaultChange;
   if (row.action === "mfa_reset") return fill(ta.mfaReset, { person });
+  if (row.action === "view_as_start") return fill(ta.viewAsStart, { person });
+  if (row.action === "view_as_end") return fill(ta.viewAsEnd, { person });
+  if (row.entity === "app_settings" && s(n.key) === "act_as_mode")
+    return n.value === "full" ? ta.actModeFull : ta.actModePreview;
 
   switch (row.entity) {
     case "pages":
@@ -61,6 +65,7 @@ export function describe(row: ActivityRow, ta: Messages["admin"]["act"], roleNam
     case "profiles":
       if (row.action === "insert") return fill(ta.registered, { person: s(n.full_name || n.email) || person });
       if (o.is_active !== n.is_active) return fill(n.is_active ? ta.activated : ta.deactivated, { person });
+      if (o.onoffice_user_id !== n.onoffice_user_id || o.is_test !== n.is_test) return fill(ta.metaChanged, { person });
       return fill(ta.profileChanged, { person });
     case "page_change_requests": {
       const title = `„${s(n.title || o.title)}“`;

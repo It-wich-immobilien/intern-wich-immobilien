@@ -8,7 +8,7 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
 
 type User = {
-  id: string; email: string; full_name: string | null; is_active: boolean; roles: string[];
+  id: string; email: string; full_name: string | null; is_active: boolean; roles: string[]; is_test?: boolean;
   last_sign_in_at: string | null; has_mfa: boolean; changes_30d: number; last_change_at: string | null;
 };
 type Invite = { email: string; full_name: string | null; roles: string[]; added_at: string; added_by_name: string | null };
@@ -69,6 +69,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                 <td className="px-4 py-2">
                   <Link href={`/admin/personen/${u.id}`} className="font-medium text-neutral-900 hover:underline">
                     {u.full_name || u.email}
+                    {u.is_test && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900">{ta.testAccount}</span>}
                   </Link>
                   <span className="block text-xs text-neutral-500">{u.email}</span>
                 </td>

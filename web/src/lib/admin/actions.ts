@@ -60,3 +60,23 @@ export async function resetMfaAction(formData: FormData) {
   const { error } = await supabase.rpc("admin_reset_mfa", { p_user: userId });
   back(`/admin/personen/${userId}`, error);
 }
+
+// WICH-3.1: onOffice user + test account flag
+export async function setPersonMetaAction(formData: FormData) {
+  const userId = String(formData.get("user_id") ?? "");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_person_meta", {
+    p_user: userId,
+    p_onoffice: String(formData.get("onoffice_user_id") ?? ""),
+    p_is_test: formData.get("is_test") === "on",
+  });
+  back(`/admin/personen/${userId}`, error);
+}
+
+// WICH-3.1: "Ansicht als …" mode – full (wich-dev only) or preview
+export async function setActAsModeAction(formData: FormData) {
+  const mode = formData.get("mode") === "full" ? "full" : "preview";
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_setting", { p_key: "act_as_mode", p_value: mode });
+  back("/admin", error);
+}

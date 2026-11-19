@@ -528,7 +528,60 @@
       "suggestionRejected": "rejected the suggestion {title}",
       "suggestionWithdrawn": "withdrew the suggestion {title}",
       "suggestionEdited": "revised the suggestion {title}",
-      "roleDefChanged": "changed the role {role}"
+      "roleDefChanged": "changed the role {role}",
+      "viewAsStart": "started viewing as {person}",
+      "viewAsEnd": "stopped viewing as {person}",
+      "actModeFull": "set “View as …” to test mode (act on behalf)",
+      "actModePreview": "set “View as …” to “Preview only”",
+      "metaChanged": "changed onOffice user/test account of {person}"
+    },
+    "testAccount": "Test account",
+    "viewAs": "View as …",
+    "metaTitle": "onOffice and test account",
+    "onofficeUser": "onOffice user (ID or short name)",
+    "onofficeHint": "Needed from WICH-3.4 so the right person's appointments and properties are shown.",
+    "isTest": "Test account (made-up data, for testing only)",
+    "saveMeta": "Save",
+    "viewAsMode": {
+      "title": "“View as …” – mode",
+      "intro": "Admins can see Wich Immobilien Intern the way another person does (button “View as …” on the person). Start and end are logged.",
+      "full": "Test mode: act on their behalf (wich-dev only)",
+      "preview": "Preview only",
+      "save": "Save",
+      "warning": "Switch to “Preview only” before go-live."
     }
+  },
+  "shell": {
+    "menu": "Menu",
+    "darkMode": "Dark mode",
+    "lightMode": "Light mode",
+    "nav": {
+      "today": "My day",
+      "tasks": "Tasks",
+      "tickets": "Report a problem",
+      "board": "IT board",
+      "wiki": "Wiki",
+      "chat": "AI chat",
+      "admin": "Admin"
+    },
+    "viewAs": {
+      "viewingAs": "You are viewing Wich Immobilien Intern as",
+      "test": "Test account",
+      "modeFull": "Test mode: acting on their behalf allowed (wich-dev only), every action is logged",
+      "modePreview": "Preview only – nothing is done on this person's behalf",
+      "end": "End view"
+    }
+  },
+  "today": {
+    "morning": "Good morning",
+    "day": "Hello",
+    "evening": "Good evening",
+    "cards": {
+      "dueToday": "Due today",
+      "overdue": "Overdue",
+      "waiting": "Waiting for me",
+      "tickets": "Open tickets"
+    },
+    "soon": "Coming with {ticket}"
   }
 }
