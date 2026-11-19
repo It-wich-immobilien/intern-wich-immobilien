@@ -16,8 +16,8 @@ export type NavItem = {
 export const NAV: NavItem[] = [
   { key: "today", href: "/", icon: "🏠", ready: true },
   { key: "tasks", href: "/aufgaben", icon: "✅", ready: false }, // WICH-3.2
-  { key: "tickets", href: "/tickets", icon: "🎫", ready: false }, // WICH-3.3: "Problem melden" for everyone
-  { key: "board", href: "/board", icon: "🗂️", roles: ["admin", "bizdev"], ready: false }, // WICH-3.3: IT board
+  { key: "tickets", href: "/tickets", icon: "🎫", ready: true }, // WICH-3.3: "Problem melden" for everyone
+  { key: "board", href: "/board", icon: "🗂️", adminOnly: true, ready: true }, // WICH-3.3: IT board (admins only)
   { key: "wiki", href: "/wiki", icon: "📖", ready: true },
   { key: "chat", action: "chat", icon: "💬", ready: true },
   { key: "admin", href: "/admin", icon: "🛠️", adminOnly: true, ready: true },

@@ -1,0 +1,84 @@
+// /board – IT board (admins only): all WICH-x and IT-x tickets in four columns.
+// Filter: all / WICH (own development) / IT (reported problems). "Erledigt" shows the last 30 days.
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getMessages } from "@/i18n/server";
+import { createClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/shell/viewer";
+import { Board, type Card } from "@/components/tickets/Board";
+import { nameOf, TICKET_SELECT, type Ticket } from "@/lib/tickets/types";
+import { Alert } from "@/components/ui/Alert";
+
+export default async function BoardPage({ searchParams }: { searchParams: Promise<{ serie?: string }> }) {
+  const { t, locale } = await getMessages();
+  const tt = t.tickets;
+  const viewer = await getViewer();
+  if (!viewer) redirect("/anmelden");
+  if (!viewer.isAdmin || !viewer.viewAdmin) return <Alert kind="error">{tt.errors.notAllowed}</Alert>;
+
+  const { serie } = await searchParams;
+  const series = serie === "WICH" || serie === "IT" ? serie : null;
+  const supabase = await createClient();
+  const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+  let query = supabase
+    .from("it_tickets")
+    .select(TICKET_SELECT)
+    .or(`status.neq.erledigt,done_at.gte."${since}"`)
+    .order("created_at");
+  if (series) query = query.eq("series", series);
+  const { data } = await query;
+  const tickets = (data ?? []) as unknown as Ticket[];
+
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  const age = (d: string) => {
+    const days = Math.round((new Date(d).getTime() - Date.now()) / 86400000);
+    if (days === 0) {
+      const hours = Math.round((new Date(d).getTime() - Date.now()) / 3600000);
+      return rtf.format(hours, "hour");
+    }
+    return rtf.format(days, "day");
+  };
+  const cards: Card[] = tickets.map((x) => ({
+    id: x.id,
+    key: x.key,
+    series: x.series,
+    title: x.title,
+    priority: x.priority,
+    status: x.status,
+    reporter: nameOf(x.reporter),
+    age: age(x.created_at),
+  }));
+
+  const tab = (value: string | null, label: string) => (
+    <Link
+      href={value ? `/board?serie=${value}` : "/board"}
+      className={
+        "rounded-md px-3 py-1.5 text-sm font-medium " +
+        (series === value ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100")
+      }
+    >
+      {label}
+    </Link>
+  );
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">🗂️ {tt.board}</h1>
+          <p className="text-sm text-neutral-600">{tt.boardIntro}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {tab(null, tt.filterAll)}
+          {tab("WICH", tt.filterWich)}
+          {tab("IT", tt.filterIt)}
+          <Link href="/board/neu" className="ml-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark">
+            ＋ {tt.newOwn}
+          </Link>
+        </div>
+      </div>
+      {/* key: reset the client board when the data changes */}
+      <Board key={cards.map((c) => c.id + c.status).join()} cards={cards} t={tt} />
+    </div>
+  );
+}

@@ -333,7 +333,10 @@
       "request_new": "Neuer Vorschlag",
       "request_approved": "Dein Vorschlag ist online",
       "request_rejected": "Dein Vorschlag wurde abgelehnt",
-      "docsync_conflict": "Doku-Update mit Konflikt"
+      "docsync_conflict": "Doku-Update mit Konflikt",
+      "ticket_new": "Neues IT-Ticket",
+      "ticket_status": "Status geändert",
+      "ticket_comment": "Neuer Kommentar"
     }
   },
   "chat": {
@@ -533,7 +536,19 @@
       "viewAsEnd": "hat die Ansicht als {person} beendet",
       "actModeFull": "hat „Ansicht als …“ auf Testmodus (im Namen handeln) gestellt",
       "actModePreview": "hat „Ansicht als …“ auf „Nur Vorschau“ gestellt",
-      "metaChanged": "hat onOffice-Benutzer/Testkonto von {person} geändert"
+      "metaChanged": "hat onOffice-Benutzer/Testkonto von {person} geändert",
+      "ticketReport": "hat {ticket} gemeldet{as}",
+      "ticketCreate": "hat {ticket} angelegt",
+      "ticketStatus": "hat {ticket} auf „{to}“ gesetzt",
+      "ticketEdit": "hat {ticket} bearbeitet",
+      "ticketComment": "hat {ticket} kommentiert{as}",
+      "ticketAs": " (als {person})",
+      "statusNames": {
+        "neu": "Neu",
+        "in_arbeit": "In Arbeit",
+        "wartet": "Wartet",
+        "erledigt": "Erledigt"
+      }
     },
     "testAccount": "Testkonto",
     "viewAs": "Ansicht als …",
@@ -582,6 +597,125 @@
       "waiting": "Wartet auf mich",
       "tickets": "Offene Tickets"
     },
-    "soon": "Kommt mit {ticket}"
+    "soon": "Kommt mit {ticket}",
+    "ticketsBoard": "auf dem IT-Board",
+    "ticketsMine": "deine gemeldeten Probleme"
+  },
+  "tickets": {
+    "reportTitle": "Problem melden",
+    "reportIntro": "Etwas funktioniert nicht – am Computer, im Wiki, in onOffice oder sonst? Beantworte kurz die Fragen, dann kann die IT schneller helfen.",
+    "noSecrets": "Bitte nie Passwörter, Authenticator-Codes oder Kundendaten in eine Meldung schreiben.",
+    "choose": "Bitte wählen …",
+    "q": {
+      "category": "Worum geht es?",
+      "title": "Kurz: Was ist das Problem?",
+      "titlePh": "z. B. Drucker im Büro druckt nicht",
+      "doing": "Was wolltest du gerade tun?",
+      "happened": "Was ist passiert? Gab es eine Fehlermeldung?",
+      "happenedPh": "Am besten den genauen Text der Meldung",
+      "since": "Seit wann / wie oft?",
+      "sincePh": "z. B. seit heute Morgen, jedes Mal",
+      "work": "Kannst du weiterarbeiten?",
+      "more": "Sonst noch etwas? (optional)",
+      "screenshot": "Screenshot oder PDF (optional, bis 5 Dateien, je 10 MB)"
+    },
+    "work": {
+      "ja": "Ja",
+      "eingeschraenkt": "Eingeschränkt",
+      "nein": "Nein, ich bin blockiert"
+    },
+    "categories": {
+      "anmeldung": "Anmeldung / Authenticator",
+      "wiki": "Wiki",
+      "ki_chat": "KI-Chat",
+      "onoffice": "onOffice",
+      "geraet": "Computer, Handy, Drucker",
+      "email": "E-Mail / Microsoft 365",
+      "sonstiges": "Sonstiges"
+    },
+    "categoryHints": {
+      "anmeldung": "Authenticator verloren oder neues Handy? Ein Admin kann ihn zurücksetzen.",
+      "wiki": "Gib gern die Adresse der Seite an (oben im Browser).",
+      "ki_chat": "Welche Frage hast du gestellt, was kam als Antwort?",
+      "onoffice": "Welcher Bereich in onOffice (Objekt, Adresse, Termin …)? Keine Kundendaten hineinkopieren.",
+      "geraet": "Welches Gerät (z. B. Laptop Büro 2, Drucker Empfang)?",
+      "email": "Betrifft es nur dich oder auch andere?",
+      "sonstiges": "Beschreibe es so genau wie möglich."
+    },
+    "priority": "Priorität",
+    "priorityHint": "Wird aus deiner Antwort vorgeschlagen. „Dringend“ geht zusätzlich per E-Mail an die IT.",
+    "priorities": {
+      "niedrig": "Niedrig",
+      "normal": "Normal",
+      "hoch": "Hoch",
+      "dringend": "Dringend"
+    },
+    "statuses": {
+      "neu": "Neu",
+      "in_arbeit": "In Arbeit",
+      "wartet": "Wartet",
+      "erledigt": "Erledigt"
+    },
+    "status": "Status",
+    "files": {
+      "add": "Datei anhängen",
+      "pasteHint": "oder Screenshot mit Strg + V einfügen (Windows: Win + Umschalt + S)",
+      "remove": "Entfernen"
+    },
+    "fileErrors": {
+      "type": "Nur Bilder (PNG, JPG, WebP, GIF) und PDFs.",
+      "size": "Die Datei ist größer als 10 MB.",
+      "failed": "Die Datei konnte nicht hochgeladen werden. Die Meldung ist aber gespeichert."
+    },
+    "send": "Meldung absenden",
+    "sending": "Wird gesendet …",
+    "sent": "Danke! Deine Meldung ist als {key} angekommen. Du bekommst eine 🔔 Benachrichtigung, wenn sich etwas tut.",
+    "mine": "Meine Meldungen",
+    "mineEmpty": "Du hast noch nichts gemeldet.",
+    "updated": "zuletzt geändert",
+    "notFound": "Dieses Ticket gibt es nicht – oder du darfst es nicht sehen.",
+    "back": "Zurück",
+    "reportedBy": "gemeldet von",
+    "createdBy": "angelegt von",
+    "doneAt": "erledigt am",
+    "as": "als",
+    "answerLabels": {
+      "doing": "Wollte gerade",
+      "happened": "Was ist passiert",
+      "since": "Seit wann / wie oft",
+      "work": "Weiterarbeiten möglich?"
+    },
+    "setStatus": "Status:",
+    "save": "Speichern",
+    "editText": "Titel und Beschreibung bearbeiten",
+    "history": "Verlauf und Kommentare",
+    "commentPh": "Kommentar schreiben … (Strg + Enter zum Senden)",
+    "comment": "Kommentieren",
+    "ev": {
+      "created": "hat das Ticket angelegt",
+      "status": "hat den Status geändert: {from} → {to}",
+      "priority": "hat die Priorität geändert: {from} → {to}",
+      "title": "hat den Titel geändert: „{to}“",
+      "description": "hat die Beschreibung geändert"
+    },
+    "board": "IT-Board",
+    "boardIntro": "Alle Tickets. Karten in eine andere Spalte ziehen, um den Status zu ändern. „Erledigt“ zeigt die letzten 30 Tage.",
+    "filterAll": "Alle",
+    "filterWich": "WICH (Entwicklung)",
+    "filterIt": "IT (Meldungen)",
+    "newOwn": "Eigenes Ticket",
+    "newOwnIntro": "Neues Entwicklungs-Ticket. Die Nummer (WICH-x) wird automatisch vergeben.",
+    "fields": {
+      "title": "Titel",
+      "titlePh": "z. B. Rollenorganigramm",
+      "description": "Beschreibung"
+    },
+    "create": "Ticket anlegen",
+    "errors": {
+      "generic": "Das hat nicht geklappt. Bitte noch einmal versuchen.",
+      "notAllowed": "Dafür fehlt dir die Berechtigung.",
+      "previewOnly": "„Ansicht als …“ steht auf „Nur Vorschau“ – im Namen anderer wird nichts ausgeführt.",
+      "invalid": "Bitte alle Pflichtfelder ausfüllen."
+    }
   }
 }

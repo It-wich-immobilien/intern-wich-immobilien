@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { getViewer } from "@/lib/shell/viewer";
+import { createClient } from "@/lib/supabase/server";
 
 // Asks Supabase "are you there?" using the URL and key from web/.env.
 async function isSupabaseReachable(): Promise<boolean> {
@@ -35,11 +36,18 @@ export default async function TodayPage() {
   });
   const dbOk = await isSupabaseReachable();
 
-  const cards: { key: keyof typeof td.cards; icon: string; soon: string }[] = [
+  // Open tickets: admins = everything on the IT board, everyone else = own reported problems
+  const supabase = await createClient();
+  const board = viewer.isAdmin && viewer.viewAdmin;
+  let ticketQuery = supabase.from("it_tickets").select("id", { count: "exact", head: true }).neq("status", "erledigt");
+  if (!board) ticketQuery = ticketQuery.eq("series", "IT").eq("reporter", viewer.id);
+  const { count: openTickets } = await ticketQuery;
+
+  const cards: { key: keyof typeof td.cards; icon: string; soon?: string; value?: number; href?: string; hint?: string }[] = [
     { key: "dueToday", icon: "📅", soon: "WICH-3.2" },
     { key: "overdue", icon: "⏰", soon: "WICH-3.2" },
     { key: "waiting", icon: "📨", soon: "WICH-3.2" },
-    { key: "tickets", icon: "🎫", soon: "WICH-3.3" },
+    { key: "tickets", icon: "🎫", value: openTickets ?? 0, href: board ? "/board" : "/tickets", hint: board ? td.ticketsBoard : td.ticketsMine },
   ];
 
   return (
@@ -63,15 +71,24 @@ export default async function TodayPage() {
       </section>
 
       <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {cards.map((c) => (
-          <div key={c.key} className="rounded-lg border border-neutral-200 bg-white p-4">
-            <p className="text-sm font-medium text-neutral-600">
-              <span aria-hidden>{c.icon}</span> {td.cards[c.key]}
-            </p>
-            <p className="mt-2 text-2xl font-bold text-neutral-300">–</p>
-            <p className="mt-1 text-xs text-neutral-500">{td.soon.replace("{ticket}", c.soon)}</p>
-          </div>
-        ))}
+        {cards.map((c) => {
+          const body = (
+            <div className={"h-full rounded-lg border border-neutral-200 bg-white p-4 " + (c.href ? "hover:border-brand" : "")}>
+              <p className="text-sm font-medium text-neutral-600">
+                <span aria-hidden>{c.icon}</span> {td.cards[c.key]}
+              </p>
+              <p className={"mt-2 text-2xl font-bold " + (c.value == null ? "text-neutral-300" : "")}>{c.value ?? "–"}</p>
+              <p className="mt-1 text-xs text-neutral-500">{c.soon ? td.soon.replace("{ticket}", c.soon) : c.hint}</p>
+            </div>
+          );
+          return c.href ? (
+            <Link key={c.key} href={c.href}>
+              {body}
+            </Link>
+          ) : (
+            <div key={c.key}>{body}</div>
+          );
+        })}
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">

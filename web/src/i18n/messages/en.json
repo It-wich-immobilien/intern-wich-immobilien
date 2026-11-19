@@ -333,7 +333,10 @@
       "request_new": "New suggestion",
       "request_approved": "Your suggestion is live",
       "request_rejected": "Your suggestion was rejected",
-      "docsync_conflict": "Documentation update with conflict"
+      "docsync_conflict": "Documentation update with conflict",
+      "ticket_new": "New IT ticket",
+      "ticket_status": "Status changed",
+      "ticket_comment": "New comment"
     }
   },
   "chat": {
@@ -533,7 +536,19 @@
       "viewAsEnd": "stopped viewing as {person}",
       "actModeFull": "set “View as …” to test mode (act on behalf)",
       "actModePreview": "set “View as …” to “Preview only”",
-      "metaChanged": "changed onOffice user/test account of {person}"
+      "metaChanged": "changed onOffice user/test account of {person}",
+      "ticketReport": "reported {ticket}{as}",
+      "ticketCreate": "created {ticket}",
+      "ticketStatus": "set {ticket} to “{to}”",
+      "ticketEdit": "edited {ticket}",
+      "ticketComment": "commented on {ticket}{as}",
+      "ticketAs": " (as {person})",
+      "statusNames": {
+        "neu": "New",
+        "in_arbeit": "In progress",
+        "wartet": "Waiting",
+        "erledigt": "Done"
+      }
     },
     "testAccount": "Test account",
     "viewAs": "View as …",
@@ -582,6 +597,125 @@
       "waiting": "Waiting for me",
       "tickets": "Open tickets"
     },
-    "soon": "Coming with {ticket}"
+    "soon": "Coming with {ticket}",
+    "ticketsBoard": "on the IT board",
+    "ticketsMine": "problems you reported"
+  },
+  "tickets": {
+    "reportTitle": "Report a problem",
+    "reportIntro": "Something isn't working – on the computer, in the wiki, in onOffice or elsewhere? Answer the questions briefly so IT can help faster.",
+    "noSecrets": "Never put passwords, authenticator codes or customer data in a report.",
+    "choose": "Please choose …",
+    "q": {
+      "category": "What is it about?",
+      "title": "In short: what is the problem?",
+      "titlePh": "e.g. office printer doesn't print",
+      "doing": "What were you trying to do?",
+      "happened": "What happened? Was there an error message?",
+      "happenedPh": "Ideally the exact text of the message",
+      "since": "Since when / how often?",
+      "sincePh": "e.g. since this morning, every time",
+      "work": "Can you keep working?",
+      "more": "Anything else? (optional)",
+      "screenshot": "Screenshot or PDF (optional, up to 5 files, 10 MB each)"
+    },
+    "work": {
+      "ja": "Yes",
+      "eingeschraenkt": "Partly",
+      "nein": "No, I'm blocked"
+    },
+    "categories": {
+      "anmeldung": "Sign-in / authenticator",
+      "wiki": "Wiki",
+      "ki_chat": "AI chat",
+      "onoffice": "onOffice",
+      "geraet": "Computer, phone, printer",
+      "email": "Email / Microsoft 365",
+      "sonstiges": "Other"
+    },
+    "categoryHints": {
+      "anmeldung": "Lost your authenticator or new phone? An admin can reset it.",
+      "wiki": "Add the page address (top of the browser) if you can.",
+      "ki_chat": "Which question did you ask, what was the answer?",
+      "onoffice": "Which part of onOffice (property, address, appointment …)? Don't paste customer data.",
+      "geraet": "Which device (e.g. office laptop 2, reception printer)?",
+      "email": "Does it affect only you or others too?",
+      "sonstiges": "Describe it as precisely as you can."
+    },
+    "priority": "Priority",
+    "priorityHint": "Suggested from your answer. “Urgent” is also emailed to IT.",
+    "priorities": {
+      "niedrig": "Low",
+      "normal": "Normal",
+      "hoch": "High",
+      "dringend": "Urgent"
+    },
+    "statuses": {
+      "neu": "New",
+      "in_arbeit": "In progress",
+      "wartet": "Waiting",
+      "erledigt": "Done"
+    },
+    "status": "Status",
+    "files": {
+      "add": "Attach file",
+      "pasteHint": "or paste a screenshot with Ctrl + V (Windows: Win + Shift + S)",
+      "remove": "Remove"
+    },
+    "fileErrors": {
+      "type": "Only images (PNG, JPG, WebP, GIF) and PDFs.",
+      "size": "The file is larger than 10 MB.",
+      "failed": "The file could not be uploaded. The report itself is saved."
+    },
+    "send": "Send report",
+    "sending": "Sending …",
+    "sent": "Thanks! Your report arrived as {key}. You'll get a 🔔 notification when something happens.",
+    "mine": "My reports",
+    "mineEmpty": "You haven't reported anything yet.",
+    "updated": "last changed",
+    "notFound": "This ticket doesn't exist – or you're not allowed to see it.",
+    "back": "Back",
+    "reportedBy": "reported by",
+    "createdBy": "created by",
+    "doneAt": "done on",
+    "as": "as",
+    "answerLabels": {
+      "doing": "Was trying to",
+      "happened": "What happened",
+      "since": "Since when / how often",
+      "work": "Can keep working?"
+    },
+    "setStatus": "Status:",
+    "save": "Save",
+    "editText": "Edit title and description",
+    "history": "History and comments",
+    "commentPh": "Write a comment … (Ctrl + Enter to send)",
+    "comment": "Comment",
+    "ev": {
+      "created": "created the ticket",
+      "status": "changed the status: {from} → {to}",
+      "priority": "changed the priority: {from} → {to}",
+      "title": "changed the title: “{to}”",
+      "description": "changed the description"
+    },
+    "board": "IT board",
+    "boardIntro": "All tickets. Drag cards to another column to change the status. “Done” shows the last 30 days.",
+    "filterAll": "All",
+    "filterWich": "WICH (development)",
+    "filterIt": "IT (reports)",
+    "newOwn": "Own ticket",
+    "newOwnIntro": "New development ticket. The number (WICH-x) is assigned automatically.",
+    "fields": {
+      "title": "Title",
+      "titlePh": "e.g. Role org chart",
+      "description": "Description"
+    },
+    "create": "Create ticket",
+    "errors": {
+      "generic": "That didn't work. Please try again.",
+      "notAllowed": "You don't have permission for this.",
+      "previewOnly": "“View as …” is set to “Preview only” – nothing is done on behalf of others.",
+      "invalid": "Please fill in all required fields."
+    }
   }
 }

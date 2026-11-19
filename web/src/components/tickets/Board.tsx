@@ -1,0 +1,101 @@
+"use client";
+// The IT board: four columns (Neu · In Arbeit · Wartet · Erledigt).
+// Drag a card into another column to change its status (computer). On the phone: open the card and use the buttons.
+import Link from "next/link";
+import { useState, useTransition } from "react";
+import type { Messages } from "@/i18n/config";
+import { moveTicket } from "@/lib/tickets/actions";
+import { STATUSES, type Priority, type Status } from "@/lib/tickets/types";
+import { PriorityBadge } from "./Badges";
+
+export type Card = {
+  id: string;
+  key: string;
+  series: "WICH" | "IT";
+  title: string;
+  priority: Priority;
+  status: Status;
+  reporter: string;
+  age: string;
+};
+
+const RANK: Record<Priority, number> = { dringend: 0, hoch: 1, normal: 2, niedrig: 3 };
+
+export function Board({ cards: initial, t }: { cards: Card[]; t: Messages["tickets"] }) {
+  const [cards, setCards] = useState(initial);
+  const [over, setOver] = useState<Status | null>(null);
+  const [error, setError] = useState(false);
+  const [, startTransition] = useTransition();
+
+  function drop(id: string, status: Status) {
+    const card = cards.find((c) => c.id === id);
+    setOver(null);
+    if (!card || card.status === status) return;
+    const before = cards;
+    setCards(cards.map((c) => (c.id === id ? { ...c, status } : c))); // show it at once
+    startTransition(async () => {
+      const res = await moveTicket(id, status);
+      if (!res.ok) {
+        setCards(before);
+        setError(true);
+      }
+    });
+  }
+
+  return (
+    <div>
+      {error && <p className="mb-3 text-sm text-red-700">{t.errors.generic}</p>}
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {STATUSES.map((status) => {
+          const list = cards
+            .filter((c) => c.status === status)
+            .sort((a, b) => RANK[a.priority] - RANK[b.priority]);
+          return (
+            <section
+              key={status}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setOver(status);
+              }}
+              onDragLeave={() => setOver((o) => (o === status ? null : o))}
+              onDrop={(e) => {
+                e.preventDefault();
+                drop(e.dataTransfer.getData("text/plain"), status);
+              }}
+              className={
+                "min-h-40 rounded-lg border p-3 transition-colors " +
+                (over === status ? "border-brand bg-brand/5" : "border-neutral-200 bg-neutral-100")
+              }
+            >
+              <h2 className="mb-3 flex items-center justify-between text-sm font-semibold">
+                {t.statuses[status]}
+                <span className="rounded-full bg-white px-2 py-0.5 text-xs text-neutral-500">{list.length}</span>
+              </h2>
+              <ul className="space-y-2">
+                {list.map((c) => (
+                  <li
+                    key={c.id}
+                    draggable
+                    onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}
+                    className="cursor-grab rounded-md border border-neutral-200 bg-white p-3 shadow-sm active:cursor-grabbing"
+                  >
+                    <Link href={`/tickets/${c.key}`} className="block">
+                      <p className="flex items-center justify-between gap-2 text-xs">
+                        <span className={"font-semibold " + (c.series === "WICH" ? "text-brand" : "text-neutral-500")}>{c.key}</span>
+                        <PriorityBadge priority={c.priority} label={t.priorities[c.priority]} />
+                      </p>
+                      <p className="mt-1 text-sm font-medium hover:underline">{c.title}</p>
+                      <p className="mt-2 text-xs text-neutral-500">
+                        {c.reporter} · {c.age}
+                      </p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

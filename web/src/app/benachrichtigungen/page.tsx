@@ -1,4 +1,4 @@
-// /benachrichtigungen – what happened with suggestions (🔔 in the header).
+// /benachrichtigungen – what happened with suggestions and IT tickets (🔔 in the header).
 import Link from "next/link";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -6,11 +6,12 @@ import { MarkNotificationsRead } from "@/components/MarkNotificationsRead";
 
 type Row = {
   id: string;
-  kind: "request_new" | "request_approved" | "request_rejected" | "docsync_conflict";
+  kind: "request_new" | "request_approved" | "request_rejected" | "docsync_conflict" | "ticket_new" | "ticket_status" | "ticket_comment";
   title: string;
   created_at: string;
   read_at: string | null;
   page: { path: string } | { path: string }[] | null;
+  ticket: { key: string } | { key: string }[] | null;
 };
 
 export default async function NotificationsPage() {
@@ -19,7 +20,7 @@ export default async function NotificationsPage() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("notifications")
-    .select("id, kind, title, created_at, read_at, page:pages(path)")
+    .select("id, kind, title, created_at, read_at, page:pages(path), ticket:it_tickets(key)")
     .order("created_at", { ascending: false })
     .limit(50);
   const rows = (data ?? []) as Row[];
@@ -28,6 +29,8 @@ export default async function NotificationsPage() {
 
   const linkFor = (r: Row) => {
     const page = Array.isArray(r.page) ? r.page[0] : r.page;
+    const ticket = Array.isArray(r.ticket) ? r.ticket[0] : r.ticket;
+    if (r.kind.startsWith("ticket_")) return ticket ? `/tickets/${ticket.key}` : "/tickets";
     if (r.kind === "request_new" || r.kind === "docsync_conflict") return "/wiki/freigaben";
     if (r.kind === "request_approved" && page) return `/wiki/${page.path}`;
     return "/wiki/vorschlaege";
