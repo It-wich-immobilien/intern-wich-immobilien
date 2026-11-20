@@ -1,10 +1,11 @@
-// One onOffice appointment: time, type (notary appointments highlighted), subject (or "Privat"),
-// participants, property. Used on the dashboard and in the team calendar.
+// One onOffice appointment as a row: coloured bar by type, time, subject (or "Privat"),
+// type chip (only if the subject doesn't already say it), place, property, participants.
 import { Lock, MapPin, Scale } from "lucide-react";
-import { isNotary, type Appointment } from "@/lib/onoffice/data";
+import type { Appointment } from "@/lib/onoffice/data";
+import { shortPlace, showTypeChip, timeOf, toneOf } from "@/lib/onoffice/style";
 
 export function AppointmentRow({
-  a, people, estate, locale, t, right,
+  a, people, estate, locale, t, right, compact = false,
 }: {
   a: Appointment;
   people?: Map<string, string>;
@@ -12,26 +13,22 @@ export function AppointmentRow({
   locale: string;
   t: { allDay: string; private: string; cancelled: string };
   right?: React.ReactNode;
+  compact?: boolean;
 }) {
-  const dl = locale === "de" ? "de-DE" : "en-GB";
-  const time = (iso: string) => new Date(iso).toLocaleTimeString(dl, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
-  const notary = isNotary(a);
+  const tone = toneOf(a);
   const cancelled = a.status === "canceled";
+  const place = shortPlace(a.location);
   return (
-    <li className={"flex flex-wrap items-start gap-x-3 gap-y-1 py-2 text-sm " + (cancelled ? "opacity-50" : "")}>
-      <span className="w-24 shrink-0 tabular-nums text-neutral-600">
-        {a.all_day ? t.allDay : `${time(a.start_at)}${a.end_at ? `–${time(a.end_at)}` : ""}`}
+    <li className={"relative flex items-start gap-3 py-2.5 pl-3 text-sm " + (cancelled ? "opacity-50" : "")}>
+      <span className={`absolute inset-y-2 left-0 w-1 rounded-full ${tone.bar}`} aria-hidden />
+      <span className="w-[5.5rem] shrink-0 pt-0.5 text-[13px] font-medium tabular-nums text-neutral-700">
+        {a.all_day ? t.allDay : `${timeOf(a.start_at, locale)}${a.end_at ? `–${timeOf(a.end_at, locale)}` : ""}`}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="flex flex-wrap items-center gap-2">
-          {a.type_label && (
-            <span
-              className={
-                "inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium " +
-                (notary ? "bg-brand text-white" : "bg-neutral-100 text-neutral-700")
-              }
-            >
-              {notary && <Scale className="h-3 w-3" aria-hidden />}
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {showTypeChip(a) && !a.private && (
+            <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${tone.chip}`}>
+              {tone.key === "notary" && <Scale className="h-3 w-3" aria-hidden />}
               {a.type_label}
             </span>
           )}
@@ -41,22 +38,24 @@ export function AppointmentRow({
                 <Lock className="h-3.5 w-3.5" aria-hidden /> {t.private}
               </span>
             ) : (
-              a.subject || "–"
+              a.subject || a.type_label || "–"
             )}
           </span>
           {cancelled && <span className="text-xs text-red-700">{t.cancelled}</span>}
         </p>
-        <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-neutral-500">
-          {estate && <span>{estate}</span>}
-          {a.location && (
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="h-3 w-3" aria-hidden /> {a.location}
-            </span>
-          )}
-          {people && a.user_ids.length > 0 && <span>{a.user_ids.map((id) => people.get(id) ?? id).join(", ")}</span>}
-        </p>
+        {!compact && (place || estate || (people && a.user_ids.length > 0)) && (
+          <p className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-neutral-500">
+            {place && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-3 w-3 shrink-0" aria-hidden /> {place}
+              </span>
+            )}
+            {estate && <span>{estate}</span>}
+            {people && a.user_ids.length > 0 && <span>{a.user_ids.map((id) => people.get(id) ?? id).join(", ")}</span>}
+          </p>
+        )}
       </div>
-      {right}
+      {right && <span className="shrink-0 pt-0.5 text-xs">{right}</span>}
     </li>
   );
 }

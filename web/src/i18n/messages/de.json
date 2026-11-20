@@ -671,12 +671,32 @@
       "now": "jetzt",
       "d": "T",
       "h": "Std.",
-      "m": "Min."
+      "m": "Min.",
+      "running": "läuft jetzt"
     },
     "nextNotary": "Nächster Notartermin",
     "myEstates": "Meine Objekte",
     "allMyEstates": "alle {n} anzeigen",
-    "noEstates": "Keine Objekte, bei denen du Betreuer:in bist."
+    "noEstates": "Keine Objekte, bei denen du Betreuer:in bist.",
+    "sumToday": "Heute:",
+    "sumAppts": "{n} Termin(e)",
+    "sumTasks": "{n} Aufgabe(n) fällig",
+    "sumFree": "Heute stehen keine Termine und Fristen an.",
+    "noApptsToday": "Heute keine Termine.",
+    "nextDays": "Nächste Tage",
+    "countdownLight": {
+      "today": "heute",
+      "tomorrow": "morgen",
+      "inDays": "in {n} Tagen",
+      "inTime": "in {t}",
+      "overdue": "vorbei",
+      "overdueDays": "vorbei",
+      "now": "jetzt",
+      "running": "läuft jetzt",
+      "d": "T",
+      "h": "Std.",
+      "m": "Min."
+    }
   },
   "tickets": {
     "reportTitle": "Problem melden",
@@ -973,7 +993,19 @@
     },
     "syncedAt": "Stand {t} · aus onOffice, wird alle 15 Minuten aktualisiert",
     "neverSynced": "Noch kein Abgleich mit onOffice – läuft gleich im Hintergrund.",
-    "syncError": "letzter Abgleich fehlgeschlagen"
+    "syncError": "letzter Abgleich fehlgeschlagen",
+    "weekView": "Woche",
+    "listView": "Liste",
+    "prevWeek": "Vorherige Woche",
+    "nextWeek": "Nächste Woche",
+    "legend": {
+      "notary": "Notartermin",
+      "viewing": "Besichtigung",
+      "valuation": "Marktpreiseinschätzung",
+      "handover": "Übergabe",
+      "private": "Privat",
+      "other": "Sonstige"
+    }
   },
   "team": {
     "title": "Team",

@@ -1,31 +1,32 @@
 // / – "Mein Dashboard": start page for everyone (password + authenticator code required, see proxy.ts).
+//  • Header with a one-line summary of the day
 //  • Numbers: due today, overdue, open for me, open tickets
-//  • "Als Nächstes": the next deadlines with a live countdown
-//  • "Diese Woche": the next 7 days, day by day
-//  + my onOffice appointments (notary appointments highlighted, live countdown) and my properties by status
-//  (onOffice copy, WICH-3.4). Role dashboards come with 3.5.
+//  • "Heute": timeline of my appointments (onOffice) and today's deadlines – "Jetzt", countdown to the next
+//  • Next notary appointment as a highlighted card with a live countdown
+//  • "Diese Woche": 7 day tiles with coloured dots per type, then "Nächste Tage"
+//  • My properties by status (onOffice)
 // With "Ansicht als …" the page shows the other person's dashboard.
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AlarmClock, Building2, CalendarCheck, CalendarDays, ChevronRight, Inbox, LifeBuoy, Lock, MapPin, Scale, Sun } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { createClient } from "@/lib/supabase/server";
 import { todayBerlin, type Priority, type Status } from "@/lib/tickets/types";
 import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
 import { Countdown } from "@/components/dashboard/Countdown";
-import { AlarmClock, Building2, CalendarCheck, CalendarDays, Hourglass, Inbox, LifeBuoy, Lock } from "lucide-react";
-import { APPOINTMENT_FIELDS, ARCHIVED, isNotary, onofficeIdOf, onofficeState, type Appointment } from "@/lib/onoffice/data";
+import { APPOINTMENT_FIELDS, ARCHIVED, onofficeIdOf, onofficeState, type Appointment } from "@/lib/onoffice/data";
+import { berlinDay, shortPlace, timeOf, toneOf } from "@/lib/onoffice/style";
 import { AppointmentRow } from "@/components/onoffice/AppointmentRow";
 
-type Item = {
-  id: string; key: string; title: string; status: Status; priority: Priority; due_date: string; confidential: boolean;
-  reviewer: string | null;
-};
+type Item = { id: string; key: string; title: string; status: Status; priority: Priority; due_date: string; confidential: boolean; reviewer: string | null };
+const addDays = (d: string, n: number) => new Date(new Date(`${d}T12:00:00`).getTime() + n * 86400000).toLocaleDateString("sv-SE");
 
 export default async function DashboardPage() {
   const { t, locale } = await getMessages();
   const td = t.today;
   const tt = t.tickets;
+  const to = t.onoffice;
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
 
@@ -40,238 +41,361 @@ export default async function DashboardPage() {
   const supabase = await createClient();
   const board = viewer.isAdmin && viewer.viewAdmin;
   const today = todayBerlin();
-  const in7 = new Date(new Date(`${today}T12:00:00`).getTime() + 6 * 86_400_000).toLocaleDateString("sv-SE");
+  const in7 = addDays(today, 6);
+  const now = new Date();
+  const [, myId] = await Promise.all([onofficeState(), onofficeIdOf(viewer.id)]); // onofficeState also refreshes the copy if older than 15 min
 
   let ticketQuery = supabase.from("it_tickets").select("id", { count: "exact", head: true }).neq("status", "erledigt");
   ticketQuery = board ? ticketQuery.in("series", ["WICH", "IT"]) : ticketQuery.eq("series", "IT").eq("reporter", viewer.id);
   const mine = () =>
     supabase.from("it_tickets").select("id", { count: "exact", head: true }).eq("assignee", viewer.id).neq("series", "IT").neq("status", "erledigt");
 
-  const [, myId] = await Promise.all([onofficeState(), onofficeIdOf(viewer.id)]); // onofficeState also refreshes the copy if older than 15 min
-  const now = new Date();
-  const weekEnd = new Date(new Date(`${in7}T23:59:59`).getTime());
-  const [{ count: openTickets }, { count: dueToday }, { count: overdue }, { count: openTasks }, { data: dated }, { data: apptData }, { data: estateRows }] = await Promise.all([
-    ticketQuery,
-    mine().eq("due_date", today),
-    mine().lt("due_date", today),
-    mine(),
-    // everything with a deadline up to 7 days ahead (incl. overdue) where I am responsible or supervisor
-    supabase
-      .from("it_tickets")
-      .select("id, key, title, status, priority, due_date, confidential, reviewer")
-      .or(`assignee.eq.${viewer.id},reviewer.eq.${viewer.id}`)
-      .neq("status", "erledigt")
-      .not("due_date", "is", null)
-      .lte("due_date", in7)
-      .order("due_date")
-      .limit(100),
-    // my onOffice appointments today … +7 days
-    myId
-      ? supabase
-          .from("onoffice_appointments")
-          .select(APPOINTMENT_FIELDS)
-          .contains("user_ids", [myId])
-          .neq("status", "canceled")
-          .gte("start_at", new Date(`${today}T00:00:00`).toISOString())
-          .lte("start_at", weekEnd.toISOString())
-          .order("start_at")
-          .limit(200)
-      : Promise.resolve({ data: [] }),
-    // my properties (Betreuer) by status
-    myId ? supabase.from("onoffice_estates").select("status").eq("user_id", myId).limit(2000) : Promise.resolve({ data: [] }),
-  ]);
+  const [{ count: openTickets }, { count: dueToday }, { count: overdue }, { count: openTasks }, { data: dated }, { data: apptData }, { data: notaryData }, { data: estateRows }] =
+    await Promise.all([
+      ticketQuery,
+      mine().eq("due_date", today),
+      mine().lt("due_date", today),
+      mine(),
+      supabase
+        .from("it_tickets")
+        .select("id, key, title, status, priority, due_date, confidential, reviewer")
+        .or(`assignee.eq.${viewer.id},reviewer.eq.${viewer.id}`)
+        .neq("status", "erledigt")
+        .not("due_date", "is", null)
+        .lte("due_date", in7)
+        .order("due_date")
+        .limit(100),
+      myId
+        ? supabase
+            .from("onoffice_appointments")
+            .select(APPOINTMENT_FIELDS)
+            .contains("user_ids", [myId])
+            .neq("status", "canceled")
+            .gte("start_at", new Date(`${today}T00:00:00`).toISOString())
+            .lt("start_at", new Date(`${addDays(today, 7)}T00:00:00`).toISOString())
+            .order("start_at")
+            .limit(300)
+        : Promise.resolve({ data: [] }),
+      myId
+        ? supabase
+            .from("onoffice_appointments")
+            .select(APPOINTMENT_FIELDS)
+            .contains("user_ids", [myId])
+            .neq("status", "canceled")
+            .ilike("type_label", "%notar%")
+            .gte("start_at", now.toISOString())
+            .order("start_at")
+            .limit(1)
+        : Promise.resolve({ data: [] }),
+      myId ? supabase.from("onoffice_estates").select("status").eq("user_id", myId).limit(2000) : Promise.resolve({ data: [] }),
+    ]);
+
+  const items = (dated ?? []) as Item[];
   const appts = (apptData ?? []) as Appointment[];
-  const upcoming = appts.filter((a) => new Date(a.end_at ?? a.start_at) >= now);
+  const notary = ((notaryData ?? []) as Appointment[])[0] ?? null;
+  const todayAppts = appts.filter((a) => berlinDay(a.start_at) === today);
+  const todayTasks = items.filter((x) => x.due_date <= today);
+  const nextUp = todayAppts.find((a) => new Date(a.start_at) > now);
   const myEstates = new Map<string, number>();
   for (const r of (estateRows ?? []) as { status: string | null }[]) {
     if (r.status === ARCHIVED) continue;
     myEstates.set(r.status ?? "–", (myEstates.get(r.status ?? "–") ?? 0) + 1);
   }
   const estateTotal = [...myEstates.values()].reduce((a, b) => a + b, 0);
-  const apptDay = (a: Appointment) => new Date(a.start_at).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
-  const items = (dated ?? []) as Item[];
-  // "Als Nächstes": appointments (exact time) and deadlines (whole day), in time order
-  type Next = { at: number; appt?: Appointment; task?: Item };
-  const next: Next[] = [
-    ...upcoming.map((a) => ({ at: new Date(a.start_at).getTime(), appt: a })),
-    ...items.map((x) => ({ at: new Date(`${x.due_date}T23:59:00`).getTime() - (x.due_date < today ? 1e13 : 0), task: x })),
-  ]
-    .sort((a, b) => a.at - b.at)
-    .slice(0, 6);
-  // notary appointments first in view: the next one gets its own highlight box
-  const nextNotary = upcoming.find(isNotary);
-  const days = Array.from({ length: 7 }, (_, i) => new Date(new Date(`${today}T12:00:00`).getTime() + i * 86_400_000).toLocaleDateString("sv-SE"));
-  const overdueItems = items.filter((x) => x.due_date < today);
-  const dayLabel = (d: string, i: number) =>
-    i === 0 ? td.todayLabel : i === 1 ? td.tomorrowLabel : new Date(`${d}T12:00:00`).toLocaleDateString(dl, { weekday: "long" });
+
+  // Summary sentence: "Heute: 4 Termine, 1 Aufgabe fällig"
+  const parts = [
+    todayAppts.length ? td.sumAppts.replace("{n}", String(todayAppts.length)) : null,
+    todayTasks.length ? td.sumTasks.replace("{n}", String(todayTasks.length)) : null,
+  ].filter(Boolean);
+  const summary = parts.length ? `${td.sumToday} ${parts.join(", ")}.` : td.sumFree;
 
   const cards = [
-    { key: "dueToday", Icon: CalendarCheck, value: dueToday ?? 0, href: "/aufgaben", hint: td.tasksHint, tone: dueToday ? "text-amber-800" : "" },
-    { key: "overdue", Icon: AlarmClock, value: overdue ?? 0, href: "/aufgaben", hint: td.tasksHint, tone: overdue ? "text-red-700" : "" },
-    { key: "waiting", Icon: Inbox, value: openTasks ?? 0, href: "/aufgaben", hint: td.openHint, tone: "" },
-    { key: "tickets", Icon: LifeBuoy, value: openTickets ?? 0, href: board ? "/board" : "/tickets", hint: board ? td.ticketsBoard : td.ticketsMine, tone: "" },
+    { key: "dueToday", Icon: CalendarCheck, value: dueToday ?? 0, href: "/aufgaben", hint: td.tasksHint, tone: dueToday ? "text-amber-800" : "", bar: "bg-amber-500" },
+    { key: "overdue", Icon: AlarmClock, value: overdue ?? 0, href: "/aufgaben", hint: td.tasksHint, tone: overdue ? "text-red-700" : "", bar: "bg-red-500" },
+    { key: "waiting", Icon: Inbox, value: openTasks ?? 0, href: "/aufgaben", hint: td.openHint, tone: "", bar: "bg-brand" },
+    { key: "tickets", Icon: LifeBuoy, value: openTickets ?? 0, href: board ? "/board" : "/tickets", hint: board ? td.ticketsBoard : td.ticketsMine, tone: "", bar: "bg-brand-grey" },
   ] as const;
 
-  const row = (x: Item, withCountdown: boolean) => (
-    <li key={x.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-      <Link href={`/tickets/${x.key}`} className="min-w-0 flex-1 text-sm hover:underline">
-        <span className="mr-2 text-xs font-semibold text-neutral-500">{x.key}</span>
-        {x.confidential && <Lock className="mr-1 inline h-3.5 w-3.5 text-neutral-500" aria-hidden />}
-        {x.title}
-        {x.reviewer === viewer.id && <span className="ml-2 text-xs text-brand">{td.youReview}</span>}
-      </Link>
-      {withCountdown && (
-        <span className="text-xs">
-          <Countdown target={x.due_date} allDay t={td.countdown} />
-        </span>
-      )}
-      <PriorityBadge priority={x.priority} label={tt.priorities[x.priority]} />
-      <StatusBadge status={x.status} label={tt.statuses[x.status]} />
-    </li>
+  // Week strip: today + 6 days
+  const week = Array.from({ length: 7 }, (_, i) => addDays(today, i));
+  type Later = { at: number; day: string; a?: Appointment; x?: Item };
+  const later: Later[] = [
+    ...appts.filter((a) => berlinDay(a.start_at) > today).map((a) => ({ at: new Date(a.start_at).getTime(), day: berlinDay(a.start_at), a })),
+    ...items.filter((x) => x.due_date > today).map((x) => ({ at: new Date(`${x.due_date}T23:00:00`).getTime(), day: x.due_date, x })),
+  ]
+    .sort((p, q) => p.at - q.at)
+    .slice(0, 6);
+  const dayName = (d: string) =>
+    d === today ? td.todayLabel : d === addDays(today, 1) ? td.tomorrowLabel : new Date(`${d}T12:00:00`).toLocaleDateString(dl, { weekday: "long" });
+
+  const taskRow = (x: Item) => (
+    <Link href={`/tickets/${x.key}`} className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-sm hover:underline">
+      <span className="text-xs font-semibold text-neutral-500">{x.key}</span>
+      {x.confidential && <Lock className="h-3.5 w-3.5 text-neutral-500" aria-hidden />}
+      <span className="font-medium">{x.title}</span>
+      {x.reviewer === viewer.id && <span className="text-xs text-brand">{td.youReview}</span>}
+    </Link>
   );
 
   return (
-    <div className="space-y-6">
-      <section>
-        <p className="text-sm text-neutral-500">{date}</p>
-        <h1 className="mt-1 text-3xl font-bold">
-          {greeting}, {firstName}
-        </h1>
+    <div className="mx-auto max-w-7xl space-y-6">
+      {/* ---------- header ---------- */}
+      <section className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-grey">{date}</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">
+            {greeting}, {firstName}
+          </h1>
+          <p className="mt-1 text-neutral-600">{summary}</p>
+        </div>
         {roles.length > 0 ? (
-          <ul className="mt-3 flex flex-wrap gap-2">
+          <ul className="flex flex-wrap gap-2">
             {roles.map((r) => (
-              <li key={r} className="rounded-full bg-brand/10 px-3 py-1 text-sm font-medium text-brand">
+              <li key={r} className="rounded-full border border-brand/30 bg-brand/5 px-3 py-1 text-xs font-semibold text-brand">
                 {roleName(r)}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-sm text-neutral-600">{t.dashboard.noRoles}</p>
+          <p className="text-sm text-neutral-600">{t.dashboard.noRoles}</p>
         )}
       </section>
 
+      {/* ---------- numbers ---------- */}
       <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {cards.map((c) => (
-          <Link key={c.key} href={c.href}>
-            <div className="card h-full p-4 transition-colors hover:border-brand">
-              <p className="flex items-center justify-between text-sm font-medium text-neutral-600">
-                {td.cards[c.key]}
-                <c.Icon className="h-5 w-5 text-neutral-400" aria-hidden />
-              </p>
-              <p className={`mt-2 text-3xl font-bold ${c.tone}`}>{c.value}</p>
-              <p className="mt-1 text-xs text-neutral-500">{c.hint}</p>
-            </div>
+          <Link key={c.key} href={c.href} className="card group relative overflow-hidden p-4 transition-shadow hover:shadow-md">
+            <span className={`absolute inset-y-0 left-0 w-1 ${c.bar}`} aria-hidden />
+            <p className="flex items-center justify-between text-sm font-medium text-neutral-600">
+              {td.cards[c.key]}
+              <c.Icon className="h-5 w-5 text-neutral-300 transition-colors group-hover:text-brand" aria-hidden />
+            </p>
+            <p className={`mt-1 text-3xl font-bold tabular-nums ${c.tone}`}>{c.value}</p>
+            <p className="mt-0.5 text-xs text-neutral-500">{c.hint}</p>
           </Link>
         ))}
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        {/* Als Nächstes – with countdown */}
-        <section className="card p-4 md:p-6">
-          <h2 className="flex items-center gap-2 font-semibold">
-            <Hourglass className="h-5 w-5 text-neutral-500" aria-hidden /> {td.next}
-          </h2>
-          {nextNotary && (
-            <div className="mt-3 rounded-lg border border-brand/40 bg-brand/5 p-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand">{td.nextNotary}</p>
-              <p className="mt-1 text-2xl font-bold text-brand">
-                <Countdown target={nextNotary.start_at} allDay={false} t={td.countdown} />
-              </p>
-              <ul>
-                <AppointmentRow a={nextNotary} locale={locale} t={t.onoffice} />
-              </ul>
-            </div>
-          )}
-          {next.length === 0 ? (
-            <p className="mt-3 text-sm text-neutral-500">{td.nextEmpty}</p>
-          ) : (
-            <ul className="mt-2 divide-y divide-neutral-200">
-              {next.map((n) =>
-                n.appt ? (
-                  <AppointmentRow
-                    key={`a${n.appt.id}`}
-                    a={n.appt}
-                    locale={locale}
-                    t={t.onoffice}
-                    right={
-                      <span className="text-xs">
-                        <Countdown target={n.appt.start_at} allDay={false} t={td.countdown} />
-                      </span>
-                    }
-                  />
-                ) : (
-                  row(n.task!, true)
-                ),
-              )}
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        {/* ---------- today: timeline ---------- */}
+        <section className="card p-5 md:p-6">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-lg font-semibold">
+              <Sun className="h-5 w-5 text-amber-500" aria-hidden /> {td.todayLabel}
+            </h2>
+            {myId && (
+              <Link href="/kalender" className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
+                {to.calendarTitle} <ChevronRight className="h-4 w-4" aria-hidden />
+              </Link>
+            )}
+          </div>
+
+          {todayTasks.length > 0 && (
+            <ul className="mt-4 space-y-2">
+              {todayTasks.map((x) => (
+                <li
+                  key={x.id}
+                  className={
+                    "flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2 " +
+                    (x.due_date < today ? "border-red-200 bg-red-50" : "border-amber-300/60 bg-amber-50")
+                  }
+                >
+                  {taskRow(x)}
+                  <span className="text-xs">
+                    <Countdown target={x.due_date} allDay t={td.countdown} />
+                  </span>
+                  <PriorityBadge priority={x.priority} label={tt.priorities[x.priority]} />
+                </li>
+              ))}
             </ul>
           )}
-          {!myId && <p className="mt-3 text-xs text-amber-800">{t.onoffice.notLinked}</p>}
+
+          {todayAppts.length === 0 ? (
+            <p className="mt-6 rounded-lg border border-dashed border-neutral-300 p-6 text-center text-sm text-neutral-500">
+              {myId ? td.noApptsToday : to.notLinked}
+            </p>
+          ) : (
+            <ol className="relative mt-5 space-y-1 border-l-2 border-neutral-200 pl-6">
+              {todayAppts.map((a) => {
+                const start = new Date(a.start_at);
+                const end = a.end_at ? new Date(a.end_at) : new Date(start.getTime() + 3600000);
+                const running = start <= now && end > now;
+                const done = end <= now;
+                const isNext = nextUp?.id === a.id;
+                const tone = toneOf(a);
+                return (
+                  <li key={a.id} className={"relative rounded-xl px-3 py-2.5 transition-colors " + (running ? "bg-green-50 ring-1 ring-green-600/30" : isNext ? "bg-brand/5" : "") + (done ? " opacity-50" : "")}>
+                    <span
+                      className={
+                        "absolute -left-[33px] top-4 h-3.5 w-3.5 rounded-full border-2 border-white shadow " +
+                        (running ? "bg-green-600" : done ? "bg-neutral-300" : tone.dot)
+                      }
+                      aria-hidden
+                    />
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold tabular-nums text-neutral-700">
+                          {a.all_day ? to.allDay : `${timeOf(a.start_at, locale)}${a.end_at ? ` – ${timeOf(a.end_at, locale)}` : ""}`}
+                        </p>
+                        <p className="mt-0.5 flex flex-wrap items-center gap-2 font-medium">
+                          {a.private ? (
+                            <span className="inline-flex items-center gap-1 text-neutral-500">
+                              <Lock className="h-3.5 w-3.5" aria-hidden /> {to.private}
+                            </span>
+                          ) : (
+                            a.subject || a.type_label
+                          )}
+                          {tone.key === "notary" && (
+                            <span className="inline-flex items-center gap-1 rounded-md bg-brand px-1.5 py-0.5 text-[11px] font-semibold text-white">
+                              <Scale className="h-3 w-3" aria-hidden /> {a.type_label}
+                            </span>
+                          )}
+                        </p>
+                        {a.location && !a.private && (
+                          <p className="mt-0.5 flex items-center gap-1 text-xs text-neutral-500">
+                            <MapPin className="h-3 w-3 shrink-0" aria-hidden /> {shortPlace(a.location)}
+                          </p>
+                        )}
+                      </div>
+                      {(running || isNext) && (
+                        <span className="text-xs">
+                          <Countdown target={a.start_at} end={a.end_at} allDay={false} t={td.countdown} />
+                        </span>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
         </section>
 
-        {/* Diese Woche – day by day */}
-        <section className="card p-4 md:p-6">
-          <h2 className="flex items-center gap-2 font-semibold">
-            <CalendarDays className="h-5 w-5 text-neutral-500" aria-hidden /> {td.week}
-          </h2>
-          {overdueItems.length > 0 && (
-            <div className="mt-3 rounded-md bg-red-50 px-3 py-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-red-800">{td.cards.overdue}</p>
-              <ul className="divide-y divide-red-100">{overdueItems.map((x) => row(x, true))}</ul>
-            </div>
+        <div className="space-y-6">
+          {/* ---------- next notary appointment ---------- */}
+          {notary && (
+            <section className="relative overflow-hidden rounded-xl bg-linear-to-br from-brand to-brand-dark p-5 text-white shadow-md">
+              <Scale className="absolute -right-4 -top-4 h-28 w-28 text-white/10" aria-hidden />
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/80">{td.nextNotary}</p>
+              <p className="mt-2 text-3xl font-bold tabular-nums">
+                <Countdown target={notary.start_at} end={notary.end_at} allDay={false} t={td.countdownLight} />
+              </p>
+              <p className="mt-3 font-semibold">{notary.private ? to.private : notary.subject || notary.type_label}</p>
+              <p className="mt-1 text-sm text-white/85">
+                {new Date(notary.start_at).toLocaleDateString(dl, { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Berlin" })} ·{" "}
+                {timeOf(notary.start_at, locale)}
+                {notary.end_at ? ` – ${timeOf(notary.end_at, locale)}` : ""}
+              </p>
+              {notary.location && !notary.private && (
+                <p className="mt-1 flex items-center gap-1 text-sm text-white/85">
+                  <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden /> {shortPlace(notary.location)}
+                </p>
+              )}
+            </section>
           )}
-          <ol className="mt-3 space-y-3">
-            {days.map((d, i) => {
-              const list = items.filter((x) => x.due_date === d);
-              const dayAppts = appts.filter((a) => apptDay(a) === d);
-              return (
-                <li key={d} className="border-l-2 border-neutral-200 pl-3">
-                  <p className={"text-sm font-medium " + (i === 0 ? "text-brand" : "text-neutral-700")}>
-                    {dayLabel(d, i)}{" "}
-                    <span className="font-normal text-neutral-400">
-                      {new Date(`${d}T12:00:00`).toLocaleDateString(dl, { day: "numeric", month: "short" })}
+
+          {/* ---------- this week ---------- */}
+          <section className="card p-5">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 font-semibold">
+                <CalendarDays className="h-5 w-5 text-neutral-500" aria-hidden /> {td.week}
+              </h2>
+              <Link href="/kalender" className="text-xs font-medium text-brand hover:underline">
+                {to.weekView} →
+              </Link>
+            </div>
+            <div className="mt-3 grid grid-cols-7 gap-1.5">
+              {week.map((d) => {
+                const dayAppts = appts.filter((a) => berlinDay(a.start_at) === d);
+                const dayTasks = items.filter((x) => x.due_date === d);
+                const n = dayAppts.length + dayTasks.length;
+                const isToday = d === today;
+                const dt = new Date(`${d}T12:00:00`);
+                return (
+                  <Link
+                    key={d}
+                    href={`/kalender?ansicht=liste&tag=${d}`}
+                    className={
+                      "flex flex-col items-center rounded-lg border px-1 py-2 text-center transition-colors " +
+                      (isToday ? "border-brand bg-brand text-white" : "border-neutral-200 hover:border-brand")
+                    }
+                  >
+                    <span className={"text-[10px] font-semibold uppercase tracking-wider " + (isToday ? "text-white/80" : "text-brand-grey")}>
+                      {dt.toLocaleDateString(dl, { weekday: "short" })}
                     </span>
-                  </p>
-                  {list.length === 0 && dayAppts.length === 0 ? (
-                    <p className="text-xs text-neutral-400">–</p>
-                  ) : (
-                    <ul className="divide-y divide-neutral-100">
-                      {dayAppts.map((a) => (
-                        <AppointmentRow key={`w${a.id}`} a={a} locale={locale} t={t.onoffice} />
+                    <span className="text-lg font-bold leading-tight">{dt.getDate()}</span>
+                    <span className="mt-1 flex h-2 flex-wrap justify-center gap-0.5">
+                      {dayAppts.slice(0, 4).map((a) => (
+                        <span key={a.id} className={`h-1.5 w-1.5 rounded-full ${isToday ? "bg-white" : toneOf(a).dot}`} />
                       ))}
-                      {list.map((x) => row(x, false))}
-                    </ul>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </section>
+                      {dayTasks.slice(0, 2).map((x) => (
+                        <span key={x.id} className={`h-1.5 w-1.5 rounded-full ${isToday ? "bg-white/70" : "bg-amber-500"}`} />
+                      ))}
+                    </span>
+                    <span className={"mt-1 text-[10px] " + (isToday ? "text-white/80" : "text-neutral-400")}>{n || "–"}</span>
+                  </Link>
+                );
+              })}
+            </div>
+
+            <h3 className="label-sm mt-5">{td.nextDays}</h3>
+            {later.length === 0 ? (
+              <p className="mt-2 text-sm text-neutral-500">{td.nextEmpty}</p>
+            ) : (
+              <ul className="mt-1 divide-y divide-neutral-100">
+                {later.map((n, i) =>
+                  n.a ? (
+                    <AppointmentRow
+                      key={`a${n.a.id}`}
+                      a={n.a}
+                      locale={locale}
+                      t={to}
+                      compact
+                      right={<span className="font-medium text-neutral-500">{dayName(n.day)}</span>}
+                    />
+                  ) : (
+                    <li key={`t${i}`} className="relative flex items-center gap-3 py-2.5 pl-3">
+                      <span className="absolute inset-y-2 left-0 w-1 rounded-full bg-amber-500" aria-hidden />
+                      {taskRow(n.x!)}
+                      <span className="text-xs font-medium text-neutral-500">{dayName(n.day)}</span>
+                      <StatusBadge status={n.x!.status} label={tt.statuses[n.x!.status]} />
+                    </li>
+                  ),
+                )}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
 
+      {/* ---------- my properties ---------- */}
       {myId && (
-        <section className="card p-4 md:p-6">
+        <section className="card p-5 md:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 font-semibold">
               <Building2 className="h-5 w-5 text-neutral-500" aria-hidden /> {td.myEstates}
             </h2>
-            <Link href={`/objekte?betreuer=${myId}`} className="text-sm text-brand hover:underline">
+            <Link href={`/objekte?betreuer=${myId}`} className="text-sm font-medium text-brand hover:underline">
               {td.allMyEstates.replace("{n}", String(estateTotal))} →
             </Link>
           </div>
           {estateTotal === 0 ? (
             <p className="mt-3 text-sm text-neutral-500">{td.noEstates}</p>
           ) : (
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {[...myEstates].sort((a, b) => b[1] - a[1]).map(([st, n]) => (
-                <li key={st}>
-                  <Link
-                    href={`/objekte?betreuer=${myId}&status=${encodeURIComponent(st)}`}
-                    className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-3 py-1.5 text-sm hover:border-brand"
-                  >
-                    <span className="font-semibold">{n}</span> {st}
-                  </Link>
-                </li>
-              ))}
+            <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+              {[...myEstates]
+                .sort((a, b) => b[1] - a[1])
+                .map(([st, n]) => (
+                  <li key={st}>
+                    <Link
+                      href={`/objekte?betreuer=${myId}&status=${encodeURIComponent(st)}`}
+                      className="block rounded-lg border border-neutral-200 p-3 transition-colors hover:border-brand"
+                    >
+                      <p className="text-2xl font-bold tabular-nums">{n}</p>
+                      <p className="mt-0.5 text-xs text-neutral-600">{st}</p>
+                    </Link>
+                  </li>
+                ))}
             </ul>
           )}
         </section>

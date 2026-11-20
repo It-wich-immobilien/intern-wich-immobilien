@@ -671,12 +671,32 @@
       "now": "now",
       "d": "d",
       "h": "h",
-      "m": "min"
+      "m": "min",
+      "running": "running now"
     },
     "nextNotary": "Next notary appointment",
     "myEstates": "My properties",
     "allMyEstates": "show all {n}",
-    "noEstates": "No properties where you are responsible."
+    "noEstates": "No properties where you are responsible.",
+    "sumToday": "Today:",
+    "sumAppts": "{n} appointment(s)",
+    "sumTasks": "{n} task(s) due",
+    "sumFree": "No appointments or deadlines today.",
+    "noApptsToday": "No appointments today.",
+    "nextDays": "Next days",
+    "countdownLight": {
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "inDays": "in {n} days",
+      "inTime": "in {t}",
+      "overdue": "past",
+      "overdueDays": "past",
+      "now": "now",
+      "running": "running now",
+      "d": "d",
+      "h": "h",
+      "m": "min"
+    }
   },
   "tickets": {
     "reportTitle": "Report a problem",
@@ -973,7 +993,19 @@
     },
     "syncedAt": "As of {t} · from onOffice, refreshed every 15 minutes",
     "neverSynced": "No copy from onOffice yet – running in the background now.",
-    "syncError": "last copy failed"
+    "syncError": "last copy failed",
+    "weekView": "Week",
+    "listView": "List",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "legend": {
+      "notary": "Notary appointment",
+      "viewing": "Viewing",
+      "valuation": "Market price assessment",
+      "handover": "Handover",
+      "private": "Private",
+      "other": "Other"
+    }
   },
   "team": {
     "title": "Team",

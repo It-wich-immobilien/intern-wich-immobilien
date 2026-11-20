@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 
 export type CountdownText = {
-  today: string; tomorrow: string; inDays: string; inTime: string; overdue: string; overdueDays: string; now: string;
+  today: string; tomorrow: string; inDays: string; inTime: string; overdue: string; overdueDays: string; now: string; running: string;
   d: string; h: string; m: string;
 };
 
@@ -15,7 +15,8 @@ function berlinDayStart(d: Date) {
   return new Date(`${s}T00:00:00`).getTime();
 }
 
-export function Countdown({ target, allDay, t }: { target: string; allDay: boolean; t: CountdownText }) {
+// end: for appointments – between start and end it shows "läuft jetzt" (with a pulsing dot)
+export function Countdown({ target, end, allDay, t }: { target: string; end?: string | null; allDay: boolean; t: CountdownText }) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     setNow(Date.now());
@@ -33,7 +34,17 @@ export function Countdown({ target, allDay, t }: { target: string; allDay: boole
   }
 
   let ms = new Date(target).getTime() - now;
-  if (ms < 0) return <span className="font-medium text-red-700">{t.overdue}</span>;
+  if (ms < 0 && end && new Date(end).getTime() > now)
+    return (
+      <span className="inline-flex items-center gap-1.5 font-semibold text-green-700">
+        <span className="relative flex h-2 w-2">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-60" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-green-600" />
+        </span>
+        {t.running}
+      </span>
+    );
+  if (ms < 0) return <span className="text-neutral-400">{t.overdue}</span>;
   if (ms < 60_000) return <span className="font-medium text-amber-800">{t.now}</span>;
   const d = Math.floor(ms / 86_400_000);
   ms -= d * 86_400_000;
