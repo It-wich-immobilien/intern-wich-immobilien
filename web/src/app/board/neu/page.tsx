@@ -8,6 +8,7 @@ import { createOwnTicket } from "@/lib/tickets/actions";
 import { PRIORITIES, STATUSES } from "@/lib/tickets/types";
 import { getPeople } from "@/lib/tickets/people";
 import { PeopleSelect } from "@/components/tickets/PeopleSelect";
+import { AssigneeReviewer } from "@/components/tickets/AssigneeReviewer";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
 
@@ -36,17 +37,7 @@ export default async function NewOwnTicket({ searchParams }: { searchParams: Pro
         <h1 className="text-2xl font-bold">{tt.newOwn}</h1>
         <p className="text-sm text-neutral-600">{tt.newOwnIntro}</p>
         {fehler && <Alert kind="error">{tt.errors[fehler as keyof typeof tt.errors] ?? tt.errors.generic}</Alert>}
-        <label className="block text-sm font-medium">
-          {ta.forWhom}
-          <select name="assignee" defaultValue={viewer.id} className={field + " sm:w-80"}>
-            {people.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.id === viewer.id ? `${p.name} (${ta.me})` : p.name}
-                {p.isTest ? " · Test" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
+        <AssigneeReviewer people={people} me={viewer.id} t={ta} />
         <label className="block text-sm font-medium">
           {tt.fields.title}
           <input name="title" required maxLength={200} placeholder={tt.fields.titlePh} className={field} />

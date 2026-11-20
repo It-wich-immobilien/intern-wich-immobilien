@@ -15,6 +15,8 @@ type Result = { ok: true; id: string; key: string } | { ok: false; error: string
 function code(message: string) {
   if (message.includes("act as not allowed")) return "previewOnly";
   if (message.includes("open subtickets")) return "openSubs";
+  if (message.includes("review required")) return "reviewRequired";
+  if (message.includes("reason required")) return "reasonRequired";
   if (message.includes("not allowed")) return "notAllowed";
   if (message.includes("check constraint") || message.includes("violates")) return "invalid";
   return "generic";
@@ -74,6 +76,7 @@ export async function createOwnTicket(formData: FormData) {
     p_assignee: String(formData.get("assignee") ?? "") || null,
     p_due: date(formData.get("due")),
     p_participants: ids(formData, "people"),
+    p_reviewer: String(formData.get("reviewer") ?? "") || null,
   });
   if (error || !data) redirect(`/board/neu?fehler=${code(error?.message ?? "")}`);
   const r = data as { id: string; key: string };
@@ -95,6 +98,7 @@ export async function createTask(formData: FormData) {
     p_assignee: String(formData.get("assignee") ?? "") || null,
     p_participants: ids(formData, "people"),
     p_as: as,
+    p_reviewer: String(formData.get("reviewer") ?? "") || null,
   });
   if (error || !data) redirect(`/aufgaben/neu?fehler=${code(error?.message ?? "")}`);
   const r = data as { id: string; key: string };
@@ -118,6 +122,7 @@ export async function createSubticket(formData: FormData) {
     p_due: date(formData.get("due")),
     p_assignee: String(formData.get("assignee") ?? "") || null,
     p_as: as,
+    p_reviewer: String(formData.get("reviewer") ?? "") || null,
   });
   revalidatePath("/", "layout");
   if (error || !data) redirect(`/tickets/${parentKey}?fehler=${code(error?.message ?? "")}`);
@@ -181,6 +186,9 @@ export async function updateTicketForm(formData: FormData) {
     p_clear_due: has("due") && !date(formData.get("due")),
     p_assignee: has("assignee") ? String(formData.get("assignee")) || null : null,
     p_as: as,
+    p_reviewer: has("reviewer") ? String(formData.get("reviewer")) || null : null,
+    p_clear_reviewer: has("reviewer") && !String(formData.get("reviewer")),
+    p_comment: has("comment") ? String(formData.get("comment")).slice(0, 10000) : null,
   });
   revalidatePath("/", "layout");
   redirect(`/tickets/${key}${error ? `?fehler=${code(error.message)}` : ""}`);

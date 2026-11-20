@@ -338,7 +338,10 @@
       "ticket_status": "Status changed",
       "ticket_comment": "New comment",
       "task_new": "New task for you",
-      "ticket_added": "You were added"
+      "ticket_added": "You were added",
+      "ticket_review": "Waiting for your review",
+      "ticket_returned": "Sent back to you",
+      "reviewer_removed": "You're no longer the supervisor"
     }
   },
   "chat": {
@@ -557,7 +560,8 @@
         "neu": "New",
         "in_arbeit": "In progress",
         "wartet": "Waiting",
-        "erledigt": "Done"
+        "erledigt": "Done",
+        "pruefung": "For review"
       },
       "ticketTask": "created the task {ticket}{as}",
       "ticketPeople": "changed the people on {ticket}{as}",
@@ -673,6 +677,7 @@
       "neu": "New",
       "in_arbeit": "In progress",
       "wartet": "Waiting",
+      "pruefung": "For review",
       "erledigt": "Done"
     },
     "status": "Status",
@@ -721,7 +726,9 @@
       "dueRemoved": "removed the deadline",
       "added": "added {person}",
       "removed": "removed {person}",
-      "sub": "created the sub-ticket {key}"
+      "sub": "created the sub-ticket {key}",
+      "reviewer": "made {to} the supervisor",
+      "reviewerRemoved": "removed the supervisor"
     },
     "board": "IT board",
     "boardIntro": "All tickets. Drag cards to another column to change the status. “Done” shows the last 30 days.",
@@ -741,7 +748,9 @@
       "notAllowed": "You don't have permission for this.",
       "previewOnly": "“View as …” is set to “Preview only” – nothing is done on behalf of others.",
       "invalid": "Please fill in all required fields.",
-      "openSubs": "There are still open sub-tickets – finish those first."
+      "openSubs": "There are still open sub-tickets – finish those first.",
+      "reviewRequired": "Only the supervisor can set “Done”.",
+      "reasonRequired": "Please give a short reason when sending it back."
     },
     "responsible": "responsible:",
     "dueOn": "due",
@@ -756,7 +765,15 @@
     "subs": "Sub-tickets",
     "subsRule": "“Done” is only possible when all sub-tickets are done.",
     "addSub": "Add sub-ticket",
-    "createSub": "Create sub-ticket"
+    "createSub": "Create sub-ticket",
+    "reviewer": "Supervisor:",
+    "reviewTitle": "Waiting for your review",
+    "reviewIntro": "{person} sent the ticket for review. Approve it or send it back with a reason.",
+    "approve": "Approve – Done",
+    "returnPh": "What's missing? (required – saved as a comment)",
+    "returnTo": "Back to {person}",
+    "sendToReview": "Send for review",
+    "reviewHint": "{person} sets “Done” after reviewing. Send the ticket “For review” when you're finished."
   },
   "tasks": {
     "title": "Tasks",
@@ -766,6 +783,7 @@
     "tabs": {
       "forMe": "For me",
       "fromMe": "Given by me",
+      "review": "To review",
       "involved": "Involved"
     },
     "showDone": "Show done",
@@ -790,6 +808,9 @@
       "remove": "Remove",
       "test": "Test"
     },
-    "created": "Task {key} is created. The responsible person gets a 🔔 notification."
+    "created": "Task {key} is created. The responsible person gets a 🔔 notification.",
+    "reviewer": "Supervisor",
+    "reviewerHint": "Reviews the result and sets “Done”. Optional.",
+    "nobody": "nobody"
   }
 }

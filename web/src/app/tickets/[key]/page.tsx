@@ -76,9 +76,15 @@ export default async function TicketPage({
   const subtickets = (subData ?? []) as unknown as Ticket[];
   const openSubs = subtickets.filter((x) => x.status !== "erledigt").length;
   const participants = (pp ?? []) as Participant[];
-  const rights = (rightsRow ?? { manage: false, people: false }) as { manage: boolean; people: boolean };
+  const rights = (rightsRow ?? { manage: false, people: false, finish: false, review: false }) as {
+    manage: boolean; // change status/fields
+    people: boolean; // add/remove people
+    finish: boolean; // may set "Erledigt" (with a supervisor: only the supervisor)
+    review: boolean; // is the supervisor of this ticket
+  };
+  const reviewing = rights.review && ticket.status === "pruefung";
   const people = rights.manage || rights.people ? await getPeople(viewer) : [];
-  const involvedIds = [ticket.reporter?.id, ticket.assignee?.id, ...participants.map((p) => p.user_id)].filter(Boolean) as string[];
+  const involvedIds = [ticket.reporter?.id, ticket.assignee?.id, ticket.reviewer?.id, ...participants.map((p) => p.user_id)].filter(Boolean) as string[];
   const isParticipant = participants.some((p) => p.user_id === viewer.id);
   const comments = (c ?? []) as Comment[];
   const events = (e ?? []) as Event[];
@@ -122,6 +128,8 @@ export default async function TicketPage({
         return ev.new_value ? tt.ev.due.replace("{to}", fmtDay(ev.new_value)) : tt.ev.dueRemoved;
       case "participant_added":
         return tt.ev.added.replace("{person}", personName(ev.new_value));
+      case "reviewer":
+        return ev.new_value ? tt.ev.reviewer.replace("{to}", personName(ev.new_value)) : tt.ev.reviewerRemoved;
       case "subticket":
         return tt.ev.sub.replace("{key}", ev.new_value ?? "");
       case "participant_removed":
@@ -175,6 +183,11 @@ export default async function TicketPage({
               · {tt.responsible} <b>{nameOf(ticket.assignee)}</b>
             </span>
           )}
+          {ticket.reviewer && (
+            <span>
+              · 👁 {tt.reviewer} <b>{nameOf(ticket.reviewer)}</b>
+            </span>
+          )}
           {ticket.due_date && (
             <span className={ticket.status !== "erledigt" && ticket.due_date < today ? "font-medium text-red-700" : ""}>
               · 📅 {tt.dueOn} {fmtDay(ticket.due_date)}
@@ -211,7 +224,44 @@ export default async function TicketPage({
         )}
       </section>
 
-      {rights.manage && (
+      {reviewing && (
+        <section className="space-y-3 rounded-lg border-2 border-brand bg-white p-4 md:p-6">
+          <h2 className="font-semibold">👁 {tt.reviewTitle}</h2>
+          <p className="text-sm text-neutral-600">{tt.reviewIntro.replace("{person}", nameOf(ticket.assignee))}</p>
+          <div className="flex flex-wrap items-start gap-4">
+            <form action={updateTicketForm}>
+              <input type="hidden" name="id" value={ticket.id} />
+              <input type="hidden" name="key" value={ticket.key} />
+              <input type="hidden" name="status" value="erledigt" />
+              <button
+                type="submit"
+                disabled={openSubs > 0}
+                title={openSubs > 0 ? tt.errors.openSubs : undefined}
+                className="rounded-md bg-green-700 px-4 py-2 text-sm font-medium text-white hover:bg-green-800 disabled:opacity-50"
+              >
+                ✓ {tt.approve}
+              </button>
+            </form>
+            <form action={updateTicketForm} className="min-w-64 flex-1 space-y-2">
+              <input type="hidden" name="id" value={ticket.id} />
+              <input type="hidden" name="key" value={ticket.key} />
+              <input type="hidden" name="status" value="in_arbeit" />
+              <textarea
+                name="comment"
+                required
+                rows={2}
+                placeholder={tt.returnPh}
+                className="block w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm"
+              />
+              <button type="submit" className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium hover:bg-neutral-100">
+                ↩ {tt.returnTo.replace("{person}", nameOf(ticket.assignee))}
+              </button>
+            </form>
+          </div>
+        </section>
+      )}
+
+      {rights.manage && !reviewing && (
         <section className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
           <div className="flex flex-wrap items-center gap-2">
             <span className="mr-2 text-sm font-medium">{tt.setStatus}</span>
@@ -222,22 +272,25 @@ export default async function TicketPage({
                 <input type="hidden" name="status" value={s} />
                 <button
                   type="submit"
-                  disabled={s === ticket.status || (s === "erledigt" && openSubs > 0)}
-                  title={s === "erledigt" && openSubs > 0 ? tt.errors.openSubs : undefined}
+                  disabled={s === ticket.status || (s === "erledigt" && (openSubs > 0 || !rights.finish))}
+                  title={s === "erledigt" && !rights.finish ? tt.errors.reviewRequired : s === "erledigt" && openSubs > 0 ? tt.errors.openSubs : undefined}
                   className={
                     "rounded-md border px-3 py-1.5 text-sm " +
                     (s === ticket.status
                       ? "border-brand bg-brand/10 font-medium text-brand"
-                      : s === "erledigt" && openSubs > 0
+                      : s === "erledigt" && (openSubs > 0 || !rights.finish)
                         ? "cursor-not-allowed border-neutral-200 text-neutral-400"
                         : "border-neutral-300 hover:bg-neutral-100")
                   }
                 >
-                  {tt.statuses[s]}
+                  {s === "pruefung" && ticket.reviewer ? `👁 ${tt.sendToReview}` : tt.statuses[s]}
                 </button>
               </form>
             ))}
           </div>
+          {ticket.reviewer && !rights.finish && ticket.status !== "erledigt" && (
+            <p className="text-xs text-neutral-500">{tt.reviewHint.replace("{person}", nameOf(ticket.reviewer))}</p>
+          )}
           <form action={updateTicketForm} className="flex flex-wrap items-center gap-2">
             <input type="hidden" name="id" value={ticket.id} />
             <input type="hidden" name="key" value={ticket.key} />
@@ -273,6 +326,25 @@ export default async function TicketPage({
               </button>
             </form>
           )}
+          <form action={updateTicketForm} className="flex flex-wrap items-center gap-2">
+            <input type="hidden" name="id" value={ticket.id} />
+            <input type="hidden" name="key" value={ticket.key} />
+            <span className="mr-2 text-sm font-medium">👁 {tt.reviewer}</span>
+            <select name="reviewer" defaultValue={ticket.reviewer?.id ?? ""} className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm">
+              <option value="">— {t.tasks.nobody} —</option>
+              {people
+                .filter((p) => p.id !== ticket.assignee?.id)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                    {p.isTest ? " · Test" : ""}
+                  </option>
+                ))}
+            </select>
+            <button type="submit" className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100">
+              {tt.save}
+            </button>
+          </form>
           <details>
             <summary className="cursor-pointer text-sm font-medium">{tt.editText}</summary>
             <form action={updateTicketForm} className="mt-3 space-y-3">
@@ -327,6 +399,18 @@ export default async function TicketPage({
                   {t.tasks.forWhom}
                   <select name="assignee" defaultValue={ticket.series === "IT" ? "" : viewer.id} className="mt-1 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2">
                     {ticket.series === "IT" && <option value="">–</option>}
+                    {people.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                        {p.isTest ? " · Test" : ""}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="text-sm">
+                  👁 {tt.reviewer}
+                  <select name="reviewer" defaultValue="" className="mt-1 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2">
+                    <option value="">— {t.tasks.nobody} —</option>
                     {people.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name}

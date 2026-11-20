@@ -6,6 +6,7 @@ const STATUS_STYLE: Record<Status, string> = {
   neu: "bg-blue-100 text-blue-800",
   in_arbeit: "bg-amber-100 text-amber-900",
   wartet: "bg-neutral-200 text-neutral-700",
+  pruefung: "bg-brand/10 text-brand",
   erledigt: "bg-green-50 text-green-700",
 };
 

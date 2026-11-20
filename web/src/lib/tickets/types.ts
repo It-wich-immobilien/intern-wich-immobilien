@@ -1,5 +1,5 @@
 // Tickets (WICH-3.2/3.3): WICH-x development, IT-x reported problems, AUF-x tasks. Shared values for pages, forms, board.
-export const STATUSES = ["neu", "in_arbeit", "wartet", "erledigt"] as const;
+export const STATUSES = ["neu", "in_arbeit", "wartet", "pruefung", "erledigt"] as const;
 export const PRIORITIES = ["niedrig", "normal", "hoch", "dringend"] as const;
 export const CATEGORIES = ["anmeldung", "wiki", "ki_chat", "onoffice", "geraet", "email", "sonstiges"] as const;
 
@@ -25,6 +25,7 @@ export type Ticket = {
   done_at: string | null;
   reporter: Person;
   assignee: Person;
+  reviewer: Person; // Prüfer:in / supervisor – with one, only they can set "Erledigt"
   due_date: string | null; // YYYY-MM-DD
   parent_id: string | null;
   parent?: { id: string; key: string; title: string } | null; // sub-ticket of … (filled by withParents)
@@ -42,7 +43,7 @@ export async function withParents<T extends Ticket>(supabase: any, tickets: T[])
 }
 
 export const TICKET_SELECT =
-  "id, key, series, number, title, description, category, answers, priority, status, created_at, updated_at, done_at, reporter:profiles!it_tickets_reporter_fkey(id, full_name, email), due_date, assignee:profiles!it_tickets_assignee_fkey(id, full_name, email), parent_id";
+  "id, key, series, number, title, description, category, answers, priority, status, created_at, updated_at, done_at, reporter:profiles!it_tickets_reporter_fkey(id, full_name, email), due_date, assignee:profiles!it_tickets_assignee_fkey(id, full_name, email), parent_id, reviewer:profiles!it_tickets_reviewer_fkey(id, full_name, email)";
 
 export const nameOf = (p: Person) => p?.full_name || p?.email || "–";
 

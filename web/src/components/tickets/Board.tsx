@@ -1,5 +1,5 @@
 "use client";
-// The IT board: four columns (Neu · In Arbeit · Wartet · Erledigt).
+// The IT board: five columns (Neu · In Arbeit · Wartet · Zur Prüfung · Erledigt).
 // Drag a card into another column to change its status (computer). On the phone: open the card and use the buttons.
 import Link from "next/link";
 import { useState, useTransition } from "react";
@@ -18,6 +18,7 @@ export type Card = {
   reporter: string;
   age: string;
   parentKey: string | null; // sub-ticket of …
+  reviewer: string | null; // Prüfer:in
   subs: { done: number; total: number } | null; // has sub-tickets
 };
 
@@ -47,7 +48,7 @@ export function Board({ cards: initial, t }: { cards: Card[]; t: Messages["ticke
   return (
     <div>
       {error && <p className="mb-3 text-sm text-red-700">{error}</p>}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         {STATUSES.map((status) => {
           const list = cards
             .filter((c) => c.status === status)
@@ -98,6 +99,7 @@ export function Board({ cards: initial, t }: { cards: Card[]; t: Messages["ticke
                       )}
                       <p className="mt-2 text-xs text-neutral-500">
                         {c.reporter} · {c.age}
+                        {c.reviewer && <span className="block">👁 {c.reviewer}</span>}
                       </p>
                     </Link>
                   </li>

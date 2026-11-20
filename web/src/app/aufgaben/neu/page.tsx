@@ -7,6 +7,7 @@ import { createTask } from "@/lib/tickets/actions";
 import { getPeople } from "@/lib/tickets/people";
 import { PRIORITIES } from "@/lib/tickets/types";
 import { PeopleSelect } from "@/components/tickets/PeopleSelect";
+import { AssigneeReviewer } from "@/components/tickets/AssigneeReviewer";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
 
@@ -33,17 +34,7 @@ export default async function NewTask({ searchParams }: { searchParams: Promise<
         <h1 className="text-2xl font-bold">{ta.new}</h1>
         <p className="text-sm text-neutral-600">{ta.newIntro}</p>
         {fehler && <Alert kind="error">{tt.errors[fehler as keyof typeof tt.errors] ?? tt.errors.generic}</Alert>}
-        <label className="block text-sm font-medium">
-          {ta.forWhom}
-          <select name="assignee" defaultValue={fuer ?? viewer.id} className={field + " sm:w-80"}>
-            {people.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.id === viewer.id ? `${p.name} (${ta.me})` : p.name}
-                {p.isTest ? " · Test" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
+        <AssigneeReviewer people={people} me={viewer.id} defaultAssignee={fuer} t={ta} />
         <label className="block text-sm font-medium">
           {tt.fields.title}
           <input name="title" required maxLength={200} placeholder={ta.titlePh} className={field} />

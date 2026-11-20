@@ -1,5 +1,6 @@
 // /board – IT board (admins only): all WICH-x and IT-x tickets in four columns.
 // Filter: all / WICH (own development) / IT (reported problems). "Erledigt" shows the last 30 days.
+// Five columns incl. "Zur Prüfung" (tickets with a supervisor).
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
@@ -59,6 +60,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
     reporter: x.series === "WICH" && x.assignee ? `→ ${nameOf(x.assignee)}` : nameOf(x.reporter),
     age: age(x.created_at),
     parentKey: x.parent?.key ?? null,
+    reviewer: x.reviewer ? nameOf(x.reviewer) : null,
     subs: subs.get(x.id) ?? null,
   }));
 

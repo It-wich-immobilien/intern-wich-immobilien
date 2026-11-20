@@ -17,13 +17,14 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
   const { ansicht, erledigt } = await searchParams;
-  const tab = ansicht === "von-mir" || ansicht === "beteiligt" ? ansicht : "fuer-mich";
+  const tab = ansicht === "von-mir" || ansicht === "beteiligt" || ansicht === "pruefen" ? ansicht : "fuer-mich";
   const showDone = erledigt === "1";
   const supabase = await createClient();
 
   let query = supabase.from("it_tickets").select(TICKET_SELECT).order("due_date", { ascending: true, nullsFirst: false }).limit(200);
   if (tab === "fuer-mich") query = query.eq("assignee", viewer.id).neq("series", "IT");
   if (tab === "von-mir") query = query.eq("reporter", viewer.id).neq("assignee", viewer.id).neq("series", "IT");
+  if (tab === "pruefen") query = query.eq("reviewer", viewer.id);
   if (tab === "beteiligt") {
     const { data: mine } = await supabase.from("it_ticket_participants").select("ticket_id").eq("user_id", viewer.id);
     const list = ((mine ?? []) as { ticket_id: string }[]).map((m) => m.ticket_id);
@@ -33,7 +34,10 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   const { data, error } = await query;
   if (error) console.error(`[aufgaben] ${error.message}`);
   const rows = (await withParents(supabase, (data ?? []) as unknown as Ticket[])).sort(
-    (a, b) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || RANK[a.priority] - RANK[b.priority],
+    (a, b) =>
+      Number(b.status === "pruefung" && tab === "pruefen") - Number(a.status === "pruefung" && tab === "pruefen") ||
+      (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") ||
+      RANK[a.priority] - RANK[b.priority],
   );
   const today = todayBerlin();
   const fmtDate = (d: string) =>
@@ -63,6 +67,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
       <div className="flex flex-wrap items-center gap-2">
         {tabLink("fuer-mich", ta.tabs.forMe)}
         {tabLink("von-mir", ta.tabs.fromMe)}
+        {tabLink("pruefen", ta.tabs.review)}
         {tabLink("beteiligt", ta.tabs.involved)}
         <Link href={`/aufgaben?ansicht=${tab}${showDone ? "" : "&erledigt=1"}`} className="ml-auto text-sm text-neutral-500 underline">
           {showDone ? ta.hideDone : ta.showDone}

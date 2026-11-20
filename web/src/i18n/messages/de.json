@@ -338,7 +338,10 @@
       "ticket_status": "Status geändert",
       "ticket_comment": "Neuer Kommentar",
       "task_new": "Neue Aufgabe für dich",
-      "ticket_added": "Du wurdest hinzugefügt"
+      "ticket_added": "Du wurdest hinzugefügt",
+      "ticket_review": "Zur Prüfung bei dir",
+      "ticket_returned": "Zurück an dich",
+      "reviewer_removed": "Du bist nicht mehr Prüfer:in"
     }
   },
   "chat": {
@@ -557,7 +560,8 @@
         "neu": "Neu",
         "in_arbeit": "In Arbeit",
         "wartet": "Wartet",
-        "erledigt": "Erledigt"
+        "erledigt": "Erledigt",
+        "pruefung": "Zur Prüfung"
       },
       "ticketTask": "hat die Aufgabe {ticket} angelegt{as}",
       "ticketPeople": "hat die Beteiligten bei {ticket} geändert{as}",
@@ -673,6 +677,7 @@
       "neu": "Neu",
       "in_arbeit": "In Arbeit",
       "wartet": "Wartet",
+      "pruefung": "Zur Prüfung",
       "erledigt": "Erledigt"
     },
     "status": "Status",
@@ -721,7 +726,9 @@
       "dueRemoved": "hat die Frist entfernt",
       "added": "hat {person} hinzugefügt",
       "removed": "hat {person} entfernt",
-      "sub": "hat die Unteraufgabe {key} angelegt"
+      "sub": "hat die Unteraufgabe {key} angelegt",
+      "reviewer": "hat {to} als Prüfer:in eingetragen",
+      "reviewerRemoved": "hat die Prüfer:in entfernt"
     },
     "board": "IT-Board",
     "boardIntro": "Alle Tickets. Karten in eine andere Spalte ziehen, um den Status zu ändern. „Erledigt“ zeigt die letzten 30 Tage.",
@@ -741,7 +748,9 @@
       "notAllowed": "Dafür fehlt dir die Berechtigung.",
       "previewOnly": "„Ansicht als …“ steht auf „Nur Vorschau“ – im Namen anderer wird nichts ausgeführt.",
       "invalid": "Bitte alle Pflichtfelder ausfüllen.",
-      "openSubs": "Noch offene Unteraufgaben – zuerst diese erledigen."
+      "openSubs": "Noch offene Unteraufgaben – zuerst diese erledigen.",
+      "reviewRequired": "„Erledigt“ setzt nur die Prüfer:in.",
+      "reasonRequired": "Beim Zurückschicken bitte kurz begründen."
     },
     "responsible": "verantwortlich:",
     "dueOn": "fällig",
@@ -756,7 +765,15 @@
     "subs": "Unteraufgaben",
     "subsRule": "„Erledigt“ geht erst, wenn alle Unteraufgaben erledigt sind.",
     "addSub": "Unteraufgabe hinzufügen",
-    "createSub": "Unteraufgabe anlegen"
+    "createSub": "Unteraufgabe anlegen",
+    "reviewer": "Prüfer:in:",
+    "reviewTitle": "Zur Prüfung bei dir",
+    "reviewIntro": "{person} hat das Ticket zur Prüfung geschickt. Abnehmen oder mit Begründung zurückschicken.",
+    "approve": "Abnehmen – Erledigt",
+    "returnPh": "Was fehlt noch? (Pflicht – wird als Kommentar gespeichert)",
+    "returnTo": "Zurück an {person}",
+    "sendToReview": "Zur Prüfung senden",
+    "reviewHint": "„Erledigt“ setzt {person} nach der Prüfung. Schicke das Ticket „Zur Prüfung“, wenn du fertig bist."
   },
   "tasks": {
     "title": "Aufgaben",
@@ -766,6 +783,7 @@
     "tabs": {
       "forMe": "Für mich",
       "fromMe": "Von mir vergeben",
+      "review": "Zu prüfen",
       "involved": "Beteiligt"
     },
     "showDone": "Erledigte anzeigen",
@@ -790,6 +808,9 @@
       "remove": "Entfernen",
       "test": "Test"
     },
-    "created": "Aufgabe {key} ist angelegt. Die verantwortliche Person bekommt eine 🔔 Benachrichtigung."
+    "created": "Aufgabe {key} ist angelegt. Die verantwortliche Person bekommt eine 🔔 Benachrichtigung.",
+    "reviewer": "Prüfer:in (Supervisor)",
+    "reviewerHint": "Prüft das Ergebnis und setzt „Erledigt“. Optional.",
+    "nobody": "niemand"
   }
 }
