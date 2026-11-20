@@ -56,7 +56,8 @@ export const PRIORITY_STYLE: Record<Priority, string> = {
   dringend: "bg-red-100 text-red-800",
 };
 
-export const isKey = (s: string) => /^(WICH|IT|AUF)-\d{1,6}$/.test(s);
+// WICH-3, IT-12, AUF-5 – sub-tickets with a dot: WICH-3.1, AUF-5.2
+export const isKey = (s: string) => /^(WICH|IT|AUF)-\d{1,6}(\.\d{1,4})?$/.test(s);
 export const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
 
 // Today in Berlin as YYYY-MM-DD (for "due today" / "overdue")

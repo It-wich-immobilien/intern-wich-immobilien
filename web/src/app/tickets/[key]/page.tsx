@@ -1,4 +1,4 @@
-// /tickets/<key> (e.g. /tickets/IT-3, /tickets/WICH-5, /tickets/AUF-2) – one ticket: details, answers, screenshots,
+// /tickets/<key> (e.g. /tickets/IT-3, /tickets/WICH-5, /tickets/AUF-2, sub-ticket /tickets/WICH-3.4) – one ticket: details, answers, screenshots,
 // people involved, history + comments. Who may change what is decided by the database (ticket_rights):
 // WICH/IT → admins + responsible person; AUF → responsible person + creator. Everyone involved can comment.
 import Link from "next/link";
@@ -72,7 +72,7 @@ export default async function TicketPage({
       .eq("ticket_id", ticket.id)
       .order("added_at"),
     supabase.rpc("ticket_rights", { p_ticket: ticket.id, p_user: viewer.id }),
-    supabase.from("it_tickets").select(TICKET_SELECT).eq("parent_id", ticket.id).order("number"),
+    supabase.from("it_tickets").select(TICKET_SELECT).eq("parent_id", ticket.id).order("sub_number"),
   ]);
   const subtickets = (subData ?? []) as unknown as Ticket[];
   const openSubs = subtickets.filter((x) => x.status !== "erledigt").length;
