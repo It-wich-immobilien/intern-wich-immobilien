@@ -2,6 +2,7 @@
 // 🌙 / ☀️ in the top bar: switches light ↔ dark mode. Remembered per browser (cookie "theme"),
 // so the server can render the right colours straight away (no flashing).
 import { useState } from "react";
+import { Moon, Sun } from "lucide-react";
 
 export const THEME_COOKIE = "theme";
 
@@ -20,9 +21,9 @@ export function ThemeToggle({ initial, labels }: { initial: "light" | "dark"; la
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="rounded-md p-1.5 text-lg leading-none hover:bg-neutral-100"
+      className="rounded-lg p-2 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
     >
-      <span aria-hidden>{theme === "dark" ? "☀️" : "🌙"}</span>
+      {theme === "dark" ? <Sun className="h-5 w-5" aria-hidden /> : <Moon className="h-5 w-5" aria-hidden />}
     </button>
   );
 }

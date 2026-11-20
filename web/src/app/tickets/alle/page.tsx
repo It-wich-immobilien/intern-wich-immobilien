@@ -10,6 +10,7 @@ import { getPeople } from "@/lib/tickets/people";
 import { nameOf, PRIORITIES, STATUSES, TICKET_SELECT, todayBerlin, withParents, type Ticket } from "@/lib/tickets/types";
 import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
 import { TasksHeader } from "@/components/tickets/TasksHeader";
+import { Lock } from "lucide-react";
 
 const PAGE = 100;
 type Params = {
@@ -72,7 +73,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
     new Date(`${d}T12:00:00`).toLocaleDateString(locale === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short" });
   const fmt = (d: string) =>
     new Date(d).toLocaleDateString(locale === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short", timeZone: "Europe/Berlin" });
-  const field = "rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm";
+  const field = "field py-1.5";
   const pageLink = (n: number) => {
     const sp = new URLSearchParams(Object.entries(p).filter(([k, v]) => k !== "seite" && v) as [string, string][]);
     if (n) sp.set("seite", String(n));
@@ -83,7 +84,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
     <div className="space-y-5">
       <TasksHeader tab="alle" t={t.tasks} />
 
-      <form method="get" className="flex flex-wrap items-end gap-2 rounded-lg border border-neutral-200 bg-white p-3">
+      <form method="get" className="card flex flex-wrap items-end gap-2 p-3">
         <label className="text-xs text-neutral-500">
           {ta.search}
           <input name="q" defaultValue={q} placeholder={ta.searchPh} className={`${field} mt-1 block w-56`} />
@@ -146,7 +147,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
         <label className="flex items-center gap-2 pb-2 text-sm">
           <input type="checkbox" name="faellig" value="ueberfaellig" defaultChecked={overdue} /> ⏰ {ta.overdue}
         </label>
-        <button type="submit" className="rounded-md bg-neutral-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-neutral-700">
+        <button type="submit" className="btn btn-primary">
           {ta.filter}
         </button>
         <Link href="/tickets/alle" className="pb-1.5 text-sm text-neutral-500 underline">
@@ -159,7 +160,36 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
 
       <p className="text-sm text-neutral-500">{ta.count.replace("{n}", String(total))}</p>
 
-      <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+      {/* Phone: cards instead of the table */}
+      <ul className="space-y-2 md:hidden">
+        {rows.length === 0 && <li className="card p-4 text-center text-sm text-neutral-500">{ta.empty}</li>}
+        {rows.map((r) => (
+          <li key={r.id}>
+            <Link href={`/tickets/${r.key}`} className="card block p-4 active:bg-neutral-50">
+              <p className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-neutral-500">
+                  {r.key}
+                  {r.parent && <span className="ml-1 font-normal">↳ {r.parent.key}</span>}
+                </span>
+                <StatusBadge status={r.status} label={tt.statuses[r.status]} />
+              </p>
+              <p className="mt-1 font-medium">
+                {r.confidential && <Lock className="mr-1 inline h-3.5 w-3.5 text-neutral-500" aria-hidden />}
+                {r.title}
+              </p>
+              <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+                <span>{r.series === "IT" && !r.assignee ? nameOf(r.reporter) : nameOf(r.assignee)}</span>
+                <PriorityBadge priority={r.priority} label={tt.priorities[r.priority]} />
+                {r.due_date && (
+                  <span className={r.due_date < today && r.status !== "erledigt" ? "font-medium text-red-700" : ""}>{fmtDay(r.due_date)}</span>
+                )}
+              </p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <div className="card hidden overflow-x-auto md:block">
         <table className="w-full min-w-[56rem] text-sm">
           <thead className="bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-500">
             <tr>
@@ -186,7 +216,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
                   <Link href={`/tickets/${r.key}`} className="font-medium hover:underline">
                     <span className="mr-2 text-xs font-semibold text-neutral-500">{r.key}</span>
                     {r.title}
-                    {r.confidential && <span className="mr-1">🔒</span>}
+                    {r.confidential && <Lock className="mr-1 inline h-3.5 w-3.5 text-neutral-500" aria-hidden />}
                   </Link>
                   {r.parent && <span className="ml-2 text-xs text-neutral-500">↳ {r.parent.key}</span>}
                 </td>

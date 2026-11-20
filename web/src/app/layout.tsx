@@ -17,6 +17,7 @@ import { Sidebar, MenuButton } from "@/components/shell/Sidebar";
 import { ThemeToggle, THEME_COOKIE } from "@/components/shell/ThemeToggle";
 import { ViewAsBanner } from "@/components/shell/ViewAsBanner";
 import { signOut } from "@/lib/auth/actions";
+import { Bell } from "lucide-react";
 
 // Phones: correct width and zoom; the on-screen keyboard resizes the page (needed by the editor).
 export const viewport: Viewport = {
@@ -76,9 +77,9 @@ export default async function RootLayout({
           href="/benachrichtigungen"
           aria-label={`${t.nav.notifications}${unread ? ` (${unread})` : ""}`}
           title={t.nav.notifications}
-          className="relative rounded-md p-1.5 text-lg leading-none hover:bg-neutral-100"
+          className="relative rounded-lg p-2 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
         >
-          <span aria-hidden>🔔</span>
+          <Bell className="h-5 w-5" aria-hidden />
           {unread > 0 && (
             <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-600 px-1.5 py-0.5 text-center text-[10px] font-semibold leading-none text-white">
               {unread > 99 ? "99+" : unread}
@@ -120,7 +121,7 @@ export default async function RootLayout({
               {viewer.actingAs && (
                 <ViewAsBanner name={viewer.actingAs.name} isTest={viewer.actingAs.isTest} mode={viewer.actMode} t={t.shell.viewAs} />
               )}
-              <header className="flex items-center justify-between gap-4 border-b border-neutral-200 bg-white px-4 py-3 md:px-6">
+              <header className="flex items-center justify-between gap-4 border-b border-neutral-200 bg-white px-4 py-2.5 md:px-8">
                 <div className="flex items-center gap-2">
                   <MenuButton label={t.shell.menu} />
                   <Link href="/" className="font-semibold md:hidden">
@@ -129,7 +130,7 @@ export default async function RootLayout({
                 </div>
                 {bar}
               </header>
-              <main className="w-full flex-1 px-4 py-6 md:px-6 md:py-8">{children}</main>
+              <main className="w-full flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
             </div>
           </div>
         ) : (

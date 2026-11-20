@@ -23,7 +23,7 @@ async function isSupabaseReachable(): Promise<boolean> {
 
 function Tile({ label, value, hint, href }: { label: string; value: string | number; hint?: string; href?: string }) {
   const body = (
-    <div className="h-full rounded-lg border border-neutral-200 bg-white p-4 hover:border-neutral-400">
+    <div className="h-full card p-4 hover:border-neutral-400">
       <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">{label}</p>
       <p className="mt-1 text-2xl font-bold">{value}</p>
       {hint && <p className="mt-1 text-xs text-neutral-500">{hint}</p>}
@@ -61,7 +61,7 @@ export default async function AdminOverview() {
         <h2 className="mb-3 font-semibold">{ta.status.title}</h2>
         <ul className="grid gap-3 sm:grid-cols-3">
           {status.map((x) => (
-            <li key={x.label} className="rounded-lg border border-neutral-200 bg-white p-4">
+            <li key={x.label} className="card p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">{x.label}</p>
               <p className={"mt-1 flex items-center gap-2 font-medium " + (x.ok ? "text-green-700" : "text-red-700")}>
                 <span aria-hidden>●</span>
@@ -119,7 +119,7 @@ export default async function AdminOverview() {
         <p className="mt-2 text-xs text-neutral-500">{ta.aiPrivacy}</p>
       </section>
 
-      <section className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+      <section className="card p-4 md:p-6">
         <h2 className="font-semibold">👁️ {ta.viewAsMode.title}</h2>
         <p className="mt-1 text-sm text-neutral-600">{ta.viewAsMode.intro}</p>
         <form action={setActAsModeAction} className="mt-3 flex flex-wrap items-center gap-4 text-sm">
@@ -136,7 +136,7 @@ export default async function AdminOverview() {
         <p className="mt-2 text-xs text-amber-800">{ta.viewAsMode.warning}</p>
       </section>
 
-      <section className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+      <section className="card p-4 md:p-6">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-semibold">{ta.sections.latest}</h2>
           <Link href="/admin/aktivitaeten" className="text-sm underline">

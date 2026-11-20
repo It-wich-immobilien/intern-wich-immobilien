@@ -7,6 +7,7 @@ import type { Messages } from "@/i18n/config";
 import { moveTicket } from "@/lib/tickets/actions";
 import { STATUSES, type Priority, type Status } from "@/lib/tickets/types";
 import { PriorityBadge } from "./Badges";
+import { Eye, Lock } from "lucide-react";
 
 export type Card = {
   id: string;
@@ -67,8 +68,8 @@ export function Board({ cards: initial, t }: { cards: Card[]; t: Messages["ticke
                 drop(e.dataTransfer.getData("text/plain"), status);
               }}
               className={
-                "min-h-40 rounded-lg border p-3 transition-colors " +
-                (over === status ? "border-brand bg-brand/5" : "border-neutral-200 bg-neutral-100")
+                "min-h-40 rounded-xl border p-3 transition-colors " +
+                (over === status ? "border-brand bg-brand/5" : "border-neutral-200 bg-neutral-100/70")
               }
             >
               <h2 className="mb-3 flex items-center justify-between text-sm font-semibold">
@@ -81,7 +82,7 @@ export function Board({ cards: initial, t }: { cards: Card[]; t: Messages["ticke
                     key={c.id}
                     draggable
                     onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}
-                    className="cursor-grab rounded-md border border-neutral-200 bg-white p-3 shadow-sm active:cursor-grabbing"
+                    className="cursor-grab rounded-lg border border-neutral-200 bg-white p-3 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing"
                   >
                     <Link href={`/tickets/${c.key}`} className="block">
                       <p className="flex items-center justify-between gap-2 text-xs">
@@ -90,7 +91,7 @@ export function Board({ cards: initial, t }: { cards: Card[]; t: Messages["ticke
                       </p>
                       {c.parentKey && <p className="mt-1 text-xs text-neutral-500">↳ {t.subOf} {c.parentKey}</p>}
                       <p className="mt-1 text-sm font-medium hover:underline">
-                        {c.confidential && "🔒 "}
+                        {c.confidential && <Lock className="mr-1 inline h-3.5 w-3.5 text-neutral-500" aria-hidden />}
                         {c.title}
                       </p>
                       {c.subs && (
@@ -103,7 +104,11 @@ export function Board({ cards: initial, t }: { cards: Card[]; t: Messages["ticke
                       )}
                       <p className="mt-2 text-xs text-neutral-500">
                         {c.reporter} · {c.age}
-                        {c.reviewer && <span className="block">👁 {c.reviewer}</span>}
+                        {c.reviewer && (
+                          <span className="mt-0.5 flex items-center gap-1">
+                            <Eye className="h-3.5 w-3.5" aria-hidden /> {c.reviewer}
+                          </span>
+                        )}
                       </p>
                     </Link>
                   </li>

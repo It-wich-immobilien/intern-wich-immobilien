@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { todayBerlin, type Priority, type Status } from "@/lib/tickets/types";
 import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
 import { Countdown } from "@/components/dashboard/Countdown";
+import { AlarmClock, CalendarCheck, CalendarDays, Hourglass, Inbox, LifeBuoy, Lock } from "lucide-react";
 
 type Item = {
   id: string; key: string; title: string; status: Status; priority: Priority; due_date: string; confidential: boolean;
@@ -67,19 +68,19 @@ export default async function DashboardPage() {
     i === 0 ? td.todayLabel : i === 1 ? td.tomorrowLabel : new Date(`${d}T12:00:00`).toLocaleDateString(dl, { weekday: "long" });
 
   const cards = [
-    { key: "dueToday", value: dueToday ?? 0, href: "/aufgaben", hint: td.tasksHint, tone: dueToday ? "text-amber-800" : "" },
-    { key: "overdue", value: overdue ?? 0, href: "/aufgaben", hint: td.tasksHint, tone: overdue ? "text-red-700" : "" },
-    { key: "waiting", value: openTasks ?? 0, href: "/aufgaben", hint: td.openHint, tone: "" },
-    { key: "tickets", value: openTickets ?? 0, href: board ? "/board" : "/tickets", hint: board ? td.ticketsBoard : td.ticketsMine, tone: "" },
+    { key: "dueToday", Icon: CalendarCheck, value: dueToday ?? 0, href: "/aufgaben", hint: td.tasksHint, tone: dueToday ? "text-amber-800" : "" },
+    { key: "overdue", Icon: AlarmClock, value: overdue ?? 0, href: "/aufgaben", hint: td.tasksHint, tone: overdue ? "text-red-700" : "" },
+    { key: "waiting", Icon: Inbox, value: openTasks ?? 0, href: "/aufgaben", hint: td.openHint, tone: "" },
+    { key: "tickets", Icon: LifeBuoy, value: openTickets ?? 0, href: board ? "/board" : "/tickets", hint: board ? td.ticketsBoard : td.ticketsMine, tone: "" },
   ] as const;
 
   const row = (x: Item, withCountdown: boolean) => (
     <li key={x.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
       <Link href={`/tickets/${x.key}`} className="min-w-0 flex-1 text-sm hover:underline">
         <span className="mr-2 text-xs font-semibold text-neutral-500">{x.key}</span>
-        {x.confidential && "🔒 "}
+        {x.confidential && <Lock className="mr-1 inline h-3.5 w-3.5 text-neutral-500" aria-hidden />}
         {x.title}
-        {x.reviewer === viewer.id && <span className="ml-2 text-xs text-brand">👁 {td.youReview}</span>}
+        {x.reviewer === viewer.id && <span className="ml-2 text-xs text-brand">{td.youReview}</span>}
       </Link>
       {withCountdown && (
         <span className="text-xs">
@@ -114,9 +115,12 @@ export default async function DashboardPage() {
       <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {cards.map((c) => (
           <Link key={c.key} href={c.href}>
-            <div className="h-full rounded-lg border border-neutral-200 bg-white p-4 hover:border-brand">
-              <p className="text-sm font-medium text-neutral-600">{td.cards[c.key]}</p>
-              <p className={`mt-2 text-2xl font-bold ${c.tone}`}>{c.value}</p>
+            <div className="card h-full p-4 transition-colors hover:border-brand">
+              <p className="flex items-center justify-between text-sm font-medium text-neutral-600">
+                {td.cards[c.key]}
+                <c.Icon className="h-5 w-5 text-neutral-400" aria-hidden />
+              </p>
+              <p className={`mt-2 text-3xl font-bold ${c.tone}`}>{c.value}</p>
               <p className="mt-1 text-xs text-neutral-500">{c.hint}</p>
             </div>
           </Link>
@@ -125,8 +129,10 @@ export default async function DashboardPage() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         {/* Als Nächstes – with countdown */}
-        <section className="rounded-lg border border-neutral-200 bg-white p-4 md:p-5">
-          <h2 className="font-semibold">⏳ {td.next}</h2>
+        <section className="card p-4 md:p-6">
+          <h2 className="flex items-center gap-2 font-semibold">
+            <Hourglass className="h-5 w-5 text-neutral-500" aria-hidden /> {td.next}
+          </h2>
           {next.length === 0 ? (
             <p className="mt-3 text-sm text-neutral-500">{td.nextEmpty}</p>
           ) : (
@@ -136,8 +142,10 @@ export default async function DashboardPage() {
         </section>
 
         {/* Diese Woche – day by day */}
-        <section className="rounded-lg border border-neutral-200 bg-white p-4 md:p-5">
-          <h2 className="font-semibold">🗓️ {td.week}</h2>
+        <section className="card p-4 md:p-6">
+          <h2 className="flex items-center gap-2 font-semibold">
+            <CalendarDays className="h-5 w-5 text-neutral-500" aria-hidden /> {td.week}
+          </h2>
           {overdueItems.length > 0 && (
             <div className="mt-3 rounded-md bg-red-50 px-3 py-2">
               <p className="text-xs font-semibold uppercase tracking-wide text-red-800">{td.cards.overdue}</p>

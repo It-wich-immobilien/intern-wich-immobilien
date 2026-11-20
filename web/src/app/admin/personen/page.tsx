@@ -34,7 +34,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       {fehler && <Alert kind="error">{ta.errors[fehler as keyof typeof ta.errors] ?? ta.errors.generic}</Alert>}
 
       {/* Invite */}
-      <form action={inviteAction} className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+      <form action={inviteAction} className="space-y-4 card p-4 md:p-6">
         <h2 className="font-semibold">{ta.invite.title}</h2>
         <p className="text-sm text-neutral-600">{ta.invite.intro}</p>
         <div className="grid gap-3 md:grid-cols-2">
@@ -51,7 +51,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       </form>
 
       {/* People */}
-      <section className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+      <section className="overflow-x-auto card">
         <table className="w-full text-sm">
           <thead className="bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-500">
             <tr>
@@ -97,7 +97,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       </section>
 
       {/* Open invitations */}
-      <section className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+      <section className="card p-4 md:p-6">
         <h2 className="mb-3 font-semibold">{ta.invite.open}</h2>
         {((invites ?? []) as Invite[]).length === 0 ? (
           <p className="text-sm text-neutral-500">{ta.invite.none}</p>

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { ACCEPT, checkFile } from "@/lib/tickets/files";
 import { UploadError } from "@/lib/wiki/files";
+import { FileText, Paperclip, X } from "lucide-react";
 
 export function FilePicker({
   files,
@@ -52,9 +53,9 @@ export function FilePicker({
         <button
           type="button"
           onClick={() => input.current?.click()}
-          className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100"
+          className="btn btn-secondary py-1.5"
         >
-          📎 {t.add}
+          <Paperclip className="h-4 w-4" aria-hidden /> {t.add}
         </button>
         <span className="text-xs text-neutral-500">{t.pasteHint}</span>
         <input
@@ -77,7 +78,7 @@ export function FilePicker({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={URL.createObjectURL(f)} alt="" className="h-10 w-14 rounded object-cover" />
               ) : (
-                <span aria-hidden>📄</span>
+                <FileText className="h-4 w-4" aria-hidden />
               )}
               <span className="max-w-40 truncate">{f.name}</span>
               <button
@@ -86,7 +87,7 @@ export function FilePicker({
                 aria-label={t.remove}
                 className="text-neutral-500 hover:text-red-700"
               >
-                ✕
+                <X className="h-3.5 w-3.5" aria-hidden />
               </button>
             </li>
           ))}

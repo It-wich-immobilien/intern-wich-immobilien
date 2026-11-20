@@ -54,7 +54,7 @@ export default async function PersonPage({
           ← {ta.tabs.people}
         </Link>
       </p>
-      <div className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+      <div className="card p-4 md:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h2 className="text-xl font-bold">
             {user.full_name || user.email}
@@ -80,7 +80,7 @@ export default async function PersonPage({
 
       <div className="grid gap-6 xl:grid-cols-2">
         {/* Roles */}
-        <form action={setRolesAction} className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+        <form action={setRolesAction} className="space-y-3 card p-4 md:p-6">
           <input type="hidden" name="user_id" value={user.id} />
           <h3 className="font-semibold">{ta.roles}</h3>
           <p className="text-xs text-neutral-500">{ta.rolesHint}</p>
@@ -92,7 +92,7 @@ export default async function PersonPage({
 
         {/* Active / authenticator / onOffice */}
         <div className="space-y-4">
-          <form action={setPersonMetaAction} className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+          <form action={setPersonMetaAction} className="space-y-3 card p-4 md:p-6">
             <input type="hidden" name="user_id" value={user.id} />
             <h3 className="font-semibold">{ta.metaTitle}</h3>
             <label className="block text-sm">
@@ -112,7 +112,7 @@ export default async function PersonPage({
             </div>
           </form>
           {!self && (
-            <form action={setActiveAction} className="space-y-2 rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+            <form action={setActiveAction} className="space-y-2 card p-4 md:p-6">
               <input type="hidden" name="user_id" value={user.id} />
               <input type="hidden" name="active" value={user.is_active ? "0" : "1"} />
               <h3 className="font-semibold">{user.is_active ? ta.deactivateTitle : ta.activateTitle}</h3>
@@ -139,7 +139,7 @@ export default async function PersonPage({
       </div>
 
       {/* Pages this person can see */}
-      <section className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+      <section className="card p-4 md:p-6">
         <h3 className="font-semibold">
           {ta.seesPages} ({visible.length})
         </h3>
@@ -155,7 +155,7 @@ export default async function PersonPage({
       </section>
 
       {/* What this person did */}
-      <section className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+      <section className="card p-4 md:p-6">
         <h3 className="mb-3 font-semibold">{ta.personActivity}</h3>
         <ActivityList rows={(activity ?? []) as ActivityRow[]} t={ta} roles={t.roles} locale={locale} />
       </section>

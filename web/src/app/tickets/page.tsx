@@ -8,6 +8,7 @@ import { getViewer } from "@/lib/shell/viewer";
 import { ReportForm } from "@/components/tickets/ReportForm";
 import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
 import type { Priority, Status } from "@/lib/tickets/types";
+import { LifeBuoy } from "lucide-react";
 
 type Row = { id: string; key: string; title: string; status: Status; priority: Priority; updated_at: string };
 
@@ -30,13 +31,15 @@ export default async function TicketsPage() {
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <section className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
-        <h1 className="text-2xl font-bold">🎫 {tt.reportTitle}</h1>
+      <section className="card p-4 md:p-6">
+        <h1 className="flex items-center gap-2 text-2xl font-bold">
+          <LifeBuoy className="h-6 w-6 text-brand" aria-hidden /> {tt.reportTitle}
+        </h1>
         <p className="mb-5 mt-1 text-sm text-neutral-600">{tt.reportIntro}</p>
         <ReportForm t={tt} />
       </section>
 
-      <section className="h-fit rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+      <section className="h-fit card p-4 md:p-6">
         <h2 className="font-semibold">{tt.mine}</h2>
         {rows.length === 0 ? (
           <p className="mt-3 text-sm text-neutral-500">{tt.mineEmpty}</p>

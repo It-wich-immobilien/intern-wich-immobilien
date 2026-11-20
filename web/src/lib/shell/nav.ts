@@ -12,7 +12,7 @@ export type NavItem = {
   group: NavGroup;
   href?: string; // page
   action?: "chat"; // opens the chat window instead of a page
-  icon: string;
+  icon: string; // Lucide icon name, see components/ui/NavIcon.tsx
   match?: string[]; // address prefixes that also mark this entry as active
   exact?: boolean; // only exactly this address (not sub-pages)
   roles?: string[];
@@ -21,13 +21,13 @@ export type NavItem = {
 };
 
 export const NAV: NavItem[] = [
-  { key: "today", group: "work", href: "/", icon: "🏠", ready: true },
-  { key: "tasks", group: "work", href: "/aufgaben", icon: "✅", match: ["/tickets/"], ready: true }, // incl. "Alle" + ticket pages
-  { key: "tickets", group: "work", href: "/tickets", icon: "🛟", exact: true, ready: true }, // IT-Hilfe: "Problem melden" + my reports
-  { key: "wiki", group: "knowledge", href: "/wiki", icon: "📖", ready: true },
-  { key: "chat", group: "knowledge", action: "chat", icon: "💬", ready: true },
-  { key: "board", group: "manage", href: "/board", icon: "🗂️", adminOnly: true, ready: true },
-  { key: "admin", group: "manage", href: "/admin", icon: "🛠️", adminOnly: true, ready: true },
+  { key: "today", group: "work", href: "/", icon: "dashboard", ready: true },
+  { key: "tasks", group: "work", href: "/aufgaben", icon: "tasks", match: ["/tickets/"], ready: true }, // incl. "Alle" + ticket pages
+  { key: "tickets", group: "work", href: "/tickets", icon: "help", exact: true, ready: true }, // IT-Hilfe: "Problem melden" + my reports
+  { key: "wiki", group: "knowledge", href: "/wiki", icon: "wiki", ready: true },
+  { key: "chat", group: "knowledge", action: "chat", icon: "ai", ready: true },
+  { key: "board", group: "manage", href: "/board", icon: "board", adminOnly: true, ready: true },
+  { key: "admin", group: "manage", href: "/admin", icon: "admin", adminOnly: true, ready: true },
 ];
 
 export const GROUPS: NavGroup[] = ["work", "knowledge", "manage"];

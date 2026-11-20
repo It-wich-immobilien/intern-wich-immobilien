@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { OPEN_CHAT_EVENT } from "@/components/chat/ChatWidget";
 import { GROUPS, matchScore, type NavItem } from "@/lib/shell/nav";
+import { NavIcon } from "@/components/ui/NavIcon";
+import { Menu } from "lucide-react";
 
 export const TOGGLE_MENU_EVENT = "menu:toggle";
 
@@ -32,7 +34,7 @@ export function Sidebar({
   const scored = items.map((i) => ({ key: i.key, score: matchScore(i, pathname) }));
   const best = scored.sort((a, b) => b.score - a.score)[0];
   const isActive = (item: NavItem) => !!best && best.score > 0 && best.key === item.key;
-  const base = "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors";
+  const base = "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors md:py-2";
 
   return (
     <>
@@ -40,12 +42,12 @@ export function Sidebar({
       <aside
         className={
           // Desktop: fixed width, never squeezed, never shifted. Phone: slides in from the left.
-          "fixed inset-y-0 left-0 z-40 flex w-60 shrink-0 flex-col border-r border-neutral-200 bg-white max-md:transition-transform md:sticky md:top-0 md:h-screen " +
+          "fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-neutral-200 bg-white max-md:transition-transform md:sticky md:top-0 md:h-screen " +
           (open ? "" : "max-md:-translate-x-full")
         }
       >
         <Link href="/" className="flex items-center gap-2 px-5 py-4">
-          <span className="grid h-8 w-8 place-items-center rounded-md bg-brand text-sm font-bold text-white">W</span>
+          <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-sm font-bold text-white shadow-sm">W</span>
           <span className="text-sm font-semibold leading-tight">
             Wich Immobilien
             <br />
@@ -74,7 +76,7 @@ export function Sidebar({
                       }}
                       className={`${base} text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900`}
                     >
-                      <span aria-hidden>{item.icon}</span>
+                      <NavIcon name={item.icon} />
                       {labels[item.key] ?? item.key}
                     </button>
                   ) : (
@@ -88,7 +90,7 @@ export function Sidebar({
                         (isActive(item) ? "bg-brand/10 text-brand" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900")
                       }
                     >
-                      <span aria-hidden>{item.icon}</span>
+                      <NavIcon name={item.icon} />
                       {labels[item.key] ?? item.key}
                     </Link>
                   ),
@@ -109,9 +111,9 @@ export function MenuButton({ label }: { label: string }) {
       type="button"
       onClick={() => window.dispatchEvent(new Event(TOGGLE_MENU_EVENT))}
       aria-label={label}
-      className="rounded-md p-1.5 text-xl leading-none hover:bg-neutral-100 md:hidden"
+      className="rounded-lg p-2 text-neutral-700 hover:bg-neutral-100 md:hidden"
     >
-      ☰
+      <Menu className="h-5 w-5" aria-hidden />
     </button>
   );
 }

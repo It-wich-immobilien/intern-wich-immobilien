@@ -21,7 +21,7 @@ export function AssigneeReviewer({
   const [assignee, setAssignee] = useState(start);
   const [reviewer, setReviewer] = useState(start && start !== me ? me : "");
   const [touched, setTouched] = useState(false);
-  const field = "mt-1 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2";
+  const field = "field mt-1 block w-full";
   const label = (p: PersonOption) => `${p.name}${p.id === me ? ` (${t.me})` : ""}${p.isTest ? " · Test" : ""}`;
 
   return (
@@ -48,7 +48,7 @@ export function AssigneeReviewer({
         </select>
       </label>
       <label className="block text-sm font-medium">
-        👁 {t.reviewer}
+        {t.reviewer}
         <select
           name="reviewer"
           value={reviewer}

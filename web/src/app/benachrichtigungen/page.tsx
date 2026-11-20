@@ -37,7 +37,7 @@ export default async function NotificationsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl rounded-lg border border-neutral-200 bg-white p-6 md:p-8">
+    <div className="mx-auto max-w-3xl card p-6 md:p-8">
       <MarkNotificationsRead hasUnread={rows.some((r) => !r.read_at)} />
       <h1 className="text-2xl font-bold">🔔 {tn.title}</h1>
       {rows.length === 0 ? (

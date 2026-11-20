@@ -13,7 +13,7 @@ import { ConfidentialBox } from "@/components/tickets/ConfidentialBox";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
 
-const field = "mt-1 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2";
+const field = "field mt-1 block w-full";
 
 export default async function NewOwnTicket({ searchParams }: { searchParams: Promise<{ fehler?: string }> }) {
   const { t } = await getMessages();
@@ -34,7 +34,7 @@ export default async function NewOwnTicket({ searchParams }: { searchParams: Pro
           ← {viewer.isAdmin ? tt.board : t.tasks.title}
         </Link>
       </p>
-      <form action={createOwnTicket} className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+      <form action={createOwnTicket} className="space-y-4 card p-4 md:p-6">
         <h1 className="text-2xl font-bold">{tt.newOwn}</h1>
         <p className="text-sm text-neutral-600">{tt.newOwnIntro}</p>
         {fehler && <Alert kind="error">{tt.errors[fehler as keyof typeof tt.errors] ?? tt.errors.generic}</Alert>}

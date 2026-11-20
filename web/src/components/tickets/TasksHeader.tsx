@@ -2,6 +2,7 @@
 // Für mich · Von mir vergeben · Zu prüfen · Beteiligt · Alle (= all tickets of the company, with filters).
 import Link from "next/link";
 import type { Messages } from "@/i18n/config";
+import { ListChecks, Plus } from "lucide-react";
 
 export type TasksTab = "fuer-mich" | "von-mir" | "pruefen" | "beteiligt" | "alle";
 
@@ -17,11 +18,13 @@ export function TasksHeader({ tab, t, extra }: { tab: TasksTab; t: Messages["tas
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">✅ {t.title}</h1>
+          <h1 className="flex items-center gap-2 text-2xl font-bold">
+            <ListChecks className="h-6 w-6 text-brand" aria-hidden /> {t.title}
+          </h1>
           <p className="text-sm text-neutral-600">{tab === "alle" ? t.introAll : t.intro}</p>
         </div>
-        <Link href="/aufgaben/neu" className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark">
-          ＋ {t.new}
+        <Link href="/aufgaben/neu" className="btn btn-primary">
+          <Plus className="h-4 w-4" aria-hidden /> {t.new}
         </Link>
       </div>
       <div className="flex flex-wrap items-center gap-2 border-b border-neutral-200 pb-2">
@@ -31,8 +34,8 @@ export function TasksHeader({ tab, t, extra }: { tab: TasksTab; t: Messages["tas
             href={x.href}
             aria-current={tab === x.value ? "page" : undefined}
             className={
-              "rounded-md px-3 py-1.5 text-sm font-medium " +
-              (tab === x.value ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100")
+              "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors " +
+              (tab === x.value ? "bg-brand/10 text-brand" : "text-neutral-600 hover:bg-neutral-100")
             }
           >
             {x.label}

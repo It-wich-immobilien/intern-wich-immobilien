@@ -822,7 +822,18 @@
       "inherited": "wie das Haupt-Ticket"
     },
     "showChange": "Änderung anzeigen",
-    "diffLegend": "Rot durchgestrichen = entfernt, grün = neu."
+    "diffLegend": "Rot durchgestrichen = entfernt, grün = neu.",
+    "details": "Details",
+    "responsibleLabel": "Verantwortlich",
+    "reviewerLabel": "Prüfer:in",
+    "createdByLabel": "Erstellt von",
+    "reportedByLabel": "Gemeldet von",
+    "createdAt": "Erstellt am",
+    "doneAtLabel": "Erledigt am",
+    "saveDetails": "Details speichern",
+    "attachments": "Anhänge",
+    "onlyReviewer": "nur Prüfer:in",
+    "subsOpenShort": "Unteraufgaben offen"
   },
   "tasks": {
     "title": "Aufgaben & Tickets",

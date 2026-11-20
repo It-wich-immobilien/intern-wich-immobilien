@@ -25,7 +25,7 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
   }, [error]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="mx-auto mt-10 max-w-lg rounded-lg border border-neutral-200 bg-white p-6 text-center">
+    <div className="mx-auto mt-10 max-w-lg card p-6 text-center">
       <p className="text-3xl" aria-hidden>
         📶
       </p>

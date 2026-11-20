@@ -8,6 +8,7 @@ import { getViewer } from "@/lib/shell/viewer";
 import { nameOf, TICKET_SELECT, todayBerlin, withParents, type Ticket } from "@/lib/tickets/types";
 import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
 import { TasksHeader, type TasksTab } from "@/components/tickets/TasksHeader";
+import { Lock } from "lucide-react";
 
 const RANK = { dringend: 0, hoch: 1, normal: 2, niedrig: 3 } as const;
 
@@ -56,7 +57,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
         }
       />
 
-      <section className="rounded-lg border border-neutral-200 bg-white">
+      <section className="card">
         {rows.length === 0 ? (
           <p className="p-6 text-sm text-neutral-500">{ta.empty}</p>
         ) : (
@@ -68,7 +69,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
                 <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                   <Link href={`/tickets/${r.key}`} className="min-w-0 flex-1 font-medium hover:underline">
                     <span className="mr-2 text-xs font-semibold text-neutral-500">{r.key}</span>
-                    {r.confidential && <span className="mr-1">🔒</span>}
+                    {r.confidential && <Lock className="mr-1 inline h-3.5 w-3.5 text-neutral-500" aria-hidden />}
                     <span className={r.status === "erledigt" ? "text-neutral-400 line-through" : ""}>{r.title}</span>
                     {r.parent && <span className="ml-2 text-xs font-normal text-neutral-500">↳ {r.parent.key}</span>}
                   </Link>
@@ -77,7 +78,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
                   </span>
                   {r.due_date && (
                     <span className={"text-xs font-medium " + (overdue ? "text-red-700" : dueToday ? "text-amber-800" : "text-neutral-600")}>
-                      {overdue ? "⏰ " : "📅 "}
+                      
                       {dueToday ? ta.today : fmtDate(r.due_date)}
                     </span>
                   )}

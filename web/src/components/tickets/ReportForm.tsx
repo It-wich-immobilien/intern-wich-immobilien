@@ -8,9 +8,10 @@ import { uploadTicketFiles } from "@/lib/tickets/files";
 import { CATEGORIES, PRIORITIES, type Priority } from "@/lib/tickets/types";
 import { FilePicker } from "./FilePicker";
 import { Alert } from "@/components/ui/Alert";
+import { Lock, ShieldAlert } from "lucide-react";
 
 const SUGGEST: Record<string, Priority> = { ja: "normal", eingeschraenkt: "hoch", nein: "dringend" };
-const field = "mt-1 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2";
+const field = "field mt-1 block w-full";
 
 export function ReportForm({ t }: { t: Messages["tickets"] }) {
   const router = useRouter();
@@ -53,7 +54,9 @@ export function ReportForm({ t }: { t: Messages["tickets"] }) {
   return (
     <form onSubmit={submit} className="space-y-5">
       {error && <Alert kind="error">{error}</Alert>}
-      <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">🔒 {t.noSecrets}</p>
+      <p className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {t.noSecrets}
+      </p>
 
       <label className="block text-sm font-medium">
         {t.q.category}
@@ -141,7 +144,9 @@ export function ReportForm({ t }: { t: Messages["tickets"] }) {
       <label className="flex items-start gap-2 rounded-md border border-neutral-200 bg-neutral-50 p-3 text-sm">
         <input type="checkbox" name="confidential" className="mt-0.5 h-4 w-4" />
         <span>
-          <span className="font-medium">🔒 {t.confidential.label}</span>
+          <span className="flex items-center gap-1.5 font-medium">
+            <Lock className="h-4 w-4 text-neutral-500" aria-hidden /> {t.confidential.label}
+          </span>
           <span className="block text-xs text-neutral-500">{t.confidential.hintIt}</span>
         </span>
       </label>
@@ -149,7 +154,7 @@ export function ReportForm({ t }: { t: Messages["tickets"] }) {
       <button
         type="submit"
         disabled={busy}
-        className="rounded-md bg-brand px-5 py-2.5 font-medium text-white hover:bg-brand-dark disabled:opacity-60"
+        className="btn btn-primary px-5 py-2.5"
       >
         {busy ? t.sending : t.send}
       </button>

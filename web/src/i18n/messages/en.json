@@ -822,7 +822,18 @@
       "inherited": "like the parent ticket"
     },
     "showChange": "Show change",
-    "diffLegend": "Red crossed out = removed, green = added."
+    "diffLegend": "Red crossed out = removed, green = added.",
+    "details": "Details",
+    "responsibleLabel": "Responsible",
+    "reviewerLabel": "Supervisor",
+    "createdByLabel": "Created by",
+    "reportedByLabel": "Reported by",
+    "createdAt": "Created",
+    "doneAtLabel": "Done",
+    "saveDetails": "Save details",
+    "attachments": "Attachments",
+    "onlyReviewer": "supervisor only",
+    "subsOpenShort": "sub-tickets open"
   },
   "tasks": {
     "title": "Tasks & tickets",

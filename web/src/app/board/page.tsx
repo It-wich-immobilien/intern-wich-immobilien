@@ -9,6 +9,7 @@ import { getViewer } from "@/lib/shell/viewer";
 import { Board, type Card } from "@/components/tickets/Board";
 import { nameOf, TICKET_SELECT, withParents, type Ticket } from "@/lib/tickets/types";
 import { Alert } from "@/components/ui/Alert";
+import { Columns3, Plus } from "lucide-react";
 
 export default async function BoardPage({ searchParams }: { searchParams: Promise<{ serie?: string }> }) {
   const { t, locale } = await getMessages();
@@ -69,8 +70,8 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
     <Link
       href={value ? `/board?serie=${value}` : "/board"}
       className={
-        "rounded-md px-3 py-1.5 text-sm font-medium " +
-        (series === value ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100")
+        "rounded-lg px-3 py-1.5 text-sm font-medium " +
+        (series === value ? "bg-brand/10 text-brand" : "text-neutral-600 hover:bg-neutral-100")
       }
     >
       {label}
@@ -81,15 +82,17 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">🗂️ {tt.board}</h1>
+          <h1 className="flex items-center gap-2 text-2xl font-bold">
+            <Columns3 className="h-6 w-6 text-brand" aria-hidden /> {tt.board}
+          </h1>
           <p className="text-sm text-neutral-600">{tt.boardIntro}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {tab(null, tt.filterAll)}
           {tab("WICH", tt.filterWich)}
           {tab("IT", tt.filterIt)}
-          <Link href="/board/neu" className="ml-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark">
-            ＋ {tt.newOwn}
+          <Link href="/board/neu" className="btn btn-primary ml-2">
+            <Plus className="h-4 w-4" aria-hidden /> {tt.newOwn}
           </Link>
         </div>
       </div>
