@@ -7,6 +7,7 @@ import Link from "next/link";
 import { PageTree } from "@/components/wiki/PageTree";
 import { createClient } from "@/lib/supabase/server";
 import { getWikiRights } from "@/lib/wiki/permissions";
+import { Search } from "lucide-react";
 
 export default async function WikiLayout({ children }: { children: ReactNode }) {
   const { t } = await getMessages();
@@ -26,13 +27,14 @@ export default async function WikiLayout({ children }: { children: ReactNode }) 
     <div className="flex flex-col gap-8 md:flex-row">
       <aside className="md:w-64 md:shrink-0">
         <nav aria-label={t.wiki.treeTitle} className="md:sticky md:top-6">
-          <form action="/wiki/suche" role="search" className="mb-4">
+          <form action="/wiki/suche" role="search" className="relative mb-4">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" aria-hidden />
             <input
               name="q"
               type="search"
-              placeholder={`🔍 ${t.wikiSearch.placeholder}`}
+              placeholder={t.wikiSearch.placeholder}
               aria-label={t.wikiSearch.title}
-              className="w-full rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-neutral-900"
+              className="w-full rounded-md border border-neutral-300 bg-white py-1.5 pl-8 pr-3 text-sm outline-none focus:border-neutral-900"
             />
           </form>
           <h2 className="mb-3 px-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">{t.wiki.treeTitle}</h2>

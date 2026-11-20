@@ -76,6 +76,10 @@ function tabOf(table: string): TabKey {
 
 const pretty = (table: string) => table.replace(/^obj/i, "").replace(/_/g, " ").trim() || "Weitere Angaben";
 
+// onOffice select values sometimes carry emojis ("❌ Nicht vorhanden", "✔ Aktiviert") – we show plain text
+// (status is shown with our own icons). Checked before cleaning nothing is lost: "nicht"/"vorhanden" stay.
+export const plain = (v: string) => v.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/\s{2,}/g, " ").trim();
+
 const isEmptyValue = (v: string) =>
   !v.trim() || /^(0|0[.,]0+)(\s*(€|m²|m2|%|EUR))?$/i.test(v.trim()) || /^0000-00-00/.test(v);
 
@@ -101,7 +105,7 @@ async function loadDetails(id: string): Promise<{ boxes: EstateBox[]; raw: Recor
     let v = e[name];
     if (Array.isArray(v)) v = v.filter(Boolean).join(", ");
     if (v != null && typeof v === "object") continue;
-    const value = v == null ? "" : String(v);
+    const value = v == null ? "" : plain(String(v));
     raw[name] = value;
 
     const bool = info.type === "boolean" || /^(ja|nein)$/i.test(value);

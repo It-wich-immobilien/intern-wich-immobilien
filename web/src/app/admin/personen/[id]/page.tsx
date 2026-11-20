@@ -10,6 +10,7 @@ import { ActivityList } from "@/components/admin/ActivityList";
 import type { ActivityRow } from "@/lib/admin/activity";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
+import { Check, Eye } from "lucide-react";
 
 type User = {
   id: string; email: string; full_name: string | null; is_active: boolean; roles: string[]; created_at: string;
@@ -82,14 +83,14 @@ export default async function PersonPage({
             <form action={startViewAs}>
               <input type="hidden" name="user_id" value={user.id} />
               <button type="submit" className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:border-brand hover:text-brand">
-                👁️ {ta.viewAs}
+                <Eye className="mr-1 inline h-4 w-4 align-[-3px]" aria-hidden /> {ta.viewAs}
               </button>
             </form>
           )}
         </div>
         <p className="text-sm text-neutral-600">{user.email}</p>
         <p className="mt-2 text-sm text-neutral-600">
-          {ta.col.lastLogin}: <b>{fmt(user.last_sign_in_at)}</b> · {ta.col.mfa}: <b>{user.has_mfa ? "✓" : ta.col.mfaMissing}</b> ·{" "}
+          {ta.col.lastLogin}: <b>{fmt(user.last_sign_in_at)}</b> · {ta.col.mfa}: <b>{user.has_mfa ? <Check className="inline h-4 w-4 text-green-600" aria-label="ok" /> : ta.col.mfaMissing}</b> ·{" "}
           {ta.registeredAt}: {fmt(user.created_at)} · {user.is_active ? ta.active : <b className="text-red-700">{ta.inactive}</b>}
         </p>
       </div>

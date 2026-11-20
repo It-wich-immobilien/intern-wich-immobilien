@@ -2,6 +2,7 @@
 // Pick several colleagues (search + chips). Sends hidden inputs with the given name (one per person).
 import { useMemo, useState } from "react";
 import type { PersonOption } from "@/lib/tickets/people";
+import { X } from "lucide-react";
 
 export function PeopleSelect({
   name,
@@ -33,7 +34,7 @@ export function PeopleSelect({
             <li key={id} className="flex items-center gap-1 rounded-full bg-brand/10 px-3 py-1 text-sm text-brand">
               {byId.get(id)?.name}
               <button type="button" aria-label={t.remove} onClick={() => setChosen(chosen.filter((x) => x !== id))} className="ml-1 hover:text-red-700">
-                ✕
+                <X className="h-3.5 w-3.5" aria-hidden />
               </button>
             </li>
           ))}

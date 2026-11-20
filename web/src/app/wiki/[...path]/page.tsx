@@ -8,6 +8,7 @@ import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { getWikiRights } from "@/lib/wiki/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { namesFor } from "@/lib/wiki/people";
+import { Lock } from "lucide-react";
 
 export default async function WikiPage({ params }: { params: Promise<{ path: string[] }> }) {
   const { t, locale } = await getMessages();
@@ -131,7 +132,7 @@ export default async function WikiPage({ params }: { params: Promise<{ path: str
         </div>
         {vault && (
           <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
-            🔒 <span className="font-semibold">{t.wiki.confidential}</span>
+            <Lock className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden /> <span className="font-semibold">{t.wiki.confidential}</span>
             {vault.id !== page.id && (
               <>
                 {" "}

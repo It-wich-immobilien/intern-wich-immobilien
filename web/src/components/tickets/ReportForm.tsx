@@ -138,7 +138,7 @@ export function ReportForm({ t }: { t: Messages["tickets"] }) {
 
       <div className="text-sm">
         <p className="mb-2 font-medium">{t.q.screenshot}</p>
-        <FilePicker files={files} onChange={setFiles} onError={(c) => setError(t.fileErrors[c as keyof typeof t.fileErrors] ?? t.fileErrors.failed)} t={t.files} />
+        <FilePicker files={files} onChange={setFiles} onError={(c) => setError(t.fileErrors[c as keyof typeof t.fileErrors] ?? t.fileErrors.failed)} t={t.files} pasteAnywhere />
       </div>
 
       <label className="flex items-start gap-2 rounded-md border border-neutral-200 bg-neutral-50 p-3 text-sm">

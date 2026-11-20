@@ -70,7 +70,7 @@ const ids = (formData: FormData, key: string) => [...new Set(formData.getAll(key
 const date = (v: FormDataEntryValue | null) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v ?? "")) ? String(v) : null);
 
 // Development ticket WICH-x (Admin + Geschäftsführung), optionally for someone else
-export async function createOwnTicket(formData: FormData) {
+async function ownTicket(formData: FormData): Promise<Result> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("it_create", {
     p_title: String(formData.get("title") ?? "").slice(0, 200),
@@ -83,17 +83,26 @@ export async function createOwnTicket(formData: FormData) {
     p_reviewer: String(formData.get("reviewer") ?? "") || null,
     p_confidential: formData.get("confidential") === "on",
   });
-  if (error || !data) redirect(`/board/neu?fehler=${code(error?.message ?? "")}`);
+  if (error || !data) return { ok: false, error: code(error?.message ?? "") };
   const r = data as { id: string; key: string };
   await emailTicketNotifications(r.id);
   revalidatePath("/", "layout");
+  return { ok: true, id: r.id, key: r.key };
+}
+export async function createOwnTicket(formData: FormData) {
+  const r = await ownTicket(formData);
+  if (!r.ok) redirect(`/board/neu?fehler=${r.error}`);
   redirect(`/tickets/${r.key}`);
+}
+// same, for the form with files: returns the new ticket, the browser uploads the files and opens it
+export async function createOwnTicketResult(formData: FormData): Promise<Result> {
+  return ownTicket(formData);
 }
 
 // Task AUF-x: to yourself or a colleague
-export async function createTask(formData: FormData) {
+async function task(formData: FormData): Promise<Result> {
   const { as, blocked } = await actingFor();
-  if (blocked) redirect("/aufgaben/neu?fehler=previewOnly");
+  if (blocked) return { ok: false, error: "previewOnly" };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("it_task", {
     p_title: String(formData.get("title") ?? "").slice(0, 200),
@@ -106,22 +115,28 @@ export async function createTask(formData: FormData) {
     p_reviewer: String(formData.get("reviewer") ?? "") || null,
     p_confidential: formData.get("confidential") === "on",
   });
-  if (error || !data) redirect(`/aufgaben/neu?fehler=${code(error?.message ?? "")}`);
+  if (error || !data) return { ok: false, error: code(error?.message ?? "") };
   const r = data as { id: string; key: string };
   await emailTicketNotifications(r.id); // only for "dringend"
   revalidatePath("/", "layout");
+  return { ok: true, id: r.id, key: r.key };
+}
+export async function createTask(formData: FormData) {
+  const r = await task(formData);
+  if (!r.ok) redirect(`/aufgaben/neu?fehler=${r.error}`);
   redirect(`/tickets/${r.key}?neu=1`);
+}
+export async function createTaskResult(formData: FormData): Promise<Result> {
+  return task(formData);
 }
 
 // Sub-ticket (one level, same series, own number) – by whoever may change the parent
-export async function createSubticket(formData: FormData) {
-  const parent = String(formData.get("parent") ?? "");
-  const parentKey = String(formData.get("parent_key") ?? "");
+async function subticket(formData: FormData): Promise<Result> {
   const { as, blocked } = await actingFor();
-  if (blocked) redirect(`/tickets/${parentKey}?fehler=previewOnly`);
+  if (blocked) return { ok: false, error: "previewOnly" };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("it_subticket", {
-    p_parent: parent,
+    p_parent: String(formData.get("parent") ?? ""),
     p_title: String(formData.get("title") ?? "").slice(0, 200),
     p_description: String(formData.get("description") ?? "").slice(0, 10000),
     p_priority: pick(PRIORITIES, formData.get("priority"), "normal"),
@@ -132,8 +147,18 @@ export async function createSubticket(formData: FormData) {
     p_confidential: formData.get("confidential") === "on",
   });
   revalidatePath("/", "layout");
-  if (error || !data) redirect(`/tickets/${parentKey}?fehler=${code(error?.message ?? "")}`);
+  if (error || !data) return { ok: false, error: code(error?.message ?? "") };
+  const r = data as { id: string; key: string };
+  return { ok: true, id: r.id, key: r.key };
+}
+export async function createSubticket(formData: FormData) {
+  const parentKey = String(formData.get("parent_key") ?? "");
+  const r = await subticket(formData);
+  if (!r.ok) redirect(`/tickets/${parentKey}?fehler=${r.error}`);
   redirect(`/tickets/${parentKey}`);
+}
+export async function createSubticketResult(formData: FormData): Promise<Result> {
+  return subticket(formData);
 }
 
 // 🔒 confidential on/off (creator, responsible person, admins who can see it)

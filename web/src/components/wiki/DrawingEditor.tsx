@@ -8,6 +8,7 @@ import { Excalidraw, exportToBlob, serializeAsJSON } from "@excalidraw/excalidra
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import type { Messages } from "@/i18n/config";
 import { uploadDrawing, UploadError } from "@/lib/wiki/files";
+import { PenLine } from "lucide-react";
 
 type Props = {
   t: Messages["wikiEdit"]["files"];
@@ -61,7 +62,7 @@ export default function DrawingEditor({ t, folder, locale, sceneUrl, onSaved, on
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-white" role="dialog" aria-modal="true">
       <div className="flex flex-wrap items-center gap-3 border-b border-neutral-200 px-4 py-2">
-        <h2 className="font-semibold">✏️ {sceneUrl ? t.editDrawing : t.newDrawing}</h2>
+        <h2 className="flex items-center gap-2 font-semibold"><PenLine className="h-4 w-4" aria-hidden /> {sceneUrl ? t.editDrawing : t.newDrawing}</h2>
         {error && <span className="text-sm text-red-700">{error}</span>}
         <div className="ml-auto flex gap-2">
           <button

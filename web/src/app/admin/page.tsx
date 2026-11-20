@@ -8,6 +8,7 @@ import type { ActivityRow } from "@/lib/admin/activity";
 import { setActAsModeAction, syncOnOfficeAction } from "@/lib/admin/actions";
 import { onofficeConfigured } from "@/lib/onoffice/client";
 import { aiConfig } from "@/lib/ai/openrouter";
+import { Eye } from "lucide-react";
 
 // Asks Supabase "are you there?" (moved here from the start page)
 async function isSupabaseReachable(): Promise<boolean> {
@@ -147,7 +148,7 @@ export default async function AdminOverview() {
       </section>
 
       <section className="card p-4 md:p-6">
-        <h2 className="font-semibold">👁️ {ta.viewAsMode.title}</h2>
+        <h2 className="flex items-center gap-2 font-semibold"><Eye className="h-4 w-4 text-neutral-500" aria-hidden /> {ta.viewAsMode.title}</h2>
         <p className="mt-1 text-sm text-neutral-600">{ta.viewAsMode.intro}</p>
         <form action={setActAsModeAction} className="mt-3 flex flex-wrap items-center gap-4 text-sm">
           <label className="flex items-center gap-2">

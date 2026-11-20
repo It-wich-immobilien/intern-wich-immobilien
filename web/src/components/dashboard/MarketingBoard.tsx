@@ -191,7 +191,7 @@ export async function MarketingBoard({ users, t }: { users: OnOfficeUser[]; t: M
                         {label(e)}
                       </Link>
                       <span className="shrink-0 text-xs text-neutral-500">{e.status}</span>
-                      {n != null && <span className={"shrink-0 text-xs " + (n < MIN_PHOTOS ? "text-red-700" : "text-neutral-500")}>📷 {n}</span>}
+                      {n != null && <span className={"shrink-0 text-xs " + (n < MIN_PHOTOS ? "text-red-700" : "text-neutral-500")}><Camera className="mr-0.5 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />{n}</span>}
                       <Badge userId={e.user_id} />
                     </li>
                   );

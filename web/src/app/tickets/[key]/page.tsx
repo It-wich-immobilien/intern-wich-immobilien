@@ -6,7 +6,8 @@ import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
-import { addPeople, createSubticket, removePerson, setConfidential, updateTicketForm } from "@/lib/tickets/actions";
+import { addPeople, createSubticketResult, removePerson, setConfidential, updateTicketForm } from "@/lib/tickets/actions";
+import { FilesForm, FormFiles } from "@/components/tickets/FilesForm";
 import { getPeople } from "@/lib/tickets/people";
 import { PeopleSelect } from "@/components/tickets/PeopleSelect";
 import { ticketFileUrl } from "@/lib/tickets/files";
@@ -323,7 +324,7 @@ export default async function TicketPage({
                   <summary className="inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-brand">
                     <Plus className="h-4 w-4" aria-hidden /> {tt.addSub}
                   </summary>
-                  <form action={createSubticket} className="mt-3 grid gap-3 md:grid-cols-2">
+                  <FilesForm action={createSubticketResult} next={`/tickets/${ticket.key}`} errorPath={`/tickets/${ticket.key}`} className="mt-3 grid gap-3 md:grid-cols-2">
                     <input type="hidden" name="parent" value={ticket.id} />
                     <input type="hidden" name="parent_key" value={ticket.key} />
                     <input name="title" required maxLength={200} placeholder={tt.fields.title} className="field md:col-span-2" />
@@ -371,12 +372,13 @@ export default async function TicketPage({
                       <Lock className="h-4 w-4 text-neutral-500" aria-hidden /> {tt.confidential.label}
                       {ticket.confidential && <span className="text-xs text-neutral-500">({tt.confidential.inherited})</span>}
                     </label>
+                    <FormFiles t={tt.files} errors={tt.fileErrors} className="md:col-span-2" />
                     <div>
                       <button type="submit" className="btn btn-primary">
                         {tt.createSub}
                       </button>
                     </div>
-                  </form>
+                  </FilesForm>
                 </details>
               )}
             </section>

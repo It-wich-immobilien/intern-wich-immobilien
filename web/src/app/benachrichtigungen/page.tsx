@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { MarkNotificationsRead } from "@/components/MarkNotificationsRead";
+import { Bell } from "lucide-react";
 
 type Row = {
   id: string;
@@ -39,7 +40,7 @@ export default async function NotificationsPage() {
   return (
     <div className="mx-auto max-w-3xl card p-6 md:p-8">
       <MarkNotificationsRead hasUnread={rows.some((r) => !r.read_at)} />
-      <h1 className="text-2xl font-bold">🔔 {tn.title}</h1>
+      <h1 className="flex items-center gap-2 text-2xl font-bold"><Bell className="h-6 w-6 text-brand" aria-hidden /> {tn.title}</h1>
       {rows.length === 0 ? (
         <p className="mt-6 text-neutral-600">{tn.empty}</p>
       ) : (

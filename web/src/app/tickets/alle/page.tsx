@@ -10,7 +10,7 @@ import { getPeople } from "@/lib/tickets/people";
 import { nameOf, PRIORITIES, STATUSES, TICKET_SELECT, todayBerlin, withParents, type Ticket } from "@/lib/tickets/types";
 import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
 import { TasksHeader } from "@/components/tickets/TasksHeader";
-import { Lock } from "lucide-react";
+import { AlarmClock, CornerDownRight, Lock } from "lucide-react";
 
 const PAGE = 100;
 type Params = {
@@ -145,7 +145,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
           </select>
         </label>
         <label className="flex items-center gap-2 pb-2 text-sm">
-          <input type="checkbox" name="faellig" value="ueberfaellig" defaultChecked={overdue} /> ⏰ {ta.overdue}
+          <input type="checkbox" name="faellig" value="ueberfaellig" defaultChecked={overdue} /> <AlarmClock className="inline h-4 w-4 align-[-3px] text-red-600" aria-hidden /> {ta.overdue}
         </label>
         <button type="submit" className="btn btn-primary">
           {ta.filter}
@@ -169,7 +169,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
               <p className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-neutral-500">
                   {r.key}
-                  {r.parent && <span className="ml-1 font-normal">↳ {r.parent.key}</span>}
+                  {r.parent && <span className="ml-1 font-normal"><CornerDownRight className="mr-0.5 inline h-3 w-3 align-[-1px]" aria-hidden />{r.parent.key}</span>}
                 </span>
                 <StatusBadge status={r.status} label={tt.statuses[r.status]} />
               </p>
@@ -218,7 +218,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
                     {r.title}
                     {r.confidential && <Lock className="mr-1 inline h-3.5 w-3.5 text-neutral-500" aria-hidden />}
                   </Link>
-                  {r.parent && <span className="ml-2 text-xs text-neutral-500">↳ {r.parent.key}</span>}
+                  {r.parent && <span className="ml-2 text-xs text-neutral-500"><CornerDownRight className="mr-0.5 inline h-3 w-3 align-[-1px]" aria-hidden />{r.parent.key}</span>}
                 </td>
                 <td className="px-3 py-2 text-neutral-600">{r.series === "IT" && !r.assignee ? `${tt.reportedBy} ${nameOf(r.reporter)}` : nameOf(r.assignee)}</td>
                 <td className="px-3 py-2 text-neutral-600">{r.reviewer ? nameOf(r.reviewer) : "–"}</td>

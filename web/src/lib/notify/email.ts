@@ -50,7 +50,7 @@ async function send(key: string, from: string, to: { email: string; full_name: s
   const html =
     `<p>${esc(mail.hello)}</p><p>${esc(mail.text)}</p>` +
     `<p><a href="${esc(mail.link)}" style="display:inline-block;background:#171717;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">${esc(mail.button)}</a></p>` +
-    `<p style="color:#737373;font-size:12px">Wich Intern – automatische Nachricht. Benachrichtigungen findest du auch in der App unter 🔔.</p>`;
+    `<p style="color:#737373;font-size:12px">Wich Intern – automatische Nachricht. Benachrichtigungen findest du auch in der App (Glocke oben rechts).</p>`;
   const res = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },

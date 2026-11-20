@@ -311,7 +311,7 @@
     "position": "Position",
     "atStart": "Am Anfang",
     "atEnd": "Am Ende",
-    "redirectHint": "Zugriff und Inhalte bleiben unverändert. In 🔒 vertrauliche Bereiche hinein oder heraus kann nicht verschoben werden.",
+    "redirectHint": "Zugriff und Inhalte bleiben unverändert. In vertrauliche Bereiche hinein oder heraus kann nicht verschoben werden.",
     "submit": "Verschieben",
     "arrange": "Seiten ordnen",
     "arrangeDone": "Fertig",
@@ -319,7 +319,7 @@
     "dropTop": "Hierher ziehen: oberste Ebene",
     "moving": "Wird verschoben …",
     "errors": {
-      "notAllowed": "Nicht erlaubt (z. B. in oder aus einem 🔒 vertraulichen Bereich).",
+      "notAllowed": "Nicht erlaubt (z. B. in oder aus einem vertraulichen Bereich).",
       "loop": "Eine Seite kann nicht unter sich selbst oder ihre Unterseiten verschoben werden.",
       "exists": "Dort gibt es schon eine Seite mit derselben Adresse.",
       "generic": "Verschieben fehlgeschlagen. Bitte erneut versuchen."
@@ -357,7 +357,7 @@
     "thinking": "Sucht im Wiki …",
     "sources": "Quellen",
     "newChat": "Neuer Chat",
-    "disclaimer": "Antworten nur aus Wiki-Seiten, die du sehen darfst – nie aus 🔒 Bereichen. KI kann Fehler machen: im Zweifel die Quelle öffnen. Keine Kundendaten oder Passwörter eingeben.",
+    "disclaimer": "Antworten nur aus Wiki-Seiten, die du sehen darfst – nie aus vertraulichen Bereichen. KI kann Fehler machen: im Zweifel die Quelle öffnen. Keine Kundendaten oder Passwörter eingeben.",
     "errors": {
       "notConfigured": "Der KI-Chat ist noch nicht eingerichtet (Schlüssel fehlt).",
       "unauthorized": "Bitte neu anmelden.",
@@ -433,7 +433,7 @@
       "logins7d": "Angemeldet (7 Tage)",
       "changes7d": "Änderungen (7 Tage)",
       "pages": "Seiten",
-      "vaults": "🔒 Bereiche",
+      "vaults": "Vertrauliche Bereiche",
       "requests": "Offene Vorschläge",
       "aiQuestions": "Fragen",
       "aiPeople": "Personen, die fragen",
@@ -495,7 +495,7 @@
     "mfaConfirm": "Ich habe die Person persönlich bestätigt.",
     "mfaButton": "Zurücksetzen",
     "seesPages": "Diese Person sieht",
-    "seesHidden": "+ {n} Seite(n) in 🔒 vertraulichen Bereichen, in die du nicht eingetragen bist.",
+    "seesHidden": "+ {n} Seite(n) in vertraulichen Bereichen, in die du nicht eingetragen bist.",
     "personActivity": "Was diese Person geändert hat",
     "accessIntro": "Alle Seiten mit „Sichtbar für“ und „Bereich bearbeiten“. Zugriff ändern dürfen nur Admins – auch wer eine Seite bearbeiten darf, kann keinen Zugriff vergeben.",
     "hiddenVaults": "{n} vertrauliche(r) Bereich(e), in die du nicht eingetragen bist – Inhalt und Namen sind für dich nicht sichtbar.",
@@ -519,7 +519,7 @@
     "act": {
       "aPage": "eine Seite",
       "aPerson": "eine Person",
-      "vaultChange": "hat etwas in einem 🔒 vertraulichen Bereich geändert",
+      "vaultChange": "hat etwas in einem vertraulichen Bereich geändert",
       "mfaReset": "hat den Authenticator von {person} zurückgesetzt",
       "pageCreated": "hat die Seite {page} angelegt",
       "pageDeleted": "hat die Seite {page} gelöscht",
@@ -616,7 +616,7 @@
     },
     "placeholder": "noch nicht angemeldet",
     "placeholderTitle": "Platzhalter-Konto – Anmelden noch gesperrt",
-    "placeholderText": "Angelegt aus onOffice. Du kannst die Ansicht dieser Person ansehen (nur lesen) und ihr Aufgaben geben; 🔔 Benachrichtigungen warten auf sie, E-Mails gehen erst nach der Freischaltung raus.",
+    "placeholderText": "Angelegt aus onOffice. Du kannst die Ansicht dieser Person ansehen (nur lesen) und ihr Aufgaben geben; Benachrichtigungen warten auf sie, E-Mails gehen erst nach der Freischaltung raus.",
     "unlock": "Zugang freischalten",
     "unlockHint": "Danach: Die Person öffnet die Anmeldeseite, klickt „Passwort vergessen“, setzt ihr Passwort und richtet den Authenticator ein. Es wird keine E-Mail von uns verschickt – sag ihr Bescheid.",
     "views": {
@@ -750,7 +750,7 @@
       "missing": "fehlt",
       "notary": "Notartermine – nächste 30 Tage",
       "notaryNone": "Keine Notartermine in den nächsten 30 Tagen.",
-      "allThere": "✓ Alle Unterlagen vorhanden",
+      "allThere": "Alle Unterlagen vorhanden",
       "deadlines": "Ablaufende Fristen",
       "deadlinesHint": "Auftrag bis (letzte 30 bis nächste 60 Tage) · Energieausweis gültig bis (nächste 90 Tage) – rot = schon abgelaufen.",
       "deadlinesNone": "Keine Fristen in nächster Zeit.",
@@ -840,7 +840,9 @@
     "files": {
       "add": "Datei anhängen",
       "pasteHint": "oder Screenshot mit Strg + V einfügen (Windows: Win + Umschalt + S)",
-      "remove": "Entfernen"
+      "remove": "Entfernen",
+      "dropHint": "oder Dateien hierher ziehen · Screenshot mit Strg + V einfügen (Win + Umschalt + S oder Snipping Tool)",
+      "dropHere": "Loslassen zum Anhängen"
     },
     "fileErrors": {
       "type": "Nur Bilder (PNG, JPG, WebP, GIF) und PDFs.",
@@ -849,7 +851,7 @@
     },
     "send": "Meldung absenden",
     "sending": "Wird gesendet …",
-    "sent": "Danke! Deine Meldung ist als {key} angekommen. Du bekommst eine 🔔 Benachrichtigung, wenn sich etwas tut.",
+    "sent": "Danke! Deine Meldung ist als {key} angekommen. Du bekommst eine Benachrichtigung, wenn sich etwas tut.",
     "mine": "Meine Meldungen",
     "mineEmpty": "Du hast noch nichts gemeldet.",
     "updated": "zuletzt geändert",
@@ -915,12 +917,12 @@
     "responsible": "verantwortlich:",
     "dueOn": "fällig",
     "peopleTitle": "Beteiligte",
-    "peopleHint": "Beteiligte sehen alles, bekommen 🔔 und können kommentieren. Den Status ändert die verantwortliche Person.",
+    "peopleHint": "Beteiligte sehen alles, bekommen Benachrichtigungen und können kommentieren. Den Status ändert die verantwortliche Person.",
     "noPeople": "Noch niemand hinzugefügt.",
     "addPeople": "Hinzufügen",
     "removePerson": "Entfernen",
     "leave": "Mich herausnehmen",
-    "leaveHint": "Mit ✕ bei deinem Namen nimmst du dich heraus.",
+    "leaveHint": "Mit dem X bei deinem Namen nimmst du dich heraus.",
     "subOf": "Teil von",
     "subs": "Unteraufgaben",
     "subsRule": "„Erledigt“ geht erst, wenn alle Unteraufgaben erledigt sind.",
@@ -971,7 +973,7 @@
     },
     "showDone": "Erledigte anzeigen",
     "hideDone": "Erledigte ausblenden",
-    "empty": "Hier ist gerade nichts offen. 🎉",
+    "empty": "Hier ist gerade nichts offen.",
     "for": "für",
     "from": "von",
     "today": "heute",
@@ -980,7 +982,7 @@
     "titlePh": "z. B. Exposé Musterstraße prüfen",
     "due": "Frist",
     "people": "Beteiligte (optional)",
-    "peopleHint": "Sie sehen die Aufgabe, bekommen 🔔 bei Änderungen und können kommentieren.",
+    "peopleHint": "Sie sehen die Aufgabe, bekommen Benachrichtigungen bei Änderungen und können kommentieren.",
     "urgentHint": "Bei Priorität „Dringend“ bekommt die verantwortliche Person zusätzlich eine E-Mail.",
     "create": "Aufgabe anlegen",
     "devHint": "Ein Entwicklungs-Ticket (WICH-x) für die IT anlegen?",
@@ -991,11 +993,11 @@
       "remove": "Entfernen",
       "test": "Test"
     },
-    "created": "Aufgabe {key} ist angelegt. Die verantwortliche Person bekommt eine 🔔 Benachrichtigung.",
+    "created": "Aufgabe {key} ist angelegt. Die verantwortliche Person bekommt eine Benachrichtigung.",
     "reviewer": "Prüfer:in (Supervisor)",
     "reviewerHint": "Prüft das Ergebnis und setzt „Erledigt“. Optional.",
     "nobody": "niemand",
-    "introAll": "Alle Tickets und Aufgaben der Firma – auch die anderer (außer 🔒 vertraulich). Mit Filtern."
+    "introAll": "Alle Tickets und Aufgaben der Firma – auch die anderer (außer vertraulichen). Mit Filtern."
   },
   "allTickets": {
     "title": "Alle Tickets",

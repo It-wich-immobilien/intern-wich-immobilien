@@ -8,7 +8,7 @@
 //  • Auftrag von / bis, Energieausweis gültig bis, Verkauft am / Notartermin
 //  • Texts: Objektbeschreibung, Lage, Ausstattung (the normal ones, not the "(Portale)" copies)
 import { GET, cached, onoffice, onofficeMany } from "./client";
-import { checklistDone, estateFields, readDropping, type EstateField } from "./estate";
+import { checklistDone, estateFields, plain, readDropping, type EstateField } from "./estate";
 import { str } from "./estateExtra";
 
 export type OfficeEstate = {
@@ -67,7 +67,7 @@ export function officeEstates(): Promise<Map<string, OfficeEstate>> {
         for (const r of recs) {
           const e = (r.elements ?? {}) as Record<string, unknown>;
           const id = String(e.Id ?? r.id);
-          const get = (n: string | null) => (n ? str(e[n]) : "");
+          const get = (n: string | null) => (n ? plain(str(e[n])) : "");
           out.set(id, {
             id,
             checklist: plan.checklist

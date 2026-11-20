@@ -7,7 +7,7 @@ import type { Messages } from "@/i18n/config";
 import { moveTicket } from "@/lib/tickets/actions";
 import { STATUSES, type Priority, type Status } from "@/lib/tickets/types";
 import { PriorityBadge } from "./Badges";
-import { Eye, Lock } from "lucide-react";
+import { CornerDownRight, Eye, Lock } from "lucide-react";
 
 export type Card = {
   id: string;
@@ -89,7 +89,7 @@ export function Board({ cards: initial, t }: { cards: Card[]; t: Messages["ticke
                         <span className={"font-semibold " + (c.series === "WICH" ? "text-brand" : "text-neutral-500")}>{c.key}</span>
                         <PriorityBadge priority={c.priority} label={t.priorities[c.priority]} />
                       </p>
-                      {c.parentKey && <p className="mt-1 text-xs text-neutral-500">↳ {t.subOf} {c.parentKey}</p>}
+                      {c.parentKey && <p className="mt-1 text-xs text-neutral-500"><CornerDownRight className="mr-0.5 inline h-3 w-3 align-[-1px]" aria-hidden />{t.subOf} {c.parentKey}</p>}
                       <p className="mt-1 text-sm font-medium hover:underline">
                         {c.confidential && <Lock className="mr-1 inline h-3.5 w-3.5 text-neutral-500" aria-hidden />}
                         {c.title}

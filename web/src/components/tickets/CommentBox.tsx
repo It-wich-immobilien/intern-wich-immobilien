@@ -37,7 +37,7 @@ export function CommentBox({ ticketId, t }: { ticketId: string; t: Messages["tic
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" data-files-scope>
       {error && <Alert kind="error">{error}</Alert>}
       <textarea
         value={body}
@@ -49,7 +49,7 @@ export function CommentBox({ ticketId, t }: { ticketId: string; t: Messages["tic
         placeholder={t.commentPh}
         className="block w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm"
       />
-      <FilePicker files={files} onChange={setFiles} onError={(c) => setError(t.fileErrors[c as keyof typeof t.fileErrors] ?? t.fileErrors.failed)} t={t.files} />
+      <FilePicker files={files} onChange={setFiles} onError={(c) => setError(t.fileErrors[c as keyof typeof t.fileErrors] ?? t.fileErrors.failed)} t={t.files} pasteAnywhere />
       <button
         type="button"
         onClick={send}

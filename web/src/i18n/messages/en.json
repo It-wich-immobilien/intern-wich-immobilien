@@ -311,7 +311,7 @@
     "position": "Position",
     "atStart": "At the start",
     "atEnd": "At the end",
-    "redirectHint": "Access and content stay the same. Pages cannot be moved into or out of 🔒 confidential areas.",
+    "redirectHint": "Access and content stay the same. Pages cannot be moved into or out of confidential areas.",
     "submit": "Move",
     "arrange": "Arrange pages",
     "arrangeDone": "Done",
@@ -319,7 +319,7 @@
     "dropTop": "Drop here: top level",
     "moving": "Moving …",
     "errors": {
-      "notAllowed": "Not allowed (e.g. into or out of a 🔒 confidential area).",
+      "notAllowed": "Not allowed (e.g. into or out of a confidential area).",
       "loop": "A page cannot be moved below itself or its subpages.",
       "exists": "There is already a page with the same address there.",
       "generic": "Moving failed. Please try again."
@@ -357,7 +357,7 @@
     "thinking": "Searching the wiki …",
     "sources": "Sources",
     "newChat": "New chat",
-    "disclaimer": "Answers only from wiki pages you may see – never from 🔒 areas. AI can make mistakes: open the source if in doubt. Do not enter customer data or passwords.",
+    "disclaimer": "Answers only from wiki pages you may see – never from confidential areas. AI can make mistakes: open the source if in doubt. Do not enter customer data or passwords.",
     "errors": {
       "notConfigured": "The AI chat is not set up yet (key missing).",
       "unauthorized": "Please sign in again.",
@@ -433,7 +433,7 @@
       "logins7d": "Signed in (7 days)",
       "changes7d": "Changes (7 days)",
       "pages": "Pages",
-      "vaults": "🔒 Areas",
+      "vaults": "Confidential areas",
       "requests": "Open suggestions",
       "aiQuestions": "Questions",
       "aiPeople": "People asking",
@@ -495,7 +495,7 @@
     "mfaConfirm": "I confirmed the person personally.",
     "mfaButton": "Reset",
     "seesPages": "This person sees",
-    "seesHidden": "+ {n} page(s) in 🔒 confidential areas you are not listed in.",
+    "seesHidden": "+ {n} page(s) in confidential areas you are not listed in.",
     "personActivity": "What this person changed",
     "accessIntro": "All pages with “visible to” and “edit section”. Only admins can change access – being allowed to edit a page does not allow granting access.",
     "hiddenVaults": "{n} confidential area(s) you are not listed in – content and names are not visible to you.",
@@ -519,7 +519,7 @@
     "act": {
       "aPage": "a page",
       "aPerson": "a person",
-      "vaultChange": "changed something in a 🔒 confidential area",
+      "vaultChange": "changed something in a confidential area",
       "mfaReset": "reset the authenticator of {person}",
       "pageCreated": "created the page {page}",
       "pageDeleted": "deleted the page {page}",
@@ -616,7 +616,7 @@
     },
     "placeholder": "not signed in yet",
     "placeholderTitle": "Placeholder account – sign-in still locked",
-    "placeholderText": "Created from onOffice. You can view this person's view (read only) and give them tasks; 🔔 notifications wait for them, emails only go out after unlocking.",
+    "placeholderText": "Created from onOffice. You can view this person's view (read only) and give them tasks; notifications wait for them, emails only go out after unlocking.",
     "unlock": "Unlock access",
     "unlockHint": "Then: the person opens the sign-in page, clicks “Forgot password”, sets a password and sets up the authenticator. We don't send an email – let them know.",
     "views": {
@@ -750,7 +750,7 @@
       "missing": "missing",
       "notary": "Notary appointments – next 30 days",
       "notaryNone": "No notary appointments in the next 30 days.",
-      "allThere": "✓ All documents there",
+      "allThere": "All documents there",
       "deadlines": "Expiring deadlines",
       "deadlinesHint": "Mandate end (last 30 to next 60 days) · Energy certificate valid until (next 90 days) – red = already expired.",
       "deadlinesNone": "No deadlines coming up.",
@@ -840,7 +840,9 @@
     "files": {
       "add": "Attach file",
       "pasteHint": "or paste a screenshot with Ctrl + V (Windows: Win + Shift + S)",
-      "remove": "Remove"
+      "remove": "Remove",
+      "dropHint": "or drag files here · paste a screenshot with Ctrl + V (Win + Shift + S or Snipping Tool)",
+      "dropHere": "Drop to attach"
     },
     "fileErrors": {
       "type": "Only images (PNG, JPG, WebP, GIF) and PDFs.",
@@ -849,7 +851,7 @@
     },
     "send": "Send report",
     "sending": "Sending …",
-    "sent": "Thanks! Your report arrived as {key}. You'll get a 🔔 notification when something happens.",
+    "sent": "Thanks! Your report arrived as {key}. You'll get a notification when something happens.",
     "mine": "My reports",
     "mineEmpty": "You haven't reported anything yet.",
     "updated": "last changed",
@@ -915,12 +917,12 @@
     "responsible": "responsible:",
     "dueOn": "due",
     "peopleTitle": "People involved",
-    "peopleHint": "People involved see everything, get 🔔 and can comment. The responsible person changes the status.",
+    "peopleHint": "People involved see everything, get notifications and can comment. The responsible person changes the status.",
     "noPeople": "Nobody added yet.",
     "addPeople": "Add",
     "removePerson": "Remove",
     "leave": "Take me off",
-    "leaveHint": "Use ✕ next to your name to take yourself off.",
+    "leaveHint": "Use the X next to your name to take yourself off.",
     "subOf": "part of",
     "subs": "Sub-tickets",
     "subsRule": "“Done” is only possible when all sub-tickets are done.",
@@ -971,7 +973,7 @@
     },
     "showDone": "Show done",
     "hideDone": "Hide done",
-    "empty": "Nothing open here right now. 🎉",
+    "empty": "Nothing open here right now.",
     "for": "for",
     "from": "from",
     "today": "today",
@@ -980,7 +982,7 @@
     "titlePh": "e.g. check exposé Musterstraße",
     "due": "Deadline",
     "people": "People involved (optional)",
-    "peopleHint": "They see the task, get 🔔 on changes and can comment.",
+    "peopleHint": "They see the task, get notifications on changes and can comment.",
     "urgentHint": "With priority “Urgent” the responsible person also gets an email.",
     "create": "Create task",
     "devHint": "Create a development ticket (WICH-x) for IT?",
@@ -991,11 +993,11 @@
       "remove": "Remove",
       "test": "Test"
     },
-    "created": "Task {key} is created. The responsible person gets a 🔔 notification.",
+    "created": "Task {key} is created. The responsible person gets a notification.",
     "reviewer": "Supervisor",
     "reviewerHint": "Reviews the result and sets “Done”. Optional.",
     "nobody": "nobody",
-    "introAll": "All tickets and tasks of the company – including other people's (except 🔒 confidential). With filters."
+    "introAll": "All tickets and tasks of the company – including other people's (except confidential). With filters."
   },
   "allTickets": {
     "title": "All tickets",

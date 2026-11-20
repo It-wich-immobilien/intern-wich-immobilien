@@ -8,6 +8,7 @@ import type { Messages } from "@/i18n/config";
 import { Alert } from "@/components/ui/Alert";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { MarkdownPreview } from "./MarkdownPreview";
+import { Paperclip, PenLine } from "lucide-react";
 import {
   ACCEPT,
   drawingsIn,
@@ -152,7 +153,7 @@ export function PageEditor(props: Props) {
         {/* Upload images / PDFs and drawings */}
         <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
           <label className="cursor-pointer rounded-md border border-neutral-300 px-3 py-1.5 hover:bg-neutral-100">
-            📎 {uploading ? t.files.uploading : t.files.upload}
+            <Paperclip className="mr-1 inline h-4 w-4 align-[-3px]" aria-hidden /> {uploading ? t.files.uploading : t.files.upload}
             <input
               type="file"
               accept={ACCEPT}
@@ -170,7 +171,7 @@ export function PageEditor(props: Props) {
             onClick={() => setDrawing("new")}
             className="rounded-md border border-neutral-300 px-3 py-1.5 hover:bg-neutral-100"
           >
-            ✏️ {t.files.newDrawing}
+            <PenLine className="mr-1 inline h-4 w-4 align-[-3px]" aria-hidden /> {t.files.newDrawing}
           </button>
           {drawings.map((url, i) => (
             <button

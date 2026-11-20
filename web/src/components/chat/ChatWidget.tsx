@@ -12,6 +12,7 @@ import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { SpeechQueue, startRecording, transcribeBlob, type Recorder } from "@/lib/voice/recorder";
 import { detectLang } from "@/lib/voice/lang";
 import { isNetworkError, sleep } from "@/lib/net";
+import { AudioLines, Menu, MessageCircle, Mic, Pencil, RotateCw, SendHorizontal, Trash2, Volume2, WifiOff, X } from "lucide-react";
 
 type Source = { n: number; title: string; path: string };
 type Turn = {
@@ -581,7 +582,7 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
         onClick={() => patch({ open: true })}
         className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-neutral-900 px-4 py-3 text-sm font-medium text-white shadow-lg hover:bg-neutral-700"
       >
-        💬 {t.title}
+        <MessageCircle className="h-4 w-4" aria-hidden /> {t.title}
       </button>
     );
   }
@@ -610,14 +611,14 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
         className={"flex items-center gap-1 border-b border-neutral-200 px-2 py-1.5 " + (mode === "float" ? "cursor-move select-none" : "")}
       >
         <button type="button" onClick={() => setView(view === "list" ? "chat" : "list")} className={iconBtn} title={t.chats} aria-label={t.chats}>
-          ☰
+          <Menu className="h-4 w-4" aria-hidden />
         </button>
         <span className="min-w-0 flex-1 truncate px-1 text-sm font-semibold">
           {view === "list" ? t.chats : current?.title ?? t.newChat}
         </span>
         {!online && (
           <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900" title={t.offlineHint}>
-            📶 {t.offline}
+            <WifiOff className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />{t.offline}
           </span>
         )}
         <button
@@ -648,7 +649,7 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
           </>
         )}
         <button type="button" onClick={() => patch({ open: false })} className={iconBtn} title={t.close} aria-label={t.close}>
-          ✕
+          <X className="h-4 w-4" aria-hidden />
         </button>
       </div>
 
@@ -703,10 +704,10 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
                       </span>
                     </button>
                     <button type="button" onClick={() => setRenaming({ id: c.id, title: c.title })} className={iconBtn} title={t.rename} aria-label={t.rename}>
-                      ✎
+                      <Pencil className="h-3.5 w-3.5" aria-hidden />
                     </button>
                     <button type="button" onClick={() => setConfirmDelete(c.id)} className={iconBtn} title={t.delete} aria-label={t.delete}>
-                      🗑
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden />
                     </button>
                   </>
                 )}
@@ -748,7 +749,7 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
                 ) : turn.pending ? (
                   <p className="animate-pulse text-neutral-500">{t.thinking}</p>
                 ) : null}
-                {turn.note && <p className="mt-2 animate-pulse rounded-md bg-amber-50 px-3 py-2 text-amber-900">📶 {turn.note}</p>}
+                {turn.note && <p className="mt-2 animate-pulse rounded-md bg-amber-50 px-3 py-2 text-amber-900"><WifiOff className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />{turn.note}</p>}
                 {turn.error && (
                   <div className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-red-50 px-3 py-2 text-red-800">
                     <span className="flex-1">{turn.error}</span>
@@ -764,7 +765,7 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
                         }}
                         className="rounded-md border border-red-300 bg-white px-3 py-1 text-xs font-medium hover:bg-red-100 disabled:opacity-50"
                       >
-                        ↻ {t.retry}
+                        <RotateCw className="mr-1 inline h-3 w-3 align-[-1px]" aria-hidden />{t.retry}
                       </button>
                     )}
                   </div>
@@ -798,7 +799,7 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
               }
               style={conv === "listening" ? { transform: `scale(${1 + level * 0.6})` } : undefined}
             >
-              {conv === "listening" ? "🎙" : conv === "speaking" ? "🔊" : "…"}
+              {conv === "listening" ? <Mic className="h-5 w-5" aria-hidden /> : conv === "speaking" ? <Volume2 className="h-5 w-5" aria-hidden /> : "…"}
             </span>
             <p className="flex-1 text-sm font-medium">
               {conv === "listening" ? t.voice.listening : conv === "speaking" ? t.voice.speaking : t.voice.thinking}
@@ -854,7 +855,7 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
             disabled={busy || dictation !== "idle"}
             className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
           >
-            🎙 {t.voice.startConversation}
+            <AudioLines className="h-4 w-4" aria-hidden /> {t.voice.startConversation}
           </button>
           {/* Dictate */}
           <button
@@ -868,7 +869,7 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
             }
             style={dictation === "recording" ? { boxShadow: `0 0 0 ${2 + level * 6}px rgba(220,38,38,0.25)` } : undefined}
           >
-            🎤 {dictation === "recording" ? t.voice.stopDictate : dictation === "transcribing" ? "…" : t.voice.dictate}
+            <Mic className="h-4 w-4" aria-hidden /> {dictation === "recording" ? t.voice.stopDictate : dictation === "transcribing" ? "…" : t.voice.dictate}
           </button>
           {langPicker}
           <button
@@ -876,7 +877,7 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
             disabled={busy || !input.trim()}
             className="ml-auto rounded-lg bg-neutral-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-40"
           >
-            {busy ? "…" : `${t.send} ➤`}
+            {busy ? "…" : (<span className="inline-flex items-center gap-1.5">{t.send} <SendHorizontal className="h-4 w-4" aria-hidden /></span>)}
           </button>
         </div>
         {voiceError && (
@@ -888,7 +889,7 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
                 onClick={() => keptWav.current && transcribeToInput(keptWav.current)}
                 className="rounded-md border border-red-300 bg-white px-2 py-0.5 font-medium hover:bg-red-50"
               >
-                ↻ {t.voice.resend}
+                <RotateCw className="mr-1 inline h-3 w-3 align-[-1px]" aria-hidden />{t.voice.resend}
               </button>
             )}
           </p>

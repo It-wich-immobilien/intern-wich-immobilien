@@ -3,6 +3,7 @@
 // menu and chat stay; "Neu laden" tries again (also automatically when the internet is back).
 import { useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { WifiOff } from "lucide-react";
 
 export function OfflineBar({ t }: { t: { text: string; reload: string } }) {
   const router = useRouter();
@@ -14,7 +15,7 @@ export function OfflineBar({ t }: { t: { text: string; reload: string } }) {
   }, [router]);
   return (
     <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-amber-300 bg-amber-100 px-4 py-2 text-sm text-amber-900 md:px-6">
-      <p>📶 {t.text}</p>
+      <p className="flex items-center gap-2"><WifiOff className="h-4 w-4 shrink-0" aria-hidden /> {t.text}</p>
       <button
         type="button"
         onClick={() => start(() => router.refresh())}

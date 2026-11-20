@@ -6,6 +6,7 @@ import { inviteAction, removeInviteAction } from "@/lib/admin/actions";
 import { RoleCheckboxes } from "@/components/admin/RoleCheckboxes";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
+import { Check } from "lucide-react";
 
 type User = {
   id: string; email: string; full_name: string | null; is_active: boolean; roles: string[]; is_test?: boolean; is_placeholder?: boolean;
@@ -85,7 +86,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                   </div>
                 </td>
                 <td className="px-4 py-2 whitespace-nowrap">{fmt(u.last_sign_in_at)}</td>
-                <td className="px-4 py-2">{u.has_mfa ? "✓" : <span className="text-amber-700">{ta.col.mfaMissing}</span>}</td>
+                <td className="px-4 py-2">{u.has_mfa ? <Check className="h-4 w-4 text-green-600" aria-label="ok" /> : <span className="text-amber-700">{ta.col.mfaMissing}</span>}</td>
                 <td className="px-4 py-2 whitespace-nowrap">
                   {u.changes_30d}
                   {u.last_change_at && <span className="block text-xs text-neutral-500">{fmt(u.last_change_at)}</span>}

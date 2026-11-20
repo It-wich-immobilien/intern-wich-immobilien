@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { getViewer } from "@/lib/shell/viewer";
-import { createTask } from "@/lib/tickets/actions";
+import { createTaskResult } from "@/lib/tickets/actions";
 import { getPeople } from "@/lib/tickets/people";
 import { PRIORITIES } from "@/lib/tickets/types";
 import { PeopleSelect } from "@/components/tickets/PeopleSelect";
@@ -11,6 +11,7 @@ import { AssigneeReviewer } from "@/components/tickets/AssigneeReviewer";
 import { ConfidentialBox } from "@/components/tickets/ConfidentialBox";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
+import { FilesForm, FormFiles } from "@/components/tickets/FilesForm";
 
 const field = "field mt-1 block w-full";
 
@@ -31,7 +32,7 @@ export default async function NewTask({ searchParams }: { searchParams: Promise<
           ← {ta.title}
         </Link>
       </p>
-      <form action={createTask} className="space-y-4 card p-4 md:p-6">
+      <FilesForm action={createTaskResult} next="/tickets/{key}?neu=1" errorPath="/aufgaben/neu" className="space-y-4 card p-4 md:p-6">
         <h1 className="text-2xl font-bold">{ta.new}</h1>
         <p className="text-sm text-neutral-600">{ta.newIntro}</p>
         {fehler && <Alert kind="error">{tt.errors[fehler as keyof typeof tt.errors] ?? tt.errors.generic}</Alert>}
@@ -65,6 +66,7 @@ export default async function NewTask({ searchParams }: { searchParams: Promise<
           <p className="mb-2 text-xs text-neutral-500">{ta.peopleHint}</p>
           <PeopleSelect name="people" people={people} t={ta.picker} />
         </div>
+        <FormFiles t={tt.files} errors={tt.fileErrors} />
         <ConfidentialBox t={tt.confidential} />
         <p className="text-xs text-neutral-500">{ta.urgentHint}</p>
         <div className="sm:w-56">
@@ -78,7 +80,7 @@ export default async function NewTask({ searchParams }: { searchParams: Promise<
             </Link>
           </p>
         )}
-      </form>
+      </FilesForm>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { getViewer } from "@/lib/shell/viewer";
-import { createOwnTicket } from "@/lib/tickets/actions";
+import { createOwnTicketResult } from "@/lib/tickets/actions";
 import { PRIORITIES, STATUSES } from "@/lib/tickets/types";
 import { getPeople } from "@/lib/tickets/people";
 import { PeopleSelect } from "@/components/tickets/PeopleSelect";
@@ -12,6 +12,7 @@ import { AssigneeReviewer } from "@/components/tickets/AssigneeReviewer";
 import { ConfidentialBox } from "@/components/tickets/ConfidentialBox";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
+import { FilesForm, FormFiles } from "@/components/tickets/FilesForm";
 
 const field = "field mt-1 block w-full";
 
@@ -34,7 +35,7 @@ export default async function NewOwnTicket({ searchParams }: { searchParams: Pro
           ← {viewer.isAdmin ? tt.board : t.tasks.title}
         </Link>
       </p>
-      <form action={createOwnTicket} className="space-y-4 card p-4 md:p-6">
+      <FilesForm action={createOwnTicketResult} next="/tickets/{key}" errorPath="/board/neu" className="space-y-4 card p-4 md:p-6">
         <h1 className="text-2xl font-bold">{tt.newOwn}</h1>
         <p className="text-sm text-neutral-600">{tt.newOwnIntro}</p>
         {fehler && <Alert kind="error">{tt.errors[fehler as keyof typeof tt.errors] ?? tt.errors.generic}</Alert>}
@@ -78,11 +79,12 @@ export default async function NewOwnTicket({ searchParams }: { searchParams: Pro
           <p className="mb-2 text-xs text-neutral-500">{ta.peopleHint}</p>
           <PeopleSelect name="people" people={people} t={ta.picker} />
         </div>
+        <FormFiles t={tt.files} errors={tt.fileErrors} />
         <ConfidentialBox t={tt.confidential} />
         <div className="sm:w-56">
           <SubmitButton label={tt.create} pendingLabel={t.auth.pending} />
         </div>
-      </form>
+      </FilesForm>
     </div>
   );
 }

@@ -431,7 +431,7 @@ export function FilesTab({ files, estateId, to }: { files: OFile[]; estateId: st
           <ul className="mt-2 flex flex-wrap gap-2 text-sm">
             {[...portals].map(([name, n]) => (
               <li key={name} className={`rounded-md px-2 py-1 ${n ? "bg-green-50 text-green-800" : "bg-neutral-100 text-neutral-500"}`}>
-                {n ? "✓" : "–"} {name} {n > 0 && <span className="text-xs">({to.filesPublished.replace("{n}", String(n))})</span>}
+                {n ? <Check className="mr-0.5 inline h-3.5 w-3.5 align-[-2px]" aria-hidden /> : "–"} {name} {n > 0 && <span className="text-xs">({to.filesPublished.replace("{n}", String(n))})</span>}
               </li>
             ))}
           </ul>
@@ -456,7 +456,7 @@ export function FilesTab({ files, estateId, to }: { files: OFile[]; estateId: st
                   <p className="mt-1 truncate text-xs text-neutral-600">
                     <span className="text-neutral-400">{p.type}</span> {p.title}
                   </p>
-                  {p.portals.some((x) => x.on) && <p className="truncate text-[11px] text-green-700">✓ {p.portals.filter((x) => x.on).map((x) => x.name).join(", ")}</p>}
+                  {p.portals.some((x) => x.on) && <p className="truncate text-[11px] text-green-700"><Check className="mr-0.5 inline h-3 w-3 align-[-1px]" aria-hidden />{p.portals.filter((x) => x.on).map((x) => x.name).join(", ")}</p>}
                 </a>
               </li>
             ))}

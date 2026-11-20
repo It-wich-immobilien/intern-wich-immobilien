@@ -3,6 +3,7 @@
 // The menu and the chat (layout) stay. Tries again automatically when the internet is back.
 import { useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { WifiOff } from "lucide-react";
 
 const TEXT = {
   de: { title: "Die Seite konnte nicht geladen werden", body: "Meistens ist die Internetverbindung gerade schwach. Du bist weiterhin angemeldet.", retry: "Erneut versuchen" },
@@ -26,9 +27,7 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
 
   return (
     <div className="mx-auto mt-10 max-w-lg card p-6 text-center">
-      <p className="text-3xl" aria-hidden>
-        📶
-      </p>
+      <WifiOff className="mx-auto h-8 w-8 text-amber-600" aria-hidden />
       <h1 className="mt-2 text-lg font-semibold">{t.title}</h1>
       <p className="mt-1 text-sm text-neutral-600">{t.body}</p>
       <button
