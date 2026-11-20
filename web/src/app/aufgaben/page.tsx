@@ -86,6 +86,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
                 <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                   <Link href={`/tickets/${r.key}`} className="min-w-0 flex-1 font-medium hover:underline">
                     <span className="mr-2 text-xs font-semibold text-neutral-500">{r.key}</span>
+                    {r.confidential && <span className="mr-1">🔒</span>}
                     <span className={r.status === "erledigt" ? "text-neutral-400 line-through" : ""}>{r.title}</span>
                     {r.parent && <span className="ml-2 text-xs font-normal text-neutral-500">↳ {r.parent.key}</span>}
                   </Link>

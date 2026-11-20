@@ -565,7 +565,8 @@
       },
       "ticketTask": "created the task {ticket}{as}",
       "ticketPeople": "changed the people on {ticket}{as}",
-      "ticketSub": "created the sub-ticket {ticket} for {parent}{as}"
+      "ticketSub": "created the sub-ticket {ticket} for {parent}{as}",
+      "ticketConfidential": "changed confidentiality of {ticket}{as}"
     },
     "testAccount": "Test account",
     "viewAs": "View as …",
@@ -729,7 +730,10 @@
       "removed": "removed {person}",
       "sub": "created the sub-ticket {key}",
       "reviewer": "made {to} the supervisor",
-      "reviewerRemoved": "removed the supervisor"
+      "reviewerRemoved": "removed the supervisor",
+      "file": "attached the file “{name}”",
+      "confidentialOn": "marked the ticket as confidential",
+      "confidentialOff": "removed “confidential”"
     },
     "board": "IT board",
     "boardIntro": "All tickets. Drag cards to another column to change the status. “Done” shows the last 30 days.",
@@ -774,7 +778,16 @@
     "returnPh": "What's missing? (required – saved as a comment)",
     "returnTo": "Back to {person}",
     "sendToReview": "Send for review",
-    "reviewHint": "{person} sets “Done” after reviewing. Send the ticket “For review” when you're finished."
+    "reviewHint": "{person} sets “Done” after reviewing. Send the ticket “For review” when you're finished.",
+    "confidential": {
+      "label": "Confidential (data protection)",
+      "hint": "Only people involved see this ticket: creator, responsible person, supervisor and people added – nobody else, not even admins.",
+      "hintIt": "Only you, IT (admins) and people added see this report.",
+      "badge": "Confidential – only people involved see this ticket.",
+      "turnOn": "Mark as confidential",
+      "turnOff": "Remove confidential (then everyone sees it)",
+      "inherited": "like the parent ticket"
+    }
   },
   "tasks": {
     "title": "Tasks",

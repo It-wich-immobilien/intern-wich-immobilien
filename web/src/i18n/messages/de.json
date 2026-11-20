@@ -565,7 +565,8 @@
       },
       "ticketTask": "hat die Aufgabe {ticket} angelegt{as}",
       "ticketPeople": "hat die Beteiligten bei {ticket} geändert{as}",
-      "ticketSub": "hat die Unteraufgabe {ticket} zu {parent} angelegt{as}"
+      "ticketSub": "hat die Unteraufgabe {ticket} zu {parent} angelegt{as}",
+      "ticketConfidential": "hat die Vertraulichkeit von {ticket} geändert{as}"
     },
     "testAccount": "Testkonto",
     "viewAs": "Ansicht als …",
@@ -729,7 +730,10 @@
       "removed": "hat {person} entfernt",
       "sub": "hat die Unteraufgabe {key} angelegt",
       "reviewer": "hat {to} als Prüfer:in eingetragen",
-      "reviewerRemoved": "hat die Prüfer:in entfernt"
+      "reviewerRemoved": "hat die Prüfer:in entfernt",
+      "file": "hat die Datei „{name}“ angehängt",
+      "confidentialOn": "hat das Ticket als vertraulich markiert",
+      "confidentialOff": "hat „vertraulich“ aufgehoben"
     },
     "board": "IT-Board",
     "boardIntro": "Alle Tickets. Karten in eine andere Spalte ziehen, um den Status zu ändern. „Erledigt“ zeigt die letzten 30 Tage.",
@@ -774,7 +778,16 @@
     "returnPh": "Was fehlt noch? (Pflicht – wird als Kommentar gespeichert)",
     "returnTo": "Zurück an {person}",
     "sendToReview": "Zur Prüfung senden",
-    "reviewHint": "„Erledigt“ setzt {person} nach der Prüfung. Schicke das Ticket „Zur Prüfung“, wenn du fertig bist."
+    "reviewHint": "„Erledigt“ setzt {person} nach der Prüfung. Schicke das Ticket „Zur Prüfung“, wenn du fertig bist.",
+    "confidential": {
+      "label": "Vertraulich (Datenschutz)",
+      "hint": "Nur Beteiligte sehen dieses Ticket: Ersteller:in, Verantwortliche:r, Prüfer:in und hinzugefügte Personen – sonst niemand, auch keine Admins.",
+      "hintIt": "Nur du, die IT (Admins) und hinzugefügte Personen sehen diese Meldung.",
+      "badge": "Vertraulich – nur Beteiligte sehen dieses Ticket.",
+      "turnOn": "Als vertraulich markieren",
+      "turnOff": "Vertraulich aufheben (dann sehen es alle)",
+      "inherited": "wie das Haupt-Ticket"
+    }
   },
   "tasks": {
     "title": "Aufgaben",

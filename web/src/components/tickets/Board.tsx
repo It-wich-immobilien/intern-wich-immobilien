@@ -19,6 +19,7 @@ export type Card = {
   age: string;
   parentKey: string | null; // sub-ticket of …
   reviewer: string | null; // Prüfer:in
+  confidential: boolean;
   subs: { done: number; total: number } | null; // has sub-tickets
 };
 
@@ -88,7 +89,10 @@ export function Board({ cards: initial, t }: { cards: Card[]; t: Messages["ticke
                         <PriorityBadge priority={c.priority} label={t.priorities[c.priority]} />
                       </p>
                       {c.parentKey && <p className="mt-1 text-xs text-neutral-500">↳ {t.subOf} {c.parentKey}</p>}
-                      <p className="mt-1 text-sm font-medium hover:underline">{c.title}</p>
+                      <p className="mt-1 text-sm font-medium hover:underline">
+                        {c.confidential && "🔒 "}
+                        {c.title}
+                      </p>
                       {c.subs && (
                         <p className="mt-2 flex items-center gap-2 text-xs text-neutral-500">
                           <span className="h-1.5 w-16 overflow-hidden rounded-full bg-neutral-200">

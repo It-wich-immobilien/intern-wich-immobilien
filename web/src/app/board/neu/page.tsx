@@ -9,6 +9,7 @@ import { PRIORITIES, STATUSES } from "@/lib/tickets/types";
 import { getPeople } from "@/lib/tickets/people";
 import { PeopleSelect } from "@/components/tickets/PeopleSelect";
 import { AssigneeReviewer } from "@/components/tickets/AssigneeReviewer";
+import { ConfidentialBox } from "@/components/tickets/ConfidentialBox";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
 
@@ -77,6 +78,7 @@ export default async function NewOwnTicket({ searchParams }: { searchParams: Pro
           <p className="mb-2 text-xs text-neutral-500">{ta.peopleHint}</p>
           <PeopleSelect name="people" people={people} t={ta.picker} />
         </div>
+        <ConfidentialBox t={tt.confidential} />
         <div className="sm:w-56">
           <SubmitButton label={tt.create} pendingLabel={t.auth.pending} />
         </div>

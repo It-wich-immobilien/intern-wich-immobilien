@@ -35,6 +35,7 @@ export function ReportForm({ t }: { t: Messages["tickets"] }) {
       category,
       priority,
       answers: { doing: get("doing"), happened: get("happened"), since: get("since"), work },
+      confidential: f.get("confidential") === "on",
     });
     if (!res.ok) {
       setBusy(false);
@@ -136,6 +137,14 @@ export function ReportForm({ t }: { t: Messages["tickets"] }) {
         <p className="mb-2 font-medium">{t.q.screenshot}</p>
         <FilePicker files={files} onChange={setFiles} onError={(c) => setError(t.fileErrors[c as keyof typeof t.fileErrors] ?? t.fileErrors.failed)} t={t.files} />
       </div>
+
+      <label className="flex items-start gap-2 rounded-md border border-neutral-200 bg-neutral-50 p-3 text-sm">
+        <input type="checkbox" name="confidential" className="mt-0.5 h-4 w-4" />
+        <span>
+          <span className="font-medium">🔒 {t.confidential.label}</span>
+          <span className="block text-xs text-neutral-500">{t.confidential.hintIt}</span>
+        </span>
+      </label>
 
       <button
         type="submit"

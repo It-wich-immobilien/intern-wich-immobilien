@@ -188,6 +188,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
                   <Link href={`/tickets/${r.key}`} className="font-medium hover:underline">
                     <span className="mr-2 text-xs font-semibold text-neutral-500">{r.key}</span>
                     {r.title}
+                    {r.confidential && <span className="mr-1">🔒</span>}
                   </Link>
                   {r.parent && <span className="ml-2 text-xs text-neutral-500">↳ {r.parent.key}</span>}
                 </td>

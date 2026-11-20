@@ -38,6 +38,7 @@ export async function reportProblem(input: {
   category: string;
   answers: Record<string, string>;
   priority: string;
+  confidential?: boolean;
 }): Promise<Result> {
   const { as, blocked } = await actingFor();
   if (blocked) return { ok: false, error: "previewOnly" };
@@ -54,6 +55,7 @@ export async function reportProblem(input: {
     p_answers: answers,
     p_priority: pick(PRIORITIES, input.priority, "normal"),
     p_as: as,
+    p_confidential: !!input.confidential,
   });
   if (error || !data) return { ok: false, error: code(error?.message ?? "") };
   const r = data as { id: string; key: string };
@@ -77,6 +79,7 @@ export async function createOwnTicket(formData: FormData) {
     p_due: date(formData.get("due")),
     p_participants: ids(formData, "people"),
     p_reviewer: String(formData.get("reviewer") ?? "") || null,
+    p_confidential: formData.get("confidential") === "on",
   });
   if (error || !data) redirect(`/board/neu?fehler=${code(error?.message ?? "")}`);
   const r = data as { id: string; key: string };
@@ -99,6 +102,7 @@ export async function createTask(formData: FormData) {
     p_participants: ids(formData, "people"),
     p_as: as,
     p_reviewer: String(formData.get("reviewer") ?? "") || null,
+    p_confidential: formData.get("confidential") === "on",
   });
   if (error || !data) redirect(`/aufgaben/neu?fehler=${code(error?.message ?? "")}`);
   const r = data as { id: string; key: string };
@@ -123,10 +127,23 @@ export async function createSubticket(formData: FormData) {
     p_assignee: String(formData.get("assignee") ?? "") || null,
     p_as: as,
     p_reviewer: String(formData.get("reviewer") ?? "") || null,
+    p_confidential: formData.get("confidential") === "on",
   });
   revalidatePath("/", "layout");
   if (error || !data) redirect(`/tickets/${parentKey}?fehler=${code(error?.message ?? "")}`);
   redirect(`/tickets/${parentKey}`);
+}
+
+// 🔒 confidential on/off (creator, responsible person, admins who can see it)
+export async function setConfidential(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const key = String(formData.get("key") ?? "");
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(`/tickets/${key}?fehler=previewOnly`);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("it_set_confidential", { p_ticket: id, p_on: formData.get("on") === "1", p_as: as });
+  revalidatePath("/", "layout");
+  redirect(error ? `/tickets/${key}?fehler=${code(error.message)}` : `/tickets/${key}`);
 }
 
 export async function addPeople(formData: FormData) {

@@ -61,6 +61,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
     age: age(x.created_at),
     parentKey: x.parent?.key ?? null,
     reviewer: x.reviewer ? nameOf(x.reviewer) : null,
+    confidential: x.confidential,
     subs: subs.get(x.id) ?? null,
   }));
 

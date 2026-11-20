@@ -25,6 +25,7 @@ export type Ticket = {
   done_at: string | null;
   reporter: Person;
   assignee: Person;
+  confidential: boolean; // 🔒 only people involved can see it
   reviewer: Person; // Prüfer:in / supervisor – with one, only they can set "Erledigt"
   due_date: string | null; // YYYY-MM-DD
   parent_id: string | null;
@@ -43,7 +44,7 @@ export async function withParents<T extends Ticket>(supabase: any, tickets: T[])
 }
 
 export const TICKET_SELECT =
-  "id, key, series, number, title, description, category, answers, priority, status, created_at, updated_at, done_at, reporter:profiles!it_tickets_reporter_fkey(id, full_name, email), due_date, assignee:profiles!it_tickets_assignee_fkey(id, full_name, email), parent_id, reviewer:profiles!it_tickets_reviewer_fkey(id, full_name, email)";
+  "id, key, series, number, title, description, category, answers, priority, status, created_at, updated_at, done_at, reporter:profiles!it_tickets_reporter_fkey(id, full_name, email), due_date, assignee:profiles!it_tickets_assignee_fkey(id, full_name, email), parent_id, confidential, reviewer:profiles!it_tickets_reviewer_fkey(id, full_name, email)";
 
 export const nameOf = (p: Person) => p?.full_name || p?.email || "–";
 

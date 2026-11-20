@@ -8,6 +8,7 @@ import { getPeople } from "@/lib/tickets/people";
 import { PRIORITIES } from "@/lib/tickets/types";
 import { PeopleSelect } from "@/components/tickets/PeopleSelect";
 import { AssigneeReviewer } from "@/components/tickets/AssigneeReviewer";
+import { ConfidentialBox } from "@/components/tickets/ConfidentialBox";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
 
@@ -64,6 +65,7 @@ export default async function NewTask({ searchParams }: { searchParams: Promise<
           <p className="mb-2 text-xs text-neutral-500">{ta.peopleHint}</p>
           <PeopleSelect name="people" people={people} t={ta.picker} />
         </div>
+        <ConfidentialBox t={tt.confidential} />
         <p className="text-xs text-neutral-500">{ta.urgentHint}</p>
         <div className="sm:w-56">
           <SubmitButton label={ta.create} pendingLabel={t.auth.pending} />

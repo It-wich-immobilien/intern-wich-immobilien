@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
-import { addPeople, createSubticket, removePerson, updateTicketForm } from "@/lib/tickets/actions";
+import { addPeople, createSubticket, removePerson, setConfidential, updateTicketForm } from "@/lib/tickets/actions";
 import { getPeople } from "@/lib/tickets/people";
 import { PeopleSelect } from "@/components/tickets/PeopleSelect";
 import { ticketFileUrl } from "@/lib/tickets/files";
@@ -62,7 +62,7 @@ export default async function TicketPage({
       .from("it_ticket_events")
       .select("id, kind, old_value, new_value, at, actor:profiles!it_ticket_events_actor_fkey(id, full_name, email), as_user:profiles!it_ticket_events_as_user_fkey(id, full_name, email)")
       .eq("ticket_id", ticket.id)
-      .not("kind", "in", "(comment,file)")
+      .neq("kind", "comment") // comments are shown with their full text
       .order("id"),
     supabase.from("it_ticket_files").select("id, path, name, mime, created_at").eq("ticket_id", ticket.id).order("created_at"),
     supabase
@@ -132,6 +132,10 @@ export default async function TicketPage({
         return tt.ev.added.replace("{person}", personName(ev.new_value));
       case "reviewer":
         return ev.new_value ? tt.ev.reviewer.replace("{to}", personName(ev.new_value)) : tt.ev.reviewerRemoved;
+      case "file":
+        return tt.ev.file.replace("{name}", ev.new_value ?? "");
+      case "confidential":
+        return ev.new_value === "true" ? tt.ev.confidentialOn : tt.ev.confidentialOff;
       case "subticket":
         return tt.ev.sub.replace("{key}", ev.new_value ?? "");
       case "participant_removed":
@@ -172,7 +176,25 @@ export default async function TicketPage({
           )}
           {ticket.key}
         </p>
-        <h1 className="mt-1 text-2xl font-bold">{ticket.title}</h1>
+        <h1 className="mt-1 text-2xl font-bold">
+          {ticket.confidential && (
+            <span title={tt.confidential.badge} className="mr-2">
+              🔒
+            </span>
+          )}
+          {ticket.title}
+        </h1>
+        {ticket.confidential && <p className="mt-1 text-xs text-neutral-500">🔒 {tt.confidential.badge}</p>}
+        {rights.people && (
+          <form action={setConfidential} className="mt-2">
+            <input type="hidden" name="id" value={ticket.id} />
+            <input type="hidden" name="key" value={ticket.key} />
+            <input type="hidden" name="on" value={ticket.confidential ? "0" : "1"} />
+            <button type="submit" className="text-xs text-neutral-500 underline hover:text-neutral-900">
+              {ticket.confidential ? tt.confidential.turnOff : `🔒 ${tt.confidential.turnOn}`}
+            </button>
+          </form>
+        )}
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-neutral-600">
           <StatusBadge status={ticket.status} label={tt.statuses[ticket.status]} />
           <PriorityBadge priority={ticket.priority} label={tt.priorities[ticket.priority]} />
@@ -379,6 +401,7 @@ export default async function TicketPage({
                 <li key={x.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm">
                   <Link href={`/tickets/${x.key}`} className="min-w-0 flex-1 hover:underline">
                     <span className="mr-2 text-xs font-semibold text-neutral-500">{x.key}</span>
+                    {x.confidential && <span className="mr-1">🔒</span>}
                     <span className={x.status === "erledigt" ? "text-neutral-400 line-through" : ""}>{x.title}</span>
                   </Link>
                   {x.assignee && <span className="text-xs text-neutral-500">{nameOf(x.assignee)}</span>}
@@ -437,6 +460,11 @@ export default async function TicketPage({
                     </select>
                   </label>
                 </div>
+                <label className="flex items-center gap-2 text-sm md:col-span-2">
+                  <input type="checkbox" name="confidential" defaultChecked={ticket.confidential} disabled={ticket.confidential} className="h-4 w-4" />
+                  🔒 {tt.confidential.label}
+                  {ticket.confidential && <span className="text-xs text-neutral-500">({tt.confidential.inherited})</span>}
+                </label>
                 <div>
                   <button type="submit" className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700">
                     {tt.createSub}
