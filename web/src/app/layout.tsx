@@ -16,6 +16,7 @@ import { menuFor } from "@/lib/shell/nav";
 import { Sidebar, MenuButton } from "@/components/shell/Sidebar";
 import { ThemeToggle, THEME_COOKIE } from "@/components/shell/ThemeToggle";
 import { ViewAsBanner } from "@/components/shell/ViewAsBanner";
+import { BrandLogo } from "@/components/shell/BrandLogo";
 import { signOut } from "@/lib/auth/actions";
 import { Bell } from "lucide-react";
 
@@ -124,8 +125,8 @@ export default async function RootLayout({
               <header className="flex items-center justify-between gap-4 border-b border-neutral-200 bg-white px-4 py-2.5 md:px-8">
                 <div className="flex items-center gap-2">
                   <MenuButton label={t.shell.menu} />
-                  <Link href="/" className="font-semibold md:hidden">
-                    {t.app.name}
+                  <Link href="/" className="md:hidden" aria-label={t.app.name}>
+                    <BrandLogo variant="symbol" />
                   </Link>
                 </div>
                 {bar}
@@ -137,8 +138,8 @@ export default async function RootLayout({
           <>
             <header className="border-b border-neutral-200 bg-white">
               <div className="flex w-full items-center justify-between gap-6 px-6 py-4">
-                <Link href="/" className="text-lg font-semibold">
-                  {t.app.name}
+                <Link href="/" aria-label={t.app.name}>
+                  <BrandLogo />
                 </Link>
                 {bar}
               </div>

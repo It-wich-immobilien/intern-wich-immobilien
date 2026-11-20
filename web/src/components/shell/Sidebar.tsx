@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { OPEN_CHAT_EVENT } from "@/components/chat/ChatWidget";
 import { GROUPS, matchScore, type NavItem } from "@/lib/shell/nav";
 import { NavIcon } from "@/components/ui/NavIcon";
+import { BrandLogo } from "./BrandLogo";
 import { Menu } from "lucide-react";
 
 export const TOGGLE_MENU_EVENT = "menu:toggle";
@@ -46,13 +47,8 @@ export function Sidebar({
           (open ? "" : "max-md:-translate-x-full")
         }
       >
-        <Link href="/" className="flex items-center gap-2 px-5 py-4">
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-sm font-bold text-white shadow-sm">W</span>
-          <span className="text-sm font-semibold leading-tight">
-            Wich Immobilien
-            <br />
-            <span className="font-normal text-neutral-500">Intern</span>
-          </span>
+        <Link href="/" className="block px-5 pb-3 pt-5" aria-label="Wich Immobilien Intern">
+          <BrandLogo />
         </Link>
         <nav className="flex-1 overflow-y-auto px-3 py-2">
           {GROUPS.map((group) => {
@@ -61,7 +57,7 @@ export function Sidebar({
             return (
               <div key={group} className="mb-3 space-y-1">
                 {group !== "work" && (
-                  <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                  <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-brand-grey">
                     {labels[`group_${group}`]}
                   </p>
                 )}

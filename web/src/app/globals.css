@@ -4,10 +4,13 @@
 /* Dark mode: switched with the class "dark" on <html> (button 🌙/☀️ in the top bar, remembered per browser). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Brand colour of Wich Immobilien (Markenblau #028ccc) */
+/* Brand colours of Wich Immobilien (from the official logo):
+   brand      = Wich blue #028ccc ("IMMOBILIEN", buttons, active menu, links)
+   brand-grey = Wich grey #797777 (house symbol, "WICH"; group headings, small labels) */
 @theme {
   --color-brand: #028ccc;
   --color-brand-dark: #0270a3;
+  --color-brand-grey: #797777;
 }
 
 body {
@@ -21,6 +24,7 @@ body {
 */
 .dark {
   color-scheme: dark;
+  --color-brand-grey: #b3b1b1; /* lighter on dark backgrounds */
   --color-neutral-50: #0f1114;
   --color-neutral-100: #1f2329;
   --color-neutral-200: #2b3038;
@@ -79,5 +83,5 @@ body {
   @apply rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 dark:bg-[#16181c];
 }
 @utility label-sm {
-  @apply text-xs font-medium uppercase tracking-wide text-neutral-500;
+  @apply text-xs font-medium uppercase tracking-wide text-brand-grey;
 }

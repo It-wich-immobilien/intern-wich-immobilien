@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Browser tab icon: the house symbol of the Wich logo, white on Wich blue (easy to spot in the tab bar) -->
+  <rect width="64" height="64" rx="14" fill="#028ccc"/>
+  <g transform="translate(6 17) scale(0.535)" fill="#ffffff">
+    <polygon points="35.53 0 0 23.89 0 48.77 4.56 48.77 4.56 26.35 35.53 5.52 46.75 13.07 54.96 13.07 35.53 0" stroke="#ffffff" stroke-width="2"/>
+    <polygon points="41.86 19.14 41.86 48.77 19.71 48.77 19.71 53.36 75.46 53.36 75.46 48.77 46.42 48.77 46.42 23.73 92.35 23.73 92.35 48.77 96.91 48.77 96.91 19.14 41.86 19.14" stroke="#ffffff" stroke-width="2"/>
+  </g>
+</svg>
