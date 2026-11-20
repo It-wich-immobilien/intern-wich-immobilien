@@ -12,7 +12,7 @@ import { CornerDownRight, Eye, Lock } from "lucide-react";
 export type Card = {
   id: string;
   key: string;
-  series: "WICH" | "IT" | "AUF";
+  series: "WICH" | "IT" | "AUF" | "IDEE";
   title: string;
   priority: Priority;
   status: Status;

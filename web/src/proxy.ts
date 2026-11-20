@@ -8,6 +8,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Run on every path except static files and images.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  // Every path except static files, images and /api/cron (the scheduled job brings its own secret).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/cron|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };

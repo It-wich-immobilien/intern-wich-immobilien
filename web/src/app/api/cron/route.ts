@@ -1,0 +1,58 @@
+// Scheduled job, called every 5 minutes by scripts/server.mjs (npm run server) on the computer/server running the app.
+//  1. Note reminders: delivers every due reminder (notes_deliver_all) – also when nobody has the app open.
+//  2. onOffice copy: starts the sync when the last successful one is older than 15 minutes.
+// Protected by CRON_SECRET (in .env.production.local, never in Git). Without the right secret: 404, nothing happens.
+// Read only towards onOffice – nothing is ever written there.
+import { NextResponse, type NextRequest } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { onofficeConfigured } from "@/lib/onoffice/client";
+import { runOnOfficeSync } from "@/lib/onoffice/sync";
+
+export const dynamic = "force-dynamic";
+
+const SYNC_EVERY_MS = 14 * 60000; // a little under 15 minutes, so a 15-minute rhythm is not skipped
+
+// Compares in constant time, so the secret cannot be guessed character by character.
+function same(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+export async function GET(request: NextRequest) {
+  const secret = process.env.CRON_SECRET;
+  const sent = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+  if (!secret || secret.length < 32 || !same(sent, secret)) {
+    return new NextResponse("Not found", { status: 404 });
+  }
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !key) return NextResponse.json({ ok: false, error: "supabase not configured" }, { status: 500 });
+  const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+
+  const result: Record<string, unknown> = {};
+
+  // 1. Note reminders
+  const notes = await db.rpc("notes_deliver_all");
+  result.notes = notes.error ? { error: notes.error.message } : { delivered: notes.data ?? 0 };
+
+  // 2. onOffice copy (only when due)
+  if (!onofficeConfigured()) {
+    result.onoffice = "not configured";
+  } else {
+    const { data: state } = await db.from("onoffice_sync").select("last_ok_at").eq("id", 1).maybeSingle();
+    const last = state?.last_ok_at ? new Date(state.last_ok_at).getTime() : 0;
+    if (Date.now() - last < SYNC_EVERY_MS) {
+      result.onoffice = "not due";
+    } else {
+      result.onoffice = await runOnOfficeSync();
+    }
+  }
+
+  const failed = Boolean((result.notes as { error?: string })?.error) ||
+    (typeof result.onoffice === "object" && result.onoffice !== null && (result.onoffice as { ok?: boolean }).ok === false);
+  if (failed) console.error("[cron]", JSON.stringify(result));
+  return NextResponse.json({ ok: !failed, ...result }, { status: failed ? 500 : 200 });
+}

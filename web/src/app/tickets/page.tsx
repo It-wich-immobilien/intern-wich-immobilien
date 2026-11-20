@@ -10,7 +10,7 @@ import { PriorityBadge, TicketStatusBadge } from "@/components/tickets/Badges";
 import type { Priority, Status } from "@/lib/tickets/types";
 import { LifeBuoy } from "lucide-react";
 
-type Row = { id: string; key: string; title: string; status: Status; priority: Priority; updated_at: string };
+type Row = { id: string; key: string; series: string; title: string; status: Status; priority: Priority; updated_at: string };
 
 export default async function TicketsPage() {
   const { t, locale } = await getMessages();
@@ -20,7 +20,7 @@ export default async function TicketsPage() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("it_tickets")
-    .select("id, key, title, status, priority, updated_at")
+    .select("id, key, series, title, status, priority, updated_at")
     .eq("series", "IT")
     .eq("reporter", viewer.id)
     .order("updated_at", { ascending: false })
