@@ -2,7 +2,11 @@
 //  • Header with a one-line summary of the day
 //  • Numbers: due today, overdue, open for me, open tickets
 //  • "Heute": timeline of my appointments (onOffice) and today's deadlines – "Jetzt", countdown to the next
-//  • Next notary appointment as a highlighted card with a live countdown
+//  • Notary card: ALL my notary appointments of the next day that has any, countdown to the first
+//    (a running one shows "läuft jetzt"), "+n weitere diese Woche" → calendar filtered to notary appointments
+//  • Vertrieb (roles Verkauf, Akquise, Geschäftsführung): team pipeline, viewings, activity, quiet properties, tasks
+//  • Backoffice (roles Organisation, Geschäftsführung): missing documents, notary appointments, deadlines, tasks
+//  • Marketing (roles Marketing, Geschäftsführung): exposé check (photos, texts, homepage), portal inquiries, new properties
 //  • "Diese Woche": 7 day tiles with coloured dots per type, then "Nächste Tage"
 //  • My properties by status (onOffice)
 // With "Ansicht als …" the page shows the other person's dashboard.
@@ -15,7 +19,14 @@ import { createClient } from "@/lib/supabase/server";
 import { todayBerlin, type Priority, type Status } from "@/lib/tickets/types";
 import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
 import { Countdown } from "@/components/dashboard/Countdown";
-import { APPOINTMENT_FIELDS, ARCHIVED, onofficeIdOf, onofficeState, type Appointment } from "@/lib/onoffice/data";
+import { APPOINTMENT_FIELDS, ARCHIVED, onofficeIdOf, onofficeState, onofficeUsers, type Appointment } from "@/lib/onoffice/data";
+import { SalesBoard } from "@/components/dashboard/SalesBoard";
+import { BackofficeBoard } from "@/components/dashboard/BackofficeBoard";
+import { MarketingBoard } from "@/components/dashboard/MarketingBoard";
+
+const SALES_ROLES = ["sales", "akquise", "management"];
+const OFFICE_ROLES = ["office", "management"];
+const MARKETING_ROLES = ["marketing", "management"];
 import { berlinDay, shortPlace, timeOf, toneOf } from "@/lib/onoffice/style";
 import { AppointmentRow } from "@/components/onoffice/AppointmentRow";
 
@@ -43,7 +54,10 @@ export default async function DashboardPage() {
   const today = todayBerlin();
   const in7 = addDays(today, 6);
   const now = new Date();
-  const [, myId] = await Promise.all([onofficeState(), onofficeIdOf(viewer.id)]); // onofficeState also refreshes the copy if older than 15 min
+  const [, myId, users] = await Promise.all([onofficeState(), onofficeIdOf(viewer.id), onofficeUsers()]); // onofficeState also refreshes the copy if older than 15 min
+  const showSales = viewer.roles.some((r) => SALES_ROLES.includes(r));
+  const showOffice = viewer.roles.some((r) => OFFICE_ROLES.includes(r));
+  const showMarketing = viewer.roles.some((r) => MARKETING_ROLES.includes(r));
 
   let ticketQuery = supabase.from("it_tickets").select("id", { count: "exact", head: true }).neq("status", "erledigt");
   ticketQuery = board ? ticketQuery.in("series", ["WICH", "IT"]) : ticketQuery.eq("series", "IT").eq("reporter", viewer.id);
@@ -83,16 +97,21 @@ export default async function DashboardPage() {
             .contains("user_ids", [myId])
             .neq("status", "canceled")
             .ilike("type_label", "%notar%")
-            .gte("start_at", now.toISOString())
+            .gte("start_at", new Date(now.getTime() - 12 * 3600000).toISOString()) // also the one running right now
             .order("start_at")
-            .limit(1)
+            .limit(40)
         : Promise.resolve({ data: [] }),
       myId ? supabase.from("onoffice_estates").select("status").eq("user_id", myId).limit(2000) : Promise.resolve({ data: [] }),
     ]);
 
   const items = (dated ?? []) as Item[];
   const appts = (apptData ?? []) as Appointment[];
-  const notary = ((notaryData ?? []) as Appointment[])[0] ?? null;
+  // notary: next day with notary appointments (still running ones count), all of that day, the rest of the week
+  const notaryAll = ((notaryData ?? []) as Appointment[]).filter((a) => new Date(a.end_at ?? new Date(new Date(a.start_at).getTime() + 3600000).toISOString()) > now);
+  const notaryDay = notaryAll[0] ? berlinDay(notaryAll[0].start_at) : null;
+  const notaryList = notaryAll.filter((a) => berlinDay(a.start_at) === notaryDay);
+  const notaryMore = notaryDay ? notaryAll.filter((a) => berlinDay(a.start_at) > notaryDay && berlinDay(a.start_at) <= addDays(today, 6)).length : 0;
+  const notary = notaryList[0] ?? null;
   const todayAppts = appts.filter((a) => berlinDay(a.start_at) === today);
   const todayTasks = items.filter((x) => x.due_date <= today);
   const nextUp = todayAppts.find((a) => new Date(a.start_at) > now);
@@ -272,24 +291,58 @@ export default async function DashboardPage() {
         </section>
 
         <div className="space-y-6">
-          {/* ---------- next notary appointment ---------- */}
+          {/* ---------- notary appointments (next day with any) ---------- */}
           {notary && (
             <section className="relative overflow-hidden rounded-xl bg-linear-to-br from-brand to-brand-dark p-5 text-white shadow-md">
               <Scale className="absolute -right-4 -top-4 h-28 w-28 text-white/10" aria-hidden />
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/80">{td.nextNotary}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/80">
+                {notaryList.length > 1 ? td.notaryDay.replace("{n}", String(notaryList.length)) : td.nextNotary}
+              </p>
               <p className="mt-2 text-3xl font-bold tabular-nums">
                 <Countdown target={notary.start_at} end={notary.end_at} allDay={false} t={td.countdownLight} />
               </p>
-              <p className="mt-3 font-semibold">{notary.private ? to.private : notary.subject || notary.type_label}</p>
               <p className="mt-1 text-sm text-white/85">
-                {new Date(notary.start_at).toLocaleDateString(dl, { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Berlin" })} ·{" "}
-                {timeOf(notary.start_at, locale)}
-                {notary.end_at ? ` – ${timeOf(notary.end_at, locale)}` : ""}
+                {new Date(notary.start_at).toLocaleDateString(dl, { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Berlin" })}
               </p>
-              {notary.location && !notary.private && (
-                <p className="mt-1 flex items-center gap-1 text-sm text-white/85">
-                  <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden /> {shortPlace(notary.location)}
-                </p>
+              <ul className="mt-3 space-y-2">
+                {notaryList.map((a) => {
+                  const running = new Date(a.start_at) <= now;
+                  return (
+                    <li key={a.id} className={"rounded-lg px-3 py-2 " + (running ? "bg-white/20 ring-1 ring-white/40" : "bg-white/10")}>
+                      <p className="flex items-baseline justify-between gap-2 text-sm">
+                        <b className="tabular-nums">
+                          {timeOf(a.start_at, locale)}
+                          {a.end_at ? ` – ${timeOf(a.end_at, locale)}` : ""}
+                        </b>
+                        {running && <span className="text-[11px] font-semibold uppercase">{td.countdownLight.running}</span>}
+                      </p>
+                      <p className="font-semibold">
+                        {a.private ? (
+                          to.private
+                        ) : a.estate_id ? (
+                          <Link href={`/objekte/${a.estate_id}`} className="hover:underline">
+                            {a.subject || a.type_label}
+                          </Link>
+                        ) : (
+                          a.subject || a.type_label
+                        )}
+                      </p>
+                      {a.location && !a.private && (
+                        <p className="mt-0.5 flex items-center gap-1 text-xs text-white/85">
+                          <MapPin className="h-3 w-3 shrink-0" aria-hidden /> {shortPlace(a.location)}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              {notaryMore > 0 && (
+                <Link
+                  href={`/kalender?ansicht=liste&art=${encodeURIComponent(notary.type_label ?? "")}`}
+                  className="mt-3 inline-block text-sm font-semibold text-white underline-offset-2 hover:underline"
+                >
+                  {td.notaryMore.replace("{n}", String(notaryMore))} →
+                </Link>
               )}
             </section>
           )}
@@ -400,6 +453,15 @@ export default async function DashboardPage() {
           )}
         </section>
       )}
+
+      {/* ---------- Vertrieb (3.5) ---------- */}
+      {showSales && <SalesBoard myId={myId} users={users} t={t} locale={locale} />}
+
+      {/* ---------- Backoffice (3.5) ---------- */}
+      {showOffice && <BackofficeBoard users={users} t={t} locale={locale} />}
+
+      {/* ---------- Marketing (3.5) ---------- */}
+      {showMarketing && <MarketingBoard users={users} t={t} />}
     </div>
   );
 }

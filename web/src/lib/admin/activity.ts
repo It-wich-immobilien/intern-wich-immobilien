@@ -30,6 +30,11 @@ export function describe(row: ActivityRow, ta: Messages["admin"]["act"], roleNam
   if (row.page_hidden) return ta.vaultChange;
   if (row.action === "mfa_reset") return fill(ta.mfaReset, { person });
   if (row.action === "placeholder_unlock") return fill(ta.placeholderUnlock, { person });
+  if (row.action === "onoffice_view") {
+    const d = row.details ?? {};
+    const area = (ta.onofficeAreas as Record<string, string>)[s(d.what)] ?? s(d.what);
+    return fill(d.detail ? ta.onofficeViewDetail : ta.onofficeView, { area, estate: s(row.entity_id), detail: s(d.detail) });
+  }
   if (row.action === "view_as_start") return fill(ta.viewAsStart, { person });
   if (row.action === "view_as_end") return fill(ta.viewAsEnd, { person });
   if (row.entity === "it_tickets") {

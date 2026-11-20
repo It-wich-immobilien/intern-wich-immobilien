@@ -1,17 +1,19 @@
 // /kalender – team calendar from onOffice (copy, refreshed every 15 min). Read only.
 //  • Woche (default on computer): 7 day columns with time axis, coloured blocks by type, "now" line
+//  • Team-Tag: one column per person for one day – who is free when (scrolls sideways on small screens)
 //  • Liste (default on phone): day by day
-// Filters: person (default: me) and type. Navigation week by week. Private appointments of others: "Privat".
+// Filters: person (default: me) and type. Navigation week by week / day by day. Private appointments of others: "Privat".
+// "Farbe nach": type of appointment (default) or person. With "Alle", every block shows the initials of its people.
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarDays, ChevronLeft, ChevronRight, LayoutGrid, List } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Columns3, LayoutGrid, List } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { APPOINTMENT_FIELDS, onofficeIdOf, onofficeState, onofficeUsers, type Appointment } from "@/lib/onoffice/data";
-import { berlinDay, berlinMinutes } from "@/lib/onoffice/style";
+import { berlinDay, berlinMinutes, personStyles } from "@/lib/onoffice/style";
 import { AppointmentRow } from "@/components/onoffice/AppointmentRow";
-import { WeekGrid } from "@/components/onoffice/WeekGrid";
+import { WeekGrid, type GridColumn } from "@/components/onoffice/WeekGrid";
 import { SyncNote } from "@/components/onoffice/SyncNote";
 
 const addDays = (d: string, n: number) => new Date(new Date(`${d}T12:00:00`).getTime() + n * 86400000).toLocaleDateString("sv-SE");
@@ -20,7 +22,7 @@ const mondayOf = (d: string) => {
   return addDays(d, -wd);
 };
 
-type Params = { person?: string; art?: string; ansicht?: string; woche?: string; tag?: string };
+type Params = { person?: string; art?: string; ansicht?: string; woche?: string; tag?: string; farbe?: string };
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<Params> }) {
   const { t, locale } = await getMessages();
@@ -29,15 +31,16 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   if (!viewer) redirect("/anmelden");
   const p = await searchParams;
   const [state, users, myId] = await Promise.all([onofficeState(), onofficeUsers(), onofficeIdOf(viewer.id)]);
-  const person = p.person === "alle" ? "" : (p.person ?? myId ?? "");
+  const view = p.ansicht === "liste" ? "liste" : p.ansicht === "team" ? "team" : "woche";
+  const person = view === "team" || p.person === "alle" ? "" : (p.person ?? myId ?? "");
   const art = (p.art ?? "").slice(0, 80);
-  const view = p.ansicht === "liste" ? "liste" : "woche";
+  const colorBy = p.farbe === "person" ? "person" : "type";
   const todayKey = berlinDay(new Date().toISOString());
   const isDate = (s?: string) => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s);
   const monday = mondayOf(isDate(p.woche) ? p.woche! : isDate(p.tag) ? p.tag! : todayKey);
   const listStart = isDate(p.tag) ? p.tag! : todayKey;
   const rangeStart = view === "woche" ? monday : listStart;
-  const rangeDays = view === "woche" ? 7 : 14;
+  const rangeDays = view === "woche" ? 7 : view === "team" ? 1 : 14;
 
   const supabase = await createClient();
   const startIso = new Date(`${rangeStart}T00:00:00`).toISOString();
@@ -52,6 +55,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const list = (data ?? []) as Appointment[];
   const types = [...new Set(((typeRows ?? []) as { type_label: string }[]).map((r) => r.type_label))].sort();
   const people = new Map(users.map((u) => [u.id, u.name ?? u.username ?? u.id]));
+  const persons = personStyles(users);
+  const team = users.filter((u) => u.active).sort((a, b) => (a.name ?? a.username ?? "").localeCompare(b.name ?? b.username ?? "", "de"));
   const estateIds = [...new Set(list.map((a) => a.estate_id).filter(Boolean))] as string[];
   const { data: estates } = estateIds.length
     ? await supabase.from("onoffice_estates").select("id, objektnr, title").in("id", estateIds)
@@ -65,6 +70,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     const sp = new URLSearchParams();
     if (p.person) sp.set("person", p.person);
     if (art) sp.set("art", art);
+    if (colorBy === "person") sp.set("farbe", "person");
     for (const [k, v] of Object.entries(extra)) if (v) sp.set(k, v);
     return `/kalender?${sp.toString()}`;
   };
@@ -72,9 +78,22 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     `${addDays(monday, 6)}T12:00:00`,
   ).toLocaleDateString(dl, { day: "numeric", month: "short", year: "numeric" })}`;
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  const columns: GridColumn[] =
+    view === "team"
+      ? team.map((u) => ({ key: u.id, day: listStart, userId: u.id, href: keep({ ansicht: "woche", woche: listStart, person: u.id }) }))
+      : weekDays.map((d) => ({ key: d, day: d, href: keep({ ansicht: "team", tag: d }) }));
+  const dayLabel = new Date(`${listStart}T12:00:00`).toLocaleDateString(dl, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  // keep() without the person filter (colour switch, view switch)
+  const withColor = (c: "type" | "person") => {
+    const sp = new URLSearchParams(Object.entries(p).filter(([k, v]) => k !== "farbe" && v) as [string, string][]);
+    if (c === "person") sp.set("farbe", "person");
+    return `/kalender?${sp.toString()}`;
+  };
   const byDay = new Map<string, Appointment[]>();
   for (const a of list) byDay.set(berlinDay(a.start_at), [...(byDay.get(berlinDay(a.start_at)) ?? []), a]);
-  const legend = [
+  const legend = colorBy === "person"
+    ? team.map((u) => ({ cls: persons.get(u.id)!.tone.dot, label: `${persons.get(u.id)!.initials} · ${persons.get(u.id)!.name}` }))
+    : [
     { cls: "bg-brand", label: to.legend.notary },
     { cls: "bg-sky-500", label: to.legend.viewing },
     { cls: "bg-amber-500", label: to.legend.valuation },
@@ -117,9 +136,12 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           </h1>
           <p className="text-sm text-neutral-600">{to.calendarIntro}</p>
         </div>
-        <div className="hidden items-center rounded-lg border border-neutral-200 p-0.5 md:flex">
-          <Link href={keep({ ansicht: "woche", woche: monday })} className={"btn px-3 py-1.5 " + (view === "woche" ? "bg-brand/10 text-brand" : "btn-ghost")}>
+        <div className="flex items-center rounded-lg border border-neutral-200 p-0.5">
+          <Link href={keep({ ansicht: "woche", woche: monday })} className={"btn hidden px-3 py-1.5 md:inline-flex " + (view === "woche" ? "bg-brand/10 text-brand" : "btn-ghost")}>
             <LayoutGrid className="h-4 w-4" aria-hidden /> {to.weekView}
+          </Link>
+          <Link href={keep({ ansicht: "team", tag: view === "woche" ? (weekDays.includes(todayKey) ? todayKey : monday) : listStart })} className={"btn px-3 py-1.5 " + (view === "team" ? "bg-brand/10 text-brand" : "btn-ghost")}>
+            <Columns3 className="h-4 w-4" aria-hidden /> {to.teamView}
           </Link>
           <Link href={keep({ ansicht: "liste" })} className={"btn px-3 py-1.5 " + (view === "liste" ? "bg-brand/10 text-brand" : "btn-ghost")}>
             <List className="h-4 w-4" aria-hidden /> {to.listView}
@@ -131,7 +153,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         <form method="get" className="flex flex-wrap items-end gap-2">
           <input type="hidden" name="ansicht" value={view} />
           {view === "woche" && <input type="hidden" name="woche" value={monday} />}
-          <label className="text-xs text-neutral-500">
+          {view === "team" && <input type="hidden" name="tag" value={listStart} />}
+          {colorBy === "person" && <input type="hidden" name="farbe" value="person" />}
+          <label className={"text-xs text-neutral-500 " + (view === "team" ? "hidden" : "")}>
             {to.person}
             <select name="person" defaultValue={person || "alle"} className="field mt-1 block py-1.5">
               <option value="alle">{to.everyone}</option>
@@ -159,6 +183,20 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           </button>
         </form>
 
+        {view === "team" && (
+          <div className="flex items-center gap-1">
+            <Link href={keep({ ansicht: "team", tag: addDays(listStart, -1) })} className="btn btn-secondary px-2" aria-label={to.prevDay}>
+              <ChevronLeft className="h-4 w-4" aria-hidden />
+            </Link>
+            <Link href={keep({ ansicht: "team" })} className="btn btn-secondary">
+              {t.today.todayLabel}
+            </Link>
+            <Link href={keep({ ansicht: "team", tag: addDays(listStart, 1) })} className="btn btn-secondary px-2" aria-label={to.nextDay}>
+              <ChevronRight className="h-4 w-4" aria-hidden />
+            </Link>
+            <span className={"ml-2 text-sm font-semibold " + (listStart === todayKey ? "text-brand" : "")}>{dayLabel}</span>
+          </div>
+        )}
         {view === "woche" && (
           <div className="hidden items-center gap-1 md:flex">
             <Link href={keep({ ansicht: "woche", woche: addDays(monday, -7) })} className="btn btn-secondary px-2" aria-label={to.prevWeek}>
@@ -176,10 +214,49 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       </div>
       {!myId && <p className="text-xs text-amber-800">{to.notLinked}</p>}
 
-      {view === "woche" ? (
+      {view !== "liste" && (
+        <div className="flex items-center gap-2 text-xs text-neutral-500">
+          {to.colorBy}
+          <div className="flex items-center rounded-lg border border-neutral-200 p-0.5">
+            <Link href={withColor("type")} className={"rounded-md px-2.5 py-1 font-medium " + (colorBy === "type" ? "bg-brand/10 text-brand" : "hover:bg-neutral-50")}>
+              {to.colorByType}
+            </Link>
+            <Link href={withColor("person")} className={"rounded-md px-2.5 py-1 font-medium " + (colorBy === "person" ? "bg-brand/10 text-brand" : "hover:bg-neutral-50")}>
+              {to.colorByPerson}
+            </Link>
+          </div>
+          <span className="hidden sm:inline">{view === "team" ? to.teamHint : to.weekHint}</span>
+        </div>
+      )}
+
+      {view === "team" ? (
+        <WeekGrid
+          columns={columns}
+          appointments={list}
+          locale={locale}
+          todayKey={todayKey}
+          nowMinutes={berlinMinutes(new Date().toISOString())}
+          estateName={estateName}
+          t={to}
+          colorBy={colorBy}
+          persons={persons}
+        />
+      ) : view === "woche" ? (
         <>
           <div className="hidden md:block">
-            <WeekGrid days={weekDays} appointments={list} locale={locale} todayKey={todayKey} nowMinutes={berlinMinutes(new Date().toISOString())} estateName={estateName} t={to} />
+            <WeekGrid
+              columns={columns}
+              appointments={list}
+              locale={locale}
+              todayKey={todayKey}
+              nowMinutes={berlinMinutes(new Date().toISOString())}
+              estateName={estateName}
+              t={to}
+              colorBy={colorBy}
+              persons={persons}
+              showInitials={!person}
+              focusUser={person || undefined}
+            />
           </div>
           <div className="md:hidden">{listView}</div>
         </>

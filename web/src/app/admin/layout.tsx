@@ -22,6 +22,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           { href: "/admin/personen", label: t.admin.tabs.people },
           { href: "/admin/zugriff", label: t.admin.tabs.access },
           { href: "/admin/aktivitaeten", label: t.admin.tabs.activity },
+          { href: "/admin/einsicht", label: t.admin.tabs.views },
         ]}
       />
       {children}
