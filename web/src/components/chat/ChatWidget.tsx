@@ -50,10 +50,22 @@ function loadUi(): Ui {
     chatId: null,
   };
   try {
-    return { ...fallback, ...JSON.parse(localStorage.getItem(UI_KEY) ?? "{}") };
+    return fitToScreen({ ...fallback, ...JSON.parse(localStorage.getItem(UI_KEY) ?? "{}") });
   } catch {
     return fallback;
   }
+}
+
+// Keep the floating window inside the visible screen. Without this, a position remembered on a big
+// screen (e.g. 1,900 px from the left) was off-screen on half a screen: the chat was "open" but invisible.
+function fitToScreen(u: Ui): Ui {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const w = Math.max(320, Math.min(u.w, vw - 16));
+  const h = Math.max(360, Math.min(u.h, vh - 16));
+  const x = Math.min(Math.max(8, u.x), Math.max(8, vw - w - 8));
+  const y = Math.min(Math.max(8, u.y), Math.max(8, vh - h - 8));
+  return x === u.x && y === u.y && w === u.w && h === u.h ? u : { ...u, x, y, w, h };
 }
 
 // Names of speaking languages in their own language
@@ -79,7 +91,10 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
   // ---------- window state (remembered in this browser) ----------
   useEffect(() => {
     setUi(loadUi());
-    const onResize = () => setSmall(window.innerWidth < 768);
+    const onResize = () => {
+      setSmall(window.innerWidth < 768);
+      setUi((u) => (u ? fitToScreen(u) : u)); // window got smaller → pull the chat back into view
+    };
     onResize();
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);

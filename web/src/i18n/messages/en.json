@@ -345,7 +345,7 @@
     }
   },
   "chat": {
-    "title": "AI chat",
+    "title": "AI assistant",
     "welcome": "Ask a question – I answer from the wiki and name the sources. Links open the page, the chat stays open.",
     "examples": [
       "How do I reset someone's authenticator?",
@@ -582,6 +582,17 @@
       "preview": "Preview only",
       "save": "Save",
       "warning": "Switch to “Preview only” before go-live."
+    },
+    "status": {
+      "title": "System status",
+      "db": "Database (Supabase)",
+      "ai": "AI (OpenRouter)",
+      "mail": "Email (Brevo)",
+      "reachable": "reachable",
+      "unreachable": "not reachable",
+      "configured": "set up",
+      "missing": "key missing",
+      "missingOptional": "not set up (optional)"
     }
   },
   "shell": {
@@ -589,14 +600,16 @@
     "darkMode": "Dark mode",
     "lightMode": "Light mode",
     "nav": {
-      "today": "My day",
-      "tasks": "Tasks",
-      "all": "All tickets",
-      "tickets": "Report a problem",
-      "board": "IT board",
+      "today": "My dashboard",
+      "tasks": "Tasks & tickets",
+      "tickets": "IT help",
       "wiki": "Wiki",
-      "chat": "AI chat",
-      "admin": "Admin"
+      "chat": "AI assistant",
+      "board": "IT board",
+      "admin": "Admin",
+      "group_work": "Work",
+      "group_knowledge": "Knowledge",
+      "group_manage": "Management"
     },
     "viewAs": {
       "viewingAs": "You are viewing Wich Immobilien Intern as",
@@ -624,7 +637,26 @@
     "ticketsBoard": "on the IT board",
     "ticketsMine": "problems you reported",
     "tasksHint": "your tasks",
-    "openHint": "open tasks for you"
+    "openHint": "open tasks for you",
+    "next": "Coming up",
+    "nextEmpty": "No deadlines in the next 7 days.",
+    "onofficeSoon": "Appointments from onOffice (e.g. notary dates) will appear here with a countdown once WICH-3.4 is done.",
+    "week": "This week",
+    "todayLabel": "Today",
+    "tomorrowLabel": "Tomorrow",
+    "youReview": "you review",
+    "countdown": {
+      "today": "due today",
+      "tomorrow": "tomorrow",
+      "inDays": "in {n} days",
+      "inTime": "in {t}",
+      "overdue": "past",
+      "overdueDays": "overdue by {n} day(s)",
+      "now": "now",
+      "d": "d",
+      "h": "h",
+      "m": "min"
+    }
   },
   "tickets": {
     "reportTitle": "Report a problem",
@@ -793,7 +825,7 @@
     "diffLegend": "Red crossed out = removed, green = added."
   },
   "tasks": {
-    "title": "Tasks",
+    "title": "Tasks & tickets",
     "intro": "What you have to do, what you gave to others and where you're involved.",
     "new": "New task",
     "newIntro": "For yourself or a colleague. The number (AUF-x) is assigned automatically.",
@@ -801,7 +833,8 @@
       "forMe": "For me",
       "fromMe": "Given by me",
       "review": "To review",
-      "involved": "Involved"
+      "involved": "Involved",
+      "all": "All"
     },
     "showDone": "Show done",
     "hideDone": "Hide done",
@@ -828,7 +861,8 @@
     "created": "Task {key} is created. The responsible person gets a 🔔 notification.",
     "reviewer": "Supervisor",
     "reviewerHint": "Reviews the result and sets “Done”. Optional.",
-    "nobody": "nobody"
+    "nobody": "nobody",
+    "introAll": "All tickets and tasks of the company – including other people's (except 🔒 confidential). With filters."
   },
   "allTickets": {
     "title": "All tickets",

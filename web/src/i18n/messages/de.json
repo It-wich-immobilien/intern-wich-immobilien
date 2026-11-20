@@ -345,7 +345,7 @@
     }
   },
   "chat": {
-    "title": "KI-Chat",
+    "title": "KI-Assistent",
     "welcome": "Stell eine Frage – ich antworte aus dem Wiki und nenne die Quellen. Links öffnen die Seite, der Chat bleibt offen.",
     "examples": [
       "Wie setze ich den Authenticator einer Person zurück?",
@@ -582,6 +582,17 @@
       "preview": "Nur Vorschau",
       "save": "Speichern",
       "warning": "Vor dem Livegang auf „Nur Vorschau“ stellen."
+    },
+    "status": {
+      "title": "Systemstatus",
+      "db": "Datenbank (Supabase)",
+      "ai": "KI (OpenRouter)",
+      "mail": "E-Mail (Brevo)",
+      "reachable": "erreichbar",
+      "unreachable": "nicht erreichbar",
+      "configured": "eingerichtet",
+      "missing": "Schlüssel fehlt",
+      "missingOptional": "nicht eingerichtet (optional)"
     }
   },
   "shell": {
@@ -589,14 +600,16 @@
     "darkMode": "Dunkelmodus",
     "lightMode": "Hellmodus",
     "nav": {
-      "today": "Mein Tag",
-      "tasks": "Aufgaben",
-      "all": "Alle Tickets",
-      "tickets": "Problem melden",
-      "board": "IT-Board",
+      "today": "Mein Dashboard",
+      "tasks": "Aufgaben & Tickets",
+      "tickets": "IT-Hilfe",
       "wiki": "Wiki",
-      "chat": "KI-Chat",
-      "admin": "Admin"
+      "chat": "KI-Assistent",
+      "board": "IT-Board",
+      "admin": "Admin",
+      "group_work": "Arbeit",
+      "group_knowledge": "Wissen",
+      "group_manage": "Verwaltung"
     },
     "viewAs": {
       "viewingAs": "Du siehst Wich Immobilien Intern als",
@@ -624,7 +637,26 @@
     "ticketsBoard": "auf dem IT-Board",
     "ticketsMine": "deine gemeldeten Probleme",
     "tasksHint": "deine Aufgaben",
-    "openHint": "offene Aufgaben für dich"
+    "openHint": "offene Aufgaben für dich",
+    "next": "Als Nächstes",
+    "nextEmpty": "Keine Fristen in den nächsten 7 Tagen.",
+    "onofficeSoon": "Termine aus onOffice (z. B. Notartermine) erscheinen hier mit Countdown, sobald WICH-3.4 fertig ist.",
+    "week": "Diese Woche",
+    "todayLabel": "Heute",
+    "tomorrowLabel": "Morgen",
+    "youReview": "du prüfst",
+    "countdown": {
+      "today": "heute fällig",
+      "tomorrow": "morgen",
+      "inDays": "in {n} Tagen",
+      "inTime": "in {t}",
+      "overdue": "vorbei",
+      "overdueDays": "seit {n} Tag(en) überfällig",
+      "now": "jetzt",
+      "d": "T",
+      "h": "Std.",
+      "m": "Min."
+    }
   },
   "tickets": {
     "reportTitle": "Problem melden",
@@ -793,7 +825,7 @@
     "diffLegend": "Rot durchgestrichen = entfernt, grün = neu."
   },
   "tasks": {
-    "title": "Aufgaben",
+    "title": "Aufgaben & Tickets",
     "intro": "Was du zu tun hast, was du anderen gegeben hast und wo du beteiligt bist.",
     "new": "Neue Aufgabe",
     "newIntro": "Für dich selbst oder für eine Kollegin / einen Kollegen. Die Nummer (AUF-x) wird automatisch vergeben.",
@@ -801,7 +833,8 @@
       "forMe": "Für mich",
       "fromMe": "Von mir vergeben",
       "review": "Zu prüfen",
-      "involved": "Beteiligt"
+      "involved": "Beteiligt",
+      "all": "Alle"
     },
     "showDone": "Erledigte anzeigen",
     "hideDone": "Erledigte ausblenden",
@@ -828,7 +861,8 @@
     "created": "Aufgabe {key} ist angelegt. Die verantwortliche Person bekommt eine 🔔 Benachrichtigung.",
     "reviewer": "Prüfer:in (Supervisor)",
     "reviewerHint": "Prüft das Ergebnis und setzt „Erledigt“. Optional.",
-    "nobody": "niemand"
+    "nobody": "niemand",
+    "introAll": "Alle Tickets und Aufgaben der Firma – auch die anderer (außer 🔒 vertraulich). Mit Filtern."
   },
   "allTickets": {
     "title": "Alle Tickets",

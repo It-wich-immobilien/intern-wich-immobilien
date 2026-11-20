@@ -1,4 +1,4 @@
-// /tickets/alle – all tickets and tasks of the company (WICH, IT, AUF). Everyone may see everything;
+// /tickets/alle – tab "Alle" in "Aufgaben & Tickets": all tickets and tasks of the company (WICH, IT, AUF). Everyone may see everything;
 // the own dashboard only shows what concerns you. Filters: text, series, status, person (+ in which role),
 // priority, overdue. Filters are in the address (GET), so a filtered list can be bookmarked or shared.
 import Link from "next/link";
@@ -9,6 +9,7 @@ import { getViewer } from "@/lib/shell/viewer";
 import { getPeople } from "@/lib/tickets/people";
 import { nameOf, PRIORITIES, STATUSES, TICKET_SELECT, todayBerlin, withParents, type Ticket } from "@/lib/tickets/types";
 import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
+import { TasksHeader } from "@/components/tickets/TasksHeader";
 
 const PAGE = 100;
 type Params = {
@@ -80,10 +81,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold">🔎 {ta.title}</h1>
-        <p className="text-sm text-neutral-600">{ta.intro}</p>
-      </div>
+      <TasksHeader tab="alle" t={t.tasks} />
 
       <form method="get" className="flex flex-wrap items-end gap-2 rounded-lg border border-neutral-200 bg-white p-3">
         <label className="text-xs text-neutral-500">

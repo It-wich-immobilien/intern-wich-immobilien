@@ -1,28 +1,36 @@
-// The side menu: one shared layout for everyone, different entries per role.
+// The side menu: one shared layout for everyone, entries grouped, different entries per role.
+//   Arbeit:     Mein Dashboard · Aufgaben & Tickets · IT-Hilfe
+//   Wissen:     Wiki · KI-Assistent
+//   Verwaltung: IT-Board · Admin   (admins only)
 // roles: shown if the person has at least one of these roles (empty = everyone).
-// ready: false = built in a later step of WICH-3 (hidden until then).
-export type NavKey = "today" | "tasks" | "all" | "tickets" | "board" | "wiki" | "chat" | "admin";
+// match: other addresses that also belong to this entry (e.g. ticket pages → "Aufgaben & Tickets").
+export type NavKey = "today" | "tasks" | "tickets" | "board" | "wiki" | "chat" | "admin";
+export type NavGroup = "work" | "knowledge" | "manage";
 
 export type NavItem = {
   key: NavKey;
+  group: NavGroup;
   href?: string; // page
   action?: "chat"; // opens the chat window instead of a page
   icon: string;
+  match?: string[]; // address prefixes that also mark this entry as active
+  exact?: boolean; // only exactly this address (not sub-pages)
   roles?: string[];
   adminOnly?: boolean;
   ready: boolean;
 };
 
 export const NAV: NavItem[] = [
-  { key: "today", href: "/", icon: "🏠", ready: true },
-  { key: "tasks", href: "/aufgaben", icon: "✅", ready: true }, // WICH-3.2
-  { key: "all", href: "/tickets/alle", icon: "🔎", ready: true }, // all tickets + tasks, with filters
-  { key: "tickets", href: "/tickets", icon: "🎫", ready: true }, // WICH-3.3: "Problem melden" for everyone
-  { key: "board", href: "/board", icon: "🗂️", adminOnly: true, ready: true }, // WICH-3.3: IT board (admins only)
-  { key: "wiki", href: "/wiki", icon: "📖", ready: true },
-  { key: "chat", action: "chat", icon: "💬", ready: true },
-  { key: "admin", href: "/admin", icon: "🛠️", adminOnly: true, ready: true },
+  { key: "today", group: "work", href: "/", icon: "🏠", ready: true },
+  { key: "tasks", group: "work", href: "/aufgaben", icon: "✅", match: ["/tickets/"], ready: true }, // incl. "Alle" + ticket pages
+  { key: "tickets", group: "work", href: "/tickets", icon: "🛟", exact: true, ready: true }, // IT-Hilfe: "Problem melden" + my reports
+  { key: "wiki", group: "knowledge", href: "/wiki", icon: "📖", ready: true },
+  { key: "chat", group: "knowledge", action: "chat", icon: "💬", ready: true },
+  { key: "board", group: "manage", href: "/board", icon: "🗂️", adminOnly: true, ready: true },
+  { key: "admin", group: "manage", href: "/admin", icon: "🛠️", adminOnly: true, ready: true },
 ];
+
+export const GROUPS: NavGroup[] = ["work", "knowledge", "manage"];
 
 export function menuFor(roles: string[], isAdmin: boolean): NavItem[] {
   return NAV.filter(
@@ -31,4 +39,14 @@ export function menuFor(roles: string[], isAdmin: boolean): NavItem[] {
       (!item.adminOnly || isAdmin) &&
       (!item.roles?.length || item.roles.some((r) => roles.includes(r)) || (isAdmin && item.roles.includes("admin"))),
   );
+}
+
+// How well does an address fit a menu entry? (longest match wins; 0 = not at all)
+export function matchScore(item: NavItem, path: string): number {
+  if (!item.href) return 0;
+  if (item.href === "/") return path === "/" ? 1 : 0;
+  if (path === item.href) return item.href.length + 1;
+  if (item.exact) return 0;
+  const prefixes = [`${item.href}/`, ...(item.match ?? [])];
+  return Math.max(0, ...prefixes.filter((p) => path.startsWith(p)).map((p) => p.length));
 }

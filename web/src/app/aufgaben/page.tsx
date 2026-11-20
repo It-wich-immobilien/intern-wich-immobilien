@@ -1,4 +1,4 @@
-// /aufgaben – tasks and tickets that concern me: "Für mich" (I'm responsible), "Von mir" (I gave them),
+// /aufgaben – "Aufgaben & Tickets": what concerns me: "Für mich" (I'm responsible), "Von mir" (I gave them),
 // "Beteiligt" (I was added). Shows AUF-x tasks and WICH-x/IT-x tickets. With "Ansicht als …": of the shown person.
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { nameOf, TICKET_SELECT, todayBerlin, withParents, type Ticket } from "@/lib/tickets/types";
 import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
+import { TasksHeader, type TasksTab } from "@/components/tickets/TasksHeader";
 
 const RANK = { dringend: 0, hoch: 1, normal: 2, niedrig: 3 } as const;
 
@@ -17,7 +18,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
   const { ansicht, erledigt } = await searchParams;
-  const tab = ansicht === "von-mir" || ansicht === "beteiligt" || ansicht === "pruefen" ? ansicht : "fuer-mich";
+  const tab: TasksTab = ansicht === "von-mir" || ansicht === "beteiligt" || ansicht === "pruefen" ? ansicht : "fuer-mich";
   const showDone = erledigt === "1";
   const supabase = await createClient();
 
@@ -43,36 +44,17 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   const fmtDate = (d: string) =>
     new Date(`${d}T12:00:00`).toLocaleDateString(locale === "de" ? "de-DE" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
 
-  const tabLink = (value: string, label: string) => (
-    <Link
-      href={`/aufgaben?ansicht=${value}${showDone ? "&erledigt=1" : ""}`}
-      className={"rounded-md px-3 py-1.5 text-sm font-medium " + (tab === value ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100")}
-    >
-      {label}
-    </Link>
-  );
-
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">✅ {ta.title}</h1>
-          <p className="text-sm text-neutral-600">{ta.intro}</p>
-        </div>
-        <Link href="/aufgaben/neu" className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark">
-          ＋ {ta.new}
-        </Link>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        {tabLink("fuer-mich", ta.tabs.forMe)}
-        {tabLink("von-mir", ta.tabs.fromMe)}
-        {tabLink("pruefen", ta.tabs.review)}
-        {tabLink("beteiligt", ta.tabs.involved)}
-        <Link href={`/aufgaben?ansicht=${tab}${showDone ? "" : "&erledigt=1"}`} className="ml-auto text-sm text-neutral-500 underline">
-          {showDone ? ta.hideDone : ta.showDone}
-        </Link>
-      </div>
+      <TasksHeader
+        tab={tab}
+        t={ta}
+        extra={
+          <Link href={`/aufgaben?ansicht=${tab}${showDone ? "" : "&erledigt=1"}`} className="text-sm text-neutral-500 underline">
+            {showDone ? ta.hideDone : ta.showDone}
+          </Link>
+        }
+      />
 
       <section className="rounded-lg border border-neutral-200 bg-white">
         {rows.length === 0 ? (

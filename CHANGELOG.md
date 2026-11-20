@@ -2,6 +2,9 @@
 
 ## WICH-3 Ticketsystem
 
+### Oberfläche
+- **Update A** (20.11.2026): **KI-Assistent** bleibt bei jeder Fenstergröße sichtbar (das schwebende Fenster wird immer in den sichtbaren Bereich geholt – vorher lag es auf halbem Bildschirm außerhalb). **Menü neu**: Arbeit (Mein Dashboard · Aufgaben & Tickets · IT-Hilfe), Wissen (Wiki · KI-Assistent), Verwaltung (IT-Board · Admin). „Alle Tickets“ ist jetzt der Reiter **„Alle“** in „Aufgaben & Tickets“. **Mein Dashboard** (statt „Mein Tag“): Zahlen, **„Als Nächstes“ mit Countdown**, **„Diese Woche“** Tag für Tag (eigene Fristen und was ich prüfe); Wiki-Kachel und Systemstatus entfernt. **Systemstatus** jetzt im Admin-Bereich (Datenbank, KI, E-Mail – nur „eingerichtet/fehlt“, nie Schlüssel).
+
 ### WICH-3.2 Aufgaben und Beteiligte
 - **Fix 2** (20.11.2026): Ticket „Livegang Wich Immobilien Intern (WICH-1.4)“ mit 12 Unteraufgaben wieder entfernt – war nicht besprochen. Regel: Es werden nur besprochene Tickets angelegt. Datenbank: `0024_livegang_ticket_entfernen.sql`.
 - **Update 8** (20.11.2026): **Unteraufgaben mit Punkt-Nummer** (Entscheidung Caleb): Unteraufgaben von WICH-3 heißen WICH-3.1, WICH-3.2 … (auch AUF-5.1, IT-2.1) – man sieht an der Nummer, wozu sie gehören; Unteraufgaben verbrauchen keine eigene Nummer mehr. Einmalige Umstellung: Unteraufgaben umnummeriert (unsere Plan-Nummern 3.1–3.6 passen), Haupt-Tickets lückenlos neu durchnummeriert (WICH-1 bis 4 bleiben), „WICH-3.x“ aus Titeln entfernt, Verlauf/Benachrichtigungen angepasst. Datenbank: `0023_unternummern.sql`.

@@ -1,4 +1,4 @@
-// /admin – overview: people, wiki, AI chat (totals only), credit, latest activity.
+// /admin – overview: system status, people, wiki, AI chat (totals only), credit, latest activity.
 import Link from "next/link";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -6,6 +6,20 @@ import { getOpenRouterCredit } from "@/lib/admin/credit";
 import { ActivityList } from "@/components/admin/ActivityList";
 import type { ActivityRow } from "@/lib/admin/activity";
 import { setActAsModeAction } from "@/lib/admin/actions";
+import { aiConfig } from "@/lib/ai/openrouter";
+
+// Asks Supabase "are you there?" (moved here from the start page)
+async function isSupabaseReachable(): Promise<boolean> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return false;
+  try {
+    const res = await fetch(`${url}/auth/v1/health`, { headers: { apikey: key }, cache: "no-store", signal: AbortSignal.timeout(5000) });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
 function Tile({ label, value, hint, href }: { label: string; value: string | number; hint?: string; href?: string }) {
   const body = (
@@ -22,12 +36,19 @@ export default async function AdminOverview() {
   const { t, locale } = await getMessages();
   const ta = t.admin;
   const supabase = await createClient();
-  const [{ data: o }, credit, { data: activity }, { data: modeRow }] = await Promise.all([
+  const [{ data: o }, credit, { data: activity }, { data: modeRow }, dbOk] = await Promise.all([
     supabase.rpc("admin_overview"),
     getOpenRouterCredit(),
     supabase.rpc("admin_activity", { p_user: null, p_before: null, p_limit: 12 }),
     supabase.from("app_settings").select("value").eq("key", "act_as_mode").maybeSingle(),
+    isSupabaseReachable(),
   ]);
+  // Only "set / not set" – never the keys themselves
+  const status = [
+    { label: ta.status.db, ok: dbOk, text: dbOk ? ta.status.reachable : ta.status.unreachable },
+    { label: ta.status.ai, ok: !!aiConfig().key, text: aiConfig().key ? ta.status.configured : ta.status.missing },
+    { label: ta.status.mail, ok: !!process.env.BREVO_API_KEY, text: process.env.BREVO_API_KEY ? ta.status.configured : ta.status.missingOptional },
+  ];
   const actMode = modeRow?.value === "full" ? "full" : "preview";
   const v = (o ?? {}) as Record<string, number>;
   const usd = (n: number | null | undefined) =>
@@ -36,6 +57,21 @@ export default async function AdminOverview() {
 
   return (
     <div className="space-y-8">
+      <section>
+        <h2 className="mb-3 font-semibold">{ta.status.title}</h2>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {status.map((x) => (
+            <li key={x.label} className="rounded-lg border border-neutral-200 bg-white p-4">
+              <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">{x.label}</p>
+              <p className={"mt-1 flex items-center gap-2 font-medium " + (x.ok ? "text-green-700" : "text-red-700")}>
+                <span aria-hidden>●</span>
+                {x.text}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section>
         <h2 className="mb-3 font-semibold">{ta.sections.people}</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">

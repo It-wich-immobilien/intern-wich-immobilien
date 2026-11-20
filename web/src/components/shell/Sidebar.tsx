@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { OPEN_CHAT_EVENT } from "@/components/chat/ChatWidget";
-import type { NavItem } from "@/lib/shell/nav";
+import { GROUPS, matchScore, type NavItem } from "@/lib/shell/nav";
 
 export const TOGGLE_MENU_EVENT = "menu:toggle";
 
@@ -14,7 +14,7 @@ export function Sidebar({
   footer,
 }: {
   items: NavItem[];
-  labels: Record<string, string>;
+  labels: Record<string, string>; // menu entries + group headings ("group_knowledge" …)
   footer: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -28,11 +28,10 @@ export function Sidebar({
   // close on navigation (phone)
   useEffect(() => setOpen(false), [pathname]);
 
-  // Active = the menu entry with the longest matching address (so /tickets/alle marks "Alle Tickets", not "Problem melden")
-  const matchesPath = (href?: string) =>
-    !!href && (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
-  const best = items.filter((i) => matchesPath(i.href)).sort((a, b) => (b.href?.length ?? 0) - (a.href?.length ?? 0))[0];
-  const isActive = (href?: string) => !!href && best?.href === href;
+  // Active = the entry whose address fits best (e.g. /tickets/WICH-3 → "Aufgaben & Tickets", /tickets → "IT-Hilfe")
+  const scored = items.map((i) => ({ key: i.key, score: matchScore(i, pathname) }));
+  const best = scored.sort((a, b) => b.score - a.score)[0];
+  const isActive = (item: NavItem) => !!best && best.score > 0 && best.key === item.key;
   const base = "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors";
 
   return (
@@ -53,39 +52,50 @@ export function Sidebar({
             <span className="font-normal text-neutral-500">Intern</span>
           </span>
         </Link>
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
-          {items.map((item) =>
-            item.action === "chat" ? (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => {
-                  setOpen(false);
-                  window.dispatchEvent(new Event(OPEN_CHAT_EVENT));
-                }}
-                className={`${base} text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900`}
-              >
-                <span aria-hidden>{item.icon}</span>
-                {labels[item.key] ?? item.key}
-              </button>
-            ) : (
-              <Link
-                key={item.key}
-                href={item.href!}
-                aria-current={isActive(item.href) ? "page" : undefined}
-                className={
-                  base +
-                  " " +
-                  (isActive(item.href)
-                    ? "bg-brand/10 text-brand"
-                    : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900")
-                }
-              >
-                <span aria-hidden>{item.icon}</span>
-                {labels[item.key] ?? item.key}
-              </Link>
-            ),
-          )}
+        <nav className="flex-1 overflow-y-auto px-3 py-2">
+          {GROUPS.map((group) => {
+            const list = items.filter((i) => i.group === group);
+            if (!list.length) return null;
+            return (
+              <div key={group} className="mb-3 space-y-1">
+                {group !== "work" && (
+                  <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                    {labels[`group_${group}`]}
+                  </p>
+                )}
+                {list.map((item) =>
+                  item.action === "chat" ? (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        window.dispatchEvent(new Event(OPEN_CHAT_EVENT));
+                      }}
+                      className={`${base} text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900`}
+                    >
+                      <span aria-hidden>{item.icon}</span>
+                      {labels[item.key] ?? item.key}
+                    </button>
+                  ) : (
+                    <Link
+                      key={item.key}
+                      href={item.href!}
+                      aria-current={isActive(item) ? "page" : undefined}
+                      className={
+                        base +
+                        " " +
+                        (isActive(item) ? "bg-brand/10 text-brand" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900")
+                      }
+                    >
+                      <span aria-hidden>{item.icon}</span>
+                      {labels[item.key] ?? item.key}
+                    </Link>
+                  ),
+                )}
+              </div>
+            );
+          })}
         </nav>
         <div className="border-t border-neutral-200 p-3">{footer}</div>
       </aside>
