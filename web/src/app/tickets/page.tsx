@@ -6,7 +6,7 @@ import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { ReportForm } from "@/components/tickets/ReportForm";
-import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
+import { PriorityBadge, TicketStatusBadge } from "@/components/tickets/Badges";
 import type { Priority, Status } from "@/lib/tickets/types";
 import { LifeBuoy } from "lucide-react";
 
@@ -51,7 +51,7 @@ export default async function TicketsPage() {
                   <span className="text-neutral-500">{r.key}</span> {r.title}
                 </Link>
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
-                  <StatusBadge status={r.status} label={tt.statuses[r.status]} />
+                  <TicketStatusBadge ticket={r} tt={tt} />
                   <PriorityBadge priority={r.priority} label={tt.priorities[r.priority]} />
                   <span>
                     {tt.updated} {fmt(r.updated_at)}

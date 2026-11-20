@@ -17,6 +17,8 @@ function code(message: string) {
   if (message.includes("open subtickets")) return "openSubs";
   if (message.includes("review required")) return "reviewRequired";
   if (message.includes("reason required")) return "reasonRequired";
+  if (message.includes("creator decides")) return "creatorDecides";
+  if (message.includes("idea not accepted")) return "ideaNotAccepted";
   if (message.includes("not allowed")) return "notAllowed";
   if (message.includes("check constraint") || message.includes("violates")) return "invalid";
   return "generic";
@@ -266,4 +268,62 @@ export async function registerTicketFile(ticketId: string, path: string, name: s
 // Needed so client components can refresh after uploads
 export async function refreshTicket(key: string) {
   revalidatePath(`/tickets/${key}`);
+}
+
+// ---------- Ideas IDEE-x (Admins + Geschäftsführung create; the creator decides) ----------
+export async function createIdeaResult(formData: FormData): Promise<Result> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("it_idea", {
+    p_title: String(formData.get("title") ?? "").slice(0, 200),
+    p_description: String(formData.get("description") ?? "").slice(0, 10000),
+    p_assignee: String(formData.get("assignee") ?? "") || null,
+    p_participants: ids(formData, "people"),
+    p_confidential: formData.get("confidential") === "on",
+  });
+  if (error || !data) return { ok: false, error: code(error?.message ?? "") };
+  const r = data as { id: string; key: string };
+  revalidatePath("/", "layout");
+  return { ok: true, id: r.id, key: r.key };
+}
+
+// neu | diskussion | zurueck (with reason) | angenommen | abgelehnt (only the creator)
+export async function ideaStatusForm(formData: FormData) {
+  const key = String(formData.get("key") ?? "");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("it_idea_status", {
+    p_idea: String(formData.get("id") ?? ""),
+    p_status: String(formData.get("state") ?? ""),
+    p_comment: String(formData.get("comment") ?? "").slice(0, 10000) || null,
+  });
+  revalidatePath("/", "layout");
+  if (error) redirect(`/tickets/${key}?fehler=${code(error.message)}`);
+  redirect(`/tickets/${key}`);
+}
+
+// Accepted idea → WICH ticket (with people involved and the whole discussion)
+export async function ideaToTicketForm(formData: FormData) {
+  const key = String(formData.get("key") ?? "");
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("it_idea_to_ticket", { p_idea: String(formData.get("id") ?? "") });
+  revalidatePath("/", "layout");
+  if (error || !data) redirect(`/tickets/${key}?fehler=${code(error?.message ?? "")}`);
+  redirect(`/tickets/${(data as { key: string }).key}?neu=1`);
+}
+
+// ---------- Delete (admins only, can be restored under Admin → Papierkorb) ----------
+export async function deleteTicketForm(formData: FormData) {
+  const key = String(formData.get("key") ?? "");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("it_delete", { p_ticket: String(formData.get("id") ?? "") });
+  revalidatePath("/", "layout");
+  if (error) redirect(`/tickets/${key}?fehler=${code(error.message)}`);
+  redirect(`/aufgaben?geloescht=${encodeURIComponent(key)}`);
+}
+
+export async function restoreTicketForm(formData: FormData) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("it_restore", { p_ticket: String(formData.get("id") ?? "") });
+  revalidatePath("/", "layout");
+  if (error) redirect(`/admin/papierkorb?fehler=${code(error.message)}`);
+  redirect(`/admin/papierkorb?ok=${encodeURIComponent(String(formData.get("key") ?? ""))}`);
 }

@@ -7,7 +7,10 @@ import { Bell } from "lucide-react";
 
 type Row = {
   id: string;
-  kind: "request_new" | "request_approved" | "request_rejected" | "docsync_conflict" | "ticket_new" | "ticket_status" | "ticket_comment" | "task_new" | "ticket_added" | "ticket_review" | "ticket_returned" | "reviewer_removed";
+  kind:
+    | "request_new" | "request_approved" | "request_rejected" | "docsync_conflict" | "ticket_new" | "ticket_status" | "ticket_comment"
+    | "task_new" | "ticket_added" | "ticket_review" | "ticket_returned" | "reviewer_removed"
+    | "idea_new" | "idea_returned" | "idea_decided" | "note_reminder";
   title: string;
   created_at: string;
   read_at: string | null;
@@ -31,7 +34,8 @@ export default async function NotificationsPage() {
   const linkFor = (r: Row) => {
     const page = Array.isArray(r.page) ? r.page[0] : r.page;
     const ticket = Array.isArray(r.ticket) ? r.ticket[0] : r.ticket;
-    if (r.kind.startsWith("ticket_") || r.kind === "task_new" || r.kind === "reviewer_removed") return ticket ? `/tickets/${ticket.key}` : "/tickets";
+    if (r.kind.startsWith("ticket_") || r.kind.startsWith("idea_") || r.kind === "task_new" || r.kind === "reviewer_removed") return ticket ? `/tickets/${ticket.key}` : "/tickets";
+    if (r.kind === "note_reminder") return "/#notizen";
     if (r.kind === "request_new" || r.kind === "docsync_conflict") return "/wiki/freigaben";
     if (r.kind === "request_approved" && page) return `/wiki/${page.path}`;
     return "/wiki/vorschlaege";

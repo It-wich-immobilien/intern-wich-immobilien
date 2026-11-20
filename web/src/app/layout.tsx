@@ -64,6 +64,9 @@ export default async function RootLayout({
   let unread = 0;
   if (viewer && !offline) {
     const supabase = await createClient();
+    // due "Meine Notizen" reminders become notifications first (only my own, 0030)
+    const { error: notesError } = await supabase.rpc("notes_deliver_due");
+    if (notesError && !/notes_deliver_due/.test(notesError.message)) console.warn("[notizen]", notesError.message);
     const { count } = await supabase
       .from("notifications")
       .select("id", { count: "exact", head: true })

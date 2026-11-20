@@ -6,17 +6,18 @@ import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
-import { addPeople, createSubticketResult, removePerson, setConfidential, updateTicketForm } from "@/lib/tickets/actions";
+import { addPeople, createSubticketResult, deleteTicketForm, ideaStatusForm, ideaToTicketForm, removePerson, setConfidential, updateTicketForm } from "@/lib/tickets/actions";
+import { ideaState } from "@/lib/tickets/types";
 import { FilesForm, FormFiles } from "@/components/tickets/FilesForm";
 import { getPeople } from "@/lib/tickets/people";
 import { PeopleSelect } from "@/components/tickets/PeopleSelect";
 import { ticketFileUrl } from "@/lib/tickets/files";
 import { isKey, nameOf, one, PRIORITIES, STATUSES, TICKET_SELECT, todayBerlin, withParents, type Person, type Ticket } from "@/lib/tickets/types";
-import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
+import { PriorityBadge, TicketStatusBadge } from "@/components/tickets/Badges";
 import { CommentBox } from "@/components/tickets/CommentBox";
 import { DiffText } from "@/components/tickets/DiffText";
 import { Alert } from "@/components/ui/Alert";
-import { ArrowLeft, Check, ChevronRight, Eye, FileText, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Undo2, Users, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Eye, FileText, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X } from "lucide-react";
 
 type Comment = { id: string; body: string; created_at: string; author: Person | Person[]; acted: Person | Person[] };
 type Event = { id: number; kind: string; old_value: string | null; new_value: string | null; at: string; actor: Person | Person[]; as_user: Person | Person[] };
@@ -86,6 +87,16 @@ export default async function TicketPage({
     review: boolean; // is the supervisor of this ticket
   };
   const reviewing = rights.review && ticket.status === "pruefung";
+  // Ideas: own steps; the creator decides. Links idea ↔ ticket made from it.
+  const isIdea = ticket.series === "IDEE";
+  const idea = isIdea ? ideaState(ticket) : null;
+  const isCreator = ticket.reporter?.id === viewer.id;
+  const [{ data: madeTicket }, { data: sourceIdea }] = await Promise.all([
+    isIdea ? supabase.from("it_tickets").select("key").eq("from_idea", ticket.id).limit(1).maybeSingle() : Promise.resolve({ data: null }),
+    ticket.from_idea ? supabase.from("it_tickets").select("key").eq("id", ticket.from_idea).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  const madeKey = (madeTicket as { key: string } | null)?.key ?? null;
+  const ideaKey = (sourceIdea as { key: string } | null)?.key ?? null;
   const people = rights.manage || rights.people ? await getPeople(viewer) : [];
   const involvedIds = [ticket.reporter?.id, ticket.assignee?.id, ticket.reviewer?.id, ...participants.map((p) => p.user_id)].filter(Boolean) as string[];
   const isParticipant = participants.some((p) => p.user_id === viewer.id);
@@ -116,7 +127,12 @@ export default async function TicketPage({
     return a ? `${nameOf(one(p))} ${tt.as} ${nameOf(a)}` : nameOf(one(p));
   };
   const eventText = (ev: Event) => {
-    const s = (v: string | null) => (v && v in tt.statuses ? tt.statuses[v as keyof typeof tt.statuses] : v ?? "");
+    const s = (v: string | null) =>
+      v && ticket.series === "IDEE" && v in tt.ideaStates
+        ? tt.ideaStates[v as keyof typeof tt.ideaStates]
+        : v && v in tt.statuses
+          ? tt.statuses[v as keyof typeof tt.statuses]
+          : v ?? "";
     const p = (v: string | null) => (v && v in tt.priorities ? tt.priorities[v as keyof typeof tt.priorities] : v ?? "");
     switch (ev.kind) {
       case "created":
@@ -143,6 +159,12 @@ export default async function TicketPage({
         return tt.ev.sub.replace("{key}", ev.new_value ?? "");
       case "participant_removed":
         return tt.ev.removed.replace("{person}", personName(ev.old_value));
+      case "converted":
+        return t.ideas.ev.converted.replace("{key}", ev.new_value ?? "");
+      case "deleted":
+        return t.ideas.ev.deleted;
+      case "restored":
+        return t.ideas.ev.restored;
       default:
         return tt.ev.description;
     }
@@ -192,10 +214,20 @@ export default async function TicketPage({
           <span>{ticket.title}</span>
         </h1>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <StatusBadge status={ticket.status} label={tt.statuses[ticket.status]} />
+          <TicketStatusBadge ticket={ticket} tt={tt} />
           <PriorityBadge priority={ticket.priority} label={tt.priorities[ticket.priority]} />
           {ticket.category && <span className="rounded bg-neutral-100 px-2 py-0.5 text-xs">{tt.categories[ticket.category]}</span>}
           {ticket.confidential && <span className="rounded bg-neutral-100 px-2 py-0.5 text-xs">{tt.confidential.badge}</span>}
+          {madeKey && (
+            <Link href={`/tickets/${madeKey}`} className="inline-flex items-center gap-1 rounded bg-green-50 px-2 py-0.5 text-xs font-medium text-green-800 hover:underline">
+              <ArrowRight className="h-3 w-3" aria-hidden /> {t.ideas.becameTicket.replace("{key}", madeKey)}
+            </Link>
+          )}
+          {ideaKey && (
+            <Link href={`/tickets/${ideaKey}`} className="inline-flex items-center gap-1 rounded bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-800 hover:underline">
+              <Lightbulb className="h-3 w-3" aria-hidden /> {t.ideas.fromIdea.replace("{key}", ideaKey)}
+            </Link>
+          )}
         </div>
       </header>
 
@@ -286,7 +318,7 @@ export default async function TicketPage({
             )}
           </section>
 
-          {!ticket.parent && (subtickets.length > 0 || rights.manage) && (
+          {!ticket.parent && !isIdea && (subtickets.length > 0 || rights.manage) && (
             <section className="card space-y-3 p-4 md:p-6">
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className="flex items-center gap-2 font-semibold">
@@ -314,7 +346,7 @@ export default async function TicketPage({
                       {x.assignee && <span className="text-xs text-neutral-500">{nameOf(x.assignee)}</span>}
                       {x.due_date && <span className="text-xs text-neutral-500">{fmtDay(x.due_date)}</span>}
                       <PriorityBadge priority={x.priority} label={tt.priorities[x.priority]} />
-                      <StatusBadge status={x.status} label={tt.statuses[x.status]} />
+                      <TicketStatusBadge ticket={x} tt={tt} />
                     </li>
                   ))}
                 </ul>
@@ -440,8 +472,60 @@ export default async function TicketPage({
           <section className="card p-4">
             <h2 className="label-sm mb-2">{tt.details}</h2>
 
-            {/* Status */}
-            {rights.manage && !reviewing ? (
+            {/* Status – ideas: own steps */}
+            {isIdea && idea && (
+              <div className="mb-3 space-y-2">
+                <p className="text-xs text-neutral-500">{isCreator ? t.ideas.creatorHint : t.ideas.assigneeHint.replace("{person}", nameOf(ticket.reporter))}</p>
+                {rights.manage && (
+                  <div className="flex flex-wrap gap-2">
+                    {(isCreator
+                      ? (["diskussion", "angenommen", "abgelehnt"] as const)
+                      : idea === "angenommen" || idea === "abgelehnt"
+                        ? ([] as const)
+                        : (["diskussion"] as const)
+                    )
+                      .filter((st) => st !== idea)
+                      .map((st) => (
+                        <form key={st} action={ideaStatusForm}>
+                          <input type="hidden" name="id" value={ticket.id} />
+                          <input type="hidden" name="key" value={ticket.key} />
+                          <input type="hidden" name="state" value={st} />
+                          <button
+                            type="submit"
+                            className={
+                              "btn py-1.5 text-sm " +
+                              (st === "angenommen" ? "bg-green-700 text-white hover:bg-green-800" : st === "abgelehnt" ? "btn-secondary text-red-700" : "btn-secondary")
+                            }
+                          >
+                            {t.ideas.actions[st]}
+                          </button>
+                        </form>
+                      ))}
+                  </div>
+                )}
+                {rights.manage && !isCreator && idea !== "zurueck" && idea !== "angenommen" && idea !== "abgelehnt" && (
+                  <form action={ideaStatusForm} className="space-y-2">
+                    <input type="hidden" name="id" value={ticket.id} />
+                    <input type="hidden" name="key" value={ticket.key} />
+                    <input type="hidden" name="state" value="zurueck" />
+                    <textarea name="comment" required rows={2} placeholder={t.ideas.returnPh} className="field block w-full" />
+                    <button type="submit" className="btn btn-secondary w-full">
+                      <Undo2 className="h-4 w-4" aria-hidden /> {t.ideas.actions.zurueck.replace("{person}", nameOf(ticket.reporter))}
+                    </button>
+                  </form>
+                )}
+                {idea === "angenommen" && !madeKey && (isCreator || viewer.isAdmin) && (
+                  <form action={ideaToTicketForm}>
+                    <input type="hidden" name="id" value={ticket.id} />
+                    <input type="hidden" name="key" value={ticket.key} />
+                    <button type="submit" className="btn btn-primary w-full">
+                      <ArrowRight className="h-4 w-4" aria-hidden /> {t.ideas.toTicket}
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
+            {!isIdea && rights.manage && !reviewing ? (
               <form action={updateTicketForm} className="mb-2 flex gap-2">
                 <input type="hidden" name="id" value={ticket.id} />
                 <input type="hidden" name="key" value={ticket.key} />
@@ -479,6 +563,7 @@ export default async function TicketPage({
                       </select>
                     </Row>
                   )}
+                  {!isIdea && (
                   <Row label={tt.reviewerLabel}>
                     <select name="reviewer" defaultValue={ticket.reviewer?.id ?? ""} className="field w-full py-1.5">
                       <option value="">— {t.tasks.nobody} —</option>
@@ -492,6 +577,7 @@ export default async function TicketPage({
                         ))}
                     </select>
                   </Row>
+                  )}
                   <Row label={tt.priority}>
                     <select name="priority" defaultValue={ticket.priority} className="field w-full py-1.5">
                       {PRIORITIES.map((p) => (
@@ -515,7 +601,7 @@ export default async function TicketPage({
               ) : (
                 <>
                   {ticket.series !== "IT" && <Row label={tt.responsibleLabel}>{nameOf(ticket.assignee)}</Row>}
-                  <Row label={tt.reviewerLabel}>{ticket.reviewer ? nameOf(ticket.reviewer) : "–"}</Row>
+                  {!isIdea && <Row label={tt.reviewerLabel}>{ticket.reviewer ? nameOf(ticket.reviewer) : "–"}</Row>}
                   <Row label={tt.priority}>
                     <PriorityBadge priority={ticket.priority} label={tt.priorities[ticket.priority]} />
                   </Row>
@@ -590,6 +676,22 @@ export default async function TicketPage({
                 </button>
               </form>
             </section>
+          )}
+          {/* delete – admins only, can be restored under Admin → Papierkorb */}
+          {viewer.isAdmin && (
+            <details className="card p-4 text-sm">
+              <summary className="inline-flex cursor-pointer items-center gap-2 font-medium text-red-700">
+                <Trash2 className="h-4 w-4" aria-hidden /> {t.ideas.del.button}
+              </summary>
+              <p className="mt-2 text-neutral-600">{(subtickets.length ? t.ideas.del.textSubs : t.ideas.del.text).replace("{n}", String(subtickets.length))}</p>
+              <form action={deleteTicketForm} className="mt-3">
+                <input type="hidden" name="id" value={ticket.id} />
+                <input type="hidden" name="key" value={ticket.key} />
+                <button type="submit" className="btn bg-red-700 text-white hover:bg-red-800">
+                  <Trash2 className="h-4 w-4" aria-hidden /> {t.ideas.del.confirm.replace("{key}", ticket.key)}
+                </button>
+              </form>
+            </details>
           )}
         </aside>
       </div>

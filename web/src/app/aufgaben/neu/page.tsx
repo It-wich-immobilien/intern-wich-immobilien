@@ -15,13 +15,13 @@ import { FilesForm, FormFiles } from "@/components/tickets/FilesForm";
 
 const field = "field mt-1 block w-full";
 
-export default async function NewTask({ searchParams }: { searchParams: Promise<{ fehler?: string; fuer?: string }> }) {
+export default async function NewTask({ searchParams }: { searchParams: Promise<{ fehler?: string; fuer?: string; titel?: string }> }) {
   const { t } = await getMessages();
   const tt = t.tickets;
   const ta = t.tasks;
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
-  const { fehler, fuer } = await searchParams;
+  const { fehler, fuer, titel } = await searchParams; // titel: from "Meine Notizen" → "Als Aufgabe"
   const people = await getPeople(viewer);
   const canDev = viewer.roles.includes("admin") || viewer.roles.includes("management");
 
@@ -39,7 +39,7 @@ export default async function NewTask({ searchParams }: { searchParams: Promise<
         <AssigneeReviewer people={people} me={viewer.id} defaultAssignee={fuer} t={ta} />
         <label className="block text-sm font-medium">
           {tt.fields.title}
-          <input name="title" required maxLength={200} placeholder={ta.titlePh} className={field} />
+          <input name="title" required maxLength={200} defaultValue={titel?.slice(0, 200)} placeholder={ta.titlePh} className={field} />
         </label>
         <label className="block text-sm font-medium">
           {tt.fields.description}

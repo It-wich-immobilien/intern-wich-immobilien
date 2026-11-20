@@ -4,6 +4,7 @@
 //  • "Heute": timeline of my appointments (onOffice) and today's deadlines – "Jetzt", countdown to the next
 //  • Notary card: ALL my notary appointments of the next day that has any, countdown to the first
 //    (a running one shows "läuft jetzt"), "+n weitere diese Woche" → calendar filtered to notary appointments
+//  • Meine Notizen: quick notes only I see, optional reminder (bell), "Als Aufgabe"
 //  • Vertrieb (roles Verkauf, Akquise, Geschäftsführung): team pipeline, viewings, activity, quiet properties, tasks
 //  • Backoffice (roles Organisation, Geschäftsführung): missing documents, notary appointments, deadlines, tasks
 //  • Marketing (roles Marketing, Geschäftsführung): exposé check (photos, texts, homepage), portal inquiries, new properties
@@ -23,6 +24,7 @@ import { APPOINTMENT_FIELDS, ARCHIVED, onofficeIdOf, onofficeState, onofficeUser
 import { SalesBoard } from "@/components/dashboard/SalesBoard";
 import { BackofficeBoard } from "@/components/dashboard/BackofficeBoard";
 import { MarketingBoard } from "@/components/dashboard/MarketingBoard";
+import { NotesCard, type Note } from "@/components/dashboard/NotesCard";
 
 const SALES_ROLES = ["sales", "akquise", "management"];
 const OFFICE_ROLES = ["office", "management"];
@@ -104,6 +106,16 @@ export default async function DashboardPage() {
       myId ? supabase.from("onoffice_estates").select("status").eq("user_id", myId).limit(2000) : Promise.resolve({ data: [] }),
     ]);
 
+  // my own notes (never those of a person shown with "Ansicht als")
+  const { data: noteData } = viewer.actingAs
+    ? { data: [] }
+    : await supabase
+        .from("user_notes")
+        .select("id, body, remind_at, reminded_at, done_at, created_at")
+        .order("done_at", { ascending: false, nullsFirst: true })
+        .order("created_at", { ascending: false })
+        .limit(40);
+  const notes = (noteData ?? []) as Note[];
   const items = (dated ?? []) as Item[];
   const appts = (apptData ?? []) as Appointment[];
   // notary: next day with notary appointments (still running ones count), all of that day, the rest of the week
@@ -346,6 +358,9 @@ export default async function DashboardPage() {
               )}
             </section>
           )}
+
+          {/* ---------- my notes ---------- */}
+          {!viewer.actingAs && <NotesCard notes={notes} t={td.notes} locale={locale} />}
 
           {/* ---------- this week ---------- */}
           <section className="card p-5">

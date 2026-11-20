@@ -341,7 +341,11 @@
       "ticket_added": "Du wurdest hinzugefügt",
       "ticket_review": "Zur Prüfung bei dir",
       "ticket_returned": "Zurück an dich",
-      "reviewer_removed": "Du bist nicht mehr Prüfer:in"
+      "reviewer_removed": "Du bist nicht mehr Prüfer:in",
+      "idea_new": "Neue Idee für dich",
+      "idea_returned": "Idee zurück an dich",
+      "idea_decided": "Idee entschieden",
+      "note_reminder": "Erinnerung"
     }
   },
   "chat": {
@@ -417,7 +421,8 @@
       "people": "Personen",
       "access": "Wer sieht was",
       "activity": "Aktivitäten",
-      "views": "Einsicht Kundendaten"
+      "views": "Einsicht Kundendaten",
+      "trash": "Papierkorb"
     },
     "sections": {
       "people": "Personen",
@@ -580,7 +585,10 @@
         "aufgaben": "Aufgaben",
         "termine": "Termine",
         "statistik": "Statistik"
-      }
+      },
+      "ideaCreate": "hat die Idee {ticket} angelegt",
+      "ticketDelete": "hat {ticket} gelöscht",
+      "ticketRestore": "hat {ticket} wiederhergestellt"
     },
     "testAccount": "Testkonto",
     "viewAs": "Ansicht als …",
@@ -778,6 +786,23 @@
       "noInquiries": "Noch keine Portalanfragen.",
       "fresh": "Neue Objekte – letzte 30 Tage",
       "noFresh": "Keine neuen Objekte in den letzten 30 Tagen."
+    },
+    "notes": {
+      "title": "Meine Notizen",
+      "hint": "Nur du siehst sie. Mit Erinnerung meldet sich die Glocke zur gewählten Zeit.",
+      "placeholder": "Notiz oder Erinnerung …",
+      "add": "Hinzufügen",
+      "remindAt": "Erinnern am (optional)",
+      "empty": "Noch keine Notizen.",
+      "done": "Erledigt",
+      "due": "fällig ·",
+      "change": "Erinnerung ändern",
+      "remind": "Erinnern",
+      "save": "Speichern",
+      "toTask": "Als Aufgabe",
+      "delete": "Löschen",
+      "doneList": "Erledigt ({n})",
+      "reopen": "Wieder öffnen"
     }
   },
   "tickets": {
@@ -912,7 +937,9 @@
       "invalid": "Bitte alle Pflichtfelder ausfüllen.",
       "openSubs": "Noch offene Unteraufgaben – zuerst diese erledigen.",
       "reviewRequired": "„Erledigt“ setzt nur die Prüfer:in.",
-      "reasonRequired": "Beim Zurückschicken bitte kurz begründen."
+      "reasonRequired": "Beim Zurückschicken bitte kurz begründen.",
+      "creatorDecides": "Annehmen und ablehnen entscheidet die Person, die die Idee angelegt hat.",
+      "ideaNotAccepted": "Nur angenommene Ideen können ein Ticket werden."
     },
     "responsible": "verantwortlich:",
     "dueOn": "fällig",
@@ -957,7 +984,14 @@
     "saveDetails": "Details speichern",
     "attachments": "Anhänge",
     "onlyReviewer": "nur Prüfer:in",
-    "subsOpenShort": "Unteraufgaben offen"
+    "subsOpenShort": "Unteraufgaben offen",
+    "ideaStates": {
+      "neu": "Neu",
+      "diskussion": "In Diskussion",
+      "zurueck": "Zurück an Ersteller:in",
+      "angenommen": "Angenommen",
+      "abgelehnt": "Abgelehnt"
+    }
   },
   "tasks": {
     "title": "Aufgaben & Tickets",
@@ -1212,5 +1246,51 @@
     "onoffice": "onOffice: {name}",
     "adminHint": "Rollen ändern:",
     "notYet": "noch nicht angemeldet"
+  },
+  "ideas": {
+    "title": "Ideen",
+    "new": "Neue Idee",
+    "newIntro": "Eine Idee wird zuerst besprochen, bevor sie ein Ticket wird. Die Person, für die sie ist, kann nachfragen oder sie mit Begründung zurückschicken. Du entscheidest am Ende: angenommen oder abgelehnt. Eine angenommene Idee wird mit einem Klick ein WICH-Ticket.",
+    "forWhom": "Für wen",
+    "choose": "Bitte wählen …",
+    "titlePh": "z. B. Virtuelle Rundgänge für Exposés",
+    "descriptionPh": "Was ist die Idee, warum, wem hilft sie?",
+    "peopleHint": "Beteiligte sehen die Idee, bekommen Benachrichtigungen und können mitdiskutieren.",
+    "create": "Idee anlegen",
+    "onlyLeads": "Ideen legen Admins und die Geschäftsführung an. Du kannst Ideen ansehen und kommentieren.",
+    "empty": "Noch keine Ideen.",
+    "deleted": "{key} wurde gelöscht. Admins können es unter Admin → Papierkorb wiederherstellen.",
+    "becameTicket": "Wurde zu {key}",
+    "fromIdea": "Aus Idee {key}",
+    "creatorHint": "Du hast die Idee angelegt – du entscheidest: annehmen oder ablehnen.",
+    "assigneeHint": "Annehmen oder ablehnen entscheidet {person}. Du kannst nachfragen (Kommentar) oder die Idee mit Begründung zurückschicken.",
+    "returnPh": "Was fehlt oder passt noch nicht?",
+    "toTicket": "Als Ticket anlegen",
+    "actions": {
+      "diskussion": "In Diskussion",
+      "angenommen": "Annehmen",
+      "abgelehnt": "Ablehnen",
+      "zurueck": "Zurück an {person}"
+    },
+    "ev": {
+      "converted": "als Ticket {key} angelegt",
+      "deleted": "gelöscht",
+      "restored": "wiederhergestellt"
+    },
+    "del": {
+      "button": "Ticket löschen",
+      "text": "Das Ticket verschwindet aus allen Listen. Es bleibt gespeichert und kann unter Admin → Papierkorb wiederhergestellt werden.",
+      "textSubs": "Das Ticket und seine {n} Unteraufgaben verschwinden aus allen Listen. Sie bleiben gespeichert und können unter Admin → Papierkorb wiederhergestellt werden.",
+      "confirm": "{key} wirklich löschen"
+    },
+    "trash": {
+      "title": "Papierkorb",
+      "intro": "Gelöschte Tickets, Aufgaben und Ideen. Nichts ist verloren: „Wiederherstellen“ holt das Ticket mit Verlauf, Kommentaren, Dateien und den mitgelöschten Unteraufgaben zurück.",
+      "restored": "{key} ist wiederhergestellt.",
+      "open": "Öffnen",
+      "empty": "Der Papierkorb ist leer.",
+      "confidential": "(vertraulich)",
+      "restore": "Wiederherstellen"
+    }
   }
 }

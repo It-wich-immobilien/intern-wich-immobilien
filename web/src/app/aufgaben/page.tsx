@@ -1,31 +1,35 @@
 // /aufgaben – "Aufgaben & Tickets": what concerns me: "Für mich" (I'm responsible), "Von mir" (I gave them),
-// "Beteiligt" (I was added). Shows AUF-x tasks and WICH-x/IT-x tickets. With "Ansicht als …": of the shown person.
+// "Beteiligt" (I was added), "Ideen" (all ideas IDEE-x). Shows AUF-x tasks and WICH-x/IT-x tickets; ideas only in
+// "Ideen" and "Beteiligt". With "Ansicht als …": of the shown person.
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { nameOf, TICKET_SELECT, todayBerlin, withParents, type Ticket } from "@/lib/tickets/types";
-import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
+import { PriorityBadge, TicketStatusBadge } from "@/components/tickets/Badges";
 import { TasksHeader, type TasksTab } from "@/components/tickets/TasksHeader";
 import { CornerDownRight, Lock } from "lucide-react";
+import { Alert } from "@/components/ui/Alert";
 
 const RANK = { dringend: 0, hoch: 1, normal: 2, niedrig: 3 } as const;
 
-export default async function TasksPage({ searchParams }: { searchParams: Promise<{ ansicht?: string; erledigt?: string }> }) {
+export default async function TasksPage({ searchParams }: { searchParams: Promise<{ ansicht?: string; erledigt?: string; geloescht?: string }> }) {
   const { t, locale } = await getMessages();
   const tt = t.tickets;
   const ta = t.tasks;
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
-  const { ansicht, erledigt } = await searchParams;
-  const tab: TasksTab = ansicht === "von-mir" || ansicht === "beteiligt" || ansicht === "pruefen" ? ansicht : "fuer-mich";
+  const { ansicht, erledigt, geloescht } = await searchParams;
+  const tab: TasksTab = ansicht === "von-mir" || ansicht === "beteiligt" || ansicht === "pruefen" || ansicht === "ideen" ? ansicht : "fuer-mich";
+  const canIdea = viewer.roles.includes("admin") || viewer.roles.includes("management");
   const showDone = erledigt === "1";
   const supabase = await createClient();
 
   let query = supabase.from("it_tickets").select(TICKET_SELECT).order("due_date", { ascending: true, nullsFirst: false }).limit(200);
-  if (tab === "fuer-mich") query = query.eq("assignee", viewer.id).neq("series", "IT");
-  if (tab === "von-mir") query = query.eq("reporter", viewer.id).neq("assignee", viewer.id).neq("series", "IT");
+  if (tab === "fuer-mich") query = query.eq("assignee", viewer.id).not("series", "in", "(IT,IDEE)");
+  if (tab === "von-mir") query = query.eq("reporter", viewer.id).neq("assignee", viewer.id).not("series", "in", "(IT,IDEE)");
+  if (tab === "ideen") query = query.eq("series", "IDEE").order("created_at", { ascending: false });
   if (tab === "pruefen") query = query.eq("reviewer", viewer.id);
   if (tab === "beteiligt") {
     const { data: mine } = await supabase.from("it_ticket_participants").select("ticket_id").eq("user_id", viewer.id);
@@ -47,9 +51,13 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
+      {geloescht && <Alert kind="success">{t.ideas.deleted.replace("{key}", geloescht)}</Alert>}
       <TasksHeader
         tab={tab}
         t={ta}
+        canIdea={canIdea}
+        ideasLabel={t.ideas.title}
+        newIdeaLabel={t.ideas.new}
         extra={
           <Link href={`/aufgaben?ansicht=${tab}${showDone ? "" : "&erledigt=1"}`} className="text-sm text-neutral-500 underline">
             {showDone ? ta.hideDone : ta.showDone}
@@ -59,7 +67,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
 
       <section className="card">
         {rows.length === 0 ? (
-          <p className="p-6 text-sm text-neutral-500">{ta.empty}</p>
+          <p className="p-6 text-sm text-neutral-500">{tab === "ideen" ? t.ideas.empty : ta.empty}</p>
         ) : (
           <ul className="divide-y divide-neutral-200">
             {rows.map((r) => {
@@ -74,7 +82,11 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
                     {r.parent && <span className="ml-2 text-xs font-normal text-neutral-500"><CornerDownRight className="mr-0.5 inline h-3 w-3 align-[-1px]" aria-hidden />{r.parent.key}</span>}
                   </Link>
                   <span className="text-xs text-neutral-500">
-                    {tab === "von-mir" ? `${ta.for} ${nameOf(r.assignee)}` : `${ta.from} ${nameOf(r.reporter)}`}
+                    {tab === "ideen"
+                      ? `${ta.from} ${nameOf(r.reporter)} · ${ta.for} ${nameOf(r.assignee)}`
+                      : tab === "von-mir"
+                        ? `${ta.for} ${nameOf(r.assignee)}`
+                        : `${ta.from} ${nameOf(r.reporter)}`}
                   </span>
                   {r.due_date && (
                     <span className={"text-xs font-medium " + (overdue ? "text-red-700" : dueToday ? "text-amber-800" : "text-neutral-600")}>
@@ -83,7 +95,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
                     </span>
                   )}
                   <PriorityBadge priority={r.priority} label={tt.priorities[r.priority]} />
-                  <StatusBadge status={r.status} label={tt.statuses[r.status]} />
+                  <TicketStatusBadge ticket={r} tt={tt} />
                 </li>
               );
             })}

@@ -4,6 +4,12 @@ export const PRIORITIES = ["niedrig", "normal", "hoch", "dringend"] as const;
 export const CATEGORIES = ["anmeldung", "wiki", "ki_chat", "onoffice", "geraet", "email", "sonstiges"] as const;
 
 export type Status = (typeof STATUSES)[number];
+
+// Ideas IDEE-x (WICH-3, 0030): own steps on top of the ticket statuses (neu / in_arbeit / wartet / erledigt + outcome)
+export const IDEA_STATES = ["neu", "diskussion", "zurueck", "angenommen", "abgelehnt"] as const;
+export type IdeaState = (typeof IDEA_STATES)[number];
+export const ideaState = (t: { status: string; idea_outcome?: string | null }): IdeaState =>
+  t.status === "erledigt" ? (t.idea_outcome === "abgelehnt" ? "abgelehnt" : "angenommen") : t.status === "in_arbeit" ? "diskussion" : t.status === "wartet" ? "zurueck" : "neu";
 export type Priority = (typeof PRIORITIES)[number];
 export type Category = (typeof CATEGORIES)[number];
 
@@ -12,7 +18,7 @@ export type Person = { id: string; full_name: string | null; email: string } | n
 export type Ticket = {
   id: string;
   key: string; // WICH-5, IT-3
-  series: "WICH" | "IT" | "AUF";
+  series: "WICH" | "IT" | "AUF" | "IDEE";
   number: number;
   title: string;
   description: string;
@@ -30,6 +36,8 @@ export type Ticket = {
   due_date: string | null; // YYYY-MM-DD
   parent_id: string | null;
   parent?: { id: string; key: string; title: string } | null; // sub-ticket of … (filled by withParents)
+  idea_outcome?: "angenommen" | "abgelehnt" | null; // ideas only
+  from_idea?: string | null; // WICH ticket made from an idea
 };
 
 // Adds key + title of the parent ticket. (Loaded separately: a ticket table pointing to itself
@@ -44,7 +52,7 @@ export async function withParents<T extends Ticket>(supabase: any, tickets: T[])
 }
 
 export const TICKET_SELECT =
-  "id, key, series, number, title, description, category, answers, priority, status, created_at, updated_at, done_at, reporter:profiles!it_tickets_reporter_fkey(id, full_name, email), due_date, assignee:profiles!it_tickets_assignee_fkey(id, full_name, email), parent_id, confidential, reviewer:profiles!it_tickets_reviewer_fkey(id, full_name, email)";
+  "id, key, series, number, title, description, category, answers, priority, status, created_at, updated_at, done_at, reporter:profiles!it_tickets_reporter_fkey(id, full_name, email), due_date, assignee:profiles!it_tickets_assignee_fkey(id, full_name, email), parent_id, confidential, reviewer:profiles!it_tickets_reviewer_fkey(id, full_name, email), idea_outcome, from_idea";
 
 export const nameOf = (p: Person) => p?.full_name || p?.email || "–";
 
@@ -56,8 +64,8 @@ export const PRIORITY_STYLE: Record<Priority, string> = {
   dringend: "bg-red-100 text-red-800",
 };
 
-// WICH-3, IT-12, AUF-5 – sub-tickets with a dot: WICH-3.1, AUF-5.2
-export const isKey = (s: string) => /^(WICH|IT|AUF)-\d{1,6}(\.\d{1,4})?$/.test(s);
+// WICH-3, IT-12, AUF-5, IDEE-2 – sub-tickets with a dot: WICH-3.1, AUF-5.2
+export const isKey = (s: string) => /^(WICH|IT|AUF|IDEE)-\d{1,6}(\.\d{1,4})?$/.test(s);
 export const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
 
 // Today in Berlin as YYYY-MM-DD (for "due today" / "overdue")

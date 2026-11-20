@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { getPeople } from "@/lib/tickets/people";
 import { nameOf, PRIORITIES, STATUSES, TICKET_SELECT, todayBerlin, withParents, type Ticket } from "@/lib/tickets/types";
-import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
+import { PriorityBadge, TicketStatusBadge } from "@/components/tickets/Badges";
 import { TasksHeader } from "@/components/tickets/TasksHeader";
 import { AlarmClock, CornerDownRight, Lock } from "lucide-react";
 
@@ -82,7 +82,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
 
   return (
     <div className="space-y-5">
-      <TasksHeader tab="alle" t={t.tasks} />
+      <TasksHeader tab="alle" t={t.tasks} canIdea={viewer.roles.includes("admin") || viewer.roles.includes("management")} ideasLabel={t.ideas.title} newIdeaLabel={t.ideas.new} />
 
       <form method="get" className="card flex flex-wrap items-end gap-2 p-3">
         <label className="text-xs text-neutral-500">
@@ -96,6 +96,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
             <option value="WICH">WICH – {ta.seriesWich}</option>
             <option value="IT">IT – {ta.seriesIt}</option>
             <option value="AUF">AUF – {ta.seriesAuf}</option>
+            <option value="IDEE">IDEE – {t.ideas.title}</option>
           </select>
         </label>
         <label className="text-xs text-neutral-500">
@@ -171,7 +172,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
                   {r.key}
                   {r.parent && <span className="ml-1 font-normal"><CornerDownRight className="mr-0.5 inline h-3 w-3 align-[-1px]" aria-hidden />{r.parent.key}</span>}
                 </span>
-                <StatusBadge status={r.status} label={tt.statuses[r.status]} />
+                <TicketStatusBadge ticket={r} tt={tt} />
               </p>
               <p className="mt-1 font-medium">
                 {r.confidential && <Lock className="mr-1 inline h-3.5 w-3.5 text-neutral-500" aria-hidden />}
@@ -223,7 +224,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
                 <td className="px-3 py-2 text-neutral-600">{r.series === "IT" && !r.assignee ? `${tt.reportedBy} ${nameOf(r.reporter)}` : nameOf(r.assignee)}</td>
                 <td className="px-3 py-2 text-neutral-600">{r.reviewer ? nameOf(r.reviewer) : "–"}</td>
                 <td className="px-3 py-2">
-                  <StatusBadge status={r.status} label={tt.statuses[r.status]} />
+                  <TicketStatusBadge ticket={r} tt={tt} />
                 </td>
                 <td className="px-3 py-2">
                   <PriorityBadge priority={r.priority} label={tt.priorities[r.priority]} />

@@ -341,7 +341,11 @@
       "ticket_added": "You were added",
       "ticket_review": "Waiting for your review",
       "ticket_returned": "Sent back to you",
-      "reviewer_removed": "You're no longer the supervisor"
+      "reviewer_removed": "You're no longer the supervisor",
+      "idea_new": "New idea for you",
+      "idea_returned": "Idea sent back to you",
+      "idea_decided": "Idea decided",
+      "note_reminder": "Reminder"
     }
   },
   "chat": {
@@ -417,7 +421,8 @@
       "people": "People",
       "access": "Who sees what",
       "activity": "Activity",
-      "views": "Customer data views"
+      "views": "Customer data views",
+      "trash": "Recycle bin"
     },
     "sections": {
       "people": "People",
@@ -580,7 +585,10 @@
         "aufgaben": "tasks",
         "termine": "appointments",
         "statistik": "statistics"
-      }
+      },
+      "ideaCreate": "created the idea {ticket}",
+      "ticketDelete": "deleted {ticket}",
+      "ticketRestore": "restored {ticket}"
     },
     "testAccount": "Test account",
     "viewAs": "View as …",
@@ -778,6 +786,23 @@
       "noInquiries": "No portal inquiries yet.",
       "fresh": "New properties – last 30 days",
       "noFresh": "No new properties in the last 30 days."
+    },
+    "notes": {
+      "title": "My notes",
+      "hint": "Only you see them. With a reminder, the bell notifies you at the chosen time.",
+      "placeholder": "Note or reminder …",
+      "add": "Add",
+      "remindAt": "Remind me on (optional)",
+      "empty": "No notes yet.",
+      "done": "Done",
+      "due": "due ·",
+      "change": "Change reminder",
+      "remind": "Remind me",
+      "save": "Save",
+      "toTask": "As task",
+      "delete": "Delete",
+      "doneList": "Done ({n})",
+      "reopen": "Reopen"
     }
   },
   "tickets": {
@@ -912,7 +937,9 @@
       "invalid": "Please fill in all required fields.",
       "openSubs": "There are still open sub-tickets – finish those first.",
       "reviewRequired": "Only the supervisor can set “Done”.",
-      "reasonRequired": "Please give a short reason when sending it back."
+      "reasonRequired": "Please give a short reason when sending it back.",
+      "creatorDecides": "Only the person who created the idea accepts or rejects it.",
+      "ideaNotAccepted": "Only accepted ideas can become a ticket."
     },
     "responsible": "responsible:",
     "dueOn": "due",
@@ -957,7 +984,14 @@
     "saveDetails": "Save details",
     "attachments": "Attachments",
     "onlyReviewer": "supervisor only",
-    "subsOpenShort": "sub-tickets open"
+    "subsOpenShort": "sub-tickets open",
+    "ideaStates": {
+      "neu": "New",
+      "diskussion": "In discussion",
+      "zurueck": "Back to creator",
+      "angenommen": "Accepted",
+      "abgelehnt": "Rejected"
+    }
   },
   "tasks": {
     "title": "Tasks & tickets",
@@ -1212,5 +1246,51 @@
     "onoffice": "onOffice: {name}",
     "adminHint": "Change roles:",
     "notYet": "not signed in yet"
+  },
+  "ideas": {
+    "title": "Ideas",
+    "new": "New idea",
+    "newIntro": "An idea is discussed before it becomes a ticket. The person it is for can ask questions or send it back with a reason. You decide at the end: accepted or rejected. An accepted idea becomes a WICH ticket with one click.",
+    "forWhom": "For whom",
+    "choose": "Please choose …",
+    "titlePh": "e.g. Virtual tours for exposés",
+    "descriptionPh": "What is the idea, why, who does it help?",
+    "peopleHint": "People involved see the idea, get notifications and can join the discussion.",
+    "create": "Create idea",
+    "onlyLeads": "Ideas are created by admins and management. You can view and comment on ideas.",
+    "empty": "No ideas yet.",
+    "deleted": "{key} was deleted. Admins can restore it under Admin → Recycle bin.",
+    "becameTicket": "Became {key}",
+    "fromIdea": "From idea {key}",
+    "creatorHint": "You created this idea – you decide: accept or reject.",
+    "assigneeHint": "{person} decides whether to accept or reject. You can ask (comment) or send the idea back with a reason.",
+    "returnPh": "What is missing or not right yet?",
+    "toTicket": "Create as ticket",
+    "actions": {
+      "diskussion": "In discussion",
+      "angenommen": "Accept",
+      "abgelehnt": "Reject",
+      "zurueck": "Back to {person}"
+    },
+    "ev": {
+      "converted": "created as ticket {key}",
+      "deleted": "deleted",
+      "restored": "restored"
+    },
+    "del": {
+      "button": "Delete ticket",
+      "text": "The ticket disappears from all lists. It stays stored and can be restored under Admin → Recycle bin.",
+      "textSubs": "The ticket and its {n} sub-tickets disappear from all lists. They stay stored and can be restored under Admin → Recycle bin.",
+      "confirm": "Really delete {key}"
+    },
+    "trash": {
+      "title": "Recycle bin",
+      "intro": "Deleted tickets, tasks and ideas. Nothing is lost: “Restore” brings the ticket back with history, comments, files and the sub-tickets deleted with it.",
+      "restored": "{key} is restored.",
+      "open": "Open",
+      "empty": "The recycle bin is empty.",
+      "confidential": "(confidential)",
+      "restore": "Restore"
+    }
   }
 }

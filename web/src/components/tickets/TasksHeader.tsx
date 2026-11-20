@@ -1,17 +1,32 @@
-// Header of "Aufgaben & Tickets": title, "＋ Neue Aufgabe" and the tabs
-// Für mich · Von mir vergeben · Zu prüfen · Beteiligt · Alle (= all tickets of the company, with filters).
+// Header of "Aufgaben & Tickets": title, "Neue Aufgabe" (+ "Neue Idee" for Admins/Geschäftsführung) and the tabs
+// Für mich · Von mir vergeben · Zu prüfen · Beteiligt · Ideen · Alle (= all tickets of the company, with filters).
 import Link from "next/link";
 import type { Messages } from "@/i18n/config";
-import { ListChecks, Plus } from "lucide-react";
+import { Lightbulb, ListChecks, Plus } from "lucide-react";
 
-export type TasksTab = "fuer-mich" | "von-mir" | "pruefen" | "beteiligt" | "alle";
+export type TasksTab = "fuer-mich" | "von-mir" | "pruefen" | "beteiligt" | "ideen" | "alle";
 
-export function TasksHeader({ tab, t, extra }: { tab: TasksTab; t: Messages["tasks"]; extra?: React.ReactNode }) {
+export function TasksHeader({
+  tab,
+  t,
+  extra,
+  canIdea = false,
+  ideasLabel,
+  newIdeaLabel,
+}: {
+  tab: TasksTab;
+  t: Messages["tasks"];
+  extra?: React.ReactNode;
+  canIdea?: boolean;
+  ideasLabel: string;
+  newIdeaLabel: string;
+}) {
   const tabs: { value: TasksTab; label: string; href: string }[] = [
     { value: "fuer-mich", label: t.tabs.forMe, href: "/aufgaben?ansicht=fuer-mich" },
     { value: "von-mir", label: t.tabs.fromMe, href: "/aufgaben?ansicht=von-mir" },
     { value: "pruefen", label: t.tabs.review, href: "/aufgaben?ansicht=pruefen" },
     { value: "beteiligt", label: t.tabs.involved, href: "/aufgaben?ansicht=beteiligt" },
+    { value: "ideen", label: ideasLabel, href: "/aufgaben?ansicht=ideen" },
     { value: "alle", label: t.tabs.all, href: "/tickets/alle" },
   ];
   return (
@@ -23,9 +38,16 @@ export function TasksHeader({ tab, t, extra }: { tab: TasksTab; t: Messages["tas
           </h1>
           <p className="text-sm text-neutral-600">{tab === "alle" ? t.introAll : t.intro}</p>
         </div>
-        <Link href="/aufgaben/neu" className="btn btn-primary">
-          <Plus className="h-4 w-4" aria-hidden /> {t.new}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          {canIdea && (
+            <Link href="/aufgaben/idee" className="btn btn-secondary">
+              <Lightbulb className="h-4 w-4 text-amber-500" aria-hidden /> {newIdeaLabel}
+            </Link>
+          )}
+          <Link href="/aufgaben/neu" className="btn btn-primary">
+            <Plus className="h-4 w-4" aria-hidden /> {t.new}
+          </Link>
+        </div>
       </div>
       <div className="flex flex-wrap items-center gap-2 border-b border-neutral-200 pb-2">
         {tabs.map((x) => (
