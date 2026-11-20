@@ -2,7 +2,8 @@
 //  • Numbers: due today, overdue, open for me, open tickets
 //  • "Als Nächstes": the next deadlines with a live countdown
 //  • "Diese Woche": the next 7 days, day by day
-//  Notary appointments etc. from onOffice join these lists with WICH-3.4; role dashboards come with 3.5.
+//  + my onOffice appointments (notary appointments highlighted, live countdown) and my properties by status
+//  (onOffice copy, WICH-3.4). Role dashboards come with 3.5.
 // With "Ansicht als …" the page shows the other person's dashboard.
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -12,7 +13,9 @@ import { createClient } from "@/lib/supabase/server";
 import { todayBerlin, type Priority, type Status } from "@/lib/tickets/types";
 import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
 import { Countdown } from "@/components/dashboard/Countdown";
-import { AlarmClock, CalendarCheck, CalendarDays, Hourglass, Inbox, LifeBuoy, Lock } from "lucide-react";
+import { AlarmClock, Building2, CalendarCheck, CalendarDays, Hourglass, Inbox, LifeBuoy, Lock } from "lucide-react";
+import { APPOINTMENT_FIELDS, ARCHIVED, isNotary, onofficeIdOf, onofficeState, type Appointment } from "@/lib/onoffice/data";
+import { AppointmentRow } from "@/components/onoffice/AppointmentRow";
 
 type Item = {
   id: string; key: string; title: string; status: Status; priority: Priority; due_date: string; confidential: boolean;
@@ -44,7 +47,10 @@ export default async function DashboardPage() {
   const mine = () =>
     supabase.from("it_tickets").select("id", { count: "exact", head: true }).eq("assignee", viewer.id).neq("series", "IT").neq("status", "erledigt");
 
-  const [{ count: openTickets }, { count: dueToday }, { count: overdue }, { count: openTasks }, { data: dated }] = await Promise.all([
+  const [, myId] = await Promise.all([onofficeState(), onofficeIdOf(viewer.id)]); // onofficeState also refreshes the copy if older than 15 min
+  const now = new Date();
+  const weekEnd = new Date(new Date(`${in7}T23:59:59`).getTime());
+  const [{ count: openTickets }, { count: dueToday }, { count: overdue }, { count: openTasks }, { data: dated }, { data: apptData }, { data: estateRows }] = await Promise.all([
     ticketQuery,
     mine().eq("due_date", today),
     mine().lt("due_date", today),
@@ -59,9 +65,41 @@ export default async function DashboardPage() {
       .lte("due_date", in7)
       .order("due_date")
       .limit(100),
+    // my onOffice appointments today … +7 days
+    myId
+      ? supabase
+          .from("onoffice_appointments")
+          .select(APPOINTMENT_FIELDS)
+          .contains("user_ids", [myId])
+          .neq("status", "canceled")
+          .gte("start_at", new Date(`${today}T00:00:00`).toISOString())
+          .lte("start_at", weekEnd.toISOString())
+          .order("start_at")
+          .limit(200)
+      : Promise.resolve({ data: [] }),
+    // my properties (Betreuer) by status
+    myId ? supabase.from("onoffice_estates").select("status").eq("user_id", myId).limit(2000) : Promise.resolve({ data: [] }),
   ]);
+  const appts = (apptData ?? []) as Appointment[];
+  const upcoming = appts.filter((a) => new Date(a.end_at ?? a.start_at) >= now);
+  const myEstates = new Map<string, number>();
+  for (const r of (estateRows ?? []) as { status: string | null }[]) {
+    if (r.status === ARCHIVED) continue;
+    myEstates.set(r.status ?? "–", (myEstates.get(r.status ?? "–") ?? 0) + 1);
+  }
+  const estateTotal = [...myEstates.values()].reduce((a, b) => a + b, 0);
+  const apptDay = (a: Appointment) => new Date(a.start_at).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
   const items = (dated ?? []) as Item[];
-  const next = items.slice(0, 5);
+  // "Als Nächstes": appointments (exact time) and deadlines (whole day), in time order
+  type Next = { at: number; appt?: Appointment; task?: Item };
+  const next: Next[] = [
+    ...upcoming.map((a) => ({ at: new Date(a.start_at).getTime(), appt: a })),
+    ...items.map((x) => ({ at: new Date(`${x.due_date}T23:59:00`).getTime() - (x.due_date < today ? 1e13 : 0), task: x })),
+  ]
+    .sort((a, b) => a.at - b.at)
+    .slice(0, 6);
+  // notary appointments first in view: the next one gets its own highlight box
+  const nextNotary = upcoming.find(isNotary);
   const days = Array.from({ length: 7 }, (_, i) => new Date(new Date(`${today}T12:00:00`).getTime() + i * 86_400_000).toLocaleDateString("sv-SE"));
   const overdueItems = items.filter((x) => x.due_date < today);
   const dayLabel = (d: string, i: number) =>
@@ -133,12 +171,41 @@ export default async function DashboardPage() {
           <h2 className="flex items-center gap-2 font-semibold">
             <Hourglass className="h-5 w-5 text-neutral-500" aria-hidden /> {td.next}
           </h2>
+          {nextNotary && (
+            <div className="mt-3 rounded-lg border border-brand/40 bg-brand/5 p-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-brand">{td.nextNotary}</p>
+              <p className="mt-1 text-2xl font-bold text-brand">
+                <Countdown target={nextNotary.start_at} allDay={false} t={td.countdown} />
+              </p>
+              <ul>
+                <AppointmentRow a={nextNotary} locale={locale} t={t.onoffice} />
+              </ul>
+            </div>
+          )}
           {next.length === 0 ? (
             <p className="mt-3 text-sm text-neutral-500">{td.nextEmpty}</p>
           ) : (
-            <ul className="mt-2 divide-y divide-neutral-200">{next.map((x) => row(x, true))}</ul>
+            <ul className="mt-2 divide-y divide-neutral-200">
+              {next.map((n) =>
+                n.appt ? (
+                  <AppointmentRow
+                    key={`a${n.appt.id}`}
+                    a={n.appt}
+                    locale={locale}
+                    t={t.onoffice}
+                    right={
+                      <span className="text-xs">
+                        <Countdown target={n.appt.start_at} allDay={false} t={td.countdown} />
+                      </span>
+                    }
+                  />
+                ) : (
+                  row(n.task!, true)
+                ),
+              )}
+            </ul>
           )}
-          <p className="mt-3 text-xs text-neutral-400">{td.onofficeSoon}</p>
+          {!myId && <p className="mt-3 text-xs text-amber-800">{t.onoffice.notLinked}</p>}
         </section>
 
         {/* Diese Woche – day by day */}
@@ -155,6 +222,7 @@ export default async function DashboardPage() {
           <ol className="mt-3 space-y-3">
             {days.map((d, i) => {
               const list = items.filter((x) => x.due_date === d);
+              const dayAppts = appts.filter((a) => apptDay(a) === d);
               return (
                 <li key={d} className="border-l-2 border-neutral-200 pl-3">
                   <p className={"text-sm font-medium " + (i === 0 ? "text-brand" : "text-neutral-700")}>
@@ -163,10 +231,15 @@ export default async function DashboardPage() {
                       {new Date(`${d}T12:00:00`).toLocaleDateString(dl, { day: "numeric", month: "short" })}
                     </span>
                   </p>
-                  {list.length === 0 ? (
+                  {list.length === 0 && dayAppts.length === 0 ? (
                     <p className="text-xs text-neutral-400">–</p>
                   ) : (
-                    <ul className="divide-y divide-neutral-100">{list.map((x) => row(x, false))}</ul>
+                    <ul className="divide-y divide-neutral-100">
+                      {dayAppts.map((a) => (
+                        <AppointmentRow key={`w${a.id}`} a={a} locale={locale} t={t.onoffice} />
+                      ))}
+                      {list.map((x) => row(x, false))}
+                    </ul>
                   )}
                 </li>
               );
@@ -174,6 +247,35 @@ export default async function DashboardPage() {
           </ol>
         </section>
       </div>
+
+      {myId && (
+        <section className="card p-4 md:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 font-semibold">
+              <Building2 className="h-5 w-5 text-neutral-500" aria-hidden /> {td.myEstates}
+            </h2>
+            <Link href={`/objekte?betreuer=${myId}`} className="text-sm text-brand hover:underline">
+              {td.allMyEstates.replace("{n}", String(estateTotal))} →
+            </Link>
+          </div>
+          {estateTotal === 0 ? (
+            <p className="mt-3 text-sm text-neutral-500">{td.noEstates}</p>
+          ) : (
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {[...myEstates].sort((a, b) => b[1] - a[1]).map(([st, n]) => (
+                <li key={st}>
+                  <Link
+                    href={`/objekte?betreuer=${myId}&status=${encodeURIComponent(st)}`}
+                    className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-3 py-1.5 text-sm hover:border-brand"
+                  >
+                    <span className="font-semibold">{n}</span> {st}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
     </div>
   );
 }

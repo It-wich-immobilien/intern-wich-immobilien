@@ -26,6 +26,8 @@ function code(message: string) {
 async function actingFor(): Promise<{ as: string | null; blocked: boolean }> {
   const viewer = await getViewer();
   if (!viewer?.actingAs) return { as: null, blocked: false };
+  // placeholder accounts (not signed in yet): only viewing, never acting – also in test mode
+  if (viewer.actingAs.isPlaceholder) return { as: null, blocked: true };
   return viewer.actMode === "full" ? { as: viewer.actingAs.id, blocked: false } : { as: null, blocked: true };
 }
 

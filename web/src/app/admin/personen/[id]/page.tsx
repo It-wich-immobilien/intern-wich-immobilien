@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { resetMfaAction, setActiveAction, setPersonMetaAction, setRolesAction } from "@/lib/admin/actions";
+import { resetMfaAction, setActiveAction, setPersonMetaAction, setRolesAction, unlockPlaceholderAction } from "@/lib/admin/actions";
 import { startViewAs } from "@/lib/shell/actions";
 import { RoleCheckboxes } from "@/components/admin/RoleCheckboxes";
 import { ActivityList } from "@/components/admin/ActivityList";
@@ -14,7 +14,7 @@ import { Alert } from "@/components/ui/Alert";
 type User = {
   id: string; email: string; full_name: string | null; is_active: boolean; roles: string[]; created_at: string;
   last_sign_in_at: string | null; has_mfa: boolean; changes_30d: number;
-  onoffice_user_id: string | null; is_test: boolean;
+  onoffice_user_id: string | null; is_test: boolean; is_placeholder: boolean;
 };
 type PageRow = { id: string | null; path: string | null; title: string | null; hidden_count: number | null };
 
@@ -30,6 +30,9 @@ export default async function PersonPage({
   const { id } = await params;
   const { ok, fehler } = await searchParams;
   const supabase = await createClient();
+  // onOffice users from the copy (WICH-3.4) – to pick from instead of typing the ID
+  const { data: ooRows } = await supabase.from("onoffice_users").select("id, username, name").order("name");
+  const ooUsers = (ooRows ?? []) as { id: string; username: string | null; name: string | null }[];
   const [{ data: users }, { data: roleRows }, { data: pages }, { data: activity }, { data: me }] = await Promise.all([
     supabase.rpc("admin_users"),
     supabase.from("roles").select("key"),
@@ -54,11 +57,26 @@ export default async function PersonPage({
           ← {ta.tabs.people}
         </Link>
       </p>
+      {user.is_placeholder && (
+        <div className="card space-y-2 border-amber-300 bg-amber-50 p-4 md:p-6">
+          <p className="font-semibold text-amber-900">{ta.placeholderTitle}</p>
+          <p className="text-sm text-amber-900">{ta.placeholderText}</p>
+          <form action={unlockPlaceholderAction}>
+            <input type="hidden" name="user_id" value={user.id} />
+            <button type="submit" className="btn btn-primary">
+              {ta.unlock}
+            </button>
+          </form>
+          <p className="text-xs text-amber-800">{ta.unlockHint}</p>
+        </div>
+      )}
+
       <div className="card p-4 md:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h2 className="text-xl font-bold">
             {user.full_name || user.email}
             {user.is_test && <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 align-middle text-xs font-medium text-amber-900">{ta.testAccount}</span>}
+            {user.is_placeholder && <span className="ml-2 rounded bg-neutral-100 px-2 py-0.5 align-middle text-xs font-medium text-neutral-700">{ta.placeholder}</span>}
           </h2>
           {!self && user.is_active && (
             <form action={startViewAs}>
@@ -97,11 +115,18 @@ export default async function PersonPage({
             <h3 className="font-semibold">{ta.metaTitle}</h3>
             <label className="block text-sm">
               {ta.onofficeUser}
-              <input
-                name="onoffice_user_id"
-                defaultValue={user.onoffice_user_id ?? ""}
-                className="mt-1 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2 sm:w-72"
-              />
+              {ooUsers.length > 0 ? (
+                <select name="onoffice_user_id" defaultValue={user.onoffice_user_id ?? ""} className="field mt-1 block w-full sm:w-72">
+                  <option value="">—</option>
+                  {ooUsers.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.name ?? u.username} (ID {u.id})
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input name="onoffice_user_id" defaultValue={user.onoffice_user_id ?? ""} className="field mt-1 block w-full sm:w-72" />
+              )}
               <span className="mt-1 block text-xs text-neutral-500">{ta.onofficeHint}</span>
             </label>
             <label className="flex items-start gap-2 text-sm">

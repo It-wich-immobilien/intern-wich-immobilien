@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getOpenRouterCredit } from "@/lib/admin/credit";
 import { ActivityList } from "@/components/admin/ActivityList";
 import type { ActivityRow } from "@/lib/admin/activity";
-import { setActAsModeAction } from "@/lib/admin/actions";
+import { setActAsModeAction, syncOnOfficeAction } from "@/lib/admin/actions";
+import { onofficeConfigured } from "@/lib/onoffice/client";
 import { aiConfig } from "@/lib/ai/openrouter";
 
 // Asks Supabase "are you there?" (moved here from the start page)
@@ -43,11 +44,28 @@ export default async function AdminOverview() {
     supabase.from("app_settings").select("value").eq("key", "act_as_mode").maybeSingle(),
     isSupabaseReachable(),
   ]);
+  const { data: oo } = await supabase.from("onoffice_sync").select("last_ok_at, last_error, estates, appointments, users").eq("id", 1).maybeSingle();
+  const sync = (oo ?? null) as { last_ok_at: string | null; last_error: string | null; estates: number | null; appointments: number | null; users: number | null } | null;
+  const syncedAt = sync?.last_ok_at
+    ? new Date(sync.last_ok_at).toLocaleString(locale === "de" ? "de-DE" : "en-GB", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" })
+    : null;
+  const ooOk = onofficeConfigured() && !!sync?.last_ok_at && !sync?.last_error;
   // Only "set / not set" – never the keys themselves
   const status = [
     { label: ta.status.db, ok: dbOk, text: dbOk ? ta.status.reachable : ta.status.unreachable },
     { label: ta.status.ai, ok: !!aiConfig().key, text: aiConfig().key ? ta.status.configured : ta.status.missing },
     { label: ta.status.mail, ok: !!process.env.BREVO_API_KEY, text: process.env.BREVO_API_KEY ? ta.status.configured : ta.status.missingOptional },
+    {
+      label: ta.status.onoffice,
+      ok: ooOk,
+      text: !onofficeConfigured()
+        ? ta.status.missing
+        : sync?.last_error
+          ? ta.status.syncFailed
+          : syncedAt
+            ? ta.status.synced.replace("{t}", syncedAt).replace("{e}", String(sync?.estates ?? 0)).replace("{a}", String(sync?.appointments ?? 0))
+            : ta.status.neverSynced,
+    },
   ];
   const actMode = modeRow?.value === "full" ? "full" : "preview";
   const v = (o ?? {}) as Record<string, number>;
@@ -59,7 +77,7 @@ export default async function AdminOverview() {
     <div className="space-y-8">
       <section>
         <h2 className="mb-3 font-semibold">{ta.status.title}</h2>
-        <ul className="grid gap-3 sm:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {status.map((x) => (
             <li key={x.label} className="card p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">{x.label}</p>
@@ -70,6 +88,15 @@ export default async function AdminOverview() {
             </li>
           ))}
         </ul>
+        {onofficeConfigured() && (
+          <form action={syncOnOfficeAction} className="mt-3 flex flex-wrap items-center gap-3">
+            <button type="submit" className="btn btn-secondary">
+              {ta.status.syncNow}
+            </button>
+            <span className="text-xs text-neutral-500">{ta.status.syncHint}</span>
+            {sync?.last_error && <span className="text-xs text-red-700">{sync.last_error}</span>}
+          </form>
+        )}
       </section>
 
       <section>

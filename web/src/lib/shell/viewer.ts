@@ -25,7 +25,7 @@ export type Viewer = {
   name: string;
   roles: string[];
   viewAdmin: boolean; // does the shown person have the admin role?
-  actingAs: { id: string; name: string; isTest: boolean } | null;
+  actingAs: { id: string; name: string; isTest: boolean; isPlaceholder: boolean } | null;
   actMode: "full" | "preview";
 };
 
@@ -72,13 +72,13 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 
   const { data: other, error } = await supabase.rpc("admin_view_as", { p_user: target });
   if (error || !other) return base;
-  const o = other as { id: string; name: string; is_test: boolean; roles: string[] };
+  const o = other as { id: string; name: string; is_test: boolean; is_placeholder?: boolean; roles: string[] };
   return {
     ...base,
     id: o.id,
     name: o.name,
     roles: o.roles,
     viewAdmin: o.roles.includes("admin"),
-    actingAs: { id: o.id, name: o.name, isTest: o.is_test },
+    actingAs: { id: o.id, name: o.name, isTest: o.is_test, isPlaceholder: !!o.is_placeholder },
   };
 });

@@ -566,7 +566,8 @@
       "ticketTask": "created the task {ticket}{as}",
       "ticketPeople": "changed the people on {ticket}{as}",
       "ticketSub": "created the sub-ticket {ticket} for {parent}{as}",
-      "ticketConfidential": "changed confidentiality of {ticket}{as}"
+      "ticketConfidential": "changed confidentiality of {ticket}{as}",
+      "placeholderUnlock": "unlocked access for {person}"
     },
     "testAccount": "Test account",
     "viewAs": "View as …",
@@ -592,8 +593,19 @@
       "unreachable": "not reachable",
       "configured": "set up",
       "missing": "key missing",
-      "missingOptional": "not set up (optional)"
-    }
+      "missingOptional": "not set up (optional)",
+      "onoffice": "onOffice (read only)",
+      "synced": "As of {t} · {e} properties, {a} appointments",
+      "syncFailed": "last copy failed",
+      "neverSynced": "no copy yet",
+      "syncNow": "Copy from onOffice now",
+      "syncHint": "Otherwise runs automatically at most every 15 minutes."
+    },
+    "placeholder": "not signed in yet",
+    "placeholderTitle": "Placeholder account – sign-in still locked",
+    "placeholderText": "Created from onOffice. You can view this person's view (read only) and give them tasks; 🔔 notifications wait for them, emails only go out after unlocking.",
+    "unlock": "Unlock access",
+    "unlockHint": "Then: the person opens the sign-in page, clicks “Forgot password”, sets a password and sets up the authenticator. We don't send an email – let them know."
   },
   "shell": {
     "menu": "Menu",
@@ -602,9 +614,12 @@
     "nav": {
       "today": "My dashboard",
       "tasks": "Tasks & tickets",
+      "calendar": "Calendar",
+      "estates": "Properties",
       "tickets": "IT help",
       "wiki": "Wiki",
       "chat": "AI assistant",
+      "team": "Team",
       "board": "IT board",
       "admin": "Admin",
       "group_work": "Work",
@@ -616,7 +631,9 @@
       "test": "Test account",
       "modeFull": "Test mode: acting on their behalf allowed (wich-dev only), every action is logged",
       "modePreview": "Preview only – nothing is done on this person's behalf",
-      "end": "End view"
+      "end": "End view",
+      "placeholder": "not signed in yet",
+      "modePlaceholder": "View only – this person hasn't signed in yet, nothing is done in their name"
     },
     "offline": {
       "text": "The connection to the server is weak right now – content couldn't be loaded. You are still signed in.",
@@ -640,7 +657,6 @@
     "openHint": "open tasks for you",
     "next": "Coming up",
     "nextEmpty": "No deadlines in the next 7 days.",
-    "onofficeSoon": "Appointments from onOffice (e.g. notary dates) will appear here with a countdown once WICH-3.4 is done.",
     "week": "This week",
     "todayLabel": "Today",
     "tomorrowLabel": "Tomorrow",
@@ -656,7 +672,11 @@
       "d": "d",
       "h": "h",
       "m": "min"
-    }
+    },
+    "nextNotary": "Next notary appointment",
+    "myEstates": "My properties",
+    "allMyEstates": "show all {n}",
+    "noEstates": "No properties where you are responsible."
   },
   "tickets": {
     "reportTitle": "Report a problem",
@@ -911,5 +931,61 @@
     "empty": "No tickets with these filters.",
     "prev": "Back",
     "next": "Next"
+  },
+  "onoffice": {
+    "calendarTitle": "Calendar",
+    "calendarIntro": "Appointments from onOffice – yours or the team's. Read only; change them in onOffice as usual.",
+    "person": "Person",
+    "everyone": "everyone",
+    "me": "me",
+    "type": "Type",
+    "allTypes": "all types",
+    "period": "Period",
+    "days": "{n} days",
+    "filter": "Show",
+    "notLinked": "Your profile isn't linked to your onOffice user yet – please ask an admin (Admin → People).",
+    "noAppointments": "No appointments in this period.",
+    "allDay": "all day",
+    "private": "Private",
+    "cancelled": "cancelled",
+    "estatesTitle": "Properties",
+    "estatesIntro": "Properties from onOffice with status. Read only; change them in onOffice as usual.",
+    "search": "Search",
+    "searchPh": "Title, property ID, street, place …",
+    "status": "Status",
+    "notArchived": "all except archived",
+    "all": "all",
+    "responsible": "Responsible",
+    "marketing": "Marketing",
+    "reset": "Reset",
+    "mine": "My properties",
+    "count": "{n} properties",
+    "perMonth": "/ month",
+    "noEstates": "No properties with these filters.",
+    "prev": "Back",
+    "next": "Next",
+    "cols": {
+      "id": "Property ID",
+      "title": "Title",
+      "place": "Address",
+      "kind": "Type",
+      "price": "Price"
+    },
+    "syncedAt": "As of {t} · from onOffice, refreshed every 15 minutes",
+    "neverSynced": "No copy from onOffice yet – running in the background now.",
+    "syncError": "last copy failed"
+  },
+  "team": {
+    "title": "Team",
+    "intro": "Who has which role at Wich Immobilien. Admins assign roles.",
+    "all": "All",
+    "searchPh": "Name or email …",
+    "search": "Search",
+    "empty": "Nobody found.",
+    "you": "you",
+    "noRole": "no role yet",
+    "onoffice": "onOffice: {name}",
+    "adminHint": "Change roles:",
+    "notYet": "not signed in yet"
   }
 }

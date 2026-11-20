@@ -80,3 +80,21 @@ export async function setActAsModeAction(formData: FormData) {
   const { error } = await supabase.rpc("admin_set_setting", { p_key: "act_as_mode", p_value: mode });
   back("/admin", error);
 }
+
+// WICH-3.4: copy onOffice data now (instead of waiting up to 15 minutes) – admins only
+export async function syncOnOfficeAction() {
+  const supabase = await createClient();
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+  if (isAdmin !== true) redirect("/admin?fehler=notAllowed");
+  const { runOnOfficeSync } = await import("@/lib/onoffice/sync");
+  const res = await runOnOfficeSync();
+  redirect(res.ok ? "/admin?ok=onoffice" : "/admin?fehler=onoffice");
+}
+
+// Placeholder account → can sign in now (then "Passwort vergessen" + authenticator)
+export async function unlockPlaceholderAction(formData: FormData) {
+  const userId = String(formData.get("user_id") ?? "");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_unlock_placeholder", { p_user: userId });
+  back(`/admin/personen/${userId}`, error);
+}

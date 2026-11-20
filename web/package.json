@@ -10,7 +10,9 @@
     "wiki:export": "node --env-file=.env scripts/export-wiki.mjs",
     "doku:sync": "node --env-file=.env scripts/doku-sync.mjs",
     "testkonten": "node --env-file=.env scripts/testkonten.mjs",
-    
+    "onoffice:test": "node --env-file=.env scripts/onoffice-test.mjs",
+    "team:anlegen": "node --env-file=.env scripts/team-anlegen.mjs",
+    "testkonten:loeschen": "node --env-file=.env scripts/testkonten-loeschen.mjs",
     "postinstall": "node scripts/copy-excalidraw-fonts.mjs"
   },
   "dependencies": {

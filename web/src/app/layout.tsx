@@ -120,7 +120,7 @@ export default async function RootLayout({
                 <RememberViewer value={JSON.stringify({ n: viewer.realName, r: viewer.roles, a: viewer.isAdmin })} />
               )}
               {viewer.actingAs && (
-                <ViewAsBanner name={viewer.actingAs.name} isTest={viewer.actingAs.isTest} mode={viewer.actMode} t={t.shell.viewAs} />
+                <ViewAsBanner name={viewer.actingAs.name} isTest={viewer.actingAs.isTest} isPlaceholder={viewer.actingAs.isPlaceholder} mode={viewer.actMode} t={t.shell.viewAs} />
               )}
               <header className="flex items-center justify-between gap-4 border-b border-neutral-200 bg-white px-4 py-2.5 md:px-8">
                 <div className="flex items-center gap-2">

@@ -566,7 +566,8 @@
       "ticketTask": "hat die Aufgabe {ticket} angelegt{as}",
       "ticketPeople": "hat die Beteiligten bei {ticket} geändert{as}",
       "ticketSub": "hat die Unteraufgabe {ticket} zu {parent} angelegt{as}",
-      "ticketConfidential": "hat die Vertraulichkeit von {ticket} geändert{as}"
+      "ticketConfidential": "hat die Vertraulichkeit von {ticket} geändert{as}",
+      "placeholderUnlock": "hat den Zugang für {person} freigeschaltet"
     },
     "testAccount": "Testkonto",
     "viewAs": "Ansicht als …",
@@ -592,8 +593,19 @@
       "unreachable": "nicht erreichbar",
       "configured": "eingerichtet",
       "missing": "Schlüssel fehlt",
-      "missingOptional": "nicht eingerichtet (optional)"
-    }
+      "missingOptional": "nicht eingerichtet (optional)",
+      "onoffice": "onOffice (lesend)",
+      "synced": "Stand {t} · {e} Objekte, {a} Termine",
+      "syncFailed": "letzter Abgleich fehlgeschlagen",
+      "neverSynced": "noch kein Abgleich",
+      "syncNow": "onOffice jetzt abgleichen",
+      "syncHint": "Läuft sonst automatisch höchstens alle 15 Minuten."
+    },
+    "placeholder": "noch nicht angemeldet",
+    "placeholderTitle": "Platzhalter-Konto – Anmelden noch gesperrt",
+    "placeholderText": "Angelegt aus onOffice. Du kannst die Ansicht dieser Person ansehen (nur lesen) und ihr Aufgaben geben; 🔔 Benachrichtigungen warten auf sie, E-Mails gehen erst nach der Freischaltung raus.",
+    "unlock": "Zugang freischalten",
+    "unlockHint": "Danach: Die Person öffnet die Anmeldeseite, klickt „Passwort vergessen“, setzt ihr Passwort und richtet den Authenticator ein. Es wird keine E-Mail von uns verschickt – sag ihr Bescheid."
   },
   "shell": {
     "menu": "Menü",
@@ -602,9 +614,12 @@
     "nav": {
       "today": "Mein Dashboard",
       "tasks": "Aufgaben & Tickets",
+      "calendar": "Kalender",
+      "estates": "Objekte",
       "tickets": "IT-Hilfe",
       "wiki": "Wiki",
       "chat": "KI-Assistent",
+      "team": "Team",
       "board": "IT-Board",
       "admin": "Admin",
       "group_work": "Arbeit",
@@ -616,7 +631,9 @@
       "test": "Testkonto",
       "modeFull": "Testmodus: Handeln im Namen erlaubt (nur wich-dev), jede Aktion wird protokolliert",
       "modePreview": "Nur Vorschau – nichts wird im Namen dieser Person ausgeführt",
-      "end": "Ansicht beenden"
+      "end": "Ansicht beenden",
+      "placeholder": "noch nicht angemeldet",
+      "modePlaceholder": "Nur Ansicht – diese Person hat sich noch nicht angemeldet, nichts wird in ihrem Namen ausgeführt"
     },
     "offline": {
       "text": "Verbindung zum Server ist gerade schwach – Inhalte konnten nicht geladen werden. Du bist weiterhin angemeldet.",
@@ -640,7 +657,6 @@
     "openHint": "offene Aufgaben für dich",
     "next": "Als Nächstes",
     "nextEmpty": "Keine Fristen in den nächsten 7 Tagen.",
-    "onofficeSoon": "Termine aus onOffice (z. B. Notartermine) erscheinen hier mit Countdown, sobald WICH-3.4 fertig ist.",
     "week": "Diese Woche",
     "todayLabel": "Heute",
     "tomorrowLabel": "Morgen",
@@ -656,7 +672,11 @@
       "d": "T",
       "h": "Std.",
       "m": "Min."
-    }
+    },
+    "nextNotary": "Nächster Notartermin",
+    "myEstates": "Meine Objekte",
+    "allMyEstates": "alle {n} anzeigen",
+    "noEstates": "Keine Objekte, bei denen du Betreuer:in bist."
   },
   "tickets": {
     "reportTitle": "Problem melden",
@@ -911,5 +931,61 @@
     "empty": "Keine Tickets mit diesen Filtern.",
     "prev": "Zurück",
     "next": "Weiter"
+  },
+  "onoffice": {
+    "calendarTitle": "Kalender",
+    "calendarIntro": "Termine aus onOffice – deine oder die des Teams. Nur lesen; ändern wie gewohnt in onOffice.",
+    "person": "Person",
+    "everyone": "alle",
+    "me": "ich",
+    "type": "Terminart",
+    "allTypes": "alle Arten",
+    "period": "Zeitraum",
+    "days": "{n} Tage",
+    "filter": "Anzeigen",
+    "notLinked": "Dein Profil ist noch nicht mit deinem onOffice-Benutzer verknüpft – bitte einen Admin fragen (Admin → Personen).",
+    "noAppointments": "Keine Termine in diesem Zeitraum.",
+    "allDay": "ganztägig",
+    "private": "Privat",
+    "cancelled": "abgesagt",
+    "estatesTitle": "Objekte",
+    "estatesIntro": "Objekte aus onOffice mit Status. Nur lesen; ändern wie gewohnt in onOffice.",
+    "search": "Suche",
+    "searchPh": "Titel, Objekt-ID, Straße, Ort …",
+    "status": "Status",
+    "notArchived": "alle außer archiviert",
+    "all": "alle",
+    "responsible": "Betreuer:in",
+    "marketing": "Vermarktung",
+    "reset": "Zurücksetzen",
+    "mine": "Meine Objekte",
+    "count": "{n} Objekte",
+    "perMonth": "/ Monat",
+    "noEstates": "Keine Objekte mit diesen Filtern.",
+    "prev": "Zurück",
+    "next": "Weiter",
+    "cols": {
+      "id": "Objekt-ID",
+      "title": "Titel",
+      "place": "Adresse",
+      "kind": "Art",
+      "price": "Preis"
+    },
+    "syncedAt": "Stand {t} · aus onOffice, wird alle 15 Minuten aktualisiert",
+    "neverSynced": "Noch kein Abgleich mit onOffice – läuft gleich im Hintergrund.",
+    "syncError": "letzter Abgleich fehlgeschlagen"
+  },
+  "team": {
+    "title": "Team",
+    "intro": "Wer hat welche Rolle bei Wich Immobilien. Rollen vergeben Admins.",
+    "all": "Alle",
+    "searchPh": "Name oder E-Mail …",
+    "search": "Suchen",
+    "empty": "Niemand gefunden.",
+    "you": "du",
+    "noRole": "noch keine Rolle",
+    "onoffice": "onOffice: {name}",
+    "adminHint": "Rollen ändern:",
+    "notYet": "noch nicht angemeldet"
   }
 }
