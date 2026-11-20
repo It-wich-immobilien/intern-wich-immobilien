@@ -110,11 +110,28 @@ function encodeWav(chunks: Float32Array[], inputRate: number): Blob {
   return new Blob([buffer], { type: "audio/wav" });
 }
 
-// Send a recording for transcription → text ("" if nothing was said)
+// Send a recording for transcription → text ("" if nothing was said).
+// Bad internet: waits up to 60 s and tries once more. If it still fails: error "network" –
+// the caller keeps the recording so it can be sent again (no need to speak again).
 export async function transcribeBlob(wav: Blob, lang: string): Promise<{ text?: string; error?: string }> {
-  const res = await fetch(`/api/voice/transcribe?lang=${encodeURIComponent(lang)}`, { method: "POST", headers: { "Content-Type": "audio/wav" }, body: wav });
-  const data = await res.json().catch(() => ({ error: "failed" }));
-  return res.ok ? { text: String(data.text ?? "") } : { error: String(data.error ?? "failed") };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(`/api/voice/transcribe?lang=${encodeURIComponent(lang)}`, {
+        method: "POST",
+        headers: { "Content-Type": "audio/wav" },
+        body: wav,
+        signal: AbortSignal.timeout(60000),
+      });
+      const data = await res.json().catch(() => ({ error: "failed" }));
+      if (res.ok) return { text: String(data.text ?? "") };
+      // server/AI briefly unavailable → one more try; everything else (too long, not allowed …) → stop
+      if (res.status < 500 || attempt === 1) return { error: String(data.error ?? "failed") };
+    } catch {
+      if (attempt === 1) return { error: "network" };
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  return { error: "network" };
 }
 
 // Read text aloud: natural voice (server) – or the device voice if that is not available.
@@ -144,6 +161,7 @@ export function speakText(text: string, lang: "de" | "en"): { stop: () => void; 
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text }),
+        signal: AbortSignal.timeout(20000), // bad internet: don't wait forever, use the device voice
       });
       if (stopped) return finish();
       if (!res.ok) {
@@ -160,7 +178,8 @@ export function speakText(text: string, lang: "de" | "en"): { stop: () => void; 
       audio.onerror = () => finish();
       await audio.play();
     } catch {
-      finish();
+      if (!stopped) deviceVoice(text.replace(/\[\d+\]|[#*`_>]/g, "")); // no connection → device voice
+      else finish();
     }
   })();
 
@@ -309,6 +328,7 @@ async function fetchClip(text: string, lang: "de" | "en"): Promise<Clip> {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text }),
+      signal: AbortSignal.timeout(20000), // bad internet: read this sentence with the device voice instead
     });
     if (!res.ok) {
       if (res.status === 503) naturalVoiceAvailable = false;

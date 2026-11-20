@@ -6,7 +6,7 @@ import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { Board, type Card } from "@/components/tickets/Board";
-import { nameOf, TICKET_SELECT, type Ticket } from "@/lib/tickets/types";
+import { nameOf, TICKET_SELECT, withParents, type Ticket } from "@/lib/tickets/types";
 import { Alert } from "@/components/ui/Alert";
 
 export default async function BoardPage({ searchParams }: { searchParams: Promise<{ serie?: string }> }) {
@@ -27,8 +27,9 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
     .or(`status.neq.erledigt,done_at.gte."${since}"`)
     .order("created_at");
   if (series) query = query.eq("series", series);
-  const { data } = await query;
-  const tickets = (data ?? []) as unknown as Ticket[];
+  const { data, error } = await query;
+  if (error) console.error(`[board] ${error.message}`);
+  const tickets = await withParents(supabase, (data ?? []) as unknown as Ticket[]);
   // progress of sub-tickets (also done ones older than 30 days)
   const { data: subRows } = await supabase.from("it_tickets").select("parent_id, status").not("parent_id", "is", null);
   const subs = new Map<string, { done: number; total: number }>();

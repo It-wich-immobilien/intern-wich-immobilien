@@ -359,7 +359,8 @@
       "notConfigured": "Der KI-Chat ist noch nicht eingerichtet (Schlüssel fehlt).",
       "unauthorized": "Bitte neu anmelden.",
       "badRequest": "Die Frage konnte nicht gelesen werden.",
-      "ai": "Die KI ist gerade nicht erreichbar. Bitte gleich nochmal versuchen."
+      "ai": "Die KI ist gerade nicht erreichbar. Bitte gleich nochmal versuchen.",
+      "network": "Keine Verbindung – die Frage ist noch da. Bitte erneut senden."
     },
     "chats": "Meine Chats",
     "noChats": "Noch keine Chats.",
@@ -391,12 +392,19 @@
         "notConfigured": "Spracherkennung ist noch nicht eingerichtet (Schlüssel fehlt).",
         "unauthorized": "Bitte neu anmelden.",
         "badRequest": "Die Aufnahme konnte nicht gelesen werden.",
-        "failed": "Spracherkennung gerade nicht erreichbar. Bitte nochmal versuchen."
+        "failed": "Spracherkennung gerade nicht erreichbar. Bitte nochmal versuchen.",
+        "network": "Schwache Verbindung – die Aufnahme ist gespeichert. Erneut senden, ohne nochmal zu sprechen."
       },
       "language": "Sprache, in der du sprichst",
       "startConversation": "Gespräch starten",
-      "stopDictate": "Stopp"
-    }
+      "stopDictate": "Stopp",
+      "resend": "Aufnahme erneut senden"
+    },
+    "retry": "Erneut senden",
+    "offline": "Offline",
+    "offlineHint": "Kein Internet. Fragen werden gesendet, sobald die Verbindung wieder da ist.",
+    "waitingOnline": "Kein Internet – wird gesendet, sobald die Verbindung wieder da ist.",
+    "recovering": "Verbindung unterbrochen – die Antwort wird fertig geschrieben und gleich geladen …"
   },
   "admin": {
     "title": "Admin-Dashboard",
@@ -590,6 +598,10 @@
       "modeFull": "Testmodus: Handeln im Namen erlaubt (nur wich-dev), jede Aktion wird protokolliert",
       "modePreview": "Nur Vorschau – nichts wird im Namen dieser Person ausgeführt",
       "end": "Ansicht beenden"
+    },
+    "offline": {
+      "text": "Verbindung zum Server ist gerade schwach – Inhalte konnten nicht geladen werden. Du bist weiterhin angemeldet.",
+      "reload": "Neu laden"
     }
   },
   "today": {

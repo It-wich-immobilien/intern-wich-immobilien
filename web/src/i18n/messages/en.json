@@ -359,7 +359,8 @@
       "notConfigured": "The AI chat is not set up yet (key missing).",
       "unauthorized": "Please sign in again.",
       "badRequest": "The question could not be read.",
-      "ai": "The AI is not reachable right now. Please try again in a moment."
+      "ai": "The AI is not reachable right now. Please try again in a moment.",
+      "network": "No connection – your question is still here. Please send it again."
     },
     "chats": "My chats",
     "noChats": "No chats yet.",
@@ -391,12 +392,19 @@
         "notConfigured": "Speech recognition is not set up yet (key missing).",
         "unauthorized": "Please sign in again.",
         "badRequest": "The recording could not be read.",
-        "failed": "Speech recognition is not reachable right now. Please try again."
+        "failed": "Speech recognition is not reachable right now. Please try again.",
+        "network": "Weak connection – the recording is saved. Send it again without speaking again."
       },
       "language": "Language you speak",
       "startConversation": "Start conversation",
-      "stopDictate": "Stop"
-    }
+      "stopDictate": "Stop",
+      "resend": "Send recording again"
+    },
+    "retry": "Send again",
+    "offline": "Offline",
+    "offlineHint": "No internet. Questions are sent as soon as the connection is back.",
+    "waitingOnline": "No internet – will be sent as soon as the connection is back.",
+    "recovering": "Connection dropped – the answer is being finished and will load in a moment …"
   },
   "admin": {
     "title": "Admin dashboard",
@@ -590,6 +598,10 @@
       "modeFull": "Test mode: acting on their behalf allowed (wich-dev only), every action is logged",
       "modePreview": "Preview only – nothing is done on this person's behalf",
       "end": "End view"
+    },
+    "offline": {
+      "text": "The connection to the server is weak right now – content couldn't be loaded. You are still signed in.",
+      "reload": "Reload"
     }
   },
   "today": {

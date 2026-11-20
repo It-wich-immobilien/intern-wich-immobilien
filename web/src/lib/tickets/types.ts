@@ -26,11 +26,23 @@ export type Ticket = {
   reporter: Person;
   assignee: Person;
   due_date: string | null; // YYYY-MM-DD
-  parent: { id: string; key: string; title: string } | null; // sub-ticket of …
+  parent_id: string | null;
+  parent?: { id: string; key: string; title: string } | null; // sub-ticket of … (filled by withParents)
 };
 
+// Adds key + title of the parent ticket. (Loaded separately: a ticket table pointing to itself
+// cannot be joined reliably in one query – that made the lists come back empty.)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function withParents<T extends Ticket>(supabase: any, tickets: T[]): Promise<T[]> {
+  const ids = [...new Set(tickets.map((t) => t.parent_id).filter(Boolean))] as string[];
+  if (!ids.length) return tickets.map((t) => ({ ...t, parent: null }));
+  const { data } = await supabase.from("it_tickets").select("id, key, title").in("id", ids);
+  const byId = new Map(((data ?? []) as { id: string; key: string; title: string }[]).map((p) => [p.id, p]));
+  return tickets.map((t) => ({ ...t, parent: t.parent_id ? byId.get(t.parent_id) ?? null : null }));
+}
+
 export const TICKET_SELECT =
-  "id, key, series, number, title, description, category, answers, priority, status, created_at, updated_at, done_at, reporter:profiles!it_tickets_reporter_fkey(id, full_name, email), due_date, assignee:profiles!it_tickets_assignee_fkey(id, full_name, email), parent:it_tickets!it_tickets_parent_id_fkey(id, key, title)";
+  "id, key, series, number, title, description, category, answers, priority, status, created_at, updated_at, done_at, reporter:profiles!it_tickets_reporter_fkey(id, full_name, email), due_date, assignee:profiles!it_tickets_assignee_fkey(id, full_name, email), parent_id";
 
 export const nameOf = (p: Person) => p?.full_name || p?.email || "–";
 

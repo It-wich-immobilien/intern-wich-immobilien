@@ -9,6 +9,7 @@
 //    - code already entered + /mfa page          → /
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isNetworkError } from "@/lib/net";
 
 // Pages anyone may open without being logged in.
 const PUBLIC_PATHS = ["/anmelden", "/registrieren", "/passwort-vergessen", "/auth"];
@@ -45,10 +46,17 @@ export async function updateSession(request: NextRequest) {
 
   // IMPORTANT: no code between createServerClient and getClaims.
   // getClaims refreshes the session if needed and verifies it is genuine.
-  const { data } = await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
   const loggedIn = Boolean(data?.claims);
   const path = request.nextUrl.pathname;
   const isPublic = matches(path, PUBLIC_PATHS);
+
+  // Bad internet: Supabase not reachable. Do NOT send the person to the sign-in page (that felt like
+  // being logged out). Let the page load – it shows "Verbindung schwach – erneut versuchen" and stays
+  // protected, because without a working connection no data can be read anyway.
+  if (!loggedIn && error && isNetworkError(error) && request.cookies.getAll().some((c) => c.name.startsWith("sb-"))) {
+    return supabaseResponse;
+  }
 
   if (!loggedIn) {
     return isPublic ? supabaseResponse : redirectTo(request, supabaseResponse, "/anmelden");

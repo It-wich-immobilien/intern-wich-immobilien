@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
-import { nameOf, TICKET_SELECT, todayBerlin, type Ticket } from "@/lib/tickets/types";
+import { nameOf, TICKET_SELECT, todayBerlin, withParents, type Ticket } from "@/lib/tickets/types";
 import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
 
 const RANK = { dringend: 0, hoch: 1, normal: 2, niedrig: 3 } as const;
@@ -30,8 +30,9 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
     query = query.in("id", list.length ? list : ["00000000-0000-0000-0000-000000000000"]);
   }
   if (!showDone) query = query.neq("status", "erledigt");
-  const { data } = await query;
-  const rows = ((data ?? []) as unknown as Ticket[]).sort(
+  const { data, error } = await query;
+  if (error) console.error(`[aufgaben] ${error.message}`);
+  const rows = (await withParents(supabase, (data ?? []) as unknown as Ticket[])).sort(
     (a, b) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || RANK[a.priority] - RANK[b.priority],
   );
   const today = todayBerlin();

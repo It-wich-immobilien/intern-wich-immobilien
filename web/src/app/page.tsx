@@ -41,7 +41,7 @@ export default async function TodayPage() {
   const supabase = await createClient();
   const board = viewer.isAdmin && viewer.viewAdmin;
   let ticketQuery = supabase.from("it_tickets").select("id", { count: "exact", head: true }).neq("status", "erledigt");
-  if (!board) ticketQuery = ticketQuery.eq("series", "IT").eq("reporter", viewer.id);
+  ticketQuery = board ? ticketQuery.in("series", ["WICH", "IT"]) : ticketQuery.eq("series", "IT").eq("reporter", viewer.id);
   // Tasks for me (AUF + WICH where I'm responsible): due today, overdue, all open
   const today = todayBerlin();
   const mine = () => supabase.from("it_tickets").select("id", { count: "exact", head: true })

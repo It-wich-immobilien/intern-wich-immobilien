@@ -10,7 +10,8 @@ import { createClient } from "@/lib/supabase/server";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { voiceLanguages } from "@/lib/ai/openrouter";
-import { getViewer } from "@/lib/shell/viewer";
+import { getViewer, OfflineError, type Viewer } from "@/lib/shell/viewer";
+import { OfflineBar, RememberViewer } from "@/components/shell/OfflineBar";
 import { menuFor } from "@/lib/shell/nav";
 import { Sidebar, MenuButton } from "@/components/shell/Sidebar";
 import { ThemeToggle, THEME_COOKIE } from "@/components/shell/ThemeToggle";
@@ -33,12 +34,33 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const { locale, t } = await getMessages();
-  const theme = (await cookies()).get(THEME_COOKIE)?.value === "dark" ? "dark" : "light";
-  const viewer = await getViewer(); // null = not logged in (or authenticator code missing)
+  const jar = await cookies();
+  const theme = jar.get(THEME_COOKIE)?.value === "dark" ? "dark" : "light";
+
+  // Who is logged in? null = not logged in (or authenticator code missing).
+  // Bad internet (Supabase not reachable) is NOT "logged out": then we draw the menu from what this
+  // browser remembered and show "Verbindung schwach" – the chat stays available.
+  let viewer: Viewer | null = null;
+  let offline = false;
+  try {
+    viewer = await getViewer();
+  } catch (e) {
+    if (!(e instanceof OfflineError)) throw e;
+    offline = true;
+    try {
+      const hint = JSON.parse(jar.get("viewer_hint")?.value ?? "") as { n: string; r: string[]; a: boolean };
+      viewer = {
+        realId: "", realName: hint.n, isAdmin: hint.a, id: "", name: hint.n, roles: hint.r,
+        viewAdmin: hint.a, actingAs: null, actMode: "preview",
+      };
+    } catch {
+      viewer = { realId: "", realName: "", isAdmin: false, id: "", name: "", roles: [], viewAdmin: false, actingAs: null, actMode: "preview" };
+    }
+  }
 
   // Unread notifications (🔔) – always those of the logged-in person
   let unread = 0;
-  if (viewer) {
+  if (viewer && !offline) {
     const supabase = await createClient();
     const { count } = await supabase
       .from("notifications")
@@ -91,6 +113,10 @@ export default async function RootLayout({
               }
             />
             <div className="flex min-w-0 flex-1 flex-col">
+              {offline && <OfflineBar t={t.shell.offline} />}
+              {!offline && !viewer.actingAs && (
+                <RememberViewer value={JSON.stringify({ n: viewer.realName, r: viewer.roles, a: viewer.isAdmin })} />
+              )}
               {viewer.actingAs && (
                 <ViewAsBanner name={viewer.actingAs.name} isTest={viewer.actingAs.isTest} mode={viewer.actMode} t={t.shell.viewAs} />
               )}

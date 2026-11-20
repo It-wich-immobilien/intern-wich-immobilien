@@ -11,9 +11,18 @@ import { createClient } from "@/lib/supabase/client";
 import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { SpeechQueue, startRecording, transcribeBlob, type Recorder } from "@/lib/voice/recorder";
 import { detectLang } from "@/lib/voice/lang";
+import { isNetworkError, sleep } from "@/lib/net";
 
 type Source = { n: number; title: string; path: string };
-type Turn = { role: "user" | "assistant"; content: string; sources?: Source[] | null; error?: string; pending?: boolean };
+type Turn = {
+  role: "user" | "assistant";
+  content: string;
+  sources?: Source[] | null;
+  error?: string;
+  pending?: boolean;
+  retry?: string; // question to send again (connection failed)
+  note?: string; // e.g. "waiting for internet", "connection dropped – loading answer"
+};
 type ChatItem = { id: string; title: string; updated_at: string };
 type Mode = "float" | "side" | "full";
 type Ui = { open: boolean; mode: Mode; x: number; y: number; w: number; h: number; chatId: string | null };
@@ -154,53 +163,129 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
   // so a new chat was written into the previous one)
   if (ui) chatIdRef.current = ui.chatId;
 
+  // ---------- bad internet ----------
+  const [online, setOnline] = useState(true);
+  const queuedRef = useRef<string | null>(null); // question waiting for the internet to come back
+  const askRef = useRef<(q: string) => Promise<string>>(async () => "");
+  useEffect(() => {
+    setOnline(navigator.onLine);
+    const up = () => {
+      setOnline(true);
+      const q = queuedRef.current;
+      if (q) {
+        queuedRef.current = null;
+        // remove the waiting question + placeholder; ask() adds the question again and sends it
+        setTurns((all) => (all.length >= 2 && all[all.length - 1].note ? all.slice(0, -2) : all));
+        askRef.current(q);
+      }
+    };
+    const down = () => setOnline(false);
+    window.addEventListener("online", up);
+    window.addEventListener("offline", down);
+    return () => {
+      window.removeEventListener("online", up);
+      window.removeEventListener("offline", down);
+    };
+  }, []);
+
+  // The connection dropped while the answer was coming: the server finishes and saves it –
+  // check the saved chat every few seconds (up to 2 minutes) and show the answer when it's there.
+  async function recoverAnswer(id: string, question: string) {
+    const supabase = createClient();
+    for (let i = 0; i < 40; i++) {
+      await sleep(3000);
+      if (chatIdRef.current !== id) return; // another chat was opened
+      const { data, error } = await supabase.from("ai_messages").select("role, content, sources").eq("chat_id", id).order("id").limit(500);
+      if (error || !data) continue;
+      const rows = data as Turn[];
+      const last = rows[rows.length - 1];
+      const before = rows[rows.length - 2];
+      if (last?.role === "assistant" && before?.role === "user" && before.content === question) {
+        if (!busyRef.current) setTurns(rows);
+        return;
+      }
+    }
+    update((a) => ({ ...a, note: undefined, error: t.errors.network, retry: question }));
+  }
+
   async function ask(question: string, onDelta?: (text: string) => void): Promise<string> {
     const q = question.trim();
     if (!q || busyRef.current) return "";
+    setView("chat");
+    // No internet at all: keep the question and send it as soon as the connection is back
+    if (!navigator.onLine) {
+      queuedRef.current = q;
+      setTurns((all) => [...all.filter((x) => !x.error), { role: "user", content: q }, { role: "assistant", content: "", note: t.waitingOnline }]);
+      setInput("");
+      return "";
+    }
     busyRef.current = true;
     let answer = "";
-    setView("chat");
+    let gotChat = false;
     setTurns((all) => [...all.filter((x) => !x.error), { role: "user", content: q }, { role: "assistant", content: "", pending: true }]);
     setInput("");
     setBusy(true);
     try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chatId: chatIdRef.current, message: q, locale }),
-      });
-      if (!res.body) throw new Error("no body");
+      // Send – if the connection fails before an answer comes, try once more (the server saves the question only once)
+      let res: Response | null = null;
+      for (let attempt = 0; attempt < 2 && !res; attempt++) {
+        try {
+          res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chatId: chatIdRef.current, message: q, locale }),
+          });
+        } catch (e) {
+          if (attempt === 1 || !isNetworkError(e)) throw e;
+          await sleep(1500);
+        }
+      }
+      if (!res?.body) throw new Error("no body");
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        let nl: number;
-        while ((nl = buffer.indexOf("\n")) >= 0) {
-          const line = buffer.slice(0, nl);
-          buffer = buffer.slice(nl + 1);
-          if (!line.trim()) continue;
-          const ev = JSON.parse(line);
-          if (ev.type === "chat") {
-            loadedFor.current = ev.id;
-            chatIdRef.current = ev.id;
-            patch({ chatId: ev.id });
-          } else if (ev.type === "sources") {
-            update((a) => ({ ...a, sources: ev.sources }));
-          } else if (ev.type === "delta") {
-            answer += ev.text;
-            onDelta?.(ev.text);
-            update((a) => ({ ...a, content: a.content + ev.text }));
-          } else if (ev.type === "error") {
-            const key = (ev.error in t.errors ? ev.error : "ai") as keyof typeof t.errors;
-            update((a) => ({ ...a, error: t.errors[key], pending: false }));
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let nl: number;
+          while ((nl = buffer.indexOf("\n")) >= 0) {
+            const line = buffer.slice(0, nl);
+            buffer = buffer.slice(nl + 1);
+            if (!line.trim()) continue;
+            const ev = JSON.parse(line);
+            if (ev.type === "chat") {
+              gotChat = true;
+              loadedFor.current = ev.id;
+              chatIdRef.current = ev.id;
+              patch({ chatId: ev.id });
+            } else if (ev.type === "sources") {
+              update((a) => ({ ...a, sources: ev.sources }));
+            } else if (ev.type === "delta") {
+              answer += ev.text;
+              onDelta?.(ev.text);
+              update((a) => ({ ...a, content: a.content + ev.text }));
+            } else if (ev.type === "error") {
+              const key = (ev.error in t.errors ? ev.error : "ai") as keyof typeof t.errors;
+              update((a) => ({ ...a, error: t.errors[key], pending: false, retry: key === "ai" ? q : undefined }));
+            }
           }
         }
+      } catch (e) {
+        // Connection dropped in the middle of the answer → the server still finishes; fetch it afterwards
+        if (gotChat && chatIdRef.current) {
+          update((a) => ({ ...a, note: t.recovering }));
+          recoverAnswer(chatIdRef.current, q);
+          return answer;
+        }
+        throw e;
       }
-    } catch {
-      update((a) => ({ ...a, error: t.errors.ai }));
+    } catch (e) {
+      // Nothing arrived: keep the question (box + "Erneut senden")
+      const network = isNetworkError(e) || !navigator.onLine;
+      update((a) => ({ ...a, error: network ? t.errors.network : t.errors.ai, retry: q }));
+      setInput((cur) => cur || q);
     } finally {
       update((a) => ({ ...a, pending: false }));
       busyRef.current = false;
@@ -209,6 +294,7 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
     }
     return answer;
   }
+  askRef.current = (q: string) => ask(q);
 
   // ---------- voice: which language do I speak? (remembered in this browser) ----------
   const [voiceLang, setVoiceLangState] = useState<string>(() => (voiceLanguages.includes(locale) ? locale : voiceLanguages[0]));
@@ -255,6 +341,8 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
   const [level, setLevel] = useState(0);
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const dictRef = useRef<Recorder | null>(null);
+  const keptWav = useRef<Blob | null>(null); // recording kept after a connection problem → "Aufnahme erneut senden"
+  const [hasKept, setHasKept] = useState(false);
   const dictStateRef = useRef<"idle" | "recording" | "transcribing">("idle");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const setDict = (s: "idle" | "recording" | "transcribing") => {
@@ -282,9 +370,24 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
     if (!rec) return setDict("idle");
     setDict("transcribing");
     setLevel(0);
-    const result = await transcribeBlob(await rec.stop(), voiceLangRef.current);
+    await transcribeToInput(await rec.stop());
+  }
+
+  // Recording → text in the input box. On a connection problem the recording is kept for "erneut senden".
+  async function transcribeToInput(wav: Blob) {
+    setDict("transcribing");
+    setVoiceError(null);
+    const result = await transcribeBlob(wav, voiceLangRef.current);
     setDict("idle");
-    if (result.error) return setVoiceError(t.voice.errors[(result.error in t.voice.errors ? result.error : "failed") as keyof typeof t.voice.errors]);
+    if (result.error) {
+      if (result.error === "network" || result.error === "failed") {
+        keptWav.current = wav;
+        setHasKept(true);
+      }
+      return setVoiceError(t.voice.errors[(result.error in t.voice.errors ? result.error : "failed") as keyof typeof t.voice.errors]);
+    }
+    keptWav.current = null;
+    setHasKept(false);
     if (result.text) {
       setInput((cur) => (cur.trim() ? `${cur.trimEnd()} ${result.text}` : result.text!));
       setTimeout(() => inputRef.current?.focus(), 0);
@@ -356,6 +459,10 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
       const result = await transcribeBlob(wav, voiceLangRef.current);
       if (!convRef.current) break;
       if (result.error) {
+        if (result.error === "network" || result.error === "failed") {
+          keptWav.current = wav; // keep what was said → "Aufnahme erneut senden" puts it into the box
+          setHasKept(true);
+        }
         setVoiceError(t.voice.errors[(result.error in t.voice.errors ? result.error : "failed") as keyof typeof t.voice.errors]);
         break;
       }
@@ -493,6 +600,11 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
         <span className="min-w-0 flex-1 truncate px-1 text-sm font-semibold">
           {view === "list" ? t.chats : current?.title ?? t.newChat}
         </span>
+        {!online && (
+          <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900" title={t.offlineHint}>
+            📶 {t.offline}
+          </span>
+        )}
         <button
           type="button"
           onClick={() => {
@@ -621,7 +733,27 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
                 ) : turn.pending ? (
                   <p className="animate-pulse text-neutral-500">{t.thinking}</p>
                 ) : null}
-                {turn.error && <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-red-800">{turn.error}</p>}
+                {turn.note && <p className="mt-2 animate-pulse rounded-md bg-amber-50 px-3 py-2 text-amber-900">📶 {turn.note}</p>}
+                {turn.error && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-red-50 px-3 py-2 text-red-800">
+                    <span className="flex-1">{turn.error}</span>
+                    {turn.retry && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          const q = turn.retry!;
+                          setTurns((all) => all.slice(0, -2)); // remove the failed question + error, ask again
+                          setInput("");
+                          ask(q);
+                        }}
+                        className="rounded-md border border-red-300 bg-white px-3 py-1 text-xs font-medium hover:bg-red-100 disabled:opacity-50"
+                      >
+                        ↻ {t.retry}
+                      </button>
+                    )}
+                  </div>
+                )}
                 {!turn.pending && citedIn(turn).length > 0 && (
                   <div className="mt-2 border-t border-neutral-100 pt-2 text-xs">
                     <span className="text-neutral-500">{t.sources}: </span>
@@ -732,7 +864,20 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
             {busy ? "…" : `${t.send} ➤`}
           </button>
         </div>
-        {voiceError && <p className="text-xs text-red-700">{voiceError}</p>}
+        {voiceError && (
+          <p className="flex flex-wrap items-center gap-2 text-xs text-red-700">
+            {voiceError}
+            {hasKept && dictation === "idle" && (
+              <button
+                type="button"
+                onClick={() => keptWav.current && transcribeToInput(keptWav.current)}
+                className="rounded-md border border-red-300 bg-white px-2 py-0.5 font-medium hover:bg-red-50"
+              >
+                ↻ {t.voice.resend}
+              </button>
+            )}
+          </p>
+        )}
         <p className="text-[11px] text-neutral-500">{t.voice.hint}</p>
         <p className="text-[11px] leading-snug text-neutral-400">{t.disclaimer}</p>
       </form>

@@ -1,10 +1,21 @@
 // Who is looking at the app right now?
 // Normally: the logged-in person. Admins can switch to "Ansicht als …" another person (cookie view_as)
 // to see exactly that person's menu and "Mein Tag". The database checks admin rights every time.
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { isNetworkError, sleep } from "@/lib/net";
 
 export const VIEW_AS_COOKIE = "view_as";
+
+// Thrown when Supabase can't be reached (bad internet) – NOT the same as "logged out".
+// The layout then keeps the menu + chat and shows "Verbindung schwach"; pages show "Erneut versuchen".
+export class OfflineError extends Error {
+  constructor() {
+    super("offline");
+    this.name = "OfflineError";
+  }
+}
 
 export type Viewer = {
   realId: string;
@@ -18,18 +29,27 @@ export type Viewer = {
   actMode: "full" | "preview";
 };
 
-export async function getViewer(): Promise<Viewer | null> {
+// cache(): computed once per page request, even though the layout and the page both ask (faster).
+export const getViewer = cache(async (): Promise<Viewer | null> => {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
+  // Check the login; on a network problem try once more before giving up
+  let result = await supabase.auth.getClaims();
+  if (result.error && isNetworkError(result.error)) {
+    await sleep(500);
+    result = await supabase.auth.getClaims();
+    if (result.error && isNetworkError(result.error)) throw new OfflineError();
+  }
+  const data = result.data;
   if (data?.claims?.aal !== "aal2" || typeof data.claims.sub !== "string") return null;
   const realId = data.claims.sub;
 
-  const [{ data: admin }, { data: profile }, { data: roleRows }, { data: mode }] = await Promise.all([
+  const [{ data: admin, error: adminError }, { data: profile }, { data: roleRows }, { data: mode }] = await Promise.all([
     supabase.rpc("is_admin"),
     supabase.from("profiles").select("full_name, email").eq("id", realId).maybeSingle(),
     supabase.from("user_roles").select("role").eq("user_id", realId),
     supabase.from("app_settings").select("value").eq("key", "act_as_mode").maybeSingle(),
   ]);
+  if (adminError && isNetworkError(adminError)) throw new OfflineError(); // don't show a wrong (empty) menu
   const isAdmin = admin === true;
   const realName = profile?.full_name || profile?.email || "";
   const ownRoles = ((roleRows ?? []) as { role: string }[]).map((r) => r.role);
@@ -61,4 +81,4 @@ export async function getViewer(): Promise<Viewer | null> {
     viewAdmin: o.roles.includes("admin"),
     actingAs: { id: o.id, name: o.name, isTest: o.is_test },
   };
-}
+});

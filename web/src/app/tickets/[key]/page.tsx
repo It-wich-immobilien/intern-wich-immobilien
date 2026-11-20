@@ -10,7 +10,7 @@ import { addPeople, createSubticket, removePerson, updateTicketForm } from "@/li
 import { getPeople } from "@/lib/tickets/people";
 import { PeopleSelect } from "@/components/tickets/PeopleSelect";
 import { ticketFileUrl } from "@/lib/tickets/files";
-import { isKey, nameOf, one, PRIORITIES, STATUSES, TICKET_SELECT, todayBerlin, type Person, type Ticket } from "@/lib/tickets/types";
+import { isKey, nameOf, one, PRIORITIES, STATUSES, TICKET_SELECT, todayBerlin, withParents, type Person, type Ticket } from "@/lib/tickets/types";
 import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
 import { CommentBox } from "@/components/tickets/CommentBox";
 import { Alert } from "@/components/ui/Alert";
@@ -36,10 +36,11 @@ export default async function TicketPage({
   const { neu, fehler } = await searchParams;
   const supabase = await createClient();
 
-  const { data: ticketRow } = isKey(key)
+  const { data: ticketRow, error: ticketError } = isKey(key)
     ? await supabase.from("it_tickets").select(TICKET_SELECT).eq("key", key).maybeSingle()
-    : { data: null };
-  const ticket = ticketRow as unknown as Ticket | null;
+    : { data: null, error: null };
+  if (ticketError) console.error(`[ticket ${key}] ${ticketError.message}`);
+  const ticket = ticketRow ? (await withParents(supabase, [ticketRow as unknown as Ticket]))[0] : null;
   if (!ticket) {
     return (
       <div className="mx-auto max-w-2xl space-y-4">
