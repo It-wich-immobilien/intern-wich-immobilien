@@ -590,6 +590,7 @@
     "nav": {
       "today": "Mein Tag",
       "tasks": "Aufgaben",
+      "all": "Alle Tickets",
       "tickets": "Problem melden",
       "board": "IT-Board",
       "wiki": "Wiki",
@@ -812,5 +813,42 @@
     "reviewer": "Prüfer:in (Supervisor)",
     "reviewerHint": "Prüft das Ergebnis und setzt „Erledigt“. Optional.",
     "nobody": "niemand"
+  },
+  "allTickets": {
+    "title": "Alle Tickets",
+    "intro": "Alle Tickets und Aufgaben der Firma – auch die anderer. Auf „Mein Tag“ und unter „Aufgaben“ siehst du nur, was dich betrifft.",
+    "search": "Suche",
+    "searchPh": "Titel, Nummer, Text …",
+    "series": "Art",
+    "any": "alle",
+    "seriesWich": "Entwicklung",
+    "seriesIt": "IT-Meldungen",
+    "seriesAuf": "Aufgaben",
+    "open": "offen",
+    "person": "Person",
+    "anyone": "alle Personen",
+    "role": "als",
+    "roles": {
+      "alle": "egal welche Rolle",
+      "verantwortlich": "verantwortlich",
+      "erstellt": "erstellt von",
+      "pruefer": "Prüfer:in",
+      "beteiligt": "beteiligt"
+    },
+    "overdue": "überfällig",
+    "filter": "Filtern",
+    "reset": "Zurücksetzen",
+    "mine": "Nur meine",
+    "count": "{n} Tickets",
+    "cols": {
+      "ticket": "Ticket",
+      "responsible": "Verantwortlich",
+      "reviewer": "Prüfer:in",
+      "due": "Frist",
+      "updated": "Geändert"
+    },
+    "empty": "Keine Tickets mit diesen Filtern.",
+    "prev": "Zurück",
+    "next": "Weiter"
   }
 }

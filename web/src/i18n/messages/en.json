@@ -590,6 +590,7 @@
     "nav": {
       "today": "My day",
       "tasks": "Tasks",
+      "all": "All tickets",
       "tickets": "Report a problem",
       "board": "IT board",
       "wiki": "Wiki",
@@ -812,5 +813,42 @@
     "reviewer": "Supervisor",
     "reviewerHint": "Reviews the result and sets “Done”. Optional.",
     "nobody": "nobody"
+  },
+  "allTickets": {
+    "title": "All tickets",
+    "intro": "All tickets and tasks of the company – including other people's. “My day” and “Tasks” only show what concerns you.",
+    "search": "Search",
+    "searchPh": "Title, number, text …",
+    "series": "Type",
+    "any": "all",
+    "seriesWich": "Development",
+    "seriesIt": "IT reports",
+    "seriesAuf": "Tasks",
+    "open": "open",
+    "person": "Person",
+    "anyone": "everyone",
+    "role": "as",
+    "roles": {
+      "alle": "any role",
+      "verantwortlich": "responsible",
+      "erstellt": "created by",
+      "pruefer": "supervisor",
+      "beteiligt": "involved"
+    },
+    "overdue": "overdue",
+    "filter": "Filter",
+    "reset": "Reset",
+    "mine": "Only mine",
+    "count": "{n} tickets",
+    "cols": {
+      "ticket": "Ticket",
+      "responsible": "Responsible",
+      "reviewer": "Supervisor",
+      "due": "Deadline",
+      "updated": "Changed"
+    },
+    "empty": "No tickets with these filters.",
+    "prev": "Back",
+    "next": "Next"
   }
 }

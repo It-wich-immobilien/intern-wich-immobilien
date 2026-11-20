@@ -99,8 +99,10 @@ export default async function TicketPage({
   const files = (f ?? []) as FileRow[];
 
   const admin = viewer.isAdmin && viewer.viewAdmin; // not while viewing as a non-admin
-  const backHref = ticket.series === "AUF" ? "/aufgaben" : admin ? "/board" : ticket.series === "IT" && ticket.reporter?.id === viewer.id ? "/tickets" : "/aufgaben";
-  const backLabel = backHref === "/board" ? tt.board : backHref === "/tickets" ? tt.mine : t.tasks.title;
+  const involved = involvedIds.includes(viewer.id);
+  const backHref = !involved && !admin ? "/tickets/alle"
+    : ticket.series === "AUF" ? "/aufgaben" : admin ? "/board" : ticket.series === "IT" && ticket.reporter?.id === viewer.id ? "/tickets" : "/aufgaben";
+  const backLabel = backHref === "/board" ? tt.board : backHref === "/tickets" ? tt.mine : backHref === "/tickets/alle" ? t.allTickets.title : t.tasks.title;
   const today = todayBerlin();
   const fmtDay = (d: string) =>
     new Date(`${d}T12:00:00`).toLocaleDateString(locale === "de" ? "de-DE" : "en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" });

@@ -28,8 +28,11 @@ export function Sidebar({
   // close on navigation (phone)
   useEffect(() => setOpen(false), [pathname]);
 
-  const isActive = (href?: string) =>
+  // Active = the menu entry with the longest matching address (so /tickets/alle marks "Alle Tickets", not "Problem melden")
+  const matchesPath = (href?: string) =>
     !!href && (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+  const best = items.filter((i) => matchesPath(i.href)).sort((a, b) => (b.href?.length ?? 0) - (a.href?.length ?? 0))[0];
+  const isActive = (href?: string) => !!href && best?.href === href;
   const base = "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors";
 
   return (
