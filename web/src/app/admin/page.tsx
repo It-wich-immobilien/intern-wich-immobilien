@@ -83,7 +83,7 @@ export default async function AdminOverview() {
             <li key={x.label} className="card p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">{x.label}</p>
               <p className={"mt-1 flex items-center gap-2 font-medium " + (x.ok ? "text-green-700" : "text-red-700")}>
-                <span aria-hidden>●</span>
+                <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-current" />
                 {x.text}
               </p>
             </li>

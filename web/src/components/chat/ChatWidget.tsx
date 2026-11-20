@@ -12,7 +12,7 @@ import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { SpeechQueue, startRecording, transcribeBlob, type Recorder } from "@/lib/voice/recorder";
 import { detectLang } from "@/lib/voice/lang";
 import { isNetworkError, sleep } from "@/lib/net";
-import { AudioLines, Menu, MessageCircle, Mic, Pencil, RotateCw, SendHorizontal, Trash2, Volume2, WifiOff, X } from "lucide-react";
+import { AppWindow, AudioLines, Maximize2, Menu, MessageCircle, Mic, PanelRight, Pencil, Plus, RotateCw, SendHorizontal, Trash2, Volume2, WifiOff, X } from "lucide-react";
 
 type Source = { n: number; title: string; path: string };
 type Turn = {
@@ -633,18 +633,18 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
           title={t.newChat}
           aria-label={t.newChat}
         >
-          ＋
+          <Plus className="h-4 w-4" aria-hidden />
         </button>
         {!small && (
           <>
             <button type="button" onClick={() => patch({ mode: "float" })} className={iconBtn + (mode === "float" ? " bg-neutral-100" : "")} title={t.modeFloat} aria-label={t.modeFloat}>
-              ▭
+              <AppWindow className="h-4 w-4" aria-hidden />
             </button>
             <button type="button" onClick={() => patch({ mode: "side" })} className={iconBtn + (mode === "side" ? " bg-neutral-100" : "")} title={t.modeSide} aria-label={t.modeSide}>
-              ◨
+              <PanelRight className="h-4 w-4" aria-hidden />
             </button>
             <button type="button" onClick={() => patch({ mode: "full" })} className={iconBtn + (mode === "full" ? " bg-neutral-100" : "")} title={t.modeFull} aria-label={t.modeFull}>
-              ⤢
+              <Maximize2 className="h-4 w-4" aria-hidden />
             </button>
           </>
         )}
