@@ -13,6 +13,7 @@ import { ticketFileUrl } from "@/lib/tickets/files";
 import { isKey, nameOf, one, PRIORITIES, STATUSES, TICKET_SELECT, todayBerlin, withParents, type Person, type Ticket } from "@/lib/tickets/types";
 import { PriorityBadge, StatusBadge } from "@/components/tickets/Badges";
 import { CommentBox } from "@/components/tickets/CommentBox";
+import { DiffText } from "@/components/tickets/DiffText";
 import { Alert } from "@/components/ui/Alert";
 
 type Comment = { id: string; body: string; created_at: string; author: Person | Person[]; acted: Person | Person[] };
@@ -123,7 +124,7 @@ export default async function TicketPage({
       case "priority":
         return tt.ev.priority.replace("{from}", p(ev.old_value)).replace("{to}", p(ev.new_value));
       case "title":
-        return tt.ev.title.replace("{to}", ev.new_value ?? "");
+        return tt.ev.titleChanged;
       case "assignee":
         return tt.ev.assignee.replace("{to}", personName(ev.new_value));
       case "due":
@@ -527,9 +528,25 @@ export default async function TicketPage({
             ) : (
               <li key={`e${i}`} className="flex gap-2 px-1 text-xs text-neutral-500">
                 <span aria-hidden>•</span>
-                <span>
+                <div className="min-w-0 flex-1">
                   <b>{who(item.event!.actor, item.event!.as_user)}</b> {eventText(item.event!)} · {fmt(item.at)}
-                </span>
+                  {/* Title: old → new, with the changed letters/words marked */}
+                  {item.event!.kind === "title" && (
+                    <p className="mt-1 text-sm text-neutral-800">
+                      <DiffText before={item.event!.old_value ?? ""} after={item.event!.new_value ?? ""} />
+                    </p>
+                  )}
+                  {/* Description: what exactly changed (only for changes after the update – before, no old text was saved) */}
+                  {item.event!.kind === "description" && item.event!.new_value !== "…" && (
+                    <details className="mt-1">
+                      <summary className="cursor-pointer underline">{tt.showChange}</summary>
+                      <div className="mt-2 rounded-md border border-neutral-200 bg-white p-3 text-sm text-neutral-800">
+                        <DiffText before={item.event!.old_value ?? ""} after={item.event!.new_value ?? ""} />
+                      </div>
+                      <p className="mt-1 text-[11px] text-neutral-400">{tt.diffLegend}</p>
+                    </details>
+                  )}
+                </div>
               </li>
             ),
           )}

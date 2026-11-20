@@ -733,7 +733,8 @@
       "reviewerRemoved": "removed the supervisor",
       "file": "attached the file “{name}”",
       "confidentialOn": "marked the ticket as confidential",
-      "confidentialOff": "removed “confidential”"
+      "confidentialOff": "removed “confidential”",
+      "titleChanged": "changed the title:"
     },
     "board": "IT board",
     "boardIntro": "All tickets. Drag cards to another column to change the status. “Done” shows the last 30 days.",
@@ -787,7 +788,9 @@
       "turnOn": "Mark as confidential",
       "turnOff": "Remove confidential (then everyone sees it)",
       "inherited": "like the parent ticket"
-    }
+    },
+    "showChange": "Show change",
+    "diffLegend": "Red crossed out = removed, green = added."
   },
   "tasks": {
     "title": "Tasks",
