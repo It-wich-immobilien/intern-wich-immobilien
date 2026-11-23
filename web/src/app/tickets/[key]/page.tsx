@@ -2,6 +2,7 @@
 // people involved, history + comments. Who may change what is decided by the database (ticket_rights):
 // WICH/IT → admins + responsible person; AUF → responsible person + creator. Everyone involved can comment.
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -17,6 +18,7 @@ import { PriorityBadge, TicketStatusBadge } from "@/components/tickets/Badges";
 import { CommentBox } from "@/components/tickets/CommentBox";
 import { DiffText } from "@/components/tickets/DiffText";
 import { Alert } from "@/components/ui/Alert";
+import { LAST_LIST_COOKIE } from "@/lib/shell/lastList";
 import { ArrowLeft, ArrowRight, Check, ChevronRight, Eye, FileText, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X } from "lucide-react";
 
 type Comment = { id: string; body: string; created_at: string; author: Person | Person[]; acted: Person | Person[] };
@@ -134,9 +136,27 @@ export default async function TicketPage({
 
   const admin = viewer.isAdmin && viewer.viewAdmin; // not while viewing as a non-admin
   const involved = involvedIds.includes(viewer.id);
-  const backHref = !involved && !admin ? "/tickets/alle"
+  // "Back": to the list the person came from (remembered by RememberList, incl. tab and filters).
+  // Without it (e.g. link from an e-mail): a sensible list for this ticket.
+  const fallbackBack = !involved && !admin ? "/tickets/alle"
     : ticket.series === "AUF" ? "/aufgaben" : admin ? "/board" : ticket.series === "IT" && ticket.reporter?.id === viewer.id ? "/tickets" : "/aufgaben";
-  const backLabel = backHref === "/board" ? tt.board : backHref === "/tickets" ? tt.mine : backHref === "/tickets/alle" ? t.allTickets.title : t.tasks.title;
+  let remembered = "";
+  try {
+    remembered = decodeURIComponent((await cookies()).get(LAST_LIST_COOKIE)?.value ?? "");
+  } catch {
+    remembered = "";
+  }
+  const rememberedPath = remembered.split("?")[0];
+  const backHref = ["/", "/aufgaben", "/tickets/alle", "/board", "/tickets"].includes(rememberedPath) && !remembered.startsWith("//")
+    ? remembered
+    : fallbackBack;
+  const backPath = backHref.split("?")[0];
+  const backLabel =
+    backPath === "/board" ? tt.board
+    : backPath === "/tickets" ? tt.mine
+    : backPath === "/tickets/alle" ? t.allTickets.title
+    : backPath === "/" ? t.shell.nav.today
+    : t.tasks.title;
   const today = todayBerlin();
   const fmtDay = (d: string) =>
     new Date(`${d}T12:00:00`).toLocaleDateString(locale === "de" ? "de-DE" : "en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" });

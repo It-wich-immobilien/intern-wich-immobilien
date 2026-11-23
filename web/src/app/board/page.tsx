@@ -2,6 +2,7 @@
 // Filter: all / WICH (own development) / IT (reported problems). "Erledigt" shows the last 30 days.
 // Five columns incl. "Zur Prüfung" (tickets with a supervisor).
 import Link from "next/link";
+import { RememberList } from "@/components/shell/RememberList";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -80,6 +81,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-5">
+      <RememberList />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold">

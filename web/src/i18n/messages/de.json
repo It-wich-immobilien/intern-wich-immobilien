@@ -411,7 +411,8 @@
     "offline": "Offline",
     "offlineHint": "Kein Internet. Fragen werden gesendet, sobald die Verbindung wieder da ist.",
     "waitingOnline": "Kein Internet – wird gesendet, sobald die Verbindung wieder da ist.",
-    "recovering": "Verbindung unterbrochen – die Antwort wird fertig geschrieben und gleich geladen …"
+    "recovering": "Verbindung unterbrochen – die Antwort wird fertig geschrieben und gleich geladen …",
+    "modeExitFull": "Vollbild verlassen"
   },
   "admin": {
     "title": "Admin-Dashboard",
@@ -789,20 +790,27 @@
     },
     "notes": {
       "title": "Meine Notizen",
-      "hint": "Nur du siehst sie. Mit Erinnerung meldet sich die Glocke zur gewählten Zeit.",
+      "hint": "Nur du siehst sie. Farbe wählen, Rot = wichtig. Mit Erinnerung meldet sich die Glocke zur gewählten Zeit.",
       "placeholder": "Notiz oder Erinnerung …",
       "add": "Hinzufügen",
       "remindAt": "Erinnern am (optional)",
       "empty": "Noch keine Notizen.",
-      "done": "Erledigt",
       "due": "fällig ·",
       "change": "Erinnerung ändern",
       "remind": "Erinnern",
       "save": "Speichern",
       "toTask": "Als Aufgabe",
       "delete": "Löschen",
-      "doneList": "Erledigt ({n})",
-      "reopen": "Wieder öffnen"
+      "edit": "Bearbeiten",
+      "important": "Wichtig",
+      "color": "Farbe",
+      "colors": {
+        "gelb": "Gelb",
+        "gruen": "Grün",
+        "blau": "Blau",
+        "rosa": "Rosa",
+        "rot": "Rot – wichtig (steht oben)"
+      }
     }
   },
   "tickets": {
@@ -1249,7 +1257,8 @@
     "noRole": "noch keine Rolle",
     "onoffice": "onOffice: {name}",
     "adminHint": "Rollen ändern:",
-    "notYet": "noch nicht angemeldet"
+    "notYet": "noch nicht angemeldet",
+    "introStaff": "Wer bei Wich Immobilien was macht – mit Rolle, E-Mail und onOffice-Benutzer."
   },
   "ideas": {
     "title": "Ideen",

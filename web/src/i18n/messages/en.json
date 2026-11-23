@@ -411,7 +411,8 @@
     "offline": "Offline",
     "offlineHint": "No internet. Questions are sent as soon as the connection is back.",
     "waitingOnline": "No internet – will be sent as soon as the connection is back.",
-    "recovering": "Connection dropped – the answer is being finished and will load in a moment …"
+    "recovering": "Connection dropped – the answer is being finished and will load in a moment …",
+    "modeExitFull": "Exit full screen"
   },
   "admin": {
     "title": "Admin dashboard",
@@ -789,20 +790,27 @@
     },
     "notes": {
       "title": "My notes",
-      "hint": "Only you see them. With a reminder, the bell notifies you at the chosen time.",
+      "hint": "Only you can see them. Pick a colour, red = important. With a reminder, the bell rings at the chosen time.",
       "placeholder": "Note or reminder …",
       "add": "Add",
       "remindAt": "Remind me on (optional)",
       "empty": "No notes yet.",
-      "done": "Done",
       "due": "due ·",
       "change": "Change reminder",
       "remind": "Remind me",
       "save": "Save",
       "toTask": "As task",
       "delete": "Delete",
-      "doneList": "Done ({n})",
-      "reopen": "Reopen"
+      "edit": "Edit",
+      "important": "Important",
+      "color": "Colour",
+      "colors": {
+        "gelb": "Yellow",
+        "gruen": "Green",
+        "blau": "Blue",
+        "rosa": "Pink",
+        "rot": "Red – important (shown first)"
+      }
     }
   },
   "tickets": {
@@ -1249,7 +1257,8 @@
     "noRole": "no role yet",
     "onoffice": "onOffice: {name}",
     "adminHint": "Change roles:",
-    "notYet": "not signed in yet"
+    "notYet": "not signed in yet",
+    "introStaff": "Who does what at Wich Immobilien – with role, e-mail and onOffice user."
   },
   "ideas": {
     "title": "Ideas",

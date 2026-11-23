@@ -2,6 +2,7 @@
 // "Beteiligt" (I was added), "Ideen" (all ideas IDEE-x). Shows AUF-x tasks and WICH-x/IT-x tickets; ideas only in
 // "Ideen" and "Beteiligt". With "Ansicht als …": of the shown person.
 import Link from "next/link";
+import { RememberList } from "@/components/shell/RememberList";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
@@ -71,6 +72,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className={(board ? "" : "mx-auto max-w-5xl ") + "space-y-5"}>
+      <RememberList />
       {geloescht && <Alert kind="success">{t.ideas.deleted.replace("{key}", geloescht)}</Alert>}
       <TasksHeader
         tab={tab}

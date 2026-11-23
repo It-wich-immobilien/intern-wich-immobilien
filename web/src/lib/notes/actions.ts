@@ -3,6 +3,7 @@
 // Row-level security makes sure everyone only reads and changes their own notes.
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { NOTE_COLORS, type NoteColor } from "@/lib/notes/colors";
 
 // "2026-11-21T09:00" (input in Berlin time) → ISO timestamp
 function berlinToIso(v: string): string | null {
@@ -13,21 +14,35 @@ function berlinToIso(v: string): string | null {
   return new Date(guess.getTime() - (berlin.getTime() - utc.getTime())).toISOString();
 }
 
+const color = (v: FormDataEntryValue | null): NoteColor => (NOTE_COLORS as readonly string[]).includes(String(v)) ? (String(v) as NoteColor) : "gelb";
+
 export async function addNote(formData: FormData) {
   const body = String(formData.get("body") ?? "").trim().slice(0, 2000);
   if (!body) return;
   const supabase = await createClient();
-  const { error } = await supabase.from("user_notes").insert({ body, remind_at: berlinToIso(String(formData.get("remind") ?? "")) });
+  const { error } = await supabase
+    .from("user_notes")
+    .insert({ body, remind_at: berlinToIso(String(formData.get("remind") ?? "")), color: color(formData.get("color")) });
   if (error) console.error("[notizen] anlegen:", error.message);
   revalidatePath("/");
 }
 
-export async function toggleNote(formData: FormData) {
+// change the text (typo, add something)
+export async function editNote(formData: FormData) {
   const id = String(formData.get("id") ?? "");
-  const done = formData.get("done") === "1";
+  const body = String(formData.get("body") ?? "").trim().slice(0, 2000);
+  if (!body) return;
   const supabase = await createClient();
-  const { error } = await supabase.from("user_notes").update({ done_at: done ? new Date().toISOString() : null, updated_at: new Date().toISOString() }).eq("id", id);
-  if (error) console.error("[notizen] abhaken:", error.message);
+  const { error } = await supabase.from("user_notes").update({ body, updated_at: new Date().toISOString() }).eq("id", id);
+  if (error) console.error("[notizen] bearbeiten:", error.message);
+  revalidatePath("/");
+}
+
+export async function setNoteColor(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const supabase = await createClient();
+  const { error } = await supabase.from("user_notes").update({ color: color(formData.get("color")), updated_at: new Date().toISOString() }).eq("id", id);
+  if (error) console.error("[notizen] farbe:", error.message);
   revalidatePath("/");
 }
 

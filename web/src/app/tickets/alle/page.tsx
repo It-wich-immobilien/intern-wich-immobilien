@@ -2,6 +2,7 @@
 // the own dashboard only shows what concerns you. Filters: text, series, status, person (+ in which role),
 // priority, overdue. Filters are in the address (GET), so a filtered list can be bookmarked or shared.
 import Link from "next/link";
+import { RememberList } from "@/components/shell/RememberList";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
@@ -103,6 +104,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
 
   return (
     <div className="space-y-5">
+      <RememberList />
       <TasksHeader tab="alle" t={t.tasks} canIdea={viewer.roles.includes("admin") || viewer.roles.includes("management")} ideasLabel={t.ideas.title} newIdeaLabel={t.ideas.new} />
 
       <form method="get" className="card flex flex-wrap items-end gap-2 p-3">

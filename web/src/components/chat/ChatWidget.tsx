@@ -12,7 +12,7 @@ import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { SpeechQueue, startRecording, transcribeBlob, type Recorder } from "@/lib/voice/recorder";
 import { detectLang } from "@/lib/voice/lang";
 import { isNetworkError, sleep } from "@/lib/net";
-import { AppWindow, AudioLines, Maximize2, Menu, MessageCircle, Mic, PanelRight, Pencil, Plus, RotateCw, SendHorizontal, Trash2, Volume2, WifiOff, X } from "lucide-react";
+import { AppWindow, AudioLines, Maximize2, Menu, Minimize2, MessageCircle, Mic, PanelRight, Pencil, Plus, RotateCw, SendHorizontal, Trash2, Volume2, WifiOff, X } from "lucide-react";
 
 type Source = { n: number; title: string; path: string };
 type Turn = {
@@ -26,7 +26,7 @@ type Turn = {
 };
 type ChatItem = { id: string; title: string; updated_at: string };
 type Mode = "float" | "side" | "full";
-type Ui = { open: boolean; mode: Mode; x: number; y: number; w: number; h: number; chatId: string | null };
+type Ui = { open: boolean; mode: Mode; prev?: Mode; x: number; y: number; w: number; h: number; chatId: string | null };
 
 const UI_KEY = "ki-chat-ui";
 
@@ -637,15 +637,28 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
         </button>
         {!small && (
           <>
-            <button type="button" onClick={() => patch({ mode: "float" })} className={iconBtn + (mode === "float" ? " bg-neutral-100" : "")} title={t.modeFloat} aria-label={t.modeFloat}>
-              <AppWindow className="h-4 w-4" aria-hidden />
-            </button>
-            <button type="button" onClick={() => patch({ mode: "side" })} className={iconBtn + (mode === "side" ? " bg-neutral-100" : "")} title={t.modeSide} aria-label={t.modeSide}>
-              <PanelRight className="h-4 w-4" aria-hidden />
-            </button>
-            <button type="button" onClick={() => patch({ mode: "full" })} className={iconBtn + (mode === "full" ? " bg-neutral-100" : "")} title={t.modeFull} aria-label={t.modeFull}>
-              <Maximize2 className="h-4 w-4" aria-hidden />
-            </button>
+            {/* only the views you can switch TO; in full screen just "leave full screen" (back to the view before) */}
+            {mode === "full" ? (
+              <button type="button" onClick={() => patch({ mode: ui.prev && ui.prev !== "full" ? ui.prev : "side" })} className={iconBtn} title={t.modeExitFull} aria-label={t.modeExitFull}>
+                <Minimize2 className="h-4 w-4" aria-hidden />
+              </button>
+            ) : (
+              <>
+                {mode !== "float" && (
+                  <button type="button" onClick={() => patch({ mode: "float" })} className={iconBtn} title={t.modeFloat} aria-label={t.modeFloat}>
+                    <AppWindow className="h-4 w-4" aria-hidden />
+                  </button>
+                )}
+                {mode !== "side" && (
+                  <button type="button" onClick={() => patch({ mode: "side" })} className={iconBtn} title={t.modeSide} aria-label={t.modeSide}>
+                    <PanelRight className="h-4 w-4" aria-hidden />
+                  </button>
+                )}
+                <button type="button" onClick={() => patch({ mode: "full", prev: mode })} className={iconBtn} title={t.modeFull} aria-label={t.modeFull}>
+                  <Maximize2 className="h-4 w-4" aria-hidden />
+                </button>
+              </>
+            )}
           </>
         )}
         <button type="button" onClick={() => patch({ open: false })} className={iconBtn} title={t.close} aria-label={t.close}>

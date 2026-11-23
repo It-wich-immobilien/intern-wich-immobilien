@@ -58,6 +58,7 @@ body {
   --color-blue-50: #0f2333;
   --color-blue-100: #133048;
   --color-blue-800: #93c5fd;
+  --color-pink-50: #33121f; /* sticky notes */
 }
 /* Cards and panels: white → dark surface */
 .dark .bg-white { background-color: #16181c; }

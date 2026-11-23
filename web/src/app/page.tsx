@@ -12,6 +12,7 @@
 //  • My properties by status (onOffice)
 // With "Ansicht als …" the page shows the other person's dashboard.
 import Link from "next/link";
+import { RememberList } from "@/components/shell/RememberList";
 import { redirect } from "next/navigation";
 import { AlarmClock, Building2, CalendarCheck, CalendarDays, ChevronRight, Inbox, LifeBuoy, Lock, MapPin, Scale, Sun } from "lucide-react";
 import { getMessages } from "@/i18n/server";
@@ -111,8 +112,7 @@ export default async function DashboardPage() {
     ? { data: [] }
     : await supabase
         .from("user_notes")
-        .select("id, body, remind_at, reminded_at, done_at, created_at")
-        .order("done_at", { ascending: false, nullsFirst: true })
+        .select("id, body, remind_at, reminded_at, created_at, color")
         .order("created_at", { ascending: false })
         .limit(40);
   const notes = (noteData ?? []) as Note[];
@@ -171,6 +171,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
+      <RememberList />
       {/* ---------- header ---------- */}
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div>

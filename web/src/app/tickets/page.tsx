@@ -1,6 +1,7 @@
 // /tickets – "Problem melden" (everyone) + "Meine Meldungen" (own IT tickets with status).
 // With "Ansicht als …" it shows the reports of the shown person.
 import Link from "next/link";
+import { RememberList } from "@/components/shell/RememberList";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -31,6 +32,7 @@ export default async function TicketsPage() {
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <RememberList />
       <section className="card p-4 md:p-6">
         <h1 className="flex items-center gap-2 text-2xl font-bold">
           <LifeBuoy className="h-6 w-6 text-brand" aria-hidden /> {tt.reportTitle}

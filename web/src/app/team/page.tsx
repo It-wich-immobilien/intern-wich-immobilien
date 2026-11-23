@@ -1,5 +1,7 @@
-// /team – who has which role. Visible for everyone (decision Caleb, 20.11.2026).
+// /team – who does what at Wich Immobilien. Visible for everyone (decision Caleb, 20.11.2026).
 // Name, roles, email, linked onOffice user. Filter by role, search by name. Test accounts only for admins.
+// The access role "Admin" is only shown to admins (decision Caleb, 23.11.2026) – for everyone else it's not a
+// job, just a technical right, and seeing it only raises questions. Job roles (Verkauf, Organisation, …) stay visible.
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Mail, Users } from "lucide-react";
@@ -14,11 +16,16 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   const tm = t.team;
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
-  const { rolle = "", q = "" } = await searchParams;
+  const { rolle: rolleParam = "", q = "" } = await searchParams;
+  const rolle = !(viewer.isAdmin && viewer.viewAdmin) && rolleParam === "admin" ? "" : rolleParam;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("team_directory");
   if (error) console.error(`[team] ${error.message}`);
-  const all = (data ?? []) as Member[];
+  const seesAdmin = viewer.isAdmin && viewer.viewAdmin; // "Ansicht als" a colleague shows it like they see it
+  const HIDDEN_FOR_STAFF = ["admin"];
+  const all = ((data ?? []) as Member[]).map((m) =>
+    seesAdmin ? m : { ...m, roles: m.roles.filter((r) => !HIDDEN_FOR_STAFF.includes(r)) },
+  );
   const roleName = (key: string) => t.roles[key as keyof typeof t.roles] ?? key;
 
   // roles with number of people (for the filter chips)
@@ -57,7 +64,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
         <h1 className="flex items-center gap-2 text-2xl font-bold">
           <Users className="h-6 w-6 text-brand" aria-hidden /> {tm.title}
         </h1>
-        <p className="text-sm text-neutral-600">{tm.intro}</p>
+        <p className="text-sm text-neutral-600">{seesAdmin ? tm.intro : tm.introStaff}</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
