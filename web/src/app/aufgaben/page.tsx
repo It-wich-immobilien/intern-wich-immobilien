@@ -3,7 +3,6 @@
 // "Ideen" and "Beteiligt". With "Ansicht als …": of the shown person.
 import Link from "next/link";
 import { RememberList } from "@/components/shell/RememberList";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -15,7 +14,8 @@ import { CornerDownRight, Lock } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Board } from "@/components/tickets/Board";
 import { ViewToggle } from "@/components/tickets/ViewToggle";
-import { buildCards, VIEW_COOKIE } from "@/lib/tickets/cards";
+import { buildCards } from "@/lib/tickets/cards";
+import { getTasksView } from "@/lib/prefs";
 
 const RANK = { dringend: 0, hoch: 1, normal: 2, niedrig: 3 } as const;
 
@@ -29,7 +29,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   const tab: TasksTab = ansicht === "von-mir" || ansicht === "beteiligt" || ansicht === "pruefen" || ansicht === "ideen" ? ansicht : "fuer-mich";
   const canIdea = viewer.roles.includes("admin") || viewer.roles.includes("management");
   // "Board" view (columns like the IT board) or "Liste". Ideas have their own steps → always list.
-  const board = tab !== "ideen" && (await cookies()).get(VIEW_COOKIE)?.value === "board";
+  const board = tab !== "ideen" && (await getTasksView()) === "board";
   const showDone = erledigt === "1";
   const supabase = await createClient();
 

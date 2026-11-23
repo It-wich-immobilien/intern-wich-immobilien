@@ -3,7 +3,6 @@
 // priority, overdue. Filters are in the address (GET), so a filtered list can be bookmarked or shared.
 import Link from "next/link";
 import { RememberList } from "@/components/shell/RememberList";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -15,7 +14,8 @@ import { TasksHeader } from "@/components/tickets/TasksHeader";
 import { AlarmClock, CornerDownRight, Lock } from "lucide-react";
 import { Board } from "@/components/tickets/Board";
 import { ViewToggle } from "@/components/tickets/ViewToggle";
-import { buildCards, VIEW_COOKIE } from "@/lib/tickets/cards";
+import { buildCards } from "@/lib/tickets/cards";
+import { getTasksView } from "@/lib/prefs";
 
 const PAGE = 100;
 type Params = {
@@ -39,7 +39,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
   const page = Math.max(0, Number(p.seite) || 0);
   const today = todayBerlin();
 
-  const board = (await cookies()).get(VIEW_COOKIE)?.value === "board"; // "Liste" or "Board" (columns like the IT board)
+  const board = (await getTasksView()) === "board"; // "Liste" or "Board" (columns like the IT board), saved per person
   const supabase = await createClient();
   const people = await getPeople(viewer);
 

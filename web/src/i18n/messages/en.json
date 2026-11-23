@@ -345,7 +345,8 @@
       "idea_new": "New idea for you",
       "idea_returned": "Idea sent back to you",
       "idea_decided": "Idea decided",
-      "note_reminder": "Reminder"
+      "note_reminder": "Reminder",
+      "news": "News"
     }
   },
   "chat": {
@@ -636,6 +637,23 @@
       "who": "Who",
       "estate": "Property",
       "what": "Area"
+    },
+    "news": {
+      "title": "Send news to everyone",
+      "intro": "All active people get a notification in the bell – for example after an update “New in Wich Intern: …”. A click opens the wiki page. No e-mail.",
+      "titleLabel": "Notification text",
+      "titlePh": "e.g. New: board view, sticky notes and faster page changes",
+      "pathLabel": "Wiki page (optional)",
+      "send": "Send to everyone",
+      "sent": "Sent to {n} people.",
+      "hint": "Tip: update the wiki page first (npm run doku:sync), then send. The same text is not sent twice within 10 minutes.",
+      "errors": {
+        "alreadySent": "This news was just sent.",
+        "pageNotFound": "This wiki page doesn't exist – check the address (e.g. ueberblick/neuigkeiten).",
+        "missingFields": "Please enter a text (at least 3 characters).",
+        "notAllowed": "Only admins can send news.",
+        "generic": "That didn't work. Please try again."
+      }
     }
   },
   "shell": {

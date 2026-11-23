@@ -5,10 +5,11 @@ import { createClient } from "@/lib/supabase/server";
 import { getOpenRouterCredit } from "@/lib/admin/credit";
 import { ActivityList } from "@/components/admin/ActivityList";
 import type { ActivityRow } from "@/lib/admin/activity";
-import { setActAsModeAction, syncOnOfficeAction } from "@/lib/admin/actions";
+import { sendNewsAction, setActAsModeAction, syncOnOfficeAction } from "@/lib/admin/actions";
 import { onofficeConfigured } from "@/lib/onoffice/client";
 import { aiConfig } from "@/lib/ai/openrouter";
-import { Eye } from "lucide-react";
+import { Eye, Megaphone } from "lucide-react";
+import { Alert } from "@/components/ui/Alert";
 
 // Asks Supabase "are you there?" (moved here from the start page)
 async function isSupabaseReachable(): Promise<boolean> {
@@ -34,7 +35,8 @@ function Tile({ label, value, hint, href }: { label: string; value: string | num
   return href ? <Link href={href}>{body}</Link> : body;
 }
 
-export default async function AdminOverview() {
+export default async function AdminOverview({ searchParams }: { searchParams: Promise<{ neuigkeit?: string; n?: string }> }) {
+  const { neuigkeit, n: sentTo } = await searchParams;
   const { t, locale } = await getMessages();
   const ta = t.admin;
   const supabase = await createClient();
@@ -145,6 +147,31 @@ export default async function AdminOverview() {
           />
         </div>
         <p className="mt-2 text-xs text-neutral-500">{ta.aiPrivacy}</p>
+      </section>
+
+      <section id="neuigkeit" className="card scroll-mt-4 p-4 md:p-6">
+        <h2 className="flex items-center gap-2 font-semibold">
+          <Megaphone className="h-4 w-4 text-neutral-500" aria-hidden /> {ta.news.title}
+        </h2>
+        <p className="mt-1 text-sm text-neutral-600">{ta.news.intro}</p>
+        {neuigkeit === "ok" && <div className="mt-3"><Alert kind="success">{ta.news.sent.replace("{n}", sentTo ?? "0")}</Alert></div>}
+        {neuigkeit && neuigkeit !== "ok" && (
+          <div className="mt-3">
+            <Alert kind="error">{ta.news.errors[neuigkeit as keyof typeof ta.news.errors] ?? ta.news.errors.generic}</Alert>
+          </div>
+        )}
+        <form action={sendNewsAction} className="mt-3 grid gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] md:items-end">
+          <label className="text-sm">
+            {ta.news.titleLabel}
+            <input name="title" required minLength={3} maxLength={200} placeholder={ta.news.titlePh} className="field mt-1 w-full" />
+          </label>
+          <label className="text-sm">
+            {ta.news.pathLabel}
+            <input name="path" defaultValue="ueberblick/neuigkeiten" placeholder="ueberblick/neuigkeiten" className="field mt-1 w-full" />
+          </label>
+          <button type="submit" className="btn btn-primary">{ta.news.send}</button>
+        </form>
+        <p className="mt-2 text-xs text-neutral-500">{ta.news.hint}</p>
       </section>
 
       <section className="card p-4 md:p-6">

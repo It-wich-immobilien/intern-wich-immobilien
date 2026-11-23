@@ -98,3 +98,18 @@ export async function unlockPlaceholderAction(formData: FormData) {
   const { error } = await supabase.rpc("admin_unlock_placeholder", { p_user: userId });
   back(`/admin/personen/${userId}`, error);
 }
+
+// Neuigkeit an alle (0034): Benachrichtigung in der Glocke für alle aktiven Personen, optional mit Wiki-Seite.
+export async function sendNewsAction(formData: FormData) {
+  const title = String(formData.get("title") ?? "").trim().slice(0, 200);
+  const path = String(formData.get("path") ?? "").trim().replace(/^\/?wiki\//, "").replace(/^\/+|\/+$/g, "");
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_send_news", { p_title: title, p_path: path || null });
+  if (error) {
+    const m = error.message;
+    const c = ["alreadySent", "pageNotFound", "missingFields", "notAllowed"].find((k) => m.includes(k)) ?? "generic";
+    redirect(`/admin?neuigkeit=${c}#neuigkeit`);
+  }
+  revalidatePath("/", "layout");
+  redirect(`/admin?neuigkeit=ok&n=${Number(data) || 0}#neuigkeit`);
+}

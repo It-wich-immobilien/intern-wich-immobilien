@@ -345,7 +345,8 @@
       "idea_new": "Neue Idee für dich",
       "idea_returned": "Idee zurück an dich",
       "idea_decided": "Idee entschieden",
-      "note_reminder": "Erinnerung"
+      "note_reminder": "Erinnerung",
+      "news": "Neuigkeit"
     }
   },
   "chat": {
@@ -636,6 +637,23 @@
       "who": "Wer",
       "estate": "Objekt",
       "what": "Bereich"
+    },
+    "news": {
+      "title": "Neuigkeit an alle senden",
+      "intro": "Alle aktiven Personen bekommen eine Benachrichtigung in der Glocke – zum Beispiel nach einem Update „Neu in Wich Intern: …“. Ein Klick öffnet die Wiki-Seite. Keine E-Mail.",
+      "titleLabel": "Text der Benachrichtigung",
+      "titlePh": "z. B. Neu: Board-Ansicht, Haftnotizen und schnellerer Seitenwechsel",
+      "pathLabel": "Wiki-Seite (optional)",
+      "send": "An alle senden",
+      "sent": "Verschickt an {n} Personen.",
+      "hint": "Tipp: Zuerst die Wiki-Seite aktualisieren (npm run doku:sync), dann senden. Derselbe Text wird innerhalb von 10 Minuten nicht doppelt verschickt.",
+      "errors": {
+        "alreadySent": "Diese Neuigkeit wurde gerade schon verschickt.",
+        "pageNotFound": "Die Wiki-Seite gibt es nicht – Adresse prüfen (z. B. ueberblick/neuigkeiten).",
+        "missingFields": "Bitte einen Text eingeben (mindestens 3 Zeichen).",
+        "notAllowed": "Nur Admins können Neuigkeiten verschicken.",
+        "generic": "Das hat nicht geklappt. Bitte noch einmal versuchen."
+      }
     }
   },
   "shell": {
