@@ -991,7 +991,9 @@
       "zurueck": "Back to creator",
       "angenommen": "Accepted",
       "abgelehnt": "Rejected"
-    }
+    },
+    "commitText": "commit",
+    "commitFrom": "from"
   },
   "tasks": {
     "title": "Tasks & tickets",
@@ -1031,7 +1033,9 @@
     "reviewer": "Supervisor",
     "reviewerHint": "Reviews the result and sets “Done”. Optional.",
     "nobody": "nobody",
-    "introAll": "All tickets and tasks of the company – including other people's (except confidential). With filters."
+    "introAll": "All tickets and tasks of the company – including other people's (except confidential). With filters.",
+    "viewList": "List",
+    "viewBoard": "Board"
   },
   "allTickets": {
     "title": "All tickets",

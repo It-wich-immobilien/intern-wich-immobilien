@@ -31,7 +31,7 @@ export type Ticket = {
   done_at: string | null;
   reporter: Person;
   assignee: Person;
-  confidential: boolean; // 🔒 only people involved can see it
+  confidential: boolean; // confidential: only people involved can see it
   reviewer: Person; // Prüfer:in / supervisor – with one, only they can set "Erledigt"
   due_date: string | null; // YYYY-MM-DD
   parent_id: string | null;

@@ -60,7 +60,7 @@ export default async function RootLayout({
     }
   }
 
-  // Unread notifications (🔔) – always those of the logged-in person
+  // Unread notifications (bell) – always those of the logged-in person
   let unread = 0;
   if (viewer && !offline) {
     const supabase = await createClient();
@@ -140,14 +140,14 @@ export default async function RootLayout({
         ) : (
           <>
             <header className="border-b border-neutral-200 bg-white">
-              <div className="flex w-full items-center justify-between gap-6 px-6 py-4">
+              <div className="flex w-full items-center justify-between gap-3 px-4 py-3 md:gap-6 md:px-6 md:py-4">
                 <Link href="/" aria-label={t.app.name}>
                   <BrandLogo />
                 </Link>
                 {bar}
               </div>
             </header>
-            <main className="w-full px-6 py-8">{children}</main>
+            <main className="w-full px-4 py-6 md:px-6 md:py-8">{children}</main>
           </>
         )}
         {/* KI-Chat: stays open while moving through the app */}

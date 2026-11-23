@@ -17,12 +17,13 @@ import { PriorityBadge, TicketStatusBadge } from "@/components/tickets/Badges";
 import { CommentBox } from "@/components/tickets/CommentBox";
 import { DiffText } from "@/components/tickets/DiffText";
 import { Alert } from "@/components/ui/Alert";
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Eye, FileText, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Eye, FileText, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X } from "lucide-react";
 
 type Comment = { id: string; body: string; created_at: string; author: Person | Person[]; acted: Person | Person[] };
 type Event = { id: number; kind: string; old_value: string | null; new_value: string | null; at: string; actor: Person | Person[]; as_user: Person | Person[] };
 type FileRow = { id: string; path: string; name: string; mime: string | null; created_at: string };
 type Participant = { user_id: string; person: Person | Person[] };
+type Commit = { id: string; ticket_id: string; sha: string; message: string; author: string | null; url: string | null; repo: string | null; branch: string | null; committed_at: string | null; created_at: string; fromKey?: string };
 
 export default async function TicketPage({
   params,
@@ -56,7 +57,7 @@ export default async function TicketPage({
     );
   }
 
-  const [{ data: c }, { data: e }, { data: f }, { data: pp }, { data: rightsRow }, { data: subData }] = await Promise.all([
+  const [{ data: c }, { data: e }, { data: f }, { data: pp }, { data: rightsRow }, { data: subData }, { data: cm }] = await Promise.all([
     supabase
       .from("it_ticket_comments")
       .select("id, body, created_at, author:profiles!it_ticket_comments_author_fkey(id, full_name, email), acted:profiles!it_ticket_comments_acted_by_fkey(id, full_name, email)")
@@ -76,8 +77,27 @@ export default async function TicketPage({
       .order("added_at"),
     supabase.rpc("ticket_rights", { p_ticket: ticket.id, p_user: viewer.id }),
     supabase.from("it_tickets").select(TICKET_SELECT).eq("parent_id", ticket.id).order("sub_number"),
+    // commits from GitHub that name this ticket (migration 0031, /api/github)
+    supabase.from("it_ticket_commits").select("id, ticket_id, sha, message, author, url, repo, branch, committed_at, created_at").eq("ticket_id", ticket.id),
   ]);
   const subtickets = (subData ?? []) as unknown as Ticket[];
+  // Parent ticket: also show the commits of its sub-tickets, marked "aus WICH-3.4" (each commit only once)
+  const ownCommits = (cm ?? []) as Commit[];
+  const subCommits: Commit[] = [];
+  if (subtickets.length) {
+    const keyById = new Map(subtickets.map((x) => [x.id, x.key]));
+    const { data: sc } = await supabase
+      .from("it_ticket_commits")
+      .select("id, ticket_id, sha, message, author, url, repo, branch, committed_at, created_at")
+      .in("ticket_id", subtickets.map((x) => x.id));
+    const seen = new Set(ownCommits.map((x) => x.sha));
+    for (const x of (sc ?? []) as Commit[]) {
+      if (seen.has(x.sha)) continue;
+      seen.add(x.sha);
+      subCommits.push({ ...x, fromKey: keyById.get(x.ticket_id) });
+    }
+  }
+  const commits = [...ownCommits, ...subCommits];
   const openSubs = subtickets.filter((x) => x.status !== "erledigt").length;
   const participants = (pp ?? []) as Participant[];
   const rights = (rightsRow ?? { manage: false, people: false, finish: false, review: false }) as {
@@ -171,11 +191,12 @@ export default async function TicketPage({
   };
 
   // Timeline: comments and changes in time order
-  type Item = { at: string; comment?: Comment; event?: Event };
+  type Item = { at: string; comment?: Comment; event?: Event; commit?: Commit };
   const timeline: Item[] = [
     ...comments.map((x) => ({ at: x.created_at, comment: x })),
     ...events.map((x) => ({ at: x.at, event: x })),
-  ].sort((a, b) => a.at.localeCompare(b.at));
+    ...commits.map((x) => ({ at: x.committed_at ?? x.created_at, commit: x })),
+  ].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
 
   const answers = Object.entries(ticket.answers ?? {}).filter(([, v]) => v);
 
@@ -422,7 +443,31 @@ export default async function TicketPage({
             </h2>
             <ol className="relative space-y-4 border-l border-neutral-200 pl-5">
               {timeline.map((item, i) =>
-                item.comment ? (
+                item.commit ? (
+                  <li key={`g${i}`} className="relative text-xs text-neutral-500">
+                    <span className="absolute -left-[27px] top-0.5 flex h-3 w-3 items-center justify-center rounded-full bg-white" aria-hidden>
+                      <GitCommitHorizontal className="h-3 w-3 text-neutral-500" />
+                    </span>
+                    <b className="text-neutral-700">{item.commit.author ?? "GitHub"}</b> {tt.commitText}{" "}
+                    {item.commit.url ? (
+                      <a href={item.commit.url} target="_blank" rel="noopener noreferrer" className="font-mono underline">
+                        {item.commit.sha.slice(0, 7)}
+                      </a>
+                    ) : (
+                      <span className="font-mono">{item.commit.sha.slice(0, 7)}</span>
+                    )}
+                    {item.commit.fromKey && (
+                      <>
+                        {" "}· {tt.commitFrom}{" "}
+                        <Link href={`/tickets/${item.commit.fromKey}`} className="underline">
+                          {item.commit.fromKey}
+                        </Link>
+                      </>
+                    )}
+                    {item.commit.branch && <span> · {item.commit.branch}</span>} · {fmt(item.at)}
+                    <p className="mt-1 whitespace-pre-wrap text-sm text-neutral-800">{item.commit.message.split("\n")[0]}</p>
+                  </li>
+                ) : item.comment ? (
                   <li key={`c${i}`} className="relative">
                     <span className="absolute -left-[27px] top-3 h-3 w-3 rounded-full border-2 border-white bg-brand" aria-hidden />
                     <div className="card p-3">

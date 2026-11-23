@@ -2,6 +2,7 @@
 // the own dashboard only shows what concerns you. Filters: text, series, status, person (+ in which role),
 // priority, overdue. Filters are in the address (GET), so a filtered list can be bookmarked or shared.
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -11,6 +12,9 @@ import { nameOf, PRIORITIES, STATUSES, TICKET_SELECT, todayBerlin, withParents, 
 import { PriorityBadge, TicketStatusBadge } from "@/components/tickets/Badges";
 import { TasksHeader } from "@/components/tickets/TasksHeader";
 import { AlarmClock, CornerDownRight, Lock } from "lucide-react";
+import { Board } from "@/components/tickets/Board";
+import { ViewToggle } from "@/components/tickets/ViewToggle";
+import { buildCards, VIEW_COOKIE } from "@/lib/tickets/cards";
 
 const PAGE = 100;
 type Params = {
@@ -34,6 +38,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
   const page = Math.max(0, Number(p.seite) || 0);
   const today = todayBerlin();
 
+  const board = (await cookies()).get(VIEW_COOKIE)?.value === "board"; // "Liste" or "Board" (columns like the IT board)
   const supabase = await createClient();
   const people = await getPeople(viewer);
 
@@ -44,8 +49,14 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
     .range(page * PAGE, page * PAGE + PAGE - 1);
   if (q) query = query.or(`title.ilike.*${q}*,key.ilike.*${q}*,description.ilike.*${q}*`);
   if (serie) query = query.eq("series", serie);
-  if (status === "offen") query = query.neq("status", "erledigt");
-  else if (status !== "alle") query = query.eq("status", status);
+  if (board) query = query.neq("series", "IDEE"); // ideas have their own steps
+  if (status === "offen") {
+    if (board) {
+      // board: open ones + done in the last 30 days, so the "Erledigt" column is not empty
+      const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+      query = query.or(`status.neq.erledigt,done_at.gte."${since}"`);
+    } else query = query.neq("status", "erledigt");
+  } else if (status !== "alle") query = query.eq("status", status);
   if (prio) query = query.eq("priority", prio);
   if (overdue) query = query.lt("due_date", today).neq("status", "erledigt");
   if (person) {
@@ -74,6 +85,16 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
   const fmt = (d: string) =>
     new Date(d).toLocaleDateString(locale === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short", timeZone: "Europe/Berlin" });
   const field = "field py-1.5";
+  const cards = board
+    ? await buildCards(
+        supabase,
+        rows,
+        locale,
+        (r) => (r.series === "IT" && !r.assignee ? `${tt.reportedBy} ${nameOf(r.reporter)}` : `→ ${nameOf(r.assignee)}`),
+        { today: t.tasks.today },
+      )
+    : [];
+  const back = `/tickets/alle?${new URLSearchParams(Object.entries(p).filter(([, v]) => v) as [string, string][]).toString()}`;
   const pageLink = (n: number) => {
     const sp = new URLSearchParams(Object.entries(p).filter(([k, v]) => k !== "seite" && v) as [string, string][]);
     if (n) sp.set("seite", String(n));
@@ -159,8 +180,15 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
         </Link>
       </form>
 
-      <p className="text-sm text-neutral-500">{ta.count.replace("{n}", String(total))}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-neutral-500">{ta.count.replace("{n}", String(total))}</p>
+        <ViewToggle view={board ? "board" : "liste"} back={back} labels={{ list: t.tasks.viewList, board: t.tasks.viewBoard }} />
+      </div>
 
+      {board ? (
+        <Board key={cards.map((c) => c.id + c.status).join()} cards={cards} t={tt} />
+      ) : (
+      <>
       {/* Phone: cards instead of the table */}
       <ul className="space-y-2 md:hidden">
         {rows.length === 0 && <li className="card p-4 text-center text-sm text-neutral-500">{ta.empty}</li>}
@@ -238,6 +266,8 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
           </tbody>
         </table>
       </div>
+      </>
+      )}
 
       {total > PAGE && (
         <div className="flex items-center gap-3 text-sm">

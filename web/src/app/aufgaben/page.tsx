@@ -2,6 +2,7 @@
 // "Beteiligt" (I was added), "Ideen" (all ideas IDEE-x). Shows AUF-x tasks and WICH-x/IT-x tickets; ideas only in
 // "Ideen" and "Beteiligt". With "Ansicht als …": of the shown person.
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -11,6 +12,9 @@ import { PriorityBadge, TicketStatusBadge } from "@/components/tickets/Badges";
 import { TasksHeader, type TasksTab } from "@/components/tickets/TasksHeader";
 import { CornerDownRight, Lock } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
+import { Board } from "@/components/tickets/Board";
+import { ViewToggle } from "@/components/tickets/ViewToggle";
+import { buildCards, VIEW_COOKIE } from "@/lib/tickets/cards";
 
 const RANK = { dringend: 0, hoch: 1, normal: 2, niedrig: 3 } as const;
 
@@ -23,6 +27,8 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   const { ansicht, erledigt, geloescht } = await searchParams;
   const tab: TasksTab = ansicht === "von-mir" || ansicht === "beteiligt" || ansicht === "pruefen" || ansicht === "ideen" ? ansicht : "fuer-mich";
   const canIdea = viewer.roles.includes("admin") || viewer.roles.includes("management");
+  // "Board" view (columns like the IT board) or "Liste". Ideas have their own steps → always list.
+  const board = tab !== "ideen" && (await cookies()).get(VIEW_COOKIE)?.value === "board";
   const showDone = erledigt === "1";
   const supabase = await createClient();
 
@@ -36,7 +42,11 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
     const list = ((mine ?? []) as { ticket_id: string }[]).map((m) => m.ticket_id);
     query = query.in("id", list.length ? list : ["00000000-0000-0000-0000-000000000000"]);
   }
-  if (!showDone) query = query.neq("status", "erledigt");
+  if (board) {
+    // board: open ones + done in the last 30 days (like the IT board)
+    const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+    query = query.or(`status.neq.erledigt,done_at.gte."${since}"`);
+  } else if (!showDone) query = query.neq("status", "erledigt");
   const { data, error } = await query;
   if (error) console.error(`[aufgaben] ${error.message}`);
   const rows = (await withParents(supabase, (data ?? []) as unknown as Ticket[])).sort(
@@ -46,11 +56,21 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
       RANK[a.priority] - RANK[b.priority],
   );
   const today = todayBerlin();
+  const cards = board
+    ? await buildCards(
+        supabase,
+        rows,
+        locale,
+        (r) => (tab === "von-mir" ? `${ta.for} ${nameOf(r.assignee)}` : `${ta.from} ${nameOf(r.reporter)}`),
+        { today: ta.today },
+      )
+    : [];
+  const back = `/aufgaben?ansicht=${tab}${showDone ? "&erledigt=1" : ""}`;
   const fmtDate = (d: string) =>
     new Date(`${d}T12:00:00`).toLocaleDateString(locale === "de" ? "de-DE" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className={(board ? "" : "mx-auto max-w-5xl ") + "space-y-5"}>
       {geloescht && <Alert kind="success">{t.ideas.deleted.replace("{key}", geloescht)}</Alert>}
       <TasksHeader
         tab={tab}
@@ -59,12 +79,24 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
         ideasLabel={t.ideas.title}
         newIdeaLabel={t.ideas.new}
         extra={
-          <Link href={`/aufgaben?ansicht=${tab}${showDone ? "" : "&erledigt=1"}`} className="text-sm text-neutral-500 underline">
-            {showDone ? ta.hideDone : ta.showDone}
-          </Link>
+          <span className="flex flex-wrap items-center gap-3">
+            {!board && (
+              <Link href={`/aufgaben?ansicht=${tab}${showDone ? "" : "&erledigt=1"}`} className="text-sm text-neutral-500 underline">
+                {showDone ? ta.hideDone : ta.showDone}
+              </Link>
+            )}
+            {tab !== "ideen" && <ViewToggle view={board ? "board" : "liste"} back={back} labels={{ list: ta.viewList, board: ta.viewBoard }} />}
+          </span>
         }
       />
 
+      {board ? (
+        rows.length === 0 ? (
+          <section className="card"><p className="p-6 text-sm text-neutral-500">{ta.empty}</p></section>
+        ) : (
+          <Board key={cards.map((c) => c.id + c.status).join()} cards={cards} t={tt} />
+        )
+      ) : (
       <section className="card">
         {rows.length === 0 ? (
           <p className="p-6 text-sm text-neutral-500">{tab === "ideen" ? t.ideas.empty : ta.empty}</p>
@@ -102,6 +134,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
           </ul>
         )}
       </section>
+      )}
     </div>
   );
 }

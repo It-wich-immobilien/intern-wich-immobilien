@@ -6,7 +6,7 @@
 /* eslint-disable @next/next/no-img-element */
 export function BrandLogo({ variant = "full", intern = true, className = "" }: { variant?: "full" | "symbol"; intern?: boolean; className?: string }) {
   const file = variant === "full" ? "wich-logo" : "wich-symbol";
-  const size = variant === "full" ? "h-8 w-auto" : "h-7 w-auto";
+  const size = variant === "full" ? "h-7 w-auto md:h-8" : "h-7 w-auto"; // a bit smaller on the phone
   return (
     <span className={`inline-flex flex-col ${variant === "full" ? "items-end" : "flex-row items-center gap-2"} ${className}`}>
       <img src={`/brand/${file}.svg`} alt="Wich Immobilien" className={`${size} dark:hidden`} />

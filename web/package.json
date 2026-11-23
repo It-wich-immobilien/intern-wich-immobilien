@@ -14,6 +14,7 @@
     "onoffice:test": "node --env-file=.env scripts/onoffice-test.mjs",
     "team:anlegen": "node --env-file=.env scripts/team-anlegen.mjs",
     "testkonten:loeschen": "node --env-file=.env scripts/testkonten-loeschen.mjs",
+    "commits:import": "node scripts/commits-import.mjs",
     "postinstall": "node scripts/copy-excalidraw-fonts.mjs"
   },
   "dependencies": {

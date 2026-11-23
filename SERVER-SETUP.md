@@ -2,7 +2,7 @@
 
 Setup: the app runs on our Windows computer with `npm run server`. Cloudflare only does the domain:
 DNS for wich-immobilien.de (Free plan) and a Cloudflare Tunnel (free) that connects
-`https://intern-dev.wich-immobilien.de` to this computer. No router ports are opened, Cloudflare provides HTTPS.
+`https://intern.wich-immobilien.de` to this computer. No router ports are opened, Cloudflare provides HTTPS.
 Database stays Supabase wich-dev. Costs: none.
 
 Important: Wich Intern is only reachable while this computer is on, awake and online.
@@ -24,7 +24,7 @@ In `web/`:
    ```
 3. Create the file `web/.env.production.local` (only on this computer, never in Git):
    ```
-   SITE_URL=https://intern-dev.wich-immobilien.de
+   SITE_URL=https://intern.wich-immobilien.de
    CRON_SECRET=
    PORT=3100
    ```
@@ -51,20 +51,20 @@ Only the "phone book" moves. Domain, mailboxes and website stay at ALL-INKL.
 6. Wait for **Active** in Cloudflare. Then test at once: e-mail to and from @wich-immobilien.de (also to an
    outside address), the website. Problem → compare records; last resort: set the ALL-INKL name servers back.
 
-## C. Cloudflare Tunnel (this computer ↔ intern-dev.wich-immobilien.de)
+## C. Cloudflare Tunnel (this computer ↔ intern.wich-immobilien.de)
 1. Install: terminal → `winget install --id Cloudflare.cloudflared`
 2. Cloudflare dashboard → **Zero Trust** → Networks → **Tunnels** → Create a tunnel → **Cloudflared** →
-   name `wich-intern-dev` → environment **Windows**. (Zero Trust may ask you to pick a plan: choose **Free**.)
+   name `wich-intern` → environment **Windows**. (Zero Trust may ask you to pick a plan: choose **Free**.)
 3. Copy the shown command `cloudflared.exe service install <long token>` and run it in a terminal
    **as administrator**. The token is a key: save it only in the password manager.
    The tunnel now runs as a Windows service and starts with Windows.
-4. Next → **Public hostname**: subdomain `intern-dev`, domain `wich-immobilien.de`,
+4. Next → **Public hostname**: subdomain `intern`, domain `wich-immobilien.de`,
    service type **HTTP**, URL `localhost:3100` → Save.
 5. Supabase wich-dev → Authentication → URL Configuration → Redirect URLs → add
-   `https://intern-dev.wich-immobilien.de/**` (keep the localhost entries).
-6. Test from a phone (mobile data, not the office Wi-Fi): https://intern-dev.wich-immobilien.de – sign in
+   `https://intern.wich-immobilien.de/**` (keep the localhost entries).
+6. Test from a phone (mobile data, not the office Wi-Fi): https://intern.wich-immobilien.de – sign in
    with authenticator code, dashboard, calendar, a property with a PDF, wiki, KI-Chat with voice, a task
-   with a screenshot, "Passwort vergessen" (link must point to intern-dev).
+   with a screenshot, "Passwort vergessen" (link must point to intern.wich-immobilien.de).
 
 ## D. Daily use
 - **Update to a new version:** in the server window `Ctrl + C`, then `npm run server`.
@@ -80,3 +80,18 @@ Only the "phone book" moves. Domain, mailboxes and website stay at ALL-INKL.
 Same command with `--pull` (`npm run server -- --pull` fetches the newest code first), started
 automatically by the system instead of by hand; the tunnel moves to the VPS (same hostname, nothing changes for
 colleagues). Separate guide when we get there.
+
+## E. Commits on tickets (GitHub webhook)
+1. Add one line to `web/.env.production.local` (64 random characters; save in the password manager as "Wich Intern – GITHUB_WEBHOOK_SECRET"):
+   ```
+   GITHUB_WEBHOOK_SECRET=
+   ```
+   Then restart `npm run server`.
+2. GitHub → repository → **Settings → Webhooks → Add webhook**:
+   - Payload URL: `https://intern.wich-immobilien.de/api/github`
+   - Content type: `application/json`
+   - Secret: the same value as above
+   - Events: **Just the push event**
+   - Active: on → **Add webhook**. GitHub sends a "ping" right away; under "Recent Deliveries" it must show a green tick (200).
+3. Import older commits once (in `web/`): `npm run commits:import`
+4. If the computer was off: GitHub does not resend missed pushes by itself. Use **Redeliver** in "Recent Deliveries", or run `npm run commits:import` again (duplicates are skipped).

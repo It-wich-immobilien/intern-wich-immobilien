@@ -7,7 +7,7 @@ import type { Messages } from "@/i18n/config";
 import { moveTicket } from "@/lib/tickets/actions";
 import { STATUSES, type Priority, type Status } from "@/lib/tickets/types";
 import { PriorityBadge } from "./Badges";
-import { CornerDownRight, Eye, Lock } from "lucide-react";
+import { CalendarClock, CornerDownRight, Eye, Lock } from "lucide-react";
 
 export type Card = {
   id: string;
@@ -22,6 +22,7 @@ export type Card = {
   reviewer: string | null; // Prüfer:in
   confidential: boolean;
   subs: { done: number; total: number } | null; // has sub-tickets
+  due?: { label: string; tone: "overdue" | "today" | null } | null; // deadline (tasks)
 };
 
 const RANK: Record<Priority, number> = { dringend: 0, hoch: 1, normal: 2, niedrig: 3 };
@@ -100,6 +101,16 @@ export function Board({ cards: initial, t }: { cards: Card[]; t: Messages["ticke
                             <span className="block h-full bg-brand" style={{ width: `${(c.subs.done / c.subs.total) * 100}%` }} />
                           </span>
                           {c.subs.done}/{c.subs.total}
+                        </p>
+                      )}
+                      {c.due && (
+                        <p
+                          className={
+                            "mt-2 flex items-center gap-1 text-xs font-medium " +
+                            (c.due.tone === "overdue" ? "text-red-700" : c.due.tone === "today" ? "text-amber-800" : "text-neutral-600")
+                          }
+                        >
+                          <CalendarClock className="h-3.5 w-3.5" aria-hidden /> {c.due.label}
                         </p>
                       )}
                       <p className="mt-2 text-xs text-neutral-500">

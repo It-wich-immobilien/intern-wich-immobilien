@@ -991,7 +991,9 @@
       "zurueck": "Zurück an Ersteller:in",
       "angenommen": "Angenommen",
       "abgelehnt": "Abgelehnt"
-    }
+    },
+    "commitText": "Commit",
+    "commitFrom": "aus"
   },
   "tasks": {
     "title": "Aufgaben & Tickets",
@@ -1031,7 +1033,9 @@
     "reviewer": "Prüfer:in (Supervisor)",
     "reviewerHint": "Prüft das Ergebnis und setzt „Erledigt“. Optional.",
     "nobody": "niemand",
-    "introAll": "Alle Tickets und Aufgaben der Firma – auch die anderer (außer vertraulichen). Mit Filtern."
+    "introAll": "Alle Tickets und Aufgaben der Firma – auch die anderer (außer vertraulichen). Mit Filtern.",
+    "viewList": "Liste",
+    "viewBoard": "Board"
   },
   "allTickets": {
     "title": "Alle Tickets",

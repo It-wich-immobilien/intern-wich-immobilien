@@ -1,0 +1,14 @@
+<!-- Supabase: Change email address -->
+<div style="font-family:Arial,Helvetica,sans-serif;background:#f4f5f6;padding:24px 12px">
+  <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #e2e3e4">
+    <div style="background:#003650;color:#ffffff;padding:18px 24px;font-size:18px;font-weight:bold">Wich Intern</div>
+    <div style="padding:24px;color:#1d232b;font-size:15px;line-height:1.6">
+      <p style="margin:0 0 12px;font-size:18px;font-weight:bold">Neue E-Mail-Adresse bestätigen</p>
+      <p style="margin:0 0 20px">Bitte bestätige, dass deine E-Mail-Adresse bei Wich Intern von {{ .Email }} zu {{ .NewEmail }} geändert werden soll.</p>
+      <p style="margin:0 0 8px"><a href="{{ .SiteURL }}/auth/bestaetigen?token_hash={{ .TokenHash }}&type=email_change&next=/" style="display:inline-block;background:#028ccc;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:8px">Änderung bestätigen</a></p>
+      <p style="margin:12px 0 0;color:#5a636e;font-size:13px">Falls der Button nicht funktioniert, kopiere diesen Link in deinen Browser:<br><span style="word-break:break-all">{{ .SiteURL }}/auth/bestaetigen?token_hash={{ .TokenHash }}&type=email_change&next=/</span></p>
+      <p style="margin:20px 0 0;color:#5a636e;font-size:13px">Du hast keine Änderung angefordert? Dann melde dich bitte sofort bei der IT: it@wich-immobilien.de</p>
+    </div>
+    <div style="padding:14px 24px;background:#f4f5f6;color:#5a636e;font-size:12px">Wich Immobilien GmbH · interne Plattform · diese E-Mail wurde automatisch verschickt.</div>
+  </div>
+</div>
