@@ -19,6 +19,12 @@ const nextConfig: NextConfig = {
       },
     },
   },
+
+    // Pages opened in the last 30 s come back instantly (back and forth in the menu).
+  // Changes (status, comments, notes) still show at once – they reload the data.
+  experimental: {
+    staleTimes: { dynamic: 30 },
+  },
 };
 
 export default nextConfig;
