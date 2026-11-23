@@ -810,7 +810,8 @@
         "blau": "Blue",
         "rosa": "Pink",
         "rot": "Red – important (shown first)"
-      }
+      },
+      "titlePh": "Title (optional)"
     }
   },
   "tickets": {

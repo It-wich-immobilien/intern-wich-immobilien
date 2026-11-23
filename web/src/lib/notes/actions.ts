@@ -14,6 +14,7 @@ function berlinToIso(v: string): string | null {
   return new Date(guess.getTime() - (berlin.getTime() - utc.getTime())).toISOString();
 }
 
+const title = (v: FormDataEntryValue | null) => String(v ?? "").trim().slice(0, 120) || null;
 const color = (v: FormDataEntryValue | null): NoteColor => (NOTE_COLORS as readonly string[]).includes(String(v)) ? (String(v) as NoteColor) : "gelb";
 
 export async function addNote(formData: FormData) {
@@ -22,7 +23,7 @@ export async function addNote(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase
     .from("user_notes")
-    .insert({ body, remind_at: berlinToIso(String(formData.get("remind") ?? "")), color: color(formData.get("color")) });
+    .insert({ title: title(formData.get("title")), body, remind_at: berlinToIso(String(formData.get("remind") ?? "")), color: color(formData.get("color")) });
   if (error) console.error("[notizen] anlegen:", error.message);
   revalidatePath("/");
 }
@@ -33,7 +34,7 @@ export async function editNote(formData: FormData) {
   const body = String(formData.get("body") ?? "").trim().slice(0, 2000);
   if (!body) return;
   const supabase = await createClient();
-  const { error } = await supabase.from("user_notes").update({ body, updated_at: new Date().toISOString() }).eq("id", id);
+  const { error } = await supabase.from("user_notes").update({ title: title(formData.get("title")), body, updated_at: new Date().toISOString() }).eq("id", id);
   if (error) console.error("[notizen] bearbeiten:", error.message);
   revalidatePath("/");
 }

@@ -112,7 +112,7 @@ export default async function DashboardPage() {
     ? { data: [] }
     : await supabase
         .from("user_notes")
-        .select("id, body, remind_at, reminded_at, created_at, color")
+        .select("id, title, body, remind_at, reminded_at, created_at, updated_at, color")
         .order("created_at", { ascending: false })
         .limit(40);
   const notes = (noteData ?? []) as Note[];
