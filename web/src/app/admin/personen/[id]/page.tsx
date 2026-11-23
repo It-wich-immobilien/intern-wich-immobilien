@@ -130,9 +130,8 @@ export default async function PersonPage({
               )}
               <span className="mt-1 block text-xs text-neutral-500">{ta.onofficeHint}</span>
             </label>
-            <label className="flex items-start gap-2 text-sm">
-              <input type="checkbox" name="is_test" defaultChecked={user.is_test} className="mt-0.5 h-4 w-4" /> {ta.isTest}
-            </label>
+            {/* Testkonto-Häkchen entfernt (23.11.) – der bisherige Wert bleibt beim Speichern erhalten */}
+            <input type="hidden" name="is_test" value={user.is_test ? "on" : ""} />
             <div className="sm:w-56">
               <SubmitButton label={ta.saveMeta} pendingLabel={t.auth.pending} />
             </div>

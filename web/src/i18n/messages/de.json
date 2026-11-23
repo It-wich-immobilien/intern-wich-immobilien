@@ -48,6 +48,7 @@
       "passwordsDontMatch": "Die beiden Passwörter stimmen nicht überein.",
       "rateLimited": "Zu viele Versuche. Bitte warte ein paar Minuten und versuche es dann erneut.",
       "linkInvalid": "Der Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an.",
+      "accountLocked": "Dein Zugang ist noch nicht freigeschaltet. Bitte wende dich an die IT.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
     },
     "confirm": {
@@ -594,7 +595,7 @@
     },
     "testAccount": "Testkonto",
     "viewAs": "Ansicht als …",
-    "metaTitle": "onOffice und Testkonto",
+    "metaTitle": "onOffice-Benutzer",
     "onofficeUser": "onOffice-Benutzer (ID oder Kürzel)",
     "onofficeHint": "Wird ab WICH-3.4 gebraucht, damit Termine und Objekte der richtigen Person angezeigt werden.",
     "isTest": "Testkonto (erfundene Daten, nur zum Testen)",

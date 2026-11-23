@@ -48,6 +48,7 @@
       "passwordsDontMatch": "The two passwords do not match.",
       "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
       "linkInvalid": "The link is invalid or has expired. Please request a new one.",
+      "accountLocked": "Your access has not been unlocked yet. Please contact IT.",
       "generic": "Something went wrong. Please try again."
     },
     "confirm": {
@@ -594,7 +595,7 @@
     },
     "testAccount": "Test account",
     "viewAs": "View as …",
-    "metaTitle": "onOffice and test account",
+    "metaTitle": "onOffice user",
     "onofficeUser": "onOffice user (ID or short name)",
     "onofficeHint": "Needed from WICH-3.4 so the right person's appointments and properties are shown.",
     "isTest": "Test account (made-up data, for testing only)",

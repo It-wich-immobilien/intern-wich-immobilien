@@ -148,7 +148,8 @@ export async function confirmEmailLink(formData: FormData) {
 
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-  if (error) redirect("/anmelden?fehler=link");
+  // Gesperrtes Konto (z. B. Platzhalter noch nicht freigeschaltet) – eigene Meldung statt "Link ungültig"
+  if (error) redirect(error.code === "user_banned" ? "/anmelden?fehler=gesperrt" : "/anmelden?fehler=link");
 
   await supabase.rpc("log_event", {
     p_action: type === "recovery" ? "password_reset_link_used" : "email_confirmed",
