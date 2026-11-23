@@ -29,7 +29,9 @@ export const viewport: Viewport = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getMessages();
-  return { title: t.app.name, description: t.app.tagline };
+  // "notranslate": the phone's Chrome translated the app on its own ("Wich Intern" → "What internal").
+  // The app has its own DE | EN switch, so browser translation is switched off.
+  return { title: t.app.name, description: t.app.tagline, other: { google: "notranslate" } };
 }
 
 export default async function RootLayout({
@@ -75,7 +77,7 @@ export default async function RootLayout({
   }
 
   const bar = (
-    <div className="flex items-center gap-2 md:gap-3">
+    <div className="flex shrink-0 items-center gap-1 md:gap-3">
       {viewer && (
         <Link
           href="/benachrichtigungen"
@@ -97,7 +99,7 @@ export default async function RootLayout({
   );
 
   return (
-    <html lang={locale} className={theme === "dark" ? "dark" : undefined}>
+    <html lang={locale} translate="no" className={theme === "dark" ? "dark" : undefined}>
       <body className="min-h-screen bg-neutral-50 text-neutral-900 antialiased md:pr-[var(--chat-side,0px)]">
         {viewer ? (
           <div className="flex min-h-screen">
@@ -125,8 +127,8 @@ export default async function RootLayout({
               {viewer.actingAs && (
                 <ViewAsBanner name={viewer.actingAs.name} isTest={viewer.actingAs.isTest} isPlaceholder={viewer.actingAs.isPlaceholder} mode={viewer.actMode} t={t.shell.viewAs} />
               )}
-              <header className="flex items-center justify-between gap-4 border-b border-neutral-200 bg-white px-4 py-2.5 md:px-8">
-                <div className="flex items-center gap-2">
+              <header className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-white px-3 py-2.5 md:gap-4 md:px-8">
+                <div className="flex min-w-0 items-center gap-1.5">
                   <MenuButton label={t.shell.menu} />
                   <Link href="/" className="md:hidden" aria-label={t.app.name}>
                     <BrandLogo variant="symbol" />

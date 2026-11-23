@@ -1,5 +1,7 @@
 "use client";
-// Side menu (left). Desktop: always visible. Phone: opens with ☰ in the top bar and closes after a click.
+// Side menu (left). Desktop: always visible. Phone: opens with the menu button in the top bar and closes after a click.
+// Tap feedback: the tapped entry is marked at once (colour + small spinner) and the phone menu closes straight away,
+// while the next page loads – before, nothing seemed to happen until the new page was ready.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -7,7 +9,7 @@ import { OPEN_CHAT_EVENT } from "@/components/chat/ChatWidget";
 import { GROUPS, matchScore, type NavItem } from "@/lib/shell/nav";
 import { NavIcon } from "@/components/ui/NavIcon";
 import { BrandLogo } from "./BrandLogo";
-import { Menu } from "lucide-react";
+import { Loader2, Menu } from "lucide-react";
 
 export const TOGGLE_MENU_EVENT = "menu:toggle";
 
@@ -22,20 +24,26 @@ export function Sidebar({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState<string | null>(null); // entry tapped, page still loading
 
   useEffect(() => {
     const toggle = () => setOpen((o) => !o);
     window.addEventListener(TOGGLE_MENU_EVENT, toggle);
     return () => window.removeEventListener(TOGGLE_MENU_EVENT, toggle);
   }, []);
-  // close on navigation (phone)
-  useEffect(() => setOpen(false), [pathname]);
+  // close on navigation (phone) and clear the "loading" mark
+  useEffect(() => {
+    setOpen(false);
+    setPending(null);
+  }, [pathname]);
 
   // Active = the entry whose address fits best (e.g. /tickets/WICH-3 → "Aufgaben & Tickets", /tickets → "IT-Hilfe")
   const scored = items.map((i) => ({ key: i.key, score: matchScore(i, pathname) }));
   const best = scored.sort((a, b) => b.score - a.score)[0];
-  const isActive = (item: NavItem) => !!best && best.score > 0 && best.key === item.key;
-  const base = "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors md:py-2";
+  const isActive = (item: NavItem) =>
+    pending ? item.href === pending : !!best && best.score > 0 && best.key === item.key;
+  // active:… = short colour change while the finger is on the entry (phones have no hover)
+  const base = "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors active:bg-brand/15 md:py-2";
 
   return (
     <>
@@ -79,7 +87,13 @@ export function Sidebar({
                     <Link
                       key={item.key}
                       href={item.href!}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // new tab: no mark
+                        setOpen(false);
+                        if (item.href !== pathname) setPending(item.href!);
+                      }}
                       aria-current={isActive(item) ? "page" : undefined}
+                      aria-busy={pending === item.href || undefined}
                       className={
                         base +
                         " " +
@@ -87,7 +101,8 @@ export function Sidebar({
                       }
                     >
                       <NavIcon name={item.icon} />
-                      {labels[item.key] ?? item.key}
+                      <span className="min-w-0 flex-1 truncate">{labels[item.key] ?? item.key}</span>
+                      {pending === item.href && <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />}
                     </Link>
                   ),
                 )}

@@ -12,7 +12,7 @@ export function BrandLogo({ variant = "full", intern = true, className = "" }: {
       <img src={`/brand/${file}.svg`} alt="Wich Immobilien" className={`${size} dark:hidden`} />
       <img src={`/brand/${file}-dark.svg`} alt="Wich Immobilien" className={`${size} hidden dark:block`} />
       {intern && (
-        <span className={`font-medium uppercase tracking-[0.3em] text-brand ${variant === "full" ? "mt-1 text-[10px]" : "text-xs"}`}>Intern</span>
+        <span className={`whitespace-nowrap font-medium uppercase leading-none text-brand ${variant === "full" ? "mt-1.5 text-[10px] tracking-[0.3em]" : "text-[11px] tracking-[0.2em]"}`}>Intern</span>
       )}
     </span>
   );
