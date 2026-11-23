@@ -1,7 +1,8 @@
 // Einmalig (oder bei Bedarf): alte Commits aus dem lokalen Git-Verlauf an die Tickets hängen.
-// Liest `git log` aller Branches, sucht Ticketnummern (WICH-3, WICH-3.6, IT-12, AUF-4, IDEE-2) in der Nachricht
-// und speichert sie in it_ticket_commits (wie /api/github). Doppelte werden übersprungen – mehrfach ausführen ist ok.
-//   npm run commits:import            (im Ordner web/)
+// Liest `git log` aller Branches, sucht Ticketnummern (WICH-3, WICH-3.6, IT-12, AUF-4, IDEE-2) in der ERSTEN ZEILE
+// der Nachricht und speichert sie in it_ticket_commits (wie /api/github). Doppelte werden übersprungen.
+//   npm run commits:import              neue dazu (mehrfach ausführen ist ok)
+//   npm run commits:import -- --neu     alle Verknüpfungen löschen und neu einlesen (nach einer Regeländerung)
 import { execFileSync } from "node:child_process";
 import { loadSupabaseEnv, authHeaders } from "./env.mjs";
 
@@ -31,7 +32,8 @@ const idByKey = new Map((await res.json()).map((t) => [t.key, t.id]));
 
 const rows = [];
 for (const c of commits) {
-  for (const k of new Set(c.message.match(KEYRE) ?? [])) {
+  const subject = c.message.split("\n")[0]; // nur die erste Zeile zählt
+  for (const k of new Set(subject.match(KEYRE) ?? [])) {
     if (!idByKey.has(k)) continue;
     rows.push({
       ticket_id: idByKey.get(k),
@@ -45,7 +47,13 @@ for (const c of commits) {
     });
   }
 }
-console.log(`Commits gelesen: ${commits.length} · mit Ticketnummer: ${rows.length}`);
+console.log(`Commits gelesen: ${commits.length} · Verknüpfungen mit Tickets: ${rows.length}`);
+
+if (process.argv.includes("--neu")) {
+  const d = await fetch(`${URL_}/rest/v1/it_ticket_commits?id=not.is.null`, { method: "DELETE", headers: { ...H, Prefer: "return=minimal" } });
+  if (!d.ok) { console.error("✖ Löschen:", d.status, await d.text()); process.exit(1); }
+  console.log("Alte Verknüpfungen gelöscht.");
+}
 for (let i = 0; i < rows.length; i += 200) {
   const r = await fetch(`${URL_}/rest/v1/it_ticket_commits?on_conflict=ticket_id,sha`, {
     method: "POST",

@@ -1,6 +1,7 @@
 // GitHub → Wich Intern: GitHub calls this address after every push (webhook).
-// If a commit message contains a ticket number (WICH-3, WICH-3.6, IT-12, AUF-4, IDEE-2), the commit is shown
-// in that ticket's history (table it_ticket_commits, migration 0031). Display only – no status changes.
+// If the FIRST LINE of a commit message contains a ticket number (WICH-3, WICH-3.6, IT-12, AUF-4, IDEE-2), the commit is shown
+// in that ticket's history (table it_ticket_commits, migration 0031). Numbers further down in the description are
+// ignored (they often only mention other tickets). Display only – no status changes.
 // Protected by GITHUB_WEBHOOK_SECRET (same value in GitHub → Settings → Webhooks): GitHub signs every
 // message with it, we check the signature. Wrong or missing signature → 401, nothing is saved.
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest) {
   const repo = push.repository?.full_name ?? null;
 
   // which tickets are named?
-  const byCommit = commits.map((c) => ({ c, keys: [...new Set(c.message.match(KEY) ?? [])] }));
+  const byCommit = commits.map((c) => ({ c, keys: [...new Set(c.message.split("\n")[0].match(KEY) ?? [])] }));
   const allKeys = [...new Set(byCommit.flatMap((x) => x.keys))];
   if (!allKeys.length) return NextResponse.json({ ok: true, linked: 0 });
 
