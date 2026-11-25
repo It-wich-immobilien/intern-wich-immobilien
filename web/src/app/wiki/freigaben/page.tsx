@@ -6,6 +6,7 @@ import { getWikiRights } from "@/lib/wiki/permissions";
 import { reviewChange } from "@/lib/wiki/actions";
 import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { Alert } from "@/components/ui/Alert";
+import { TriangleAlert } from "lucide-react";
 
 type Row = {
   id: string;
@@ -60,7 +61,7 @@ export default async function ApprovalsPage() {
                 {r.kind === "new" ? tr.kindNew : tr.kindEdit}
               </span>
               {r.source === "doc-sync" && (
-                <span className="rounded bg-red-100 px-2 py-0.5 font-medium text-red-800">⚠ {tr.conflictBadge}</span>
+                <span className="rounded bg-red-100 px-2 py-0.5 font-medium text-red-800"><TriangleAlert className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />{tr.conflictBadge}</span>
               )}
               <span className="text-neutral-600">
                 {r.source === "doc-sync" ? tr.docSyncAuthor : r.requester?.full_name || r.requester?.email} · {fmt(r.created_at)}

@@ -6,9 +6,10 @@ import { inviteAction, removeInviteAction } from "@/lib/admin/actions";
 import { RoleCheckboxes } from "@/components/admin/RoleCheckboxes";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
+import { Check } from "lucide-react";
 
 type User = {
-  id: string; email: string; full_name: string | null; is_active: boolean; roles: string[];
+  id: string; email: string; full_name: string | null; is_active: boolean; roles: string[]; is_test?: boolean; is_placeholder?: boolean;
   last_sign_in_at: string | null; has_mfa: boolean; changes_30d: number; last_change_at: string | null;
 };
 type Invite = { email: string; full_name: string | null; roles: string[]; added_at: string; added_by_name: string | null };
@@ -34,7 +35,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       {fehler && <Alert kind="error">{ta.errors[fehler as keyof typeof ta.errors] ?? ta.errors.generic}</Alert>}
 
       {/* Invite */}
-      <form action={inviteAction} className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+      <form action={inviteAction} className="space-y-4 card p-4 md:p-6">
         <h2 className="font-semibold">{ta.invite.title}</h2>
         <p className="text-sm text-neutral-600">{ta.invite.intro}</p>
         <div className="grid gap-3 md:grid-cols-2">
@@ -51,7 +52,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       </form>
 
       {/* People */}
-      <section className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+      <section className="overflow-x-auto card">
         <table className="w-full text-sm">
           <thead className="bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-500">
             <tr>
@@ -69,6 +70,8 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                 <td className="px-4 py-2">
                   <Link href={`/admin/personen/${u.id}`} className="font-medium text-neutral-900 hover:underline">
                     {u.full_name || u.email}
+                    {u.is_test && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900">{ta.testAccount}</span>}
+                    {u.is_placeholder && <span className="ml-2 rounded bg-neutral-100 px-1.5 py-0.5 text-xs text-neutral-700">{ta.placeholder}</span>}
                   </Link>
                   <span className="block text-xs text-neutral-500">{u.email}</span>
                 </td>
@@ -83,7 +86,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                   </div>
                 </td>
                 <td className="px-4 py-2 whitespace-nowrap">{fmt(u.last_sign_in_at)}</td>
-                <td className="px-4 py-2">{u.has_mfa ? "✓" : <span className="text-amber-700">{ta.col.mfaMissing}</span>}</td>
+                <td className="px-4 py-2">{u.has_mfa ? <Check className="h-4 w-4 text-green-600" aria-label="ok" /> : <span className="text-amber-700">{ta.col.mfaMissing}</span>}</td>
                 <td className="px-4 py-2 whitespace-nowrap">
                   {u.changes_30d}
                   {u.last_change_at && <span className="block text-xs text-neutral-500">{fmt(u.last_change_at)}</span>}
@@ -96,7 +99,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       </section>
 
       {/* Open invitations */}
-      <section className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+      <section className="card p-4 md:p-6">
         <h2 className="mb-3 font-semibold">{ta.invite.open}</h2>
         {((invites ?? []) as Invite[]).length === 0 ? (
           <p className="text-sm text-neutral-500">{ta.invite.none}</p>

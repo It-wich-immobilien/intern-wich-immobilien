@@ -60,3 +60,20 @@ export function loadSupabaseEnv() {
 export function authHeaders(key) {
   return key.startsWith("eyJ") ? { apikey: key, Authorization: `Bearer ${key}` } : { apikey: key };
 }
+
+// onOffice API (WICH-3.4): token + secret of the API user – server only, never NEXT_PUBLIC_.
+// Shows only variable NAMES on failure, never values.
+export function loadOnOfficeEnv() {
+  const fromFile = readEnvFile(path.resolve(process.cwd(), ".env")) ?? {};
+  const get = (n) => (process.env[n] || fromFile[n] || "").trim();
+  const token = get("ONOFFICE_API_TOKEN");
+  const secret = get("ONOFFICE_API_SECRET");
+  const url = get("ONOFFICE_API_URL") || "https://api.onoffice.de/api/stable/api.php";
+  if (!token || !secret) {
+    console.error("✖ onOffice-Zugang fehlt. Benötigt in web/.env:");
+    console.error(`   ONOFFICE_API_TOKEN  ${token ? "✓ gesetzt" : "✗ fehlt"}`);
+    console.error(`   ONOFFICE_API_SECRET ${secret ? "✓ gesetzt" : "✗ fehlt"}`);
+    process.exit(1);
+  }
+  return { token, secret, url };
+}

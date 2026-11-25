@@ -64,5 +64,5 @@ export function sceneUrlOf(pngUrl: string) {
 // Markdown for an uploaded file: images are shown, PDFs become a download link
 export function markdownFor(url: string, fileName: string) {
   const label = fileName.replace(/[[\]()]/g, " ").trim() || "Datei";
-  return url.endsWith(".pdf") ? `[📄 ${label}](${url})` : `![${label}](${url})`;
+  return url.endsWith(".pdf") ? `[PDF: ${label}](${url})` : `![${label}](${url})`;
 }

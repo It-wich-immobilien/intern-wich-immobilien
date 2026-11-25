@@ -87,7 +87,7 @@ export async function savePage(_prev: SaveState, formData: FormData): Promise<Sa
       .eq("status", "pending");
     if (error) return { status: "error", error: "notAllowed" };
   } else {
-    const row =
+    const row: Record<string, unknown> =
       mode === "new"
         ? { kind: "new", parent_id: parentId, slug: slugify(title), title, content_md: contentMd, content_json: contentJson }
         : { kind: "edit", page_id: pageId, title, content_md: contentMd, content_json: contentJson, base_updated_at: baseUpdatedAt };

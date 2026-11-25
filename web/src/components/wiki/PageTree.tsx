@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition, type DragEvent } from "react";
 import type { TreeNode } from "@/lib/wiki/tree";
 import { movePage } from "@/lib/wiki/move-actions";
+import { ArrowUpDown, ChevronRight, Lock } from "lucide-react";
 
 const STORAGE_KEY = "wiki-tree-open";
 
@@ -200,7 +201,7 @@ export function PageTree({ nodes, labels, canArrange }: { nodes: TreeNode[]; lab
               (arranging ? "bg-blue-600 text-white hover:bg-blue-700" : "text-neutral-600 hover:bg-neutral-100")
             }
           >
-            {arranging ? labels.arrangeDone : `⇅ ${labels.arrange}`}
+            {arranging ? labels.arrangeDone : (<><ArrowUpDown className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />{labels.arrange}</>)}
           </button>
           {arranging && <p className="mt-1 text-xs text-neutral-500">{labels.arrangeHint}</p>}
           {pending && <p className="mt-1 text-xs text-neutral-500">{labels.moving}</p>}
@@ -300,9 +301,7 @@ function TreeLevel({
                   aria-label={`${expanded ? labels.collapseLabel : labels.expandLabel}: ${node.title}`}
                   className="mt-0.5 flex h-6 w-5 shrink-0 items-center justify-center rounded text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
                 >
-                  <span aria-hidden className={"text-xs transition-transform " + (expanded ? "rotate-90" : "")}>
-                    ▶
-                  </span>
+                  <ChevronRight aria-hidden className={"h-4 w-4 transition-transform " + (expanded ? "rotate-90" : "")} />
                 </button>
               ) : (
                 <span className="w-5 shrink-0" />
@@ -326,9 +325,7 @@ function TreeLevel({
                   </span>
                 )}
                 {node.confidential && (
-                  <span aria-hidden className="mr-1">
-                    🔒
-                  </span>
+                  <Lock aria-hidden className="mr-1 inline h-3.5 w-3.5 align-[-2px] text-neutral-500" />
                 )}
                 {node.title}
                 {node.status !== "published" && (

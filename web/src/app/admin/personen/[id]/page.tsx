@@ -3,16 +3,19 @@
 import Link from "next/link";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { resetMfaAction, setActiveAction, setRolesAction } from "@/lib/admin/actions";
+import { resetMfaAction, setActiveAction, setPersonMetaAction, setRolesAction, unlockPlaceholderAction } from "@/lib/admin/actions";
+import { startViewAs } from "@/lib/shell/actions";
 import { RoleCheckboxes } from "@/components/admin/RoleCheckboxes";
 import { ActivityList } from "@/components/admin/ActivityList";
 import type { ActivityRow } from "@/lib/admin/activity";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
+import { Check, Eye } from "lucide-react";
 
 type User = {
   id: string; email: string; full_name: string | null; is_active: boolean; roles: string[]; created_at: string;
   last_sign_in_at: string | null; has_mfa: boolean; changes_30d: number;
+  onoffice_user_id: string | null; is_test: boolean; is_placeholder: boolean;
 };
 type PageRow = { id: string | null; path: string | null; title: string | null; hidden_count: number | null };
 
@@ -28,6 +31,9 @@ export default async function PersonPage({
   const { id } = await params;
   const { ok, fehler } = await searchParams;
   const supabase = await createClient();
+  // onOffice users from the copy (WICH-3.4) – to pick from instead of typing the ID
+  const { data: ooRows } = await supabase.from("onoffice_users").select("id, username, name").order("name");
+  const ooUsers = (ooRows ?? []) as { id: string; username: string | null; name: string | null }[];
   const [{ data: users }, { data: roleRows }, { data: pages }, { data: activity }, { data: me }] = await Promise.all([
     supabase.rpc("admin_users"),
     supabase.from("roles").select("key"),
@@ -52,11 +58,39 @@ export default async function PersonPage({
           ← {ta.tabs.people}
         </Link>
       </p>
-      <div className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
-        <h2 className="text-xl font-bold">{user.full_name || user.email}</h2>
+      {user.is_placeholder && (
+        <div className="card space-y-2 border-amber-300 bg-amber-50 p-4 md:p-6">
+          <p className="font-semibold text-amber-900">{ta.placeholderTitle}</p>
+          <p className="text-sm text-amber-900">{ta.placeholderText}</p>
+          <form action={unlockPlaceholderAction}>
+            <input type="hidden" name="user_id" value={user.id} />
+            <button type="submit" className="btn btn-primary">
+              {ta.unlock}
+            </button>
+          </form>
+          <p className="text-xs text-amber-800">{ta.unlockHint}</p>
+        </div>
+      )}
+
+      <div className="card p-4 md:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h2 className="text-xl font-bold">
+            {user.full_name || user.email}
+            {user.is_test && <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 align-middle text-xs font-medium text-amber-900">{ta.testAccount}</span>}
+            {user.is_placeholder && <span className="ml-2 rounded bg-neutral-100 px-2 py-0.5 align-middle text-xs font-medium text-neutral-700">{ta.placeholder}</span>}
+          </h2>
+          {!self && user.is_active && (
+            <form action={startViewAs}>
+              <input type="hidden" name="user_id" value={user.id} />
+              <button type="submit" className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:border-brand hover:text-brand">
+                <Eye className="mr-1 inline h-4 w-4 align-[-3px]" aria-hidden /> {ta.viewAs}
+              </button>
+            </form>
+          )}
+        </div>
         <p className="text-sm text-neutral-600">{user.email}</p>
         <p className="mt-2 text-sm text-neutral-600">
-          {ta.col.lastLogin}: <b>{fmt(user.last_sign_in_at)}</b> · {ta.col.mfa}: <b>{user.has_mfa ? "✓" : ta.col.mfaMissing}</b> ·{" "}
+          {ta.col.lastLogin}: <b>{fmt(user.last_sign_in_at)}</b> · {ta.col.mfa}: <b>{user.has_mfa ? <Check className="inline h-4 w-4 text-green-600" aria-label="ok" /> : ta.col.mfaMissing}</b> ·{" "}
           {ta.registeredAt}: {fmt(user.created_at)} · {user.is_active ? ta.active : <b className="text-red-700">{ta.inactive}</b>}
         </p>
       </div>
@@ -65,7 +99,7 @@ export default async function PersonPage({
 
       <div className="grid gap-6 xl:grid-cols-2">
         {/* Roles */}
-        <form action={setRolesAction} className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+        <form action={setRolesAction} className="space-y-3 card p-4 md:p-6">
           <input type="hidden" name="user_id" value={user.id} />
           <h3 className="font-semibold">{ta.roles}</h3>
           <p className="text-xs text-neutral-500">{ta.rolesHint}</p>
@@ -75,10 +109,35 @@ export default async function PersonPage({
           </div>
         </form>
 
-        {/* Active / authenticator */}
+        {/* Active / authenticator / onOffice */}
         <div className="space-y-4">
+          <form action={setPersonMetaAction} className="space-y-3 card p-4 md:p-6">
+            <input type="hidden" name="user_id" value={user.id} />
+            <h3 className="font-semibold">{ta.metaTitle}</h3>
+            <label className="block text-sm">
+              {ta.onofficeUser}
+              {ooUsers.length > 0 ? (
+                <select name="onoffice_user_id" defaultValue={user.onoffice_user_id ?? ""} className="field mt-1 block w-full sm:w-72">
+                  <option value="">—</option>
+                  {ooUsers.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.name ?? u.username} (ID {u.id})
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input name="onoffice_user_id" defaultValue={user.onoffice_user_id ?? ""} className="field mt-1 block w-full sm:w-72" />
+              )}
+              <span className="mt-1 block text-xs text-neutral-500">{ta.onofficeHint}</span>
+            </label>
+            {/* Testkonto-Häkchen entfernt (23.11.) – der bisherige Wert bleibt beim Speichern erhalten */}
+            <input type="hidden" name="is_test" value={user.is_test ? "on" : ""} />
+            <div className="sm:w-56">
+              <SubmitButton label={ta.saveMeta} pendingLabel={t.auth.pending} />
+            </div>
+          </form>
           {!self && (
-            <form action={setActiveAction} className="space-y-2 rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+            <form action={setActiveAction} className="space-y-2 card p-4 md:p-6">
               <input type="hidden" name="user_id" value={user.id} />
               <input type="hidden" name="active" value={user.is_active ? "0" : "1"} />
               <h3 className="font-semibold">{user.is_active ? ta.deactivateTitle : ta.activateTitle}</h3>
@@ -105,7 +164,7 @@ export default async function PersonPage({
       </div>
 
       {/* Pages this person can see */}
-      <section className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+      <section className="card p-4 md:p-6">
         <h3 className="font-semibold">
           {ta.seesPages} ({visible.length})
         </h3>
@@ -121,7 +180,7 @@ export default async function PersonPage({
       </section>
 
       {/* What this person did */}
-      <section className="rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+      <section className="card p-4 md:p-6">
         <h3 className="mb-3 font-semibold">{ta.personActivity}</h3>
         <ActivityList rows={(activity ?? []) as ActivityRow[]} t={ta} roles={t.roles} locale={locale} />
       </section>

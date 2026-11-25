@@ -3,6 +3,7 @@
 // The forms call these functions; they return an error key or redirect.
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthErrorKey =
@@ -130,6 +131,7 @@ export async function signOut() {
   const supabase = await createClient();
   await supabase.rpc("log_event", { p_action: "logout", p_entity: "session" });
   await supabase.auth.signOut();
+  (await cookies()).delete("view_as"); // end "Ansicht als …" on sign-out
   redirect("/anmelden");
 }
 
@@ -146,7 +148,8 @@ export async function confirmEmailLink(formData: FormData) {
 
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-  if (error) redirect("/anmelden?fehler=link");
+  // Gesperrtes Konto (z. B. Platzhalter noch nicht freigeschaltet) – eigene Meldung statt "Link ungültig"
+  if (error) redirect(error.code === "user_banned" ? "/anmelden?fehler=gesperrt" : "/anmelden?fehler=link");
 
   await supabase.rpc("log_event", {
     p_action: type === "recovery" ? "password_reset_link_used" : "email_confirmed",

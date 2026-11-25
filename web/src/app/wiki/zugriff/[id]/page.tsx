@@ -8,6 +8,7 @@ import { getWikiRights } from "@/lib/wiki/permissions";
 import { saveAccess, setConfidential } from "@/lib/wiki/access-actions";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
+import { Lock } from "lucide-react";
 
 type Person = { id: string; full_name: string | null; email: string };
 
@@ -72,7 +73,7 @@ export default async function AccessPage({
           </Link>
         </p>
         <h1 className="mt-2 text-2xl font-bold">
-          {isVault && "🔒 "}
+          {isVault && <Lock className="mr-1 inline h-5 w-5 align-[-3px] text-red-700" aria-hidden />}
           {ta.title}: {page.title}
         </h1>
         <p className="mt-1 text-sm text-neutral-600">{isVault ? ta.introVault : ta.intro}</p>
@@ -147,7 +148,7 @@ export default async function AccessPage({
       <form action={setConfidential} className="space-y-4 rounded-lg border border-red-300 bg-red-50 p-6 md:p-8">
         <input type="hidden" name="page_id" value={page.id} />
         <input type="hidden" name="on" value={isVault ? "0" : "1"} />
-        <h2 className="text-lg font-semibold text-red-900">🔒 {isVault ? ta.liftTitle : ta.confidentialTitle}</h2>
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-red-900"><Lock className="h-5 w-5" aria-hidden /> {isVault ? ta.liftTitle : ta.confidentialTitle}</h2>
         <p className="text-sm text-red-900">{isVault ? ta.liftText : ta.confidentialText}</p>
         {!isVault && (
           <fieldset>

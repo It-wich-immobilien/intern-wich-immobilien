@@ -16,7 +16,7 @@ function textOf(node: HastNode | undefined): string {
 
 export function MarkdownContent({ markdown }: { markdown: string }) {
   return (
-    <div className="prose prose-neutral max-w-none prose-headings:scroll-mt-20 prose-table:text-sm prose-th:bg-neutral-50 prose-pre:bg-neutral-900">
+    <div className="prose prose-neutral max-w-none prose-headings:scroll-mt-20 prose-table:text-sm prose-th:bg-neutral-50 prose-pre:bg-neutral-900 dark:prose-invert dark:prose-pre:bg-neutral-100">
       <Markdown
         remarkPlugins={[remarkGfm]}
         components={{

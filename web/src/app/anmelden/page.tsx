@@ -9,7 +9,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <AuthCard title={t.auth.login.title}>
-      <LoginForm t={t.auth} linkError={fehler === "link"} />
+      <LoginForm t={t.auth} linkError={fehler === "link"} lockedError={fehler === "gesperrt"} />
     </AuthCard>
   );
 }

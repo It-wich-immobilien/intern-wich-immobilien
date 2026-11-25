@@ -29,6 +29,26 @@ export function describe(row: ActivityRow, ta: Messages["admin"]["act"], roleNam
 
   if (row.page_hidden) return ta.vaultChange;
   if (row.action === "mfa_reset") return fill(ta.mfaReset, { person });
+  if (row.action === "placeholder_unlock") return fill(ta.placeholderUnlock, { person });
+  if (row.action === "onoffice_view") {
+    const d = row.details ?? {};
+    const area = (ta.onofficeAreas as Record<string, string>)[s(d.what)] ?? s(d.what);
+    return fill(d.detail ? ta.onofficeViewDetail : ta.onofficeView, { area, estate: s(row.entity_id), detail: s(d.detail) });
+  }
+  if (row.action === "view_as_start") return fill(ta.viewAsStart, { person });
+  if (row.action === "view_as_end") return fill(ta.viewAsEnd, { person });
+  if (row.entity === "it_tickets") {
+    const d = row.details ?? {};
+    const ticket = `${s(d.key)} „${s(d.title)}“`;
+    const as = row.subject_name ? fill(ta.ticketAs, { person: row.subject_name }) : "";
+    const tpl = { ticket_report: ta.ticketReport, ticket_create: ta.ticketCreate, ticket_status: ta.ticketStatus,
+                  ticket_edit: ta.ticketEdit, ticket_comment: ta.ticketComment,
+                  ticket_task: ta.ticketTask, ticket_people: ta.ticketPeople, ticket_sub: ta.ticketSub, ticket_confidential: ta.ticketConfidential,
+                  idea_create: ta.ideaCreate, ticket_delete: ta.ticketDelete, ticket_restore: ta.ticketRestore }[row.action];
+    if (tpl) return fill(tpl, { ticket, as, parent: s(d.parent), to: (ta.statusNames as Record<string, string>)[s(d.to)] ?? s(d.to) });
+  }
+  if (row.entity === "app_settings" && s(n.key) === "act_as_mode")
+    return n.value === "full" ? ta.actModeFull : ta.actModePreview;
 
   switch (row.entity) {
     case "pages":
@@ -61,6 +81,7 @@ export function describe(row: ActivityRow, ta: Messages["admin"]["act"], roleNam
     case "profiles":
       if (row.action === "insert") return fill(ta.registered, { person: s(n.full_name || n.email) || person });
       if (o.is_active !== n.is_active) return fill(n.is_active ? ta.activated : ta.deactivated, { person });
+      if (o.onoffice_user_id !== n.onoffice_user_id || o.is_test !== n.is_test) return fill(ta.metaChanged, { person });
       return fill(ta.profileChanged, { person });
     case "page_change_requests": {
       const title = `„${s(n.title || o.title)}“`;

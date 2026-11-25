@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
+import { Lock } from "lucide-react";
 
 type Row = {
   id: string; parent_id: string | null; path: string; title: string; status: string; confidential: boolean;
@@ -22,10 +23,10 @@ export default async function AccessOverview() {
       <p className="text-sm text-neutral-600">{ta.accessIntro}</p>
       {Number(hiddenVaults) > 0 && (
         <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
-          🔒 {ta.hiddenVaults.replace("{n}", String(hiddenVaults))}
+          <Lock className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden /> {ta.hiddenVaults.replace("{n}", String(hiddenVaults))}
         </p>
       )}
-      <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+      <div className="overflow-x-auto card">
         <table className="w-full text-sm">
           <thead className="bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-500">
             <tr>
@@ -42,7 +43,7 @@ export default async function AccessOverview() {
                 <tr key={r.id}>
                   <td className="px-4 py-1.5" style={{ paddingLeft: 16 + depth * 18 }}>
                     <Link href={`/wiki/${r.path}`} className={depth === 0 ? "font-semibold hover:underline" : "hover:underline"}>
-                      {r.confidential && "🔒 "}
+                      {r.confidential && <Lock className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />}
                       {r.title}
                     </Link>
                   </td>

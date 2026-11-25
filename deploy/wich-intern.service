@@ -1,0 +1,23 @@
+# Wich Intern als Dienst: startet mit dem Server, startet nach einem Absturz neu.
+# Läuft als Benutzer "wich" aus /opt/wich-intern/current (= aktuelle Version, siehe update.sh).
+[Unit]
+Description=Wich Intern (Next.js, Port 3100)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wich
+WorkingDirectory=/opt/wich-intern/current/web
+ExecStart=/usr/bin/node scripts/server.mjs --no-build
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+# etwas Schutz: kein Schreiben außerhalb von /opt/wich-intern und /tmp
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/opt/wich-intern /tmp
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

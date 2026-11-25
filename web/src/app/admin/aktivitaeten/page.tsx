@@ -19,7 +19,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   const older = rows.length === 100 ? rows[rows.length - 1].id : null;
 
   return (
-    <div className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 md:p-6">
+    <div className="space-y-4 card p-4 md:p-6">
       <form className="flex flex-wrap items-center gap-2" action="/admin/aktivitaeten">
         <select name="person" defaultValue={person ?? ""} className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm">
           <option value="">{ta.allPeople}</option>

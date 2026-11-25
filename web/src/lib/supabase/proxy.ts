@@ -9,6 +9,7 @@
 //    - code already entered + /mfa page          → /
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isNetworkError } from "@/lib/net";
 
 // Pages anyone may open without being logged in.
 const PUBLIC_PATHS = ["/anmelden", "/registrieren", "/passwort-vergessen", "/auth"];
@@ -45,10 +46,17 @@ export async function updateSession(request: NextRequest) {
 
   // IMPORTANT: no code between createServerClient and getClaims.
   // getClaims refreshes the session if needed and verifies it is genuine.
-  const { data } = await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
   const loggedIn = Boolean(data?.claims);
   const path = request.nextUrl.pathname;
   const isPublic = matches(path, PUBLIC_PATHS);
+
+  // Bad internet: Supabase not reachable. Do NOT send the person to the sign-in page (that felt like
+  // being logged out). Let the page load – it shows "Verbindung schwach – erneut versuchen" and stays
+  // protected, because without a working connection no data can be read anyway.
+  if (!loggedIn && error && isNetworkError(error) && request.cookies.getAll().some((c) => c.name.startsWith("sb-"))) {
+    return supabaseResponse;
+  }
 
   if (!loggedIn) {
     return isPublic ? supabaseResponse : redirectTo(request, supabaseResponse, "/anmelden");
@@ -59,12 +67,17 @@ export async function updateSession(request: NextRequest) {
   }
   if (isPublic) return supabaseResponse; // e.g. email links, forgot password
 
-  // Authenticator check.
-  // currentLevel "aal2" = password AND authenticator code done in this session.
-  // nextLevel "aal2"    = the person has an authenticator set up.
-  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  const codeEntered = aal?.currentLevel === "aal2";
-  const hasAuthenticator = aal?.nextLevel === "aal2";
+  // Authenticator check: "aal2" = password AND authenticator code done in this session.
+  // The level comes from the verified token (getClaims above). Only when the code is still missing do we ask
+  // Supabase whether an authenticator is set up. (Before: getAuthenticatorAssuranceLevel() on every request –
+  // it reads the user from the cookie and caused the warning "Using the user object as returned from
+  // supabase.auth.getSession() … could be insecure" in the terminal.)
+  const codeEntered = data?.claims?.aal === "aal2";
+  let hasAuthenticator = codeEntered;
+  if (!codeEntered) {
+    const { data: factors } = await supabase.auth.mfa.listFactors(); // checked with the Auth server
+    hasAuthenticator = (factors?.totp ?? []).some((f) => f.status === "verified");
+  }
   const onMfaPage = matches(path, ["/mfa"]);
 
   if (!codeEntered) {

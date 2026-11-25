@@ -5,6 +5,8 @@
 //  4. Our wiki search finds pages – with the person's own rights, never 🔒 confidential areas.
 //  5. The AI answers ONLY from these pages and names its sources [1], [2] …
 //  6. Question and answer are saved in the chat (only the owner can read them).
+//  Bad internet: if the connection drops while answering, the answer is still finished and saved –
+//  the chat window loads it again. A question sent twice (retry) is only saved once.
 // Response: one JSON object per line: {"type":"chat"|"sources"|"delta"|"done"|"error", …}
 import { createClient } from "@/lib/supabase/server";
 import { aiConfig, complete, stream, type ChatMessage } from "@/lib/ai/openrouter";
@@ -100,21 +102,41 @@ export async function POST(request: Request) {
   // Chat so far (newest HISTORY messages), then save the question
   const { data: past } = await supabase
     .from("ai_messages")
-    .select("role, content")
+    .select("role, content, created_at")
     .eq("chat_id", chat.id)
     .order("id", { ascending: false })
     .limit(HISTORY);
-  const history: ChatMessage[] = ((past ?? []) as ChatMessage[])
+  const pastRows = (past ?? []) as (ChatMessage & { created_at: string })[];
+  // Retry after a dropped connection: the same question is already the newest message (< 3 min, no answer yet)
+  const newest = pastRows[0];
+  const isRetry =
+    !created && newest?.role === "user" && newest.content === question &&
+    Date.now() - new Date(newest.created_at).getTime() < 3 * 60 * 1000;
+  const history: ChatMessage[] = (isRetry ? pastRows.slice(1) : pastRows)
     .reverse()
     .map((m) => ({ role: m.role, content: m.content.slice(0, 6000) }));
-  await supabase.from("ai_messages").insert({ chat_id: chat.id, role: "user", content: question });
-  await supabase.rpc("ai_count_question");
+  if (!isRetry) {
+    await supabase.from("ai_messages").insert({ chat_id: chat.id, role: "user", content: question });
+    await supabase.rpc("ai_count_question");
+  }
 
   const chatId = chat.id;
   const chatTitle = chat.title;
   const out = new ReadableStream({
+    cancel() {
+      /* browser disconnected – start() keeps running and saves the answer */
+    },
     async start(controller) {
-      const send = (obj: unknown) => controller.enqueue(encoder.encode(JSON.stringify(obj) + "\n"));
+      // If the browser has gone (connection dropped), keep working and save the answer anyway
+      let gone = false;
+      const send = (obj: unknown) => {
+        if (gone) return;
+        try {
+          controller.enqueue(encoder.encode(JSON.stringify(obj) + "\n"));
+        } catch {
+          gone = true;
+        }
+      };
       let tokensIn = 0;
       let tokensOut = 0;
       let answer = "";
@@ -166,7 +188,11 @@ export async function POST(request: Request) {
           await supabase.from("ai_messages").insert({ chat_id: chatId, role: "assistant", content: answer, sources: cited });
         }
         await supabase.rpc("ai_add_tokens", { p_in: tokensIn, p_out: tokensOut });
-        controller.close();
+        try {
+          controller.close();
+        } catch {
+          /* browser already gone */
+        }
       }
     },
   });

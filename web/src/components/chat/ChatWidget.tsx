@@ -11,12 +11,22 @@ import { createClient } from "@/lib/supabase/client";
 import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { SpeechQueue, startRecording, transcribeBlob, type Recorder } from "@/lib/voice/recorder";
 import { detectLang } from "@/lib/voice/lang";
+import { isNetworkError, sleep } from "@/lib/net";
+import { AppWindow, AudioLines, Maximize2, Menu, Minimize2, MessageCircle, Mic, PanelRight, Pencil, Plus, RotateCw, SendHorizontal, Trash2, Volume2, WifiOff, X } from "lucide-react";
 
 type Source = { n: number; title: string; path: string };
-type Turn = { role: "user" | "assistant"; content: string; sources?: Source[] | null; error?: string; pending?: boolean };
+type Turn = {
+  role: "user" | "assistant";
+  content: string;
+  sources?: Source[] | null;
+  error?: string;
+  pending?: boolean;
+  retry?: string; // question to send again (connection failed)
+  note?: string; // e.g. "waiting for internet", "connection dropped – loading answer"
+};
 type ChatItem = { id: string; title: string; updated_at: string };
 type Mode = "float" | "side" | "full";
-type Ui = { open: boolean; mode: Mode; x: number; y: number; w: number; h: number; chatId: string | null };
+type Ui = { open: boolean; mode: Mode; prev?: Mode; x: number; y: number; w: number; h: number; chatId: string | null };
 
 const UI_KEY = "ki-chat-ui";
 
@@ -41,10 +51,22 @@ function loadUi(): Ui {
     chatId: null,
   };
   try {
-    return { ...fallback, ...JSON.parse(localStorage.getItem(UI_KEY) ?? "{}") };
+    return fitToScreen({ ...fallback, ...JSON.parse(localStorage.getItem(UI_KEY) ?? "{}") });
   } catch {
     return fallback;
   }
+}
+
+// Keep the floating window inside the visible screen. Without this, a position remembered on a big
+// screen (e.g. 1,900 px from the left) was off-screen on half a screen: the chat was "open" but invisible.
+function fitToScreen(u: Ui): Ui {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const w = Math.max(320, Math.min(u.w, vw - 16));
+  const h = Math.max(360, Math.min(u.h, vh - 16));
+  const x = Math.min(Math.max(8, u.x), Math.max(8, vw - w - 8));
+  const y = Math.min(Math.max(8, u.y), Math.max(8, vh - h - 8));
+  return x === u.x && y === u.y && w === u.w && h === u.h ? u : { ...u, x, y, w, h };
 }
 
 // Names of speaking languages in their own language
@@ -70,7 +92,10 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
   // ---------- window state (remembered in this browser) ----------
   useEffect(() => {
     setUi(loadUi());
-    const onResize = () => setSmall(window.innerWidth < 768);
+    const onResize = () => {
+      setSmall(window.innerWidth < 768);
+      setUi((u) => (u ? fitToScreen(u) : u)); // window got smaller → pull the chat back into view
+    };
     onResize();
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -154,53 +179,129 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
   // so a new chat was written into the previous one)
   if (ui) chatIdRef.current = ui.chatId;
 
+  // ---------- bad internet ----------
+  const [online, setOnline] = useState(true);
+  const queuedRef = useRef<string | null>(null); // question waiting for the internet to come back
+  const askRef = useRef<(q: string) => Promise<string>>(async () => "");
+  useEffect(() => {
+    setOnline(navigator.onLine);
+    const up = () => {
+      setOnline(true);
+      const q = queuedRef.current;
+      if (q) {
+        queuedRef.current = null;
+        // remove the waiting question + placeholder; ask() adds the question again and sends it
+        setTurns((all) => (all.length >= 2 && all[all.length - 1].note ? all.slice(0, -2) : all));
+        askRef.current(q);
+      }
+    };
+    const down = () => setOnline(false);
+    window.addEventListener("online", up);
+    window.addEventListener("offline", down);
+    return () => {
+      window.removeEventListener("online", up);
+      window.removeEventListener("offline", down);
+    };
+  }, []);
+
+  // The connection dropped while the answer was coming: the server finishes and saves it –
+  // check the saved chat every few seconds (up to 2 minutes) and show the answer when it's there.
+  async function recoverAnswer(id: string, question: string) {
+    const supabase = createClient();
+    for (let i = 0; i < 40; i++) {
+      await sleep(3000);
+      if (chatIdRef.current !== id) return; // another chat was opened
+      const { data, error } = await supabase.from("ai_messages").select("role, content, sources").eq("chat_id", id).order("id").limit(500);
+      if (error || !data) continue;
+      const rows = data as Turn[];
+      const last = rows[rows.length - 1];
+      const before = rows[rows.length - 2];
+      if (last?.role === "assistant" && before?.role === "user" && before.content === question) {
+        if (!busyRef.current) setTurns(rows);
+        return;
+      }
+    }
+    update((a) => ({ ...a, note: undefined, error: t.errors.network, retry: question }));
+  }
+
   async function ask(question: string, onDelta?: (text: string) => void): Promise<string> {
     const q = question.trim();
     if (!q || busyRef.current) return "";
+    setView("chat");
+    // No internet at all: keep the question and send it as soon as the connection is back
+    if (!navigator.onLine) {
+      queuedRef.current = q;
+      setTurns((all) => [...all.filter((x) => !x.error), { role: "user", content: q }, { role: "assistant", content: "", note: t.waitingOnline }]);
+      setInput("");
+      return "";
+    }
     busyRef.current = true;
     let answer = "";
-    setView("chat");
+    let gotChat = false;
     setTurns((all) => [...all.filter((x) => !x.error), { role: "user", content: q }, { role: "assistant", content: "", pending: true }]);
     setInput("");
     setBusy(true);
     try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chatId: chatIdRef.current, message: q, locale }),
-      });
-      if (!res.body) throw new Error("no body");
+      // Send – if the connection fails before an answer comes, try once more (the server saves the question only once)
+      let res: Response | null = null;
+      for (let attempt = 0; attempt < 2 && !res; attempt++) {
+        try {
+          res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chatId: chatIdRef.current, message: q, locale }),
+          });
+        } catch (e) {
+          if (attempt === 1 || !isNetworkError(e)) throw e;
+          await sleep(1500);
+        }
+      }
+      if (!res?.body) throw new Error("no body");
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        let nl: number;
-        while ((nl = buffer.indexOf("\n")) >= 0) {
-          const line = buffer.slice(0, nl);
-          buffer = buffer.slice(nl + 1);
-          if (!line.trim()) continue;
-          const ev = JSON.parse(line);
-          if (ev.type === "chat") {
-            loadedFor.current = ev.id;
-            chatIdRef.current = ev.id;
-            patch({ chatId: ev.id });
-          } else if (ev.type === "sources") {
-            update((a) => ({ ...a, sources: ev.sources }));
-          } else if (ev.type === "delta") {
-            answer += ev.text;
-            onDelta?.(ev.text);
-            update((a) => ({ ...a, content: a.content + ev.text }));
-          } else if (ev.type === "error") {
-            const key = (ev.error in t.errors ? ev.error : "ai") as keyof typeof t.errors;
-            update((a) => ({ ...a, error: t.errors[key], pending: false }));
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let nl: number;
+          while ((nl = buffer.indexOf("\n")) >= 0) {
+            const line = buffer.slice(0, nl);
+            buffer = buffer.slice(nl + 1);
+            if (!line.trim()) continue;
+            const ev = JSON.parse(line);
+            if (ev.type === "chat") {
+              gotChat = true;
+              loadedFor.current = ev.id;
+              chatIdRef.current = ev.id;
+              patch({ chatId: ev.id });
+            } else if (ev.type === "sources") {
+              update((a) => ({ ...a, sources: ev.sources }));
+            } else if (ev.type === "delta") {
+              answer += ev.text;
+              onDelta?.(ev.text);
+              update((a) => ({ ...a, content: a.content + ev.text }));
+            } else if (ev.type === "error") {
+              const key = (ev.error in t.errors ? ev.error : "ai") as keyof typeof t.errors;
+              update((a) => ({ ...a, error: t.errors[key], pending: false, retry: key === "ai" ? q : undefined }));
+            }
           }
         }
+      } catch (e) {
+        // Connection dropped in the middle of the answer → the server still finishes; fetch it afterwards
+        if (gotChat && chatIdRef.current) {
+          update((a) => ({ ...a, note: t.recovering }));
+          recoverAnswer(chatIdRef.current, q);
+          return answer;
+        }
+        throw e;
       }
-    } catch {
-      update((a) => ({ ...a, error: t.errors.ai }));
+    } catch (e) {
+      // Nothing arrived: keep the question (box + "Erneut senden")
+      const network = isNetworkError(e) || !navigator.onLine;
+      update((a) => ({ ...a, error: network ? t.errors.network : t.errors.ai, retry: q }));
+      setInput((cur) => cur || q);
     } finally {
       update((a) => ({ ...a, pending: false }));
       busyRef.current = false;
@@ -209,6 +310,7 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
     }
     return answer;
   }
+  askRef.current = (q: string) => ask(q);
 
   // ---------- voice: which language do I speak? (remembered in this browser) ----------
   const [voiceLang, setVoiceLangState] = useState<string>(() => (voiceLanguages.includes(locale) ? locale : voiceLanguages[0]));
@@ -255,6 +357,8 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
   const [level, setLevel] = useState(0);
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const dictRef = useRef<Recorder | null>(null);
+  const keptWav = useRef<Blob | null>(null); // recording kept after a connection problem → "Aufnahme erneut senden"
+  const [hasKept, setHasKept] = useState(false);
   const dictStateRef = useRef<"idle" | "recording" | "transcribing">("idle");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const setDict = (s: "idle" | "recording" | "transcribing") => {
@@ -282,9 +386,24 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
     if (!rec) return setDict("idle");
     setDict("transcribing");
     setLevel(0);
-    const result = await transcribeBlob(await rec.stop(), voiceLangRef.current);
+    await transcribeToInput(await rec.stop());
+  }
+
+  // Recording → text in the input box. On a connection problem the recording is kept for "erneut senden".
+  async function transcribeToInput(wav: Blob) {
+    setDict("transcribing");
+    setVoiceError(null);
+    const result = await transcribeBlob(wav, voiceLangRef.current);
     setDict("idle");
-    if (result.error) return setVoiceError(t.voice.errors[(result.error in t.voice.errors ? result.error : "failed") as keyof typeof t.voice.errors]);
+    if (result.error) {
+      if (result.error === "network" || result.error === "failed") {
+        keptWav.current = wav;
+        setHasKept(true);
+      }
+      return setVoiceError(t.voice.errors[(result.error in t.voice.errors ? result.error : "failed") as keyof typeof t.voice.errors]);
+    }
+    keptWav.current = null;
+    setHasKept(false);
     if (result.text) {
       setInput((cur) => (cur.trim() ? `${cur.trimEnd()} ${result.text}` : result.text!));
       setTimeout(() => inputRef.current?.focus(), 0);
@@ -356,6 +475,10 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
       const result = await transcribeBlob(wav, voiceLangRef.current);
       if (!convRef.current) break;
       if (result.error) {
+        if (result.error === "network" || result.error === "failed") {
+          keptWav.current = wav; // keep what was said → "Aufnahme erneut senden" puts it into the box
+          setHasKept(true);
+        }
         setVoiceError(t.voice.errors[(result.error in t.voice.errors ? result.error : "failed") as keyof typeof t.voice.errors]);
         break;
       }
@@ -459,7 +582,7 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
         onClick={() => patch({ open: true })}
         className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-neutral-900 px-4 py-3 text-sm font-medium text-white shadow-lg hover:bg-neutral-700"
       >
-        💬 {t.title}
+        <MessageCircle className="h-4 w-4" aria-hidden /> {t.title}
       </button>
     );
   }
@@ -488,11 +611,16 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
         className={"flex items-center gap-1 border-b border-neutral-200 px-2 py-1.5 " + (mode === "float" ? "cursor-move select-none" : "")}
       >
         <button type="button" onClick={() => setView(view === "list" ? "chat" : "list")} className={iconBtn} title={t.chats} aria-label={t.chats}>
-          ☰
+          <Menu className="h-4 w-4" aria-hidden />
         </button>
         <span className="min-w-0 flex-1 truncate px-1 text-sm font-semibold">
           {view === "list" ? t.chats : current?.title ?? t.newChat}
         </span>
+        {!online && (
+          <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900" title={t.offlineHint}>
+            <WifiOff className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />{t.offline}
+          </span>
+        )}
         <button
           type="button"
           onClick={() => {
@@ -505,23 +633,36 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
           title={t.newChat}
           aria-label={t.newChat}
         >
-          ＋
+          <Plus className="h-4 w-4" aria-hidden />
         </button>
         {!small && (
           <>
-            <button type="button" onClick={() => patch({ mode: "float" })} className={iconBtn + (mode === "float" ? " bg-neutral-100" : "")} title={t.modeFloat} aria-label={t.modeFloat}>
-              ▭
-            </button>
-            <button type="button" onClick={() => patch({ mode: "side" })} className={iconBtn + (mode === "side" ? " bg-neutral-100" : "")} title={t.modeSide} aria-label={t.modeSide}>
-              ◨
-            </button>
-            <button type="button" onClick={() => patch({ mode: "full" })} className={iconBtn + (mode === "full" ? " bg-neutral-100" : "")} title={t.modeFull} aria-label={t.modeFull}>
-              ⤢
-            </button>
+            {/* only the views you can switch TO; in full screen just "leave full screen" (back to the view before) */}
+            {mode === "full" ? (
+              <button type="button" onClick={() => patch({ mode: ui.prev && ui.prev !== "full" ? ui.prev : "side" })} className={iconBtn} title={t.modeExitFull} aria-label={t.modeExitFull}>
+                <Minimize2 className="h-4 w-4" aria-hidden />
+              </button>
+            ) : (
+              <>
+                {mode !== "float" && (
+                  <button type="button" onClick={() => patch({ mode: "float" })} className={iconBtn} title={t.modeFloat} aria-label={t.modeFloat}>
+                    <AppWindow className="h-4 w-4" aria-hidden />
+                  </button>
+                )}
+                {mode !== "side" && (
+                  <button type="button" onClick={() => patch({ mode: "side" })} className={iconBtn} title={t.modeSide} aria-label={t.modeSide}>
+                    <PanelRight className="h-4 w-4" aria-hidden />
+                  </button>
+                )}
+                <button type="button" onClick={() => patch({ mode: "full", prev: mode })} className={iconBtn} title={t.modeFull} aria-label={t.modeFull}>
+                  <Maximize2 className="h-4 w-4" aria-hidden />
+                </button>
+              </>
+            )}
           </>
         )}
         <button type="button" onClick={() => patch({ open: false })} className={iconBtn} title={t.close} aria-label={t.close}>
-          ✕
+          <X className="h-4 w-4" aria-hidden />
         </button>
       </div>
 
@@ -576,10 +717,10 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
                       </span>
                     </button>
                     <button type="button" onClick={() => setRenaming({ id: c.id, title: c.title })} className={iconBtn} title={t.rename} aria-label={t.rename}>
-                      ✎
+                      <Pencil className="h-3.5 w-3.5" aria-hidden />
                     </button>
                     <button type="button" onClick={() => setConfirmDelete(c.id)} className={iconBtn} title={t.delete} aria-label={t.delete}>
-                      🗑
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden />
                     </button>
                   </>
                 )}
@@ -621,7 +762,27 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
                 ) : turn.pending ? (
                   <p className="animate-pulse text-neutral-500">{t.thinking}</p>
                 ) : null}
-                {turn.error && <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-red-800">{turn.error}</p>}
+                {turn.note && <p className="mt-2 animate-pulse rounded-md bg-amber-50 px-3 py-2 text-amber-900"><WifiOff className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />{turn.note}</p>}
+                {turn.error && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-red-50 px-3 py-2 text-red-800">
+                    <span className="flex-1">{turn.error}</span>
+                    {turn.retry && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          const q = turn.retry!;
+                          setTurns((all) => all.slice(0, -2)); // remove the failed question + error, ask again
+                          setInput("");
+                          ask(q);
+                        }}
+                        className="rounded-md border border-red-300 bg-white px-3 py-1 text-xs font-medium hover:bg-red-100 disabled:opacity-50"
+                      >
+                        <RotateCw className="mr-1 inline h-3 w-3 align-[-1px]" aria-hidden />{t.retry}
+                      </button>
+                    )}
+                  </div>
+                )}
                 {!turn.pending && citedIn(turn).length > 0 && (
                   <div className="mt-2 border-t border-neutral-100 pt-2 text-xs">
                     <span className="text-neutral-500">{t.sources}: </span>
@@ -651,7 +812,7 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
               }
               style={conv === "listening" ? { transform: `scale(${1 + level * 0.6})` } : undefined}
             >
-              {conv === "listening" ? "🎙" : conv === "speaking" ? "🔊" : "…"}
+              {conv === "listening" ? <Mic className="h-5 w-5" aria-hidden /> : conv === "speaking" ? <Volume2 className="h-5 w-5" aria-hidden /> : "…"}
             </span>
             <p className="flex-1 text-sm font-medium">
               {conv === "listening" ? t.voice.listening : conv === "speaking" ? t.voice.speaking : t.voice.thinking}
@@ -707,7 +868,7 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
             disabled={busy || dictation !== "idle"}
             className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
           >
-            🎙 {t.voice.startConversation}
+            <AudioLines className="h-4 w-4" aria-hidden /> {t.voice.startConversation}
           </button>
           {/* Dictate */}
           <button
@@ -721,7 +882,7 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
             }
             style={dictation === "recording" ? { boxShadow: `0 0 0 ${2 + level * 6}px rgba(220,38,38,0.25)` } : undefined}
           >
-            🎤 {dictation === "recording" ? t.voice.stopDictate : dictation === "transcribing" ? "…" : t.voice.dictate}
+            <Mic className="h-4 w-4" aria-hidden /> {dictation === "recording" ? t.voice.stopDictate : dictation === "transcribing" ? "…" : t.voice.dictate}
           </button>
           {langPicker}
           <button
@@ -729,10 +890,23 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
             disabled={busy || !input.trim()}
             className="ml-auto rounded-lg bg-neutral-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-40"
           >
-            {busy ? "…" : `${t.send} ➤`}
+            {busy ? "…" : (<span className="inline-flex items-center gap-1.5">{t.send} <SendHorizontal className="h-4 w-4" aria-hidden /></span>)}
           </button>
         </div>
-        {voiceError && <p className="text-xs text-red-700">{voiceError}</p>}
+        {voiceError && (
+          <p className="flex flex-wrap items-center gap-2 text-xs text-red-700">
+            {voiceError}
+            {hasKept && dictation === "idle" && (
+              <button
+                type="button"
+                onClick={() => keptWav.current && transcribeToInput(keptWav.current)}
+                className="rounded-md border border-red-300 bg-white px-2 py-0.5 font-medium hover:bg-red-50"
+              >
+                <RotateCw className="mr-1 inline h-3 w-3 align-[-1px]" aria-hidden />{t.voice.resend}
+              </button>
+            )}
+          </p>
+        )}
         <p className="text-[11px] text-neutral-500">{t.voice.hint}</p>
         <p className="text-[11px] leading-snug text-neutral-400">{t.disclaimer}</p>
       </form>

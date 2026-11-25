@@ -1,6 +1,95 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* Dark mode: switched with the class "dark" on <html> (moon/sun button in the top bar, remembered per browser). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Brand colours of Wich Immobilien (from the official logo):
+   brand      = Wich blue #028ccc ("IMMOBILIEN", buttons, active menu, links)
+   brand-grey = Wich grey #797777 (house symbol, "WICH"; group headings, small labels) */
+@theme {
+  --color-brand: #028ccc;
+  --color-brand-dark: #0270a3;
+  --color-brand-grey: #797777;
+}
+
 body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Phone: nothing may stick out sideways. Otherwise the phone shows a white strip on the right and lets you
+   zoom out. Wide tables and boards scroll inside their own box instead (overflow-x-auto). "clip" keeps sticky menus working. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/*
+  Dark mode for the whole app at once: all pages use the grey scale "neutral" and "white".
+  In dark mode the grey scale is swapped (light ↔ dark) and white cards become dark, so every existing page works without
+  changing each component. Soft background tints (red-50, amber-50, …) become dark tints.
+*/
+.dark {
+  color-scheme: dark;
+  --color-brand-grey: #b3b1b1; /* lighter on dark backgrounds */
+  --color-neutral-50: #0f1114;
+  --color-neutral-100: #1f2329;
+  --color-neutral-200: #2b3038;
+  --color-neutral-300: #3a404a;
+  --color-neutral-400: #6b7280;
+  --color-neutral-500: #9097a1;
+  --color-neutral-600: #b0b6bf;
+  --color-neutral-700: #ced3da;
+  --color-neutral-800: #e3e6ea;
+  --color-neutral-900: #f1f3f5;
+  --color-neutral-950: #fafbfc;
+  --color-red-50: #3a1618;
+  --color-red-100: #4a1c1f;
+  --color-red-200: #6b2a2e;
+  --color-red-800: #fca5a5;
+  --color-red-900: #fecaca;
+  --color-amber-50: #33270f;
+  --color-amber-100: #453412;
+  --color-amber-300: #7a5a1c;
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fde68a;
+  --color-green-50: #10291b;
+  --color-green-700: #6ee7a0;
+  --color-blue-50: #0f2333;
+  --color-blue-100: #133048;
+  --color-blue-800: #93c5fd;
+  --color-pink-50: #33121f; /* sticky notes */
+}
+/* Cards and panels: white → dark surface */
+.dark .bg-white { background-color: #16181c; }
+/* Dark buttons (bg-neutral-900 becomes light in dark mode) get dark text */
+.dark .bg-neutral-900.text-white,
+.dark .bg-neutral-900 .text-white { color: #111317; }
+
+/* ---------- Shared building blocks (Oberfläche B) ----------
+   card      – white box with soft border and shadow (all panels)
+   btn       – button base; btn-primary (Wich blue), btn-secondary (outlined), btn-ghost (quiet)
+   field     – inputs and selects
+   label-sm  – small grey labels above values
+   (dark: the white surfaces are set explicitly – the global ".dark .bg-white" rule only catches the plain class) */
+@utility card {
+  @apply rounded-xl border border-neutral-200 bg-white shadow-sm dark:bg-[#16181c] dark:shadow-none;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply bg-brand text-white hover:bg-brand-dark;
+}
+@utility btn-secondary {
+  @apply border border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-100 dark:bg-[#16181c] dark:hover:bg-neutral-100;
+}
+@utility btn-ghost {
+  @apply text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900;
+}
+@utility field {
+  @apply rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 dark:bg-[#16181c];
+}
+@utility label-sm {
+  @apply text-xs font-medium uppercase tracking-wide text-brand-grey;
 }

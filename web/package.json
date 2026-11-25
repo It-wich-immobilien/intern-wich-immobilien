@@ -4,11 +4,17 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "server": "node scripts/server.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "wiki:export": "node --env-file=.env scripts/export-wiki.mjs",
     "doku:sync": "node --env-file=.env scripts/doku-sync.mjs",
+    "testkonten": "node --env-file=.env scripts/testkonten.mjs",
+    "onoffice:test": "node --env-file=.env scripts/onoffice-test.mjs",
+    "team:anlegen": "node --env-file=.env scripts/team-anlegen.mjs",
+    "testkonten:loeschen": "node --env-file=.env scripts/testkonten-loeschen.mjs",
+    "commits:import": "node scripts/commits-import.mjs",
     "postinstall": "node scripts/copy-excalidraw-fonts.mjs"
   },
   "dependencies": {
@@ -18,6 +24,7 @@
     "@excalidraw/excalidraw": "^0.18.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
+    "lucide-react": "^1.77.0",
     "mermaid": "^12.3.0",
     "next": "16.4.6",
     "react": "19.3.0",
