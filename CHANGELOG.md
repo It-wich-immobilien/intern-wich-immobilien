@@ -1,6 +1,7 @@
 # Changelog
 
 ## Verbesserungen (27.11.2026, Branch `dev`)
+- **PR-Checkliste:** `.github/pull_request_template.md` – Doku, Migrationen, Reihenfolge (erst Datenbank, dann Code), Schritte nach dem Merge.
 - **Doku (27.11.2026, Nachmittag):** README (Seiten Aufgaben/Board/Tickets/KI-Agenten, Abschnitt KI-Chat und Agenten, „erst Datenbank, dann Code“), SERVER-SETUP (Migrationen prüfen, GitHub-Webhook eingerichtet und alte Commits nachgetragen, Stand-up im Betrieb), Wiki „Server und Domain“ und „Konten und Dienste“ (Geheimnisse, Migrationsstand).
 - **GitHub-Webhook eingerichtet (27.11.2026):** Commits erscheinen Sekunden nach dem Push an den Tickets in wich-prod; alte Commits einmalig nachgetragen.
 - **KI-Agentin Lena (WICH-8, 0043):** legt im KI-Chat Aufgaben (alle) und WICH-Tickets mit Unteraufgaben (Admin/Geschäftsführung) an – mit Duplikat-Suche, Vorschau-Karte und Anlegen per Klick; Profil, Porträt, Protokoll, Stand-up und Gespräch wie bei Felix.

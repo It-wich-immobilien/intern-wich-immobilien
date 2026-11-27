@@ -13,6 +13,7 @@ Interne Plattform der Wich Immobilien GmbH: Dokumentation (Wiki), Aufgaben und T
 - Live: Pull Request `dev` → `main` („Create a merge commit“, kein Squash); nichts direkt auf `main` pushen
 - Live stellen: **erst Datenbank, dann Code** – neue Migrationen nach wich-prod pushen, dann PR mergen, dann auf dem Server `bash /opt/wich-intern/repo/deploy/update.sh` (siehe `SERVER-SETUP.md`). Umgekehrt zeigt die App „column … does not exist“.
 - ZIP/Änderung mit neuer Datei in `supabase/migrations/`: direkt danach `npx supabase db push --remote` (wich-dev), dann erst die App testen
+- Pull Request: die Checkliste aus `.github/pull_request_template.md` erscheint automatisch – erst abhaken, dann mergen (Doku, Migrationen, Reihenfolge)
 - Commits erscheinen Sekunden nach `git push` an den Tickets (GitHub-Webhook, alle Ticketnummern der **ersten Zeile**)
 
 ## Ordner
