@@ -12,9 +12,9 @@ import type { Messages } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/client";
 import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { FilePicker } from "@/components/tickets/FilePicker";
-import { agentOf, parseDraft, parseTaskDraft, parseWichDraft, visibleText, type TicketDraft } from "@/lib/ai/ticketDraft";
-import { TaskDraftCard, WichDraftCard } from "@/components/chat/LenaCards";
-import { createTaskFromChat, createWichFromChat } from "@/lib/ai/lenaActions";
+import { agentOf, parseDraft, parseEditDraft, parseTaskDraft, parseWichDraft, visibleText, type TicketDraft } from "@/lib/ai/ticketDraft";
+import { EditDraftCard, TaskDraftCard, WichDraftCard } from "@/components/chat/LenaCards";
+import { createTaskFromChat, createWichFromChat, editTicketFromChat } from "@/lib/ai/lenaActions";
 import { AGENTS } from "@/lib/ai/agents";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { createTicketFromChat } from "@/lib/ai/chatTicket";
@@ -94,6 +94,7 @@ export type ChatTicketTexts = {
   files: Messages["tickets"]["files"];
   fileErrors: Messages["tickets"]["fileErrors"];
   errors: Messages["tickets"]["errors"];
+  statuses: Messages["tickets"]["statuses"]; // Lena: Ticket ändern (WICH-8)
   priorities: Messages["tickets"]["priorities"];
   categories: Messages["tickets"]["categories"];
 };
@@ -260,17 +261,17 @@ export function ChatWidget({
 
   // Nach „Anlegen“ (Felix oder Lena): angehängte Dateien an das neue Ticket, Bestätigung im Chat (WICH-6.2, WICH-8).
   // Gibt "" zurück, wenn alles geklappt hat, sonst die Fehlermeldung für die Karte.
-  async function afterCreate(res: { ok: true; id: string; key: string; message: string } | { ok: false; error: string }): Promise<string> {
+  async function afterCreate(res: { ok: true; id: string; key: string; message: string } | { ok: false; error: string }, withFiles = true): Promise<string> {
     if (!res.ok) return tt.errors[res.error as keyof typeof tt.errors] ?? tt.errors.generic;
     let note = "";
-    if (files.length) {
+    if (withFiles && files.length) {
       try {
         await uploadTicketFiles(res.id, files);
       } catch {
         note = `\n\n${t.ticket.filesFailed}`;
       }
     }
-    setFiles([]);
+    if (withFiles) setFiles([]);
     setTurns((all) => [...all, { role: "assistant", content: res.message + note }]);
     loadChats();
     return "";
@@ -874,6 +875,17 @@ export function ChatWidget({
                     t={t.lena}
                     priorities={tt.priorities}
                     onCreate={async (d) => afterCreate(await createTaskFromChat({ chatId: chatIdRef.current, ...d, locale }))}
+                  />
+                )}
+                {!turn.pending && agentOf(turn.content) === "lena" && parseEditDraft(turn.content) && (
+                  <EditDraftCard
+                    key={`e${i}:${turn.content.length}`}
+                    draft={parseEditDraft(turn.content)!}
+                    active={i === turns.length - 1 && !busy}
+                    t={t.lena}
+                    statuses={tt.statuses}
+                    priorities={tt.priorities}
+                    onApply={async (d) => afterCreate(await editTicketFromChat({ chatId: chatIdRef.current, ...d, locale }), false)}
                   />
                 )}
                 {!turn.pending && agentOf(turn.content) === "lena" && !parseTaskDraft(turn.content) && parseWichDraft(turn.content) && (

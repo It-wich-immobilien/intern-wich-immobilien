@@ -1,11 +1,12 @@
 "use server";
-// Lena (WICH-8): Aufgabe (AUF) oder WICH-Ticket aus dem KI-Chat anlegen – erst wenn die Person auf „Anlegen“ klickt.
+// Lena (WICH-8): Aufgabe (AUF) oder WICH-Ticket aus dem KI-Chat anlegen, oder ein vorhandenes Ticket ändern/kommentieren –
+// immer erst, wenn die Person auf „Anlegen“ bzw. „Übernehmen“ klickt.
 // Nutzt dieselben Wege wie die Formulare: createTaskResult (it_task – alle, für sich und Kolleg:innen) und
 // createOwnTicketResult / createSubticketResult (it_create / it_subticket – nur Admin + Geschäftsführung).
 // Die Datenbank prüft die Rechte; Lena kann nichts, was die Person nicht selbst dürfte.
 // Danach: Protokoll (ticket_created) und eine kurze Bestätigung mit Link im Chat, als Lena.
 import { createClient } from "@/lib/supabase/server";
-import { createOwnTicketResult, createSubticketResult, createTaskResult } from "@/lib/tickets/actions";
+import { addPeopleResult, commentTicket, createOwnTicketResult, createSubticketResult, createTaskResult, updateTicketResult } from "@/lib/tickets/actions";
 import { getViewer } from "@/lib/shell/viewer";
 import { getPeople, type PersonOption } from "@/lib/tickets/people";
 import { logAgentAction } from "@/lib/ai/agentLog";
@@ -38,6 +39,8 @@ export async function createTaskFromChat(input: {
   assigneeName: string;
   due: string | null;
   priority: string;
+  reviewer: string; // Profil-ID oder ""
+  people: string[]; // Beteiligte (Profil-IDs)
   locale: "de" | "en";
 }): Promise<Done> {
   if (!input.title.trim()) return { ok: false, error: "missingFields" };
@@ -47,6 +50,8 @@ export async function createTaskFromChat(input: {
   fd.set("priority", input.priority);
   if (input.due) fd.set("due", input.due);
   if (input.assignee) fd.set("assignee", input.assignee);
+  if (input.reviewer) fd.set("reviewer", input.reviewer);
+  for (const p of input.people.slice(0, 20)) fd.append("people", p);
   const res = await createTaskResult(fd);
   if (!res.ok) return res;
 
@@ -70,8 +75,10 @@ export async function createWichFromChat(input: {
   title: string;
   description: string;
   priority: string;
-  due: string | null;
+  due: string | null; // nur am Haupt-Ticket
   subtasks: string[];
+  reviewer: string; // Prüfer:in – für Haupt-Ticket und alle Unteraufgaben
+  people: string[]; // Beteiligte – für Haupt-Ticket und alle Unteraufgaben
   locale: "de" | "en";
 }): Promise<Done> {
   if (!input.title.trim()) return { ok: false, error: "missingFields" };
@@ -81,6 +88,8 @@ export async function createWichFromChat(input: {
   fd.set("priority", input.priority);
   fd.set("status", "neu");
   if (input.due) fd.set("due", input.due);
+  if (input.reviewer) fd.set("reviewer", input.reviewer);
+  for (const p of input.people.slice(0, 20)) fd.append("people", p);
   const res = await createOwnTicketResult(fd);
   if (!res.ok) return res;
 
@@ -93,9 +102,12 @@ export async function createWichFromChat(input: {
     sd.set("title", title);
     sd.set("description", "");
     sd.set("priority", input.priority);
+    if (input.reviewer) sd.set("reviewer", input.reviewer); // Fälligkeit bewusst nur am Haupt-Ticket
     const r = await createSubticketResult(sd);
-    if (r.ok) subKeys.push(r.key);
-    else subFailed++;
+    if (r.ok) {
+      subKeys.push(r.key);
+      if (input.people.length) await addPeopleResult(r.id, input.people);
+    } else subFailed++;
   }
 
   const supabase = await createClient();
@@ -111,4 +123,96 @@ export async function createWichFromChat(input: {
     .filter(Boolean)
     .join(" ");
   return { ok: true, id: res.id, key: res.key, message: await confirm(input.chatId, message) };
+}
+
+// ---------- Vorhandenes Ticket ändern oder kommentieren ----------
+export type EditableTicket = {
+  id: string;
+  key: string;
+  series: string;
+  title: string;
+  description: string;
+  status: string;
+  priority: string;
+  due_date: string | null;
+  assignee: { id: string; name: string } | null;
+  reviewer: { id: string; name: string } | null;
+};
+
+// Aktueller Stand für die Karte (nur sichtbare Tickets – Zeilenschutz)
+export async function ticketForEdit(key: string): Promise<EditableTicket | null> {
+  if (!/^(WICH|IT|AUF|IDEE)-\d+(\.\d+)?$/.test(key)) return null;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("it_tickets")
+    .select(
+      "id, key, series, title, description, status, priority, due_date, assignee:profiles!it_tickets_assignee_fkey(id, full_name, email), reviewer:profiles!it_tickets_reviewer_fkey(id, full_name, email)",
+    )
+    .eq("key", key)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (!data) return null;
+  type P = { id: string; full_name: string | null; email: string } | null;
+  const d = data as unknown as Omit<EditableTicket, "assignee" | "reviewer"> & { assignee: P | P[]; reviewer: P | P[] };
+  const person = (p: P | P[]) => {
+    const x = Array.isArray(p) ? p[0] : p;
+    return x ? { id: x.id, name: x.full_name || x.email } : null;
+  };
+  return { ...d, assignee: person(d.assignee), reviewer: person(d.reviewer) };
+}
+
+export async function editTicketFromChat(input: {
+  chatId: string | null;
+  ticketId: string;
+  key: string;
+  status?: string;
+  priority?: string;
+  title?: string;
+  description?: string;
+  assignee?: string;
+  reviewer?: string | null;
+  due?: string | null;
+  solution?: string;
+  addPeople: string[];
+  comment: string;
+  locale: "de" | "en";
+}): Promise<Done> {
+  const fields = (["status", "priority", "title", "description", "assignee", "reviewer", "due", "solution"] as const).filter((k) => input[k] !== undefined);
+  if (fields.length) {
+    const r = await updateTicketResult({
+      ticketId: input.ticketId,
+      status: input.status,
+      priority: input.priority,
+      title: input.title,
+      description: input.description,
+      assignee: input.assignee,
+      reviewer: input.reviewer,
+      due: input.due,
+      solution: input.solution,
+    });
+    if (!r.ok) return r;
+  }
+  if (input.addPeople.length) {
+    const r = await addPeopleResult(input.ticketId, input.addPeople);
+    if (!r.ok) return r;
+  }
+  const commented = !!input.comment.trim();
+  if (commented) {
+    const r = await commentTicket(input.ticketId, input.comment.trim());
+    if (!r.ok) return { ok: false, error: r.error ?? "generic" };
+  }
+  if (!fields.length && !input.addPeople.length && !commented) return { ok: false, error: "missingFields" };
+
+  const supabase = await createClient();
+  await logAgentAction(supabase, "lena", "ticket_updated", {
+    ticketId: input.ticketId,
+    detail: { fields, people: input.addPeople.length, comment: commented }, // kein Kommentartext
+  });
+  const link = `[${input.key}](/tickets/${input.key})`;
+  const de = input.locale !== "en";
+  const parts = [
+    fields.length || input.addPeople.length ? (de ? `${link} ist aktualisiert.` : `${link} has been updated.`) : "",
+    commented ? (de ? `Dein Kommentar steht an ${link}.` : `Your comment has been added to ${link}.`) : "",
+  ].filter(Boolean);
+  return { ok: true, id: input.ticketId, key: input.key, message: await confirm(input.chatId, parts.join(" ")) };
 }

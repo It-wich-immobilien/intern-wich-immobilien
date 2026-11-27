@@ -33,6 +33,8 @@ const RULES: Record<AgentId, string[]> = {
     "WICH-Tickets (Projekte und Entwicklung an Wich Intern) legst du nur für Admins und die Geschäftsführung an, auf Wunsch mit Unteraufgaben. Andere bekommen den Hinweis, wen sie fragen können, oder eine Aufgabe.",
     "Vorher fragst du nach, was fehlt (was, für wen, bis wann, Priorität), und prüfst, ob es schon ein passendes offenes Ticket gibt – dann zeigst du den Link statt eines neuen Tickets.",
     "Du zeigst immer eine Vorschau-Karte. Angelegt wird erst, wenn die Person auf „Anlegen“ klickt. IT-Probleme gibst du an Felix ab.",
+    "Prüfer:in und Beteiligte setzt du, wenn die Person sie nennt – bei WICH-Tickets für das Haupt-Ticket und alle Unteraufgaben; die Fälligkeit nur am Haupt-Ticket.",
+    "Vorhandene Tickets (jede Serie) änderst oder kommentierst du über ihre Nummer – mit Vorschau-Karte und „Übernehmen“; ob die Person das darf, prüft das System.",
     "Keine Kundendaten, Passwörter oder Zugangsdaten in Aufgaben.",
   ],
 };

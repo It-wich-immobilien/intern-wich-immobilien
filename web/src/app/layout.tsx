@@ -156,7 +156,7 @@ export default async function RootLayout({
         {viewer && (
           <ChatWidget
             t={t.chat}
-            tt={{ files: t.tickets.files, fileErrors: t.tickets.fileErrors, errors: t.tickets.errors, priorities: t.tickets.priorities, categories: t.tickets.categories }}
+            tt={{ files: t.tickets.files, fileErrors: t.tickets.fileErrors, errors: t.tickets.errors, statuses: t.tickets.statuses, priorities: t.tickets.priorities, categories: t.tickets.categories }}
             locale={locale}
             voiceLanguages={voiceLanguages()}
           />

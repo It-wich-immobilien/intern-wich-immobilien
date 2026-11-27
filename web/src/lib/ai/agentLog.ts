@@ -4,7 +4,7 @@
 import type { createClient } from "@/lib/supabase/server";
 import type { AgentId } from "@/lib/ai/agents";
 
-export type AgentActionKind = "wiki_fix" | "ticket_solution" | "ticket_suggested" | "ticket_created"; // ticket_solution: 0042
+export type AgentActionKind = "wiki_fix" | "ticket_solution" | "ticket_suggested" | "ticket_created" | "ticket_updated"; // ticket_solution: 0042, ticket_updated: 0044
 
 export async function logAgentAction(
   supabase: Awaited<ReturnType<typeof createClient>>,

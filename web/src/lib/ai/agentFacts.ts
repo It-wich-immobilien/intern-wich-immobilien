@@ -23,7 +23,7 @@ export type AgentFacts = {
   last30: Record<AgentActionKind, number>;
 };
 
-const KINDS: AgentActionKind[] = ["wiki_fix", "ticket_solution", "ticket_suggested", "ticket_created"];
+const KINDS: AgentActionKind[] = ["wiki_fix", "ticket_solution", "ticket_suggested", "ticket_created", "ticket_updated"];
 const zero = () => Object.fromEntries(KINDS.map((k) => [k, 0])) as Record<AgentActionKind, number>;
 
 export async function agentFacts(db: Db, agent: AgentId, from: Date, to: Date): Promise<AgentFacts> {

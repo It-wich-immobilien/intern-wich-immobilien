@@ -2,14 +2,15 @@
 // Die KI hängt am Ende ihrer Antwort höchstens einen Block an:
 //   Felix (IT):  <ticket_vorschlag>{"titel", "kategorie", "prioritaet", "beschreibung", "antworten": {…}}</ticket_vorschlag>
 //   Lena (AUF):  <aufgabe_vorschlag>{"titel", "beschreibung", "fuer", "faellig", "prioritaet"}</aufgabe_vorschlag>
-//   Lena (WICH): <wich_vorschlag>{"titel", "beschreibung", "prioritaet", "faellig", "unteraufgaben": […]}</wich_vorschlag>
+//   Lena (WICH): <wich_vorschlag>{"titel", "beschreibung", "prioritaet", "faellig", "pruefer", "beteiligte", "unteraufgaben": […]}</wich_vorschlag>
+//   Lena (Ändern/Kommentar, jedes Ticket): <aenderung_vorschlag>{"ticket": "AUF-12", nur geänderte Felder …, "kommentar"}</aenderung_vorschlag>
 // Der Chat zeigt den Text davor als Antwort und den Block als Karte mit „Ticket anlegen“.
 // Die KI legt nie selbst etwas an – angelegt wird erst mit dem Klick der Person.
-import { CATEGORIES, PRIORITIES } from "@/lib/tickets/types";
+import { CATEGORIES, PRIORITIES, STATUSES } from "@/lib/tickets/types";
 import { isAgentId, type AgentId } from "@/lib/ai/agents";
 
 export const DRAFT_OPEN = "<ticket_vorschlag>";
-const OPENERS = ["<ticket_vorschlag>", "<aufgabe_vorschlag>", "<wich_vorschlag>"];
+const OPENERS = ["<ticket_vorschlag>", "<aufgabe_vorschlag>", "<wich_vorschlag>", "<aenderung_vorschlag>"];
 const DRAFT_CLOSE = "</ticket_vorschlag>";
 const WORK = ["ja", "eingeschraenkt", "nein"] as const;
 
@@ -76,8 +77,23 @@ export function parseDraft(raw: string): TicketDraft | null {
 }
 
 // ---------- Lena (WICH-8) ----------
-export type TaskDraft = { title: string; description: string; for: string; due: string | null; priority: (typeof PRIORITIES)[number] };
-export type WichDraft = { title: string; description: string; priority: (typeof PRIORITIES)[number]; due: string | null; subtasks: string[] };
+// pruefer/beteiligte: Namen, wie Lena sie verstanden hat – die Karte ordnet sie den Kolleg:innen zu
+export type TaskDraft = { title: string; description: string; for: string; due: string | null; priority: (typeof PRIORITIES)[number]; reviewer: string; people: string[] };
+export type WichDraft = { title: string; description: string; priority: (typeof PRIORITIES)[number]; due: string | null; subtasks: string[]; reviewer: string; people: string[] };
+// Änderung an einem vorhandenen Ticket: undefined = unverändert; due/reviewer "keine"/"keins" = entfernen
+export type EditDraft = {
+  ticket: string;
+  status?: (typeof STATUSES)[number];
+  priority?: (typeof PRIORITIES)[number];
+  title?: string;
+  description?: string;
+  assignee?: string;
+  reviewer?: string;
+  due?: string | null;
+  addPeople: string[];
+  comment: string;
+  solution?: string;
+};
 
 function block(raw: string, tag: string): Record<string, unknown> | null {
   const open = `<${tag}>`;
@@ -91,6 +107,7 @@ function block(raw: string, tag: string): Record<string, unknown> | null {
     return null;
   }
 }
+const names = (v: unknown) => (Array.isArray(v) ? v.map((x) => str(x, 120)).filter(Boolean).slice(0, 20) : []);
 const isoDate = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) ? v.trim() : null);
 
 export function parseTaskDraft(raw: string): TaskDraft | null {
@@ -103,6 +120,8 @@ export function parseTaskDraft(raw: string): TaskDraft | null {
     for: str(j.fuer ?? j.for, 120),
     due: isoDate(j.faellig ?? j.due),
     priority: oneOf(PRIORITIES, j.prioritaet ?? j.priority, "normal"),
+    reviewer: str(j.pruefer ?? j.reviewer, 120),
+    people: names(j.beteiligte ?? j.people),
   };
 }
 
@@ -117,5 +136,36 @@ export function parseWichDraft(raw: string): WichDraft | null {
     priority: oneOf(PRIORITIES, j.prioritaet ?? j.priority, "normal"),
     due: isoDate(j.faellig ?? j.due),
     subtasks: subs.map((x) => str(x, 200)).filter(Boolean).slice(0, 10),
+    reviewer: str(j.pruefer ?? j.reviewer, 120),
+    people: names(j.beteiligte ?? j.people),
   };
 }
+
+const KEY_RE = /^(WICH|IT|AUF|IDEE)-\d+(\.\d+)?$/;
+const NONE = ["", "keine", "keiner", "keins", "niemand", "none", "null", "-", "–"];
+
+export function parseEditDraft(raw: string): EditDraft | null {
+  const j = block(raw, "aenderung_vorschlag");
+  const ticket = j ? str(j.ticket, 20).toUpperCase() : "";
+  if (!j || !KEY_RE.test(ticket)) return null;
+  const has = (...k: string[]) => k.some((x) => x in j);
+  const val = (...k: string[]) => j[k.find((x) => x in j)!];
+  const dueRaw = has("faellig", "due") ? val("faellig", "due") : undefined;
+  const d: EditDraft = {
+    ticket,
+    status: has("status") && (STATUSES as readonly string[]).includes(String(j.status)) ? (String(j.status) as EditDraft["status"]) : undefined,
+    priority: has("prioritaet", "priority") && (PRIORITIES as readonly string[]).includes(String(val("prioritaet", "priority"))) ? (String(val("prioritaet", "priority")) as EditDraft["priority"]) : undefined,
+    title: has("titel", "title") ? str(val("titel", "title"), 200) || undefined : undefined,
+    description: has("beschreibung", "description") ? str(val("beschreibung", "description"), 10000) : undefined,
+    assignee: has("zustaendig", "assignee") ? str(val("zustaendig", "assignee"), 120) || undefined : undefined,
+    reviewer: has("pruefer", "reviewer") ? str(val("pruefer", "reviewer"), 120) : undefined,
+    due: dueRaw === undefined ? undefined : isoDate(dueRaw) ?? (NONE.includes(String(dueRaw ?? "").trim().toLowerCase()) ? null : undefined),
+    addPeople: names(j.beteiligte_hinzu ?? j.add_people),
+    comment: str(j.kommentar ?? j.comment, 10000),
+    solution: has("loesung", "solution") ? str(val("loesung", "solution"), 4000) || undefined : undefined,
+  };
+  const changes = [d.status, d.priority, d.title, d.description, d.assignee, d.reviewer, d.due, d.solution].some((x) => x !== undefined);
+  return changes || d.addPeople.length || d.comment ? d : null;
+}
+
+export const isNoneName = (v: string) => NONE.includes(v.trim().toLowerCase());

@@ -245,6 +245,52 @@ export async function updateTicketForm(formData: FormData) {
   redirect(`/tickets/${key}${error ? `?fehler=${code(error.message)}` : ""}`);
 }
 
+// Ändern ohne Seitenwechsel – für Lena im KI-Chat (WICH-8). Gleiche Prüfung wie das Formular (it_update).
+// undefined = unverändert; due/reviewer: null = entfernen.
+export async function updateTicketResult(input: {
+  ticketId: string;
+  status?: string;
+  priority?: string;
+  title?: string;
+  description?: string;
+  due?: string | null;
+  assignee?: string;
+  reviewer?: string | null;
+  solution?: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { as, blocked } = await actingFor();
+  if (blocked) return { ok: false, error: "previewOnly" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("it_update", {
+    p_ticket: input.ticketId,
+    p_status: input.status ? pick(STATUSES, input.status, "neu") : null,
+    p_priority: input.priority ? pick(PRIORITIES, input.priority, "normal") : null,
+    p_title: input.title?.trim() ? input.title.trim().slice(0, 200) : null,
+    p_description: input.description !== undefined ? input.description.slice(0, 10000) : null,
+    p_due: input.due ? date(input.due) : null,
+    p_clear_due: input.due === null,
+    p_assignee: input.assignee || null,
+    p_as: as,
+    p_reviewer: input.reviewer || null,
+    p_clear_reviewer: input.reviewer === null,
+    p_solution: input.solution?.trim() ? input.solution.slice(0, 4000) : null,
+  });
+  revalidatePath("/", "layout");
+  return error ? { ok: false, error: code(error.message) } : { ok: true };
+}
+
+// Beteiligte hinzufügen ohne Seitenwechsel (Lena, WICH-8) – it_add_people prüft die Rechte
+export async function addPeopleResult(ticketId: string, users: string[]): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { as, blocked } = await actingFor();
+  if (blocked) return { ok: false, error: "previewOnly" };
+  const list = [...new Set(users.filter((u) => /^[0-9a-f-]{36}$/i.test(u)))].slice(0, 20);
+  if (!list.length) return { ok: true };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("it_add_people", { p_ticket: ticketId, p_users: list, p_as: as });
+  revalidatePath("/", "layout");
+  return error ? { ok: false, error: code(error.message) } : { ok: true };
+}
+
 // Kommentar, optional mit @-Erwähnungen (0037). notVisible: Erwähnte, die das Ticket nicht sehen dürfen (nicht benachrichtigt).
 export async function commentTicket(
   ticketId: string,

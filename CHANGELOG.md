@@ -2,6 +2,7 @@
 
 ## Verbesserungen (27.11.2026, Branch `dev`)
 - **KI-Agentin Lena (WICH-8, 0043):** legt im KI-Chat Aufgaben (alle) und WICH-Tickets mit Unteraufgaben (Admin/Geschäftsführung) an – mit Duplikat-Suche, Vorschau-Karte und Anlegen per Klick; Profil, Porträt, Protokoll, Stand-up und Gespräch wie bei Felix.
+- **Lena: Prüfer:in, Beteiligte, Ändern (WICH-8, 0044):** Prüfer:in und Beteiligte auf den Karten (WICH: auch für alle Unteraufgaben, Fälligkeit nur Haupt-Ticket); vorhandene Tickets jeder Serie über die Nummer ändern oder kommentieren – Karte „bisher → neu“, „Übernehmen“; Protokoll `ticket_updated`.
 - **Felix nutzt gelöste IT-Tickets (WICH-6.1, 0042):** `ai_search_solutions` liefert passende erledigte IT-Tickets mit Lösung (nie vertraulich); Felix zeigt sie nach dem Wiki mit Link; neue Protokoll-Aktion `ticket_solution`, auch im Stand-up und auf der Agenten-Seite.
 - **Lösungsgedächtnis (WICH-6.4, 0041):** IT-Tickets nur mit Lösung schließen (Ursache optional); Lösung oben im Ticket für alle sichtbar; IT-Board öffnet bei fehlender Lösung das Ticket; nächtliche dev-Kopie anonymisiert die Felder.
 - **Felix liest Screenshots (WICH-6.5):** angehängte Bilder gehen verkleinert (höchstens 3) mit jeder Frage an die KI (EU, ohne Speicherung) – für Wiki-Suche, Antwort und Ticket-Beschreibung (`lib/ai/chatImages.ts`, `app/api/chat/route.ts`). Hinweis unter dem Eingabefeld.

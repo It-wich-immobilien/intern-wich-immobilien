@@ -457,7 +457,29 @@
       "withFiles": "Will be attached",
       "create": "Create",
       "creating": "Creating …",
-      "changeHint": "You can change everything – or say in the chat what should be different."
+      "changeHint": "You can change everything – or say in the chat what should be different.",
+      "reviewer": "Reviewer",
+      "noReviewer": "– no review –",
+      "meShort": "me",
+      "people": "People involved",
+      "addPerson": "+ Person",
+      "removePerson": "Remove person",
+      "subtaskHint": "Reviewer and people involved also apply to all subtasks. The due date applies only to the main ticket.",
+      "editProposal": "Change proposal",
+      "editTitle": "Change:",
+      "notFound": "This ticket doesn't exist or you can't see it.",
+      "loading": "Loading ticket …",
+      "before": "before",
+      "status": "Status",
+      "solution": "Solution (required when closing IT tickets)",
+      "responsible": "Responsible",
+      "choose": "– choose –",
+      "addPeople": "Add people",
+      "comment": "Comment",
+      "commentPh": "Optional – appears on the ticket",
+      "apply": "Apply",
+      "applying": "Applying …",
+      "editHint": "You can change everything. The system checks whether you may edit the ticket."
     }
   },
   "admin": {
@@ -1408,7 +1430,8 @@
       "wiki_fix": "Showed a solution from the wiki",
       "ticket_solution": "Showed a solution from a solved ticket",
       "ticket_suggested": "Suggested a ticket",
-      "ticket_created": "Created a ticket"
+      "ticket_created": "Created a ticket",
+      "ticket_updated": "Changed or commented on a ticket"
     },
     "felix": {
       "role": "IT help",
@@ -1472,7 +1495,9 @@
         "Asks for what's missing: what exactly, for whom, by when, how important",
         "Finds similar open tasks and tickets so nothing is created twice",
         "Creates WICH tickets with optional subtasks for admins and management",
-        "Turns “by Friday” into a date and attaches your files from the chat"
+        "Turns “by Friday” into a date and attaches your files from the chat",
+        "Sets reviewer and people involved – for WICH tickets also on all subtasks",
+        "Changes existing tickets by their number (status, priority, due date, people …) or adds a comment – on all tickets you may change yourself"
       ],
       "limits": [
         "Never creates anything by herself – only when you click “Create”",
@@ -1480,7 +1505,7 @@
         "No IT problems – that's what Felix is for",
         "No customer data, passwords or credentials in tasks"
       ],
-      "howToText": "Open the AI assistant at the bottom right and write what needs to be done – e.g. “Remind Sandra to check the exposé by Friday”. Lena takes over automatically."
+      "howToText": "Open the AI assistant at the bottom right and write what needs to be done – e.g. “Remind Sandra to check the exposé by Friday”. Lena takes over automatically. To change a ticket just name its number, e.g. “Set AUF-12 to done and comment: contract has been sent”."
     }
   }
 }

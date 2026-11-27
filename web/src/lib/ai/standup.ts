@@ -28,11 +28,11 @@ function fallback(f: AgentFacts, lang: "de" | "en"): Omit<StandupReport, "agent"
   const de = lang === "de";
   const c = f.counts;
   const done =
-    c.wiki_fix + c.ticket_solution + c.ticket_suggested + c.ticket_created === 0
+    c.wiki_fix + c.ticket_solution + c.ticket_suggested + c.ticket_created + c.ticket_updated === 0
       ? de ? "- Keine Anfragen seit dem letzten Stand-up." : "- No requests since the last stand-up."
       : [
           de ? `- ${c.wiki_fix}× Lösung aus dem Wiki gezeigt, ${c.ticket_solution}× aus gelösten Tickets` : `- Showed a wiki solution ${c.wiki_fix}×, from solved tickets ${c.ticket_solution}×`,
-          de ? `- ${c.ticket_suggested}× Ticket vorgeschlagen, ${c.ticket_created}× angelegt` : `- Suggested ${c.ticket_suggested} tickets, created ${c.ticket_created}`,
+          de ? `- ${c.ticket_suggested}× Ticket vorgeschlagen, ${c.ticket_created}× angelegt, ${c.ticket_updated}× geändert` : `- Suggested ${c.ticket_suggested} tickets, created ${c.ticket_created}, changed ${c.ticket_updated}`,
         ].join("\n");
   const open = f.openTickets.length
     ? f.openTickets.slice(0, 5).map((t) => `- [${t.key}](/tickets/${t.key}) ${t.title} (${t.status})`).join("\n")
