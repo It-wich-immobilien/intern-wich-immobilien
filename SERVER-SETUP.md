@@ -167,7 +167,8 @@ Same login rules (password + authenticator). Every page shows a **yellow "Testve
 - Accounts: wich-dev has its own. New person: wich-dev → SQL Editor:
   `insert into public.allowed_emails (email, full_name, roles) values ('<e-mail>', '<Name>', '{everyone,management}') on conflict do nothing;`
   then the person registers at `https://intern-dev.wich-immobilien.de/registrieren` and sets up the authenticator.
-- Supabase wich-dev → Authentication → URL Configuration: Site URL stays `http://localhost:3000`; Redirect URLs also
-  contain `https://intern-dev.wich-immobilien.de/**`.
+- Supabase wich-dev → Authentication → URL Configuration: **Site URL `https://intern-dev.wich-immobilien.de`** (the e-mail
+  templates build links from the Site URL – so reset/sign-up links of wich-dev open the test version; the same password
+  then works on the laptop too, same database). Redirect URLs: `http://localhost:3000/**` and `https://intern-dev.wich-immobilien.de/**`.
 - One-off setup (done 27.11.2026): `deploy/dev-instanz-setup.sh` as root (folder, service, sudoers), clone, env files, `update.sh --dev`, tunnel route.
 
