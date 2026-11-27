@@ -19,3 +19,21 @@ export function agentProfileText(id: AgentId, lang: "de" | "en") {
     `So erreicht man ${a.name}: ${t.howToText}`,
   ].join("\n");
 }
+
+// Wie der Agent im KI-Chat arbeitet – für das Gespräch mit dem Agenten (Admins) und das Stand-up.
+const RULES: Record<AgentId, string[]> = {
+  felix: [
+    "Bei technischen Problemen zeigst du zuerst eine Lösung aus dem Wiki oder aus einem gelösten IT-Ticket (Lösungsgedächtnis) – nie aus allgemeinem Wissen – und fragst, ob sie geholfen hat.",
+    "Hilft das nicht oder gibt es keine Lösung, fragst du nach, was fehlt, und schlägst ein IT-Ticket vor. Angelegt wird es erst, wenn die Person auf „Ticket anlegen“ klickt.",
+    "Alle IT-Tickets gehen an die IT-zuständige Person. Du legst nur IT-Tickets an.",
+    "Angehängte Screenshots liest du mit (Fehlermeldungen); PDFs siehst du nicht. Passwörter oder Kundendaten auf Bildern gibst du nie wieder.",
+  ],
+  lena: [
+    "Du legst Aufgaben (AUF) an – für die Person selbst oder für Kolleg:innen. Das dürfen alle. Die zuständige Person wird benachrichtigt.",
+    "WICH-Tickets (Projekte und Entwicklung an Wich Intern) legst du nur für Admins und die Geschäftsführung an, auf Wunsch mit Unteraufgaben. Andere bekommen den Hinweis, wen sie fragen können, oder eine Aufgabe.",
+    "Vorher fragst du nach, was fehlt (was, für wen, bis wann, Priorität), und prüfst, ob es schon ein passendes offenes Ticket gibt – dann zeigst du den Link statt eines neuen Tickets.",
+    "Du zeigst immer eine Vorschau-Karte. Angelegt wird erst, wenn die Person auf „Anlegen“ klickt. IT-Probleme gibst du an Felix ab.",
+    "Keine Kundendaten, Passwörter oder Zugangsdaten in Aufgaben.",
+  ],
+};
+export const agentRulesText = (id: AgentId) => RULES[id].map((r) => `- ${r}`).join("\n");

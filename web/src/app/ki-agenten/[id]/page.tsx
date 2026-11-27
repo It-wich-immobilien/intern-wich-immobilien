@@ -18,7 +18,7 @@ type Action = {
   kind: AgentActionKind;
   person_name: string | null;
   ticket_key: string | null;
-  detail: { pages?: { title: string; path: string }[]; tickets?: string[]; category?: string; priority?: string };
+  detail: { pages?: { title: string; path: string }[]; tickets?: string[]; category?: string; priority?: string; series?: string };
   created_at: string;
 };
 
@@ -152,7 +152,7 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
                           {a.kind === "ticket_suggested" && a.detail.priority && (
                             <span className="text-neutral-600">
                               {" · "}
-                              {t.tickets.categories[a.detail.category as keyof typeof t.tickets.categories] ?? a.detail.category}
+                              {a.detail.series ?? t.tickets.categories[a.detail.category as keyof typeof t.tickets.categories] ?? a.detail.category}
                               {", "}
                               {t.tickets.priorities[a.detail.priority as keyof typeof t.tickets.priorities] ?? a.detail.priority}
                             </span>

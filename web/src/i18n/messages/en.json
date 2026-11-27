@@ -353,7 +353,7 @@
   },
   "chat": {
     "title": "AI assistant",
-    "welcome": "Ask a question – I answer from the wiki and name the sources. For technical problems, Felix, our AI agent for IT, helps with solutions from the wiki and, if needed, creates an IT ticket for you. Links open the page, the chat stays open.",
+    "welcome": "Ask a question – I answer from the wiki and name the sources. For technical problems, Felix, our AI agent for IT, helps you. Lena creates tasks and tickets for you. Links open the page, the chat stays open.",
     "imageHint": "The AI reads attached images to understand the problem (processed in the EU, nothing is stored). Please don't show passwords or customer data on screenshots.",
     "ticket": {
       "title": "Create IT ticket?",
@@ -371,6 +371,7 @@
     },
     "examples": [
       "My printer has stopped printing – can you help?",
+      "Create a task for me: update the key list by Friday",
       "How do I reset someone's authenticator?",
       "How do I suggest a new wiki page?",
       "Which tools does sales use?"
@@ -436,7 +437,27 @@
     "recovering": "Connection dropped – the answer is being finished and will load in a moment …",
     "modeExitFull": "Exit full screen",
     "agentRoles": {
-      "felix": "IT help"
+      "felix": "IT help",
+      "lena": "Tasks & tickets"
+    },
+    "lena": {
+      "taskTitle": "Create task?",
+      "wichTitle": "Create WICH ticket?",
+      "taskProposal": "Task proposal",
+      "wichProposal": "Ticket proposal",
+      "title": "Title",
+      "description": "Description",
+      "for": "For",
+      "me": "Myself",
+      "priority": "Priority",
+      "due": "Due on",
+      "subtasks": "Subtasks",
+      "addSubtask": "Add subtask",
+      "removeSubtask": "Remove subtask",
+      "withFiles": "Will be attached",
+      "create": "Create",
+      "creating": "Creating …",
+      "changeHint": "You can change everything – or say in the chat what should be different."
     }
   },
   "admin": {
@@ -1442,6 +1463,24 @@
       "thinking": "Thinking …",
       "error": "That didn't work. Please try again.",
       "micError": "The microphone didn't work. Please allow access or type the question."
+    },
+    "lena": {
+      "role": "Tasks & tickets",
+      "about": "Lena creates tasks for you or colleagues in the AI chat – and for admins and management also WICH tickets with subtasks. She asks for what's missing, checks whether a matching ticket already exists and shows you a proposal to create.",
+      "skills": [
+        "Creates tasks (AUF) for you or colleagues – the responsible person is notified",
+        "Asks for what's missing: what exactly, for whom, by when, how important",
+        "Finds similar open tasks and tickets so nothing is created twice",
+        "Creates WICH tickets with optional subtasks for admins and management",
+        "Turns “by Friday” into a date and attaches your files from the chat"
+      ],
+      "limits": [
+        "Never creates anything by herself – only when you click “Create”",
+        "WICH tickets only for admins and management (as in the form)",
+        "No IT problems – that's what Felix is for",
+        "No customer data, passwords or credentials in tasks"
+      ],
+      "howToText": "Open the AI assistant at the bottom right and write what needs to be done – e.g. “Remind Sandra to check the exposé by Friday”. Lena takes over automatically."
     }
   }
 }

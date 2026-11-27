@@ -12,7 +12,9 @@ import type { Messages } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/client";
 import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { FilePicker } from "@/components/tickets/FilePicker";
-import { agentOf, parseDraft, visibleText, type TicketDraft } from "@/lib/ai/ticketDraft";
+import { agentOf, parseDraft, parseTaskDraft, parseWichDraft, visibleText, type TicketDraft } from "@/lib/ai/ticketDraft";
+import { TaskDraftCard, WichDraftCard } from "@/components/chat/LenaCards";
+import { createTaskFromChat, createWichFromChat } from "@/lib/ai/lenaActions";
 import { AGENTS } from "@/lib/ai/agents";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { createTicketFromChat } from "@/lib/ai/chatTicket";
@@ -254,6 +256,24 @@ export function ChatWidget({
       }
     }
     update((a) => ({ ...a, note: undefined, error: t.errors.network, retry: question }));
+  }
+
+  // Nach „Anlegen“ (Felix oder Lena): angehängte Dateien an das neue Ticket, Bestätigung im Chat (WICH-6.2, WICH-8).
+  // Gibt "" zurück, wenn alles geklappt hat, sonst die Fehlermeldung für die Karte.
+  async function afterCreate(res: { ok: true; id: string; key: string; message: string } | { ok: false; error: string }): Promise<string> {
+    if (!res.ok) return tt.errors[res.error as keyof typeof tt.errors] ?? tt.errors.generic;
+    let note = "";
+    if (files.length) {
+      try {
+        await uploadTicketFiles(res.id, files);
+      } catch {
+        note = `\n\n${t.ticket.filesFailed}`;
+      }
+    }
+    setFiles([]);
+    setTurns((all) => [...all, { role: "assistant", content: res.message + note }]);
+    loadChats();
+    return "";
   }
 
   async function ask(question: string, onDelta?: (text: string) => void): Promise<string> {
@@ -840,20 +860,31 @@ export function ChatWidget({
                         answers: Object.fromEntries(Object.entries(d.answers).filter(([, v]) => v)) as Record<string, string>,
                         locale,
                       });
-                      if (!res.ok) return tt.errors[res.error as keyof typeof tt.errors] ?? tt.errors.generic;
-                      let note = "";
-                      if (files.length) {
-                        try {
-                          await uploadTicketFiles(res.id, files);
-                        } catch {
-                          note = `\n\n${t.ticket.filesFailed}`;
-                        }
-                      }
-                      setFiles([]);
-                      setTurns((all) => [...all, { role: "assistant", content: res.message + note }]);
-                      loadChats();
-                      return "";
+                      return afterCreate(res);
                     }}
+                  />
+                )}
+                {/* Lena (WICH-8): Aufgabe (AUF) oder WICH-Ticket – nur in ihren Antworten */}
+                {!turn.pending && agentOf(turn.content) === "lena" && parseTaskDraft(turn.content) && (
+                  <TaskDraftCard
+                    key={`t${i}:${turn.content.length}`}
+                    draft={parseTaskDraft(turn.content)!}
+                    active={i === turns.length - 1 && !busy}
+                    files={files}
+                    t={t.lena}
+                    priorities={tt.priorities}
+                    onCreate={async (d) => afterCreate(await createTaskFromChat({ chatId: chatIdRef.current, ...d, locale }))}
+                  />
+                )}
+                {!turn.pending && agentOf(turn.content) === "lena" && !parseTaskDraft(turn.content) && parseWichDraft(turn.content) && (
+                  <WichDraftCard
+                    key={`w${i}:${turn.content.length}`}
+                    draft={parseWichDraft(turn.content)!}
+                    active={i === turns.length - 1 && !busy}
+                    files={files}
+                    t={t.lena}
+                    priorities={tt.priorities}
+                    onCreate={async (d) => afterCreate(await createWichFromChat({ chatId: chatIdRef.current, ...d, locale }))}
                   />
                 )}
                 {turn.note && <p className="mt-2 animate-pulse rounded-md bg-amber-50 px-3 py-2 text-amber-900"><WifiOff className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />{turn.note}</p>}

@@ -10,7 +10,7 @@
 // Im Chat: Antwortet die KI als Agent, beginnt ihre Antwort mit einer Markierung wie [[felix]].
 // Der Chat blendet sie aus und zeigt stattdessen Porträt und Name (siehe lib/ai/ticketDraft.ts).
 
-export const AGENT_IDS = ["felix"] as const;
+export const AGENT_IDS = ["felix", "lena"] as const;
 export type AgentId = (typeof AGENT_IDS)[number];
 
 export type Agent = {
@@ -24,6 +24,7 @@ export type Agent = {
 
 export const AGENTS: Record<AgentId, Agent> = {
   felix: { id: "felix", name: "Felix", avatar: "/agenten/felix.jpg", photo: "/agenten/felix-buero.jpg", since: "2026-11-27", ticket: "WICH-6" },
+  lena: { id: "lena", name: "Lena", avatar: "/agenten/lena.jpg", photo: "/agenten/lena-buero.jpg", since: "2026-11-27", ticket: "WICH-8" },
 };
 
 export const isAgentId = (v: string): v is AgentId => (AGENT_IDS as readonly string[]).includes(v);

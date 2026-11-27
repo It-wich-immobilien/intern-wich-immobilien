@@ -91,7 +91,7 @@ export async function agentFacts(db: Db, agent: AgentId, from: Date, to: Date): 
     return { key: t.key, title: title(t), status: t.status, priority: t.priority, category: t.category };
   });
   // „ohne Lösung“: dieselbe Person hat in den 2 Stunden davor keine Lösung (Wiki oder gelöstes Ticket) von diesem Agenten bekommen
-  const ticketsWithoutWikiFix = createdRows
+  const ticketsWithoutWikiFix = agent !== "felix" ? [] : createdRows
     .filter((r) => !all.some((w) => (w.kind === "wiki_fix" || w.kind === "ticket_solution") && w.person === r.person && new Date(r.created_at).getTime() - new Date(w.created_at).getTime() < twoHours && w.created_at <= r.created_at))
     .map((r) => ({ key: byId.get(r.ticket_id!)!.key, category: byId.get(r.ticket_id!)!.category }));
 
