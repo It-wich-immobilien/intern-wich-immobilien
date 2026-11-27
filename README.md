@@ -1,6 +1,6 @@
 # intern-wich-immobilien
 
-Interne Plattform der Wich Immobilien GmbH: Dokumentation, Onboarding, KI-Chat.
+Interne Plattform der Wich Immobilien GmbH: Dokumentation (Wiki), Aufgaben und Tickets, onOffice-Daten, KI-Chat mit den KI-Agenten Felix (IT-Hilfe) und Lena (Aufgaben & Tickets).
 
 ## Regeln
 - Nur Firmenkonten, Firmengeräte, Firmenzahlung.
@@ -11,7 +11,9 @@ Interne Plattform der Wich Immobilien GmbH: Dokumentation, Onboarding, KI-Chat.
 - Gearbeitet wird im Branch **`dev`** (seit 27.11.2026), `main` ist das, was live läuft
 - Commit-Nachricht mit Ticketnummer am Anfang: `WICH-6.4: Ursache und Lösung beim Erledigen`
 - Live: Pull Request `dev` → `main` („Create a merge commit“, kein Squash); nichts direkt auf `main` pushen
-- Live stellen: auf dem Server `bash /opt/wich-intern/repo/deploy/update.sh` (siehe `SERVER-SETUP.md`)
+- Live stellen: **erst Datenbank, dann Code** – neue Migrationen nach wich-prod pushen, dann PR mergen, dann auf dem Server `bash /opt/wich-intern/repo/deploy/update.sh` (siehe `SERVER-SETUP.md`). Umgekehrt zeigt die App „column … does not exist“.
+- ZIP/Änderung mit neuer Datei in `supabase/migrations/`: direkt danach `npx supabase db push --remote` (wich-dev), dann erst die App testen
+- Commits erscheinen Sekunden nach `git push` an den Tickets (GitHub-Webhook, alle Ticketnummern der **ersten Zeile**)
 
 ## Ordner
 | Ordner | Inhalt |
@@ -70,9 +72,22 @@ Fehlt ein Text auf Englisch, meldet die App beim Bauen einen Fehler.
 | `/wiki/verschieben/<id>` | Seite verschieben | nein |
 | `/benachrichtigungen` | Benachrichtigungen (Glocke) | nein |
 | `/chat` | Öffnet das KI-Chat-Fenster (WICH-1.3; der Chat ist auf jeder Seite unten rechts) | nein |
+| `/aufgaben`, `/aufgaben/neu` | Meine Aufgaben, neue Aufgabe (AUF) | nein |
+| `/board`, `/board/neu` | IT-Board (Admins), neues WICH-Ticket | nein |
+| `/tickets/<nummer>` | Ein Ticket (IT, AUF, WICH, IDEE) mit Verlauf, Kommentaren, Lösung (IT) | nein |
+| `/ki-agenten` | KI-Agenten (Felix, Lena) – für Admins oben das Daily Stand-up | nein |
+| `/ki-agenten/<agent>` | Profil, Zahlen; für Admins Gespräch mit dem Agenten und Protokoll | nein |
 | `/admin` | Admin-Dashboard: Übersicht, Personen, Wer sieht was, Aktivitäten (nur Admins) | nein |
 
 Der Türsteher steht in `web/src/proxy.ts` → `web/src/lib/supabase/proxy.ts`.
+
+## KI-Chat und KI-Agenten
+- Chat-Anfragen: `web/src/app/api/chat/route.ts` (Wiki-Suche, gelöste IT-Tickets, offene Tickets, Systemprompt). KI über OpenRouter (EU, ohne Speicherung).
+- Agenten: `web/src/lib/ai/agents.ts` (Name, Bild in `web/public/agenten/`), Texte unter `agents.<id>` in `de.json`/`en.json`, Regeln in `lib/ai/agentProfile.ts`. Antworten als Agent beginnen mit `[[felix]]` / `[[lena]]`.
+- Vorschläge (Karten im Chat): `lib/ai/ticketDraft.ts`; Anlegen/Ändern nur per Klick über `lib/ai/chatTicket.ts` (Felix) und `lib/ai/lenaActions.ts` (Lena) – mit denselben Rechten wie die Formulare.
+- Daily Stand-up (9:00, über `/api/cron`) und Gespräch mit dem Agenten brauchen `SUPABASE_SECRET_KEY` – auf dem Laptop in `web/.env.local` (wich-dev-Key), auf dem Server in `/opt/wich-intern/shared/`.
+- Neuer Agent: Eintrag in `AGENT_IDS`/`AGENTS`, Texte de/en, Regeln, Abschnitt mit eigener Markierung im Systemprompt.
+- Ausführlich: Wiki → Architektur → KI-Chat.
 
 ## Anmeldung in drei Stufen
 1. E-Mail + Passwort

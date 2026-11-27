@@ -1,6 +1,8 @@
 # Changelog
 
 ## Verbesserungen (27.11.2026, Branch `dev`)
+- **Doku (27.11.2026, Nachmittag):** README (Seiten Aufgaben/Board/Tickets/KI-Agenten, Abschnitt KI-Chat und Agenten, „erst Datenbank, dann Code“), SERVER-SETUP (Migrationen prüfen, GitHub-Webhook eingerichtet und alte Commits nachgetragen, Stand-up im Betrieb), Wiki „Server und Domain“ und „Konten und Dienste“ (Geheimnisse, Migrationsstand).
+- **GitHub-Webhook eingerichtet (27.11.2026):** Commits erscheinen Sekunden nach dem Push an den Tickets in wich-prod; alte Commits einmalig nachgetragen.
 - **KI-Agentin Lena (WICH-8, 0043):** legt im KI-Chat Aufgaben (alle) und WICH-Tickets mit Unteraufgaben (Admin/Geschäftsführung) an – mit Duplikat-Suche, Vorschau-Karte und Anlegen per Klick; Profil, Porträt, Protokoll, Stand-up und Gespräch wie bei Felix.
 - **Lena: Prüfer:in, Beteiligte, Ändern (WICH-8, 0044):** Prüfer:in und Beteiligte auf den Karten (WICH: auch für alle Unteraufgaben, Fälligkeit nur Haupt-Ticket); vorhandene Tickets jeder Serie über die Nummer ändern oder kommentieren – Karte „bisher → neu“, „Übernehmen“; Protokoll `ticket_updated`.
 - **Felix nutzt gelöste IT-Tickets (WICH-6.1, 0042):** `ai_search_solutions` liefert passende erledigte IT-Tickets mit Lösung (nie vertraulich); Felix zeigt sie nach dem Wiki mit Link; neue Protokoll-Aktion `ticket_solution`, auch im Stand-up und auf der Agenten-Seite.

@@ -17,7 +17,8 @@ Which window is which:
 
 ## 1. Daily work: bring a new version live
 1. Laptop: work on the branch **`dev`**, test with `npm run dev` (wich-dev). Never push directly to `main`.
-2. Database changes (`supabase/migrations/00xx_….sql`), in the main folder on the laptop:
+2. Database changes (`supabase/migrations/00xx_….sql`), in the main folder on the laptop – **always before step 4**
+   (new code asking for new columns against an old database fails with "column … does not exist"):
    ```
    npx supabase db push --remote                              # wich-dev (check the Target: line)
    npx supabase link --project-ref vjambrgvikpsfcamxnrc       # switch to wich-prod
@@ -35,6 +36,10 @@ Which window is which:
    ```
    cd /opt/wich-intern/current/web && npm run doku:sync -- <date>
    ```
+6. Only if `deploy/dev-auffrischen.mjs` changed (see CHANGELOG): `cp /opt/wich-intern/current/deploy/dev-auffrischen.mjs ~/umzug/`.
+
+Check which migrations a project has (laptop, main folder): `npx supabase projects list` (● = linked project),
+`npx supabase migration list --remote` (Local vs Remote). Without `--remote` the CLI looks for a local Docker database.
 
 ## 2. Checking the server
 ```
@@ -67,8 +72,9 @@ Administrator tasks (rare): Hostinger hPanel → VPS → Manage → **Web Consol
 - Copied as is: wiki, WICH/IDEE tickets, commits. Anonymised: IT/AUF tickets, confidential tickets.
   Not copied: ticket files, notes, AI chats, notifications, onOffice copy, accounts/roles.
 - Run by hand: `cd ~/umzug && node dev-auffrischen.mjs` (preview) / `… --ja`.
-- New version of the script: copy `deploy/dev-auffrischen.mjs` from the laptop with
-  `scp deploy\dev-auffrischen.mjs wich@187.126.15.28:~/umzug/`.
+- New version of the script: after the server update `cp /opt/wich-intern/current/deploy/dev-auffrischen.mjs ~/umzug/`
+  (or from the laptop: `scp deploy\dev-auffrischen.mjs wich@187.126.15.28:~/umzug/`). Since 0041 it also anonymises
+  cause/solution of IT tickets.
 - After changing a database password, rewrite the secrets file (on the server, hidden input):
   ```
   read -s -p "wich-dev Datenbank-Passwort: " A; echo
@@ -112,6 +118,26 @@ Table permissions are not granted automatically in new projects; migration 0035 
 - Never copy DNS lists with browser translation switched on.
 - Certificate warning right after a switch: stale DNS cache (`chrome://net-internals/#dns` → Clear host cache, wait a few minutes).
 
-## 8. GitHub webhook (commits on tickets)
+## 8. GitHub webhook (commits on tickets) – set up 27.11.2026
 Repository → Settings → Webhooks: `https://intern.wich-immobilien.de/api/github`, `application/json`,
-secret = `GITHUB_WEBHOOK_SECRET`, push events only. Missed deliveries: Recent Deliveries → Redeliver.
+secret = `GITHUB_WEBHOOK_SECRET` (in `.env.production.local` and the password manager, entry
+"GitHub Webhook Secret Wich Intern"), push events only, SSL verification on.
+- Every push (any branch) links commits to all ticket numbers in the **first line** of the message, in wich-prod, within seconds.
+- Check: Webhooks → the hook → Recent Deliveries (green = ok; 401 = secret differs; 404 = secret missing on the server).
+  Missed deliveries: Redeliver.
+- New secret: `echo "GITHUB_WEBHOOK_SECRET=$(openssl rand -hex 32)" >> /opt/wich-intern/shared/.env.production.local`,
+  `sudo systemctl restart wich-intern`, then paste the same value in GitHub (never in a chat).
+- Old commits (one-off, done 27.11.2026; repeating is harmless):
+  ```
+  git -C /opt/wich-intern/repo fetch --quiet origin
+  cd /opt/wich-intern/current/web && GIT_DIR=/opt/wich-intern/repo/.git node scripts/commits-import.mjs
+  ```
+- wich-dev gets the links with the nightly copy (or on the laptop: `cd web && npm run commits:import`).
+
+## 9. AI agents in operation (Felix, Lena)
+- Daily stand-up: the server calls `/api/cron` every 5 minutes; from 9:00 (German time) the first call creates the
+  day's stand-up (table `ai_standups`, once per day). Log line: `Scheduled job: Daily Stand-up der KI-Agenten erstellt`
+  (`sudo journalctl -u wich-intern --since today | grep -i stand-up`).
+- Needs `SUPABASE_SECRET_KEY` (already in `/opt/wich-intern/shared/.env`) and the OpenRouter key; without AI the
+  stand-up is written from the numbers only.
+- Agent pictures are in `web/public/agenten/` (reachable without login – only AI-generated, harmless images).
