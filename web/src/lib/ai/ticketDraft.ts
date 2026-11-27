@@ -1,9 +1,10 @@
-// Ticket-Vorschlag aus einer KI-Antwort (WICH-6.2).
+// Ticket-Vorschlag und Agent-Markierung aus einer KI-Antwort (WICH-6.2, WICH-6.7).
 // Die KI hängt am Ende ihrer Antwort genau einen Block an:
 //   <ticket_vorschlag>{"titel": …, "kategorie": …, "prioritaet": …, "beschreibung": …, "antworten": {…}}</ticket_vorschlag>
 // Der Chat zeigt den Text davor als Antwort und den Block als Karte mit „Ticket anlegen“.
 // Die KI legt nie selbst etwas an – angelegt wird erst mit dem Klick der Person.
 import { CATEGORIES, PRIORITIES } from "@/lib/tickets/types";
+import { isAgentId, type AgentId } from "@/lib/ai/agents";
 
 export const DRAFT_OPEN = "<ticket_vorschlag>";
 const DRAFT_CLOSE = "</ticket_vorschlag>";
@@ -21,8 +22,19 @@ const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice
 const oneOf = <T extends readonly string[]>(list: T, v: unknown, fallback: T[number]): T[number] =>
   (list as readonly string[]).includes(String(v)) ? (String(v) as T[number]) : fallback;
 
-// Sichtbarer Text: alles vor dem Block – auch während des Streamens, wenn erst "<ticket_vo" angekommen ist
+// Welcher Agent antwortet? Die Antwort beginnt dann mit [[felix]] (WICH-6.7)
+const AGENT_RE = /^\s*\[\[([a-z0-9_-]{1,40})\]\]\s*/;
+export function agentOf(raw: string): AgentId | null {
+  const m = AGENT_RE.exec(raw);
+  return m && isAgentId(m[1]) ? m[1] : null;
+}
+
+// Sichtbarer Text: ohne Agent-Markierung und ohne Ticket-Block – auch während des Streamens,
+// wenn erst "[[fe" oder "<ticket_vo" angekommen ist
 export function visibleText(raw: string): string {
+  const head = raw.trimStart();
+  if (/^\[\[?[a-z0-9_-]{0,40}\]?$/.test(head)) return ""; // angefangene Markierung zurückhalten
+  raw = raw.replace(AGENT_RE, "");
   const i = raw.indexOf("<ticket_vorschlag");
   if (i >= 0) return raw.slice(0, i).trimEnd();
   // angefangener Block am Ende zurückhalten ("<", "<ti", …)

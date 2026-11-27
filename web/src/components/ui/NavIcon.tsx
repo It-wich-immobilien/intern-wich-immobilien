@@ -1,6 +1,6 @@
 "use client";
 // Icons for the menu (Lucide). The menu list (lib/shell/nav.ts) only stores the name.
-import { BookOpen, Building2, CalendarDays, Columns3, LayoutDashboard, LifeBuoy, ListChecks, Settings, Sparkles, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, Bot, Building2, CalendarDays, Columns3, LayoutDashboard, LifeBuoy, ListChecks, Settings, Sparkles, Users, type LucideIcon } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
   dashboard: LayoutDashboard,
@@ -13,6 +13,7 @@ const ICONS: Record<string, LucideIcon> = {
   board: Columns3,
   admin: Settings,
   team: Users,
+  agents: Bot,
 };
 
 export function NavIcon({ name, className = "h-[18px] w-[18px]" }: { name: string; className?: string }) {

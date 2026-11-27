@@ -12,7 +12,9 @@ import type { Messages } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/client";
 import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { FilePicker } from "@/components/tickets/FilePicker";
-import { parseDraft, visibleText, type TicketDraft } from "@/lib/ai/ticketDraft";
+import { agentOf, parseDraft, visibleText, type TicketDraft } from "@/lib/ai/ticketDraft";
+import { AGENTS } from "@/lib/ai/agents";
+import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { createTicketFromChat } from "@/lib/ai/chatTicket";
 import { uploadTicketFiles } from "@/lib/tickets/files";
 import { CATEGORIES, PRIORITIES } from "@/lib/tickets/types";
@@ -796,6 +798,19 @@ export function ChatWidget({
               </div>
             ) : (
               <div key={i} className="text-sm [&_.prose]:text-sm">
+                {/* Antwortet ein KI-Agent (z. B. Felix bei IT-Problemen), steht er mit Bild und Name darüber (WICH-6.7) */}
+                {agentOf(turn.content) && (
+                  <Link
+                    href={`/ki-agenten/${agentOf(turn.content)}`}
+                    className="mb-1.5 flex w-fit items-center gap-2 text-xs font-semibold text-neutral-800 hover:text-brand"
+                  >
+                    <AgentAvatar agent={AGENTS[agentOf(turn.content)!]} size="sm" />
+                    <span>
+                      {AGENTS[agentOf(turn.content)!].name}
+                      <span className="ml-1 font-normal text-neutral-500">· {t.agentRoles[agentOf(turn.content)!]}</span>
+                    </span>
+                  </Link>
+                )}
                 {visibleText(turn.content) ? (
                   <MarkdownContent markdown={visibleText(turn.content)} />
                 ) : turn.pending ? (

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Verbesserungen (27.11.2026, Branch `dev`)
+- **KI-Agenten (WICH-6.7):** Seite „KI-Agenten“ (Menü Wissen) mit Profil je Agent; erster Agent **Felix** (IT-Hilfe) erscheint im Chat mit Porträt (`public/agenten/`), Name und „KI“-Kennzeichen. Protokoll nur mit Aktionen (0039 `ai_agent_actions`), mit Namen nur für Admins.
+- **Daily Stand-up und Gespräch mit Agenten (WICH-6.7, 0040):** jeder Agent berichtet erledigt/offen/als Nächstes – automatisch um 9:00 über `/api/cron`, sonst „Status abrufen“; Gespräch mit dem Agenten auf seiner Seite (Text, Mikrofon, Vorlesen). Beides nur Admins.
 - **IT-Hilfe im KI-Chat (WICH-6.2, Schritt 1):** erst Lösungen aus dem Wiki, sonst Ticket-Vorschlag als Karte; „Ticket anlegen“ legt ein normales IT-Ticket an (`lib/ai/chatTicket.ts`), Dateien aus dem Chat kommen an das Ticket. Vorschlag-Block `<ticket_vorschlag>` wird nie angezeigt oder vorgelesen (`lib/ai/ticketDraft.ts`).
 - **IT-Zuständige (0038):** alle IT-Tickets gehen an `app_settings.it_assignee` (Caleb), nur sie wird benachrichtigt; Ticket-Seite zeigt bei IT-Tickets „Verantwortlich“.
 - **@-Erwähnungen** in Ticket-Kommentaren: „@“ öffnet die Liste der Kolleg:innen; Erwähnte bekommen eine Benachrichtigung (Art `mention`, keine E-Mail), nur wenn sie das Ticket sehen dürfen – sonst Hinweis. Erwähnte Namen sind im Kommentar hervorgehoben. Migration 0037 (`it_comment` mit `p_mentions`).

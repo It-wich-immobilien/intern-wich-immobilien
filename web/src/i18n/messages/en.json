@@ -353,7 +353,7 @@
   },
   "chat": {
     "title": "AI assistant",
-    "welcome": "Ask a question – I answer from the wiki and name the sources. For technical problems I help with solutions from the wiki and, if needed, create an IT ticket for you. Links open the page, the chat stays open.",
+    "welcome": "Ask a question – I answer from the wiki and name the sources. For technical problems, Felix, our AI agent for IT, helps with solutions from the wiki and, if needed, creates an IT ticket for you. Links open the page, the chat stays open.",
     "ticket": {
       "title": "Create IT ticket?",
       "proposal": "Ticket proposal",
@@ -430,7 +430,10 @@
     "offlineHint": "No internet. Questions are sent as soon as the connection is back.",
     "waitingOnline": "No internet – will be sent as soon as the connection is back.",
     "recovering": "Connection dropped – the answer is being finished and will load in a moment …",
-    "modeExitFull": "Exit full screen"
+    "modeExitFull": "Exit full screen",
+    "agentRoles": {
+      "felix": "IT help"
+    }
   },
   "admin": {
     "title": "Admin dashboard",
@@ -686,6 +689,7 @@
       "wiki": "Wiki",
       "chat": "AI assistant",
       "team": "Team",
+      "agents": "AI agents",
       "board": "IT board",
       "admin": "Admin",
       "group_work": "Work",
@@ -1342,6 +1346,87 @@
       "empty": "The recycle bin is empty.",
       "confidential": "(confidential)",
       "restore": "Restore"
+    }
+  },
+  "agents": {
+    "title": "AI agents",
+    "intro": "Our AI agents help like colleagues – but they are an AI. Each has a fixed job and never acts without your confirmation.",
+    "badge": "AI",
+    "since": "In use since {date}",
+    "open": "View profile",
+    "back": "All AI agents",
+    "noPortrait": "Portrait coming",
+    "photoAlt": "{name} at his desk (AI-generated image)",
+    "skills": "What {name} can do",
+    "limits": "What {name} doesn't do",
+    "howTo": "How to reach {name}",
+    "openChat": "Open AI assistant",
+    "stats": "Last 30 days",
+    "log": "Log",
+    "logIntro": "Only what {name} did – no conversation content. Visible to admins only.",
+    "logEmpty": "No entries yet.",
+    "logAdminOnly": "Only admins see the log with names.",
+    "forPerson": "for {name}",
+    "pages": "Pages",
+    "logError": "The log could not be loaded.",
+    "kinds": {
+      "wiki_fix": "Showed a solution from the wiki",
+      "ticket_suggested": "Suggested a ticket",
+      "ticket_created": "Created a ticket"
+    },
+    "felix": {
+      "role": "IT help",
+      "about": "Felix helps with technical problems – computer, phone, printer, email, onOffice, sign-in and Wich Intern. He looks for a solution in the wiki first and only then suggests an IT ticket.",
+      "skills": [
+        "Finds solutions in the wiki and explains them step by step – with a link to the wiki page",
+        "Asks for what a ticket still needs (what, since when, error message)",
+        "Suggests an IT ticket that you can check and change",
+        "Attaches your screenshots and files from the chat to the ticket"
+      ],
+      "limits": [
+        "Gives no tips from the internet – only solutions from the wiki",
+        "Never creates a ticket by himself – only when you click “Create ticket”",
+        "Can't read screenshots yet (coming) – copy important error messages",
+        "Never asks for passwords or codes"
+      ],
+      "howToText": "Open the AI assistant at the bottom right and describe your technical problem – Felix takes over automatically."
+    },
+    "standup": {
+      "title": "Daily stand-up",
+      "auto": "Automatic on {when}",
+      "manual": "Requested by {name} on {when}",
+      "since": "reporting since {when}",
+      "none": "No stand-up yet. It comes every day at 9:00 – or now with “Get status”.",
+      "done": "Done",
+      "open": "Open",
+      "next": "Next",
+      "refresh": "Get status",
+      "refreshing": "Agents are reporting …",
+      "errors": {
+        "notAllowed": "Only admins with an authenticator can get the status.",
+        "tooSoon": "Just requested – please try again in 2 minutes.",
+        "failed": "The stand-up could not be created. Please try again."
+      }
+    },
+    "chat": {
+      "title": "Talk to {name}",
+      "intro": "Ask {name} what he did, what is open, or what he can and can't do. He answers only from his profile, his log and the stand-up. Admins only; nothing is saved.",
+      "examples": [
+        "What did you do today?",
+        "What can you do – and what not?",
+        "Which tickets are still open?",
+        "Which wiki pages are you missing?"
+      ],
+      "placeholder": "Ask {name} something … (Enter = send)",
+      "send": "Send",
+      "mic": "Speak a question",
+      "stopMic": "Stop recording and send",
+      "listening": "Listening … click stop to send",
+      "transcribing": "Converting to text …",
+      "readAloud": "Read answers aloud",
+      "thinking": "Thinking …",
+      "error": "That didn't work. Please try again.",
+      "micError": "The microphone didn't work. Please allow access or type the question."
     }
   }
 }

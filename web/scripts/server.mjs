@@ -98,6 +98,7 @@ async function cron() {
     const onoffice = typeof body.onoffice === "string" ? body.onoffice : body.onoffice?.ok ? "copied" : body.onoffice?.error ?? "?";
     if (!res.ok) log(`Scheduled job: problem (HTTP ${res.status}) – reminders: ${notes}, onOffice: ${onoffice}`);
     else if (body.notes?.delivered || onoffice === "copied") log(`Scheduled job: reminders ${notes}, onOffice ${onoffice}`);
+    if (body.standup === "created") log("Scheduled job: Daily Stand-up der KI-Agenten erstellt");
   } catch {
     // App is still starting – next round.
   }
