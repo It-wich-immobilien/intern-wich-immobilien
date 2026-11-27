@@ -28,10 +28,10 @@ function fallback(f: AgentFacts, lang: "de" | "en"): Omit<StandupReport, "agent"
   const de = lang === "de";
   const c = f.counts;
   const done =
-    c.wiki_fix + c.ticket_suggested + c.ticket_created === 0
+    c.wiki_fix + c.ticket_solution + c.ticket_suggested + c.ticket_created === 0
       ? de ? "- Keine Anfragen seit dem letzten Stand-up." : "- No requests since the last stand-up."
       : [
-          de ? `- ${c.wiki_fix}× Lösung aus dem Wiki gezeigt` : `- Showed a wiki solution ${c.wiki_fix}×`,
+          de ? `- ${c.wiki_fix}× Lösung aus dem Wiki gezeigt, ${c.ticket_solution}× aus gelösten Tickets` : `- Showed a wiki solution ${c.wiki_fix}×, from solved tickets ${c.ticket_solution}×`,
           de ? `- ${c.ticket_suggested}× Ticket vorgeschlagen, ${c.ticket_created}× angelegt` : `- Suggested ${c.ticket_suggested} tickets, created ${c.ticket_created}`,
         ].join("\n");
   const open = f.openTickets.length
@@ -50,9 +50,9 @@ async function writeReport(agent: AgentId, f: AgentFacts, lang: "de" | "en") {
     "Schreibe deinen Beitrag zum Daily Stand-up – kurz, in der Ich-Form, freundlich und sachlich, wie ein Kollege im Stand-up.",
     'Antworte NUR mit JSON, ohne Code-Block: {"erledigt": "…", "offen": "…", "als_naechstes": "…"}',
     "Jedes Feld: 1 bis 4 kurze Markdown-Stichpunkte, jeder beginnt mit „- “.",
-    "- erledigt: was du im Zeitraum getan hast (Zahlen, welche Wiki-Seiten am häufigsten geholfen haben). War nichts los, sag das ehrlich.",
+    "- erledigt: was du im Zeitraum getan hast (Zahlen, welche Wiki-Seiten und gelösten Tickets am häufigsten geholfen haben). War nichts los, sag das ehrlich.",
     "- offen: offene Tickets, die du angelegt hast – älteste und dringendste zuerst, mit Status und wer verantwortlich ist. Keine offenen: sag das.",
-    "- als_naechstes: was du heute tun kannst. Du handelst nur, wenn dich jemand im KI-Chat fragt – versprich nichts anderes. Gab es Tickets ohne vorherige Wiki-Lösung, schlage vor, für diesen Bereich eine Wiki-Seite zu schreiben, damit du künftig selbst helfen kannst.",
+    "- als_naechstes: was du heute tun kannst. Du handelst nur, wenn dich jemand im KI-Chat fragt – versprich nichts anderes. Gab es Tickets ohne vorherige Lösung, schlage vor, für diesen Bereich eine Wiki-Seite zu schreiben. Wurde dieselbe Lösung aus gelösten Tickets oft gebraucht, schlage vor, daraus eine Wiki-Seite zu machen.",
     "Ticketnummern immer als Link: [IT-12](/tickets/IT-12). Wiki-Seiten als Link: [Titel](/wiki/pfad).",
     "Nur die Fakten unten verwenden, nichts erfinden. Keine Namen von Personen außer bei „verantwortlich“.",
     `Sprache: ${lang === "en" ? "Englisch" : "Deutsch"}.`,

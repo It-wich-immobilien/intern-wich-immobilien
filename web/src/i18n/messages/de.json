@@ -1385,20 +1385,21 @@
     "logError": "Das Protokoll konnte nicht geladen werden.",
     "kinds": {
       "wiki_fix": "Lösung aus dem Wiki gezeigt",
+      "ticket_solution": "Lösung aus gelöstem Ticket gezeigt",
       "ticket_suggested": "Ticket vorgeschlagen",
       "ticket_created": "Ticket angelegt"
     },
     "felix": {
       "role": "IT-Hilfe",
-      "about": "Felix hilft bei technischen Problemen – Computer, Handy, Drucker, E-Mail, onOffice, Anmeldung und Wich Intern. Er sucht zuerst eine Lösung im Wiki und schlägt erst dann ein IT-Ticket vor.",
+      "about": "Felix hilft bei technischen Problemen – Computer, Handy, Drucker, E-Mail, onOffice, Anmeldung und Wich Intern. Er sucht zuerst eine Lösung im Wiki und in bereits gelösten IT-Tickets und schlägt erst dann ein neues IT-Ticket vor.",
       "skills": [
-        "Findet Lösungen im Wiki und erklärt sie Schritt für Schritt – mit Link zur Wiki-Seite",
+        "Findet Lösungen im Wiki und in gelösten IT-Tickets und erklärt sie Schritt für Schritt – mit Link",
         "Fragt nach, was für ein Ticket noch fehlt (was, seit wann, Fehlermeldung)",
         "Schlägt ein IT-Ticket vor, das du prüfen und ändern kannst",
         "Liest deine Screenshots (z. B. Fehlermeldungen) und hängt sie mit deinen Dateien an das Ticket"
       ],
       "limits": [
-        "Gibt keine Tipps aus dem Internet – nur Lösungen aus dem Wiki",
+        "Gibt keine Tipps aus dem Internet – nur Lösungen aus dem Wiki und aus gelösten IT-Tickets",
         "Legt nie selbst ein Ticket an – erst wenn du auf „Ticket anlegen“ klickst",
         "Liest keine PDFs und gibt Passwörter oder Kundendaten von Screenshots nie wieder",
         "Fragt nie nach Passwörtern oder Codes"

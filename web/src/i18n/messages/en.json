@@ -1385,20 +1385,21 @@
     "logError": "The log could not be loaded.",
     "kinds": {
       "wiki_fix": "Showed a solution from the wiki",
+      "ticket_solution": "Showed a solution from a solved ticket",
       "ticket_suggested": "Suggested a ticket",
       "ticket_created": "Created a ticket"
     },
     "felix": {
       "role": "IT help",
-      "about": "Felix helps with technical problems – computer, phone, printer, email, onOffice, sign-in and Wich Intern. He looks for a solution in the wiki first and only then suggests an IT ticket.",
+      "about": "Felix helps with technical problems – computer, phone, printer, email, onOffice, sign-in and Wich Intern. He looks for a solution in the wiki and in already solved IT tickets first and only then suggests a new IT ticket.",
       "skills": [
-        "Finds solutions in the wiki and explains them step by step – with a link to the wiki page",
+        "Finds solutions in the wiki and in solved IT tickets and explains them step by step – with a link",
         "Asks for what a ticket still needs (what, since when, error message)",
         "Suggests an IT ticket that you can check and change",
         "Reads your screenshots (e.g. error messages) and attaches them with your files to the ticket"
       ],
       "limits": [
-        "Gives no tips from the internet – only solutions from the wiki",
+        "Gives no tips from the internet – only solutions from the wiki and from solved IT tickets",
         "Never creates a ticket by himself – only when you click “Create ticket”",
         "Doesn't read PDFs and never repeats passwords or customer data from screenshots",
         "Never asks for passwords or codes"

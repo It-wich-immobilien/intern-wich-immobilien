@@ -6,7 +6,7 @@ import type { AgentId } from "@/lib/ai/agents";
 import type { AgentActionKind } from "@/lib/ai/agentLog";
 
 type Db = ReturnType<typeof serviceClient>;
-type Row = { kind: AgentActionKind; person: string | null; ticket_id: string | null; detail: { pages?: { title: string; path: string }[] }; created_at: string };
+type Row = { kind: AgentActionKind; person: string | null; ticket_id: string | null; detail: { pages?: { title: string; path: string }[]; tickets?: string[] }; created_at: string };
 type TicketRow = { id: string; key: string; title: string; status: string; priority: string; category: string | null; created_at: string; confidential: boolean; deleted_at: string | null; assignee: string | null };
 
 export type AgentFacts = {
@@ -17,12 +17,13 @@ export type AgentFacts = {
   peopleHelped: number; // verschiedene Personen im Zeitraum
   wikiPages: { title: string; path: string; times: number }[]; // gezeigte Wiki-Lösungen im Zeitraum
   ticketsCreated: { key: string; title: string; status: string; priority: string; category: string | null }[]; // im Zeitraum
-  ticketsWithoutWikiFix: { key: string; category: string | null }[]; // im Zeitraum angelegt, vorher keine Wiki-Lösung gezeigt
+  ticketsWithoutWikiFix: { key: string; category: string | null }[]; // im Zeitraum angelegt, vorher keine Lösung (Wiki oder gelöstes Ticket) gezeigt
+  solvedTicketsUsed: { key: string; times: number }[]; // Lösungen aus gelösten Tickets, die gezeigt wurden (WICH-6.1)
   openTickets: { key: string; title: string; status: string; priority: string; daysOpen: number; assignee: string }[]; // alle offenen
   last30: Record<AgentActionKind, number>;
 };
 
-const KINDS: AgentActionKind[] = ["wiki_fix", "ticket_suggested", "ticket_created"];
+const KINDS: AgentActionKind[] = ["wiki_fix", "ticket_solution", "ticket_suggested", "ticket_created"];
 const zero = () => Object.fromEntries(KINDS.map((k) => [k, 0])) as Record<AgentActionKind, number>;
 
 export async function agentFacts(db: Db, agent: AgentId, from: Date, to: Date): Promise<AgentFacts> {
@@ -58,6 +59,10 @@ export async function agentFacts(db: Db, agent: AgentId, from: Date, to: Date): 
       pages.set(p.path, cur);
     }
 
+  const solvedUsed = new Map<string, number>();
+  for (const r of inPeriod.filter((x) => x.kind === "ticket_solution"))
+    for (const k of r.detail?.tickets ?? []) solvedUsed.set(k, (solvedUsed.get(k) ?? 0) + 1);
+
   // Tickets, die der Agent angelegt hat (für „im Zeitraum“ und „noch offen“)
   const ids = [...new Set(((created ?? []) as { ticket_id: string }[]).map((r) => r.ticket_id))];
   const tickets: TicketRow[] = [];
@@ -85,9 +90,9 @@ export async function agentFacts(db: Db, agent: AgentId, from: Date, to: Date): 
     const t = byId.get(r.ticket_id!)!;
     return { key: t.key, title: title(t), status: t.status, priority: t.priority, category: t.category };
   });
-  // „ohne Wiki-Lösung“: dieselbe Person hat in den 2 Stunden davor keine Wiki-Lösung von diesem Agenten bekommen
+  // „ohne Lösung“: dieselbe Person hat in den 2 Stunden davor keine Lösung (Wiki oder gelöstes Ticket) von diesem Agenten bekommen
   const ticketsWithoutWikiFix = createdRows
-    .filter((r) => !all.some((w) => w.kind === "wiki_fix" && w.person === r.person && new Date(r.created_at).getTime() - new Date(w.created_at).getTime() < twoHours && w.created_at <= r.created_at))
+    .filter((r) => !all.some((w) => (w.kind === "wiki_fix" || w.kind === "ticket_solution") && w.person === r.person && new Date(r.created_at).getTime() - new Date(w.created_at).getTime() < twoHours && w.created_at <= r.created_at))
     .map((r) => ({ key: byId.get(r.ticket_id!)!.key, category: byId.get(r.ticket_id!)!.category }));
 
   const openTickets = live
@@ -110,6 +115,7 @@ export async function agentFacts(db: Db, agent: AgentId, from: Date, to: Date): 
     counts,
     peopleHelped: new Set(inPeriod.map((r) => r.person).filter(Boolean)).size,
     wikiPages: [...pages.values()].sort((a, b) => b.times - a.times).slice(0, 15),
+    solvedTicketsUsed: [...solvedUsed].map(([key, times]) => ({ key, times })).sort((a, b) => b.times - a.times).slice(0, 15),
     ticketsCreated,
     ticketsWithoutWikiFix,
     openTickets,

@@ -3,7 +3,7 @@
 // nur was der Agent getan hat, keine Gesprächsinhalte.
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, Ban, BookOpen, Check, LifeBuoy, ListPlus } from "lucide-react";
+import { ArrowLeft, Ban, BookOpen, Check, LifeBuoy, ListPlus, Wrench } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
@@ -18,12 +18,12 @@ type Action = {
   kind: AgentActionKind;
   person_name: string | null;
   ticket_key: string | null;
-  detail: { pages?: { title: string; path: string }[]; category?: string; priority?: string };
+  detail: { pages?: { title: string; path: string }[]; tickets?: string[]; category?: string; priority?: string };
   created_at: string;
 };
 
-const KINDS: AgentActionKind[] = ["wiki_fix", "ticket_suggested", "ticket_created"];
-const KIND_ICON = { wiki_fix: BookOpen, ticket_suggested: LifeBuoy, ticket_created: ListPlus } as const;
+const KINDS: AgentActionKind[] = ["wiki_fix", "ticket_solution", "ticket_suggested", "ticket_created"];
+const KIND_ICON = { wiki_fix: BookOpen, ticket_solution: Wrench, ticket_suggested: LifeBuoy, ticket_created: ListPlus } as const;
 
 export default async function AgentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -109,7 +109,7 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
 
       <section className="card p-4">
         <h2 className="mb-3 font-semibold">{ta.stats}</h2>
-        <dl className="grid grid-cols-3 gap-2 text-center">
+        <dl className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
           {KINDS.map((k) => (
             <div key={k} className="rounded-md bg-neutral-50 p-3">
               <dd className="text-2xl font-bold text-neutral-900">{stats.get(k) ?? 0}</dd>
@@ -158,6 +158,18 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
                             </span>
                           )}
                         </p>
+                        {a.detail.tickets?.length ? (
+                          <p className="truncate text-xs text-neutral-500">
+                            {a.detail.tickets.map((k, i) => (
+                              <span key={k}>
+                                {i > 0 && ", "}
+                                <Link href={`/tickets/${k}`} className="font-mono hover:text-brand hover:underline">
+                                  {k}
+                                </Link>
+                              </span>
+                            ))}
+                          </p>
+                        ) : null}
                         {a.detail.pages?.length ? (
                           <p className="truncate text-xs text-neutral-500">
                             {ta.pages}:{" "}
