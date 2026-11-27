@@ -1,6 +1,7 @@
 # Changelog
 
 ## Verbesserungen (27.11.2026, Branch `dev`)
+- **Doku automatisch beim Livegang:** `deploy/update.sh` synchronisiert nach dem Umschalten alle neuen/geänderten `doku-updates/*.json` seit der vorigen Live-Version (merkt sich den Stand in `shared/live-commit`), kopiert `dev-auffrischen.mjs` bei Änderung und läuft aus einer Kopie in `/tmp`. Einmalig beim ersten Mal: Repo vorher aktualisieren (SERVER-SETUP 1.5).
 - **PR-Checkliste:** `.github/pull_request_template.md` – Doku, Migrationen, Reihenfolge (erst Datenbank, dann Code), Schritte nach dem Merge.
 - **Doku (27.11.2026, Nachmittag):** README (Seiten Aufgaben/Board/Tickets/KI-Agenten, Abschnitt KI-Chat und Agenten, „erst Datenbank, dann Code“), SERVER-SETUP (Migrationen prüfen, GitHub-Webhook eingerichtet und alte Commits nachgetragen, Stand-up im Betrieb), Wiki „Server und Domain“ und „Konten und Dienste“ (Geheimnisse, Migrationsstand).
 - **GitHub-Webhook eingerichtet (27.11.2026):** Commits erscheinen Sekunden nach dem Push an den Tickets in wich-prod; alte Commits einmalig nachgetragen.

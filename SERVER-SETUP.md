@@ -32,11 +32,17 @@ Which window is which:
    ```
    Fetches `main`, installs, builds, and only switches over if everything worked (`== Läuft: <commit>`).
    The site stays up while it builds. Back to the previous version: `bash /opt/wich-intern/repo/deploy/update.sh --zurueck`.
-5. Wiki update from `doku-updates/<date>.json` (writes to wich-prod; wich-dev gets it the next night):
+   **Then automatically (since 27.11.2026):** every file in `doku-updates/` that is new or changed since the previous
+   live version is synced into the wiki, oldest first (`== Doku: <date>`), and `deploy/dev-auffrischen.mjs` is copied
+   to `~/umzug` if it changed. The last live commit is kept in `/opt/wich-intern/shared/live-commit`.
+   Pages edited in the wiki are not overwritten ("KONFLIKT" → they wait under Freigaben). Skip the docs once: `--ohne-doku`.
+   A line starting with `!!` means: do that step by hand, e.g. `cd /opt/wich-intern/current/web && npm run doku:sync -- <date>`.
+5. **One-off, the first update with this new script:** the old script would replace itself while running, so fetch first:
    ```
-   cd /opt/wich-intern/current/web && npm run doku:sync -- <date>
+   git -C /opt/wich-intern/repo fetch -q origin && git -C /opt/wich-intern/repo reset -q --hard origin/main
+   bash /opt/wich-intern/repo/deploy/update.sh
    ```
-6. Only if `deploy/dev-auffrischen.mjs` changed (see CHANGELOG): `cp /opt/wich-intern/current/deploy/dev-auffrischen.mjs ~/umzug/`.
+   (From then on the script runs from a copy in `/tmp` and this is not needed.)
 
 Check which migrations a project has (laptop, main folder): `npx supabase projects list` (● = linked project),
 `npx supabase migration list --remote` (Local vs Remote). Without `--remote` the CLI looks for a local Docker database.
