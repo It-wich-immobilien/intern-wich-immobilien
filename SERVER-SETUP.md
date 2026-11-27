@@ -16,7 +16,7 @@ Which window is which:
 ---
 
 ## 1. Daily work: bring a new version live
-1. Laptop: new branch from `main`, develop, test with `npm run dev` (wich-dev).
+1. Laptop: work on the branch **`dev`**, test with `npm run dev` (wich-dev). Never push directly to `main`.
 2. Database changes (`supabase/migrations/00xx_….sql`), in the main folder on the laptop:
    ```
    npx supabase db push --remote                              # wich-dev (check the Target: line)
@@ -24,7 +24,7 @@ Which window is which:
    npx supabase db push --remote                              # wich-prod (check the Target: line)
    npx supabase link --project-ref znfbintkkbzwzcsaqcit       # switch back to wich-dev at once
    ```
-3. Commit and push. GitHub → pull request into `main` → **Create a merge commit** (first line starts with the ticket number).
+3. Commit and push to `dev`. GitHub → pull request **`dev` → `main`** → **Create a merge commit** (not squash; first line starts with the ticket number). Keep working on `dev` afterwards.
 4. Server:
    ```
    bash /opt/wich-intern/repo/deploy/update.sh

@@ -240,14 +240,21 @@ export async function updateTicketForm(formData: FormData) {
   redirect(`/tickets/${key}${error ? `?fehler=${code(error.message)}` : ""}`);
 }
 
-export async function commentTicket(ticketId: string, body: string): Promise<{ ok: boolean; error?: string }> {
+// Kommentar, optional mit @-Erwähnungen (0037). notVisible: Erwähnte, die das Ticket nicht sehen dürfen (nicht benachrichtigt).
+export async function commentTicket(
+  ticketId: string,
+  body: string,
+  mentions: string[] = [],
+): Promise<{ ok: boolean; error?: string; notVisible?: string[] }> {
   const { as, blocked } = await actingFor();
   if (blocked) return { ok: false, error: "previewOnly" };
   if (!body.trim()) return { ok: true };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("it_comment", { p_ticket: ticketId, p_body: body.slice(0, 10000), p_as: as });
+  const ids = [...new Set(mentions.filter((m) => /^[0-9a-f-]{36}$/i.test(m)))].slice(0, 20);
+  const { data, error } = await supabase.rpc("it_comment", { p_ticket: ticketId, p_body: body.slice(0, 10000), p_as: as, p_mentions: ids });
   revalidatePath("/", "layout");
-  return error ? { ok: false, error: code(error.message) } : { ok: true };
+  if (error) return { ok: false, error: code(error.message) };
+  return { ok: true, notVisible: ((data as { not_visible?: string[] } | null)?.not_visible ?? []).map(String) };
 }
 
 export async function registerTicketFile(ticketId: string, path: string, name: string, mime: string, size: number) {

@@ -1,5 +1,10 @@
 # Changelog
 
+## Verbesserungen (27.11.2026, Branch `dev`)
+- **@-Erwähnungen** in Ticket-Kommentaren: „@“ öffnet die Liste der Kolleg:innen; Erwähnte bekommen eine Benachrichtigung (Art `mention`, keine E-Mail), nur wenn sie das Ticket sehen dürfen – sonst Hinweis. Erwähnte Namen sind im Kommentar hervorgehoben. Migration 0037 (`it_comment` mit `p_mentions`).
+- **Details-Kasten mit einem „Speichern“**: Status, Verantwortlich, Prüfer:in, Priorität und Frist in einem Formular. Vorher speicherte der obere Knopf nur den Status, eine gewählte Prüfer:in ging dabei verloren; außerdem zeigen die Felder nach dem Speichern jetzt den gespeicherten Stand.
+- **Arbeitsweise**: ein Arbeits-Branch `dev`, live per Pull Request `dev` → `main`. Doku `doku-updates/2026-11-27b.json` (Aufgaben und Tickets, Neu in Wich Intern, Ticketsystem technisch, Server und Domain, Konten und Dienste, Entscheidungslog), README, SERVER-SETUP.
+
 ## WICH-1.4 Livegang (Hostinger)
 - **Live auf Hostinger** (25.11.2026): VPS KVM 2 in Deutschland, Ubuntu 26.04 LTS, `deploy/server-setup.sh` (Benutzer `wich`, nur SSH-Schlüssel, Firewall, Sicherheitsupdates, Node 24, cloudflared), Dienst `deploy/wich-intern.service`, Updates mit `deploy/update.sh` (baut, schaltet erst bei Erfolg um, `--zurueck`). Supabase **wich-prod** neu (Migrationen 0001–0035, Auth wie wich-dev). Daten-Umzug wich-dev → wich-prod mit `deploy/daten-umzug.mjs` (Wiki, Tickets, Personen über E-Mail). Cloudflare-Tunnel `wich-intern-server` auf dem Server, Laptop-Tunnel gelöscht. WICH-3 in `main` gemergt (PR #1); der Server läuft auf `main`.
 - **wich-dev jede Nacht aufgefrischt** (27.11.2026): `deploy/dev-auffrischen.mjs`, 03:15, Kopie von wich-prod, anonymisiert (IT/AUF und vertrauliche Tickets; keine Notizen, KI-Chats, Ticket-Dateien).

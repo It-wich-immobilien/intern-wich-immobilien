@@ -8,10 +8,9 @@ Interne Plattform der Wich Immobilien GmbH: Dokumentation, Onboarding, KI-Chat.
 - Entwicklung nur auf **wich-dev** (Testkonten + jede Nacht eine anonymisierte Kopie von wich-prod). Echte Daten nur in **wich-prod**.
 
 ## Arbeitsweise
-- Großes Ticket = ein Branch, z. B. `wich-1-dokumentation`
-- Teilaufgaben (WICH-1.1, 1.2 …) = Commits auf diesem Branch
-- Commit-Nachricht: `WICH-1.1 Update 2: App-Grundgerüst mit Sprachumschalter`
-- Merge in `main` per Pull Request („Create a merge commit“) – `main` ist das, was live läuft
+- Gearbeitet wird im Branch **`dev`** (seit 27.11.2026), `main` ist das, was live läuft
+- Commit-Nachricht mit Ticketnummer am Anfang: `WICH-6.4: Ursache und Lösung beim Erledigen`
+- Live: Pull Request `dev` → `main` („Create a merge commit“, kein Squash); nichts direkt auf `main` pushen
 - Live stellen: auf dem Server `bash /opt/wich-intern/repo/deploy/update.sh` (siehe `SERVER-SETUP.md`)
 
 ## Ordner

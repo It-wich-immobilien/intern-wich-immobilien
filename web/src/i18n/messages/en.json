@@ -347,7 +347,8 @@
       "idea_returned": "Idea sent back to you",
       "idea_decided": "Idea decided",
       "note_reminder": "Reminder",
-      "news": "News"
+      "news": "News",
+      "mention": "Mentioned you"
     }
   },
   "chat": {
@@ -925,6 +926,8 @@
     "editText": "Edit title and description",
     "history": "History and comments",
     "commentPh": "Write a comment … (Ctrl + Enter to send)",
+    "mentionHint": "Tip: use @ to mention colleagues – they get a notification.",
+    "mentionNotVisible": "Not notified (cannot see this ticket): {names}. Add them under “People involved” if they should see it.",
     "comment": "Comment",
     "ev": {
       "created": "created the ticket",

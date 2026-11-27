@@ -120,6 +120,8 @@ export default async function TicketPage({
   const madeKey = (madeTicket as { key: string } | null)?.key ?? null;
   const ideaKey = (sourceIdea as { key: string } | null)?.key ?? null;
   const people = rights.manage || rights.people ? await getPeople(viewer) : [];
+  // @-Erwähnungen im Kommentar: alle aktiven Kolleg:innen (0037)
+  const mentionPeople = (people.length ? people : await getPeople(viewer)).map((p) => ({ id: p.id, name: p.name }));
   const involvedIds = [ticket.reporter?.id, ticket.assignee?.id, ticket.reviewer?.id, ...participants.map((p) => p.user_id)].filter(Boolean) as string[];
   const isParticipant = participants.some((p) => p.user_id === viewer.id);
   const comments = (c ?? []) as Comment[];
@@ -499,7 +501,7 @@ export default async function TicketPage({
                         </b>{" "}
                         · {fmt(item.at)}
                       </p>
-                      <p className="mt-1 whitespace-pre-wrap text-sm">{item.comment.body}</p>
+                      <p className="mt-1 whitespace-pre-wrap text-sm">{withMentions(item.comment.body, mentionPeople)}</p>
                     </div>
                   </li>
                 ) : (
@@ -527,7 +529,7 @@ export default async function TicketPage({
               )}
             </ol>
             <div className="mt-6 border-t border-neutral-200 pt-4">
-              <CommentBox ticketId={ticket.id} t={tt} />
+              <CommentBox ticketId={ticket.id} t={tt} people={mentionPeople} me={viewer.id} />
             </div>
           </section>
         </div>
@@ -590,32 +592,34 @@ export default async function TicketPage({
                 )}
               </div>
             )}
-            {!isIdea && rights.manage && !reviewing ? (
-              <form action={updateTicketForm} className="mb-2 flex gap-2">
-                <input type="hidden" name="id" value={ticket.id} />
-                <input type="hidden" name="key" value={ticket.key} />
-                <select name="status" defaultValue={ticket.status} className="field min-w-0 flex-1 font-medium" aria-label={tt.status}>
-                  {STATUSES.map((st) => (
-                    <option key={st} value={st} disabled={st === "erledigt" && !canFinish && ticket.status !== "erledigt"}>
-                      {statusLabel(st)}
-                      {st === "erledigt" && !canFinish && ticket.status !== "erledigt" ? ` – ${!rights.finish ? tt.onlyReviewer : tt.subsOpenShort}` : ""}
-                    </option>
-                  ))}
-                </select>
-                <button type="submit" className="btn btn-primary">
-                  {tt.save}
-                </button>
-              </form>
-            ) : null}
             {ticket.reviewer && !rights.finish && ticket.status !== "erledigt" && rights.manage && (
               <p className="mb-2 text-xs text-neutral-500">{tt.reviewHint.replace("{person}", nameOf(ticket.reviewer))}</p>
             )}
 
             <div className="divide-y divide-neutral-100">
               {rights.manage && !reviewing ? (
-                <form action={updateTicketForm} className="space-y-0">
+                // Ein Formular, ein Speichern-Knopf für Status und alle Angaben (vorher zwei getrennte Knöpfe:
+                // der obere speicherte nur den Status – eine gewählte Prüfer:in ging verloren).
+                // key: nach dem Speichern neu aufbauen, damit die Felder den gespeicherten Stand zeigen.
+                <form
+                  key={[ticket.status, ticket.assignee?.id, ticket.reviewer?.id, ticket.priority, ticket.due_date].join("|")}
+                  action={updateTicketForm}
+                  className="space-y-0"
+                >
                   <input type="hidden" name="id" value={ticket.id} />
                   <input type="hidden" name="key" value={ticket.key} />
+                  {!isIdea && (
+                    <Row label={tt.status}>
+                      <select name="status" defaultValue={ticket.status} className="field w-full py-1.5 font-medium">
+                        {STATUSES.map((st) => (
+                          <option key={st} value={st} disabled={st === "erledigt" && !canFinish && ticket.status !== "erledigt"}>
+                            {statusLabel(st)}
+                            {st === "erledigt" && !canFinish && ticket.status !== "erledigt" ? ` – ${!rights.finish ? tt.onlyReviewer : tt.subsOpenShort}` : ""}
+                          </option>
+                        ))}
+                      </select>
+                    </Row>
+                  )}
                   {ticket.series !== "IT" && (
                     <Row label={tt.responsibleLabel}>
                       <select name="assignee" defaultValue={ticket.assignee?.id ?? ""} className="field w-full py-1.5">
@@ -658,8 +662,8 @@ export default async function TicketPage({
                     </Row>
                   )}
                   <div className="py-2">
-                    <button type="submit" className="btn btn-secondary w-full">
-                      {tt.saveDetails}
+                    <button type="submit" className="btn btn-primary w-full">
+                      {tt.save}
                     </button>
                   </div>
                 </form>
@@ -761,5 +765,22 @@ export default async function TicketPage({
         </aside>
       </div>
     </div>
+  );
+}
+
+// "@Vorname Nachname" im Kommentar hervorheben (nur bekannte Namen, längste zuerst)
+function withMentions(body: string, people: { name: string }[]) {
+  const names = [...new Set(people.map((p) => p.name).filter(Boolean))].sort((a, b) => b.length - a.length);
+  if (!names.length || !body.includes("@")) return body;
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const parts = body.split(new RegExp(`(@(?:${names.map(esc).join("|")}))`, "g"));
+  return parts.map((part, i) =>
+    i % 2 === 1 ? (
+      <span key={i} className="rounded bg-brand/10 px-1 font-medium text-brand">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
   );
 }

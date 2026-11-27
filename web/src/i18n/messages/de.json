@@ -347,7 +347,8 @@
       "idea_returned": "Idee zurück an dich",
       "idea_decided": "Idee entschieden",
       "note_reminder": "Erinnerung",
-      "news": "Neuigkeit"
+      "news": "Neuigkeit",
+      "mention": "Erwähnt dich"
     }
   },
   "chat": {
@@ -925,6 +926,8 @@
     "editText": "Titel und Beschreibung bearbeiten",
     "history": "Verlauf und Kommentare",
     "commentPh": "Kommentar schreiben … (Strg + Enter zum Senden)",
+    "mentionHint": "Tipp: Mit @ erwähnst du Kolleg:innen – sie bekommen eine Benachrichtigung.",
+    "mentionNotVisible": "Nicht benachrichtigt (können dieses Ticket nicht sehen): {names}. Füge sie unter „Beteiligte“ hinzu, falls sie es sehen sollen.",
     "comment": "Kommentieren",
     "ev": {
       "created": "hat das Ticket angelegt",
