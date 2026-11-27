@@ -817,7 +817,10 @@ export function ChatWidget({
                 {visibleText(turn.content) ? (
                   <MarkdownContent markdown={visibleText(turn.content)} />
                 ) : turn.pending ? (
-                  <p className="animate-pulse text-neutral-500">{t.thinking}</p>
+                  // Wartetext je nach Schritt: erst „Einen Moment …“, nach der Suche „Liest 3 Wiki-Seiten …“ bzw. „Schreibt …“
+                  <p className="animate-pulse text-neutral-500">
+                    {!turn.sources ? t.thinking : turn.sources.length === 1 ? t.readingPage : turn.sources.length ? t.readingPages.replace("{n}", String(turn.sources.length)) : t.writing}
+                  </p>
                 ) : null}
                 {!turn.pending && parseDraft(turn.content) && (
                   <TicketDraftCard
