@@ -3,6 +3,7 @@
 #   bash /opt/wich-intern/repo/deploy/update.sh            (Branch aus BRANCH, Standard: main)
 #   BRANCH=wich-3-ticketsystem bash /opt/wich-intern/repo/deploy/update.sh
 #   bash /opt/wich-intern/repo/deploy/update.sh --ohne-doku   (Wiki-Doku diesmal nicht abgleichen)
+#   bash /opt/wich-intern-dev/repo/deploy/update.sh --dev      (Test-Version: Branch dev → intern-dev, wich-dev)
 # Ablauf: Code holen → in neuen Ordner kopieren → Pakete + Bauen → erst wenn alles klappt umschalten und neu
 # starten. Schlägt das Bauen fehl, läuft die alte Version einfach weiter. Die letzten 3 Versionen bleiben liegen
 # (zurück: bash update.sh --zurueck).
@@ -10,20 +11,34 @@
 # oder geändert ist, wird ins Wiki übernommen (doku:sync, älteste zuerst) – und deploy/dev-auffrischen.mjs nach
 # ~/umzug kopiert, falls geändert. Im Wiki bearbeitete Seiten werden nicht überschrieben (→ Freigaben).
 set -euo pipefail
-BASE=/opt/wich-intern
-BRANCH="${BRANCH:-main}"
+
+# Live (Standard) oder Test-Version (--dev, seit 27.11.2026): eigener Ordner, Branch, Dienst
+DEV=0; BACK=0; NODOC=0
+for a in "$@"; do
+  case "$a" in
+    --dev) DEV=1 ;;
+    --zurueck) BACK=1 ;;
+    --ohne-doku) NODOC=1 ;;
+  esac
+done
+if [[ $DEV == 1 ]]; then
+  BASE=/opt/wich-intern-dev; BRANCH="${BRANCH:-dev}"; SERVICE=wich-intern-dev
+  NODOC=1 # Wiki der Test-Version kommt jede Nacht aus wich-prod
+else
+  BASE=/opt/wich-intern; BRANCH="${BRANCH:-main}"; SERVICE=wich-intern
+fi
 
 # Das Skript liegt im Git-Ordner, der gleich aktualisiert wird – darum aus einer Kopie laufen lassen
 if [[ "${WICH_UPDATE_COPY:-}" != "1" ]]; then
-  cp "$0" /tmp/wich-intern-update.sh
-  WICH_UPDATE_COPY=1 exec bash /tmp/wich-intern-update.sh "$@"
+  cp "$0" "/tmp/$SERVICE-update.sh"
+  WICH_UPDATE_COPY=1 exec bash "/tmp/$SERVICE-update.sh" "$@"
 fi
 
-if [[ "${1:-}" == "--zurueck" ]]; then
+if [[ $BACK == 1 ]]; then
   prev=$(ls -1d $BASE/releases/*/ | sort | tail -n 2 | head -n 1)
   [[ -z "$prev" ]] && { echo "Keine ältere Version vorhanden."; exit 1; }
   ln -sfn "$prev" $BASE/current
-  sudo /usr/bin/systemctl restart wich-intern
+  sudo /usr/bin/systemctl restart $SERVICE
   echo "Zurück auf: $prev"; exit 0
 fi
 
@@ -53,14 +68,14 @@ npm ci --no-audit --no-fund
 NODE_ENV=production npx next build
 
 ln -sfn "$REL" $BASE/current
-sudo /usr/bin/systemctl restart wich-intern
+sudo /usr/bin/systemctl restart $SERVICE
 echo "== Läuft: $COMMIT"
 
 # ---------- Doku und Hilfsskripte nachziehen ----------
 cd $BASE/repo
 if [[ -n "$PREV" ]] && git cat-file -e "$PREV^{commit}" 2>/dev/null; then
-  if [[ "${1:-}" == "--ohne-doku" ]]; then
-    echo "== Doku: übersprungen (--ohne-doku)"
+  if [[ $NODOC == 1 ]]; then
+    echo "== Doku: übersprungen"
   else
     DOCS=$(git diff --name-only --diff-filter=AM "$PREV" HEAD -- doku-updates/ | grep '\.json$' | sort || true)
     if [[ -z "$DOCS" ]]; then
@@ -73,7 +88,7 @@ if [[ -n "$PREV" ]] && git cat-file -e "$PREV^{commit}" 2>/dev/null; then
       done
     fi
   fi
-  if ! git diff --quiet "$PREV" HEAD -- deploy/dev-auffrischen.mjs; then
+  if [[ $DEV == 0 ]] && ! git diff --quiet "$PREV" HEAD -- deploy/dev-auffrischen.mjs; then
     mkdir -p "$HOME/umzug" && cp deploy/dev-auffrischen.mjs "$HOME/umzug/" && echo "== dev-auffrischen.mjs nach ~/umzug kopiert"
   fi
 else

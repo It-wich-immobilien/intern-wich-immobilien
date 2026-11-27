@@ -101,6 +101,8 @@ Authenticator verloren → `docs/05-admin/authenticator-zuruecksetzen.md`
 ## Live-Betrieb
 https://intern.wich-immobilien.de – Hostinger-Server mit Supabase **wich-prod**. Alles dazu: `SERVER-SETUP.md` und Wiki → Server und Domain.
 
+**Test-Version:** https://intern-dev.wich-immobilien.de – Branch `dev` mit Supabase **wich-dev** (anonymisierte Daten, jede Nacht neu), zum Ausprobieren vor dem Livegang. Aktualisieren: auf dem Server `bash /opt/wich-intern-dev/repo/deploy/update.sh --dev` (SERVER-SETUP 10).
+
 ## Dokumentation
 **Quelle ist das Wiki in der App** (`/wiki`). Der Ordner `docs/` ist ein automatischer Export als Sicherung:
 ```bash

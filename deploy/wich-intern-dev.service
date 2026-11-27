@@ -1,0 +1,23 @@
+# Test-Version von Wich Intern (seit 27.11.2026): Branch dev, Supabase wich-dev, Port 3200,
+# erreichbar über https://intern-dev.wich-immobilien.de (Cloudflare-Tunnel wich-intern-server).
+# Läuft als Benutzer "wich" aus /opt/wich-intern-dev/current (siehe update.sh --dev).
+[Unit]
+Description=Wich Intern TEST (Next.js, Port 3200, wich-dev)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wich
+WorkingDirectory=/opt/wich-intern-dev/current/web
+ExecStart=/usr/bin/node scripts/server.mjs --no-build
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/opt/wich-intern-dev /tmp
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

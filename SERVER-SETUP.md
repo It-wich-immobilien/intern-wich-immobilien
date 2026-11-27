@@ -147,3 +147,27 @@ secret = `GITHUB_WEBHOOK_SECRET` (in `.env.production.local` and the password ma
 - Needs `SUPABASE_SECRET_KEY` (already in `/opt/wich-intern/shared/.env`) and the OpenRouter key; without AI the
   stand-up is written from the numbers only.
 - Agent pictures are in `web/public/agenten/` (reachable without login – only AI-generated, harmless images).
+
+## 10. Test version for Niclas (since 27.11.2026)
+`https://intern-dev.wich-immobilien.de` → same tunnel `wich-intern-server` → `http://localhost:3200` → service
+**`wich-intern-dev`** (branch **`dev`**, Supabase **wich-dev**: anonymised copy of prod + test accounts, reset every night).
+Same login rules (password + authenticator). Address `intern-dev.…` (one level) so Cloudflare's free certificate covers it.
+
+| Path | What |
+|---|---|
+| `/opt/wich-intern-dev/repo` | own clone, branch `dev` |
+| `/opt/wich-intern-dev/current` | running test version |
+| `/opt/wich-intern-dev/shared/.env` | wich-dev keys (copy of the laptop's `web/.env` + `web/.env.local`), **no onOffice keys** – so no customer data ever lands in wich-dev |
+| `/opt/wich-intern-dev/shared/.env.production.local` | `SITE_URL=https://intern-dev.wich-immobilien.de`, `PORT=3200`, own `CRON_SECRET` |
+
+- Bring `dev` to the test version (after `git push` to `dev`): `bash /opt/wich-intern-dev/repo/deploy/update.sh --dev`
+  (no doc sync – its wiki comes from prod every night; back: `… update.sh --dev --zurueck`).
+- Check: `sudo systemctl status wich-intern-dev`, `sudo journalctl -u wich-intern-dev -n 50 --no-pager`.
+- Its cron runs note reminders and the stand-up against wich-dev; onOffice stays off (no keys).
+- Accounts: wich-dev has its own. New person: wich-dev → SQL Editor:
+  `insert into public.allowed_emails (email, full_name, roles) values ('<e-mail>', '<Name>', '{everyone,management}') on conflict do nothing;`
+  then the person registers at `https://intern-dev.wich-immobilien.de/registrieren` and sets up the authenticator.
+- Supabase wich-dev → Authentication → URL Configuration: Site URL stays `http://localhost:3000`; Redirect URLs also
+  contain `https://intern-dev.wich-immobilien.de/**`.
+- One-off setup (done 27.11.2026): `deploy/dev-instanz-setup.sh` as root (folder, service, sudoers), clone, env files, `update.sh --dev`, tunnel route.
+
