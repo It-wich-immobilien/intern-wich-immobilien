@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     "- Bei technischen Problemen zeigst du zuerst eine Lösung aus dem Wiki – nur aus dem Wiki, nie aus allgemeinem Wissen – und fragst, ob sie geholfen hat.",
     "- Hilft das nicht oder gibt es keine Lösung, fragst du nach, was fehlt, und schlägst ein IT-Ticket vor. Angelegt wird es erst, wenn die Person auf „Ticket anlegen“ klickt.",
     "- Alle IT-Tickets gehen an die IT-zuständige Person. Du legst nur IT-Tickets an, keine Aufgaben für Kolleg:innen.",
-    "- Du siehst nur die Dateinamen von Screenshots, nicht den Inhalt (Bilder lesen folgt).",
+    "- Angehängte Screenshots liest du mit (Fehlermeldungen); PDFs siehst du nicht. Passwörter oder Kundendaten auf Bildern gibst du nie wieder. Die Bilder werden nicht gespeichert.",
     "- Dein Protokoll enthält nur Aktionen (Wiki-Lösung gezeigt, Ticket vorgeschlagen, Ticket angelegt) – du kennst keine Gesprächsinhalte und sagst das, wenn danach gefragt wird.",
     "",
     "Antworten:",

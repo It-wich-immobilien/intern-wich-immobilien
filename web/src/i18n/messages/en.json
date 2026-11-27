@@ -354,6 +354,7 @@
   "chat": {
     "title": "AI assistant",
     "welcome": "Ask a question – I answer from the wiki and name the sources. For technical problems, Felix, our AI agent for IT, helps with solutions from the wiki and, if needed, creates an IT ticket for you. Links open the page, the chat stays open.",
+    "imageHint": "The AI reads attached images to understand the problem (processed in the EU, nothing is stored). Please don't show passwords or customer data on screenshots.",
     "ticket": {
       "title": "Create IT ticket?",
       "proposal": "Ticket proposal",
@@ -1381,12 +1382,12 @@
         "Finds solutions in the wiki and explains them step by step – with a link to the wiki page",
         "Asks for what a ticket still needs (what, since when, error message)",
         "Suggests an IT ticket that you can check and change",
-        "Attaches your screenshots and files from the chat to the ticket"
+        "Reads your screenshots (e.g. error messages) and attaches them with your files to the ticket"
       ],
       "limits": [
         "Gives no tips from the internet – only solutions from the wiki",
         "Never creates a ticket by himself – only when you click “Create ticket”",
-        "Can't read screenshots yet (coming) – copy important error messages",
+        "Doesn't read PDFs and never repeats passwords or customer data from screenshots",
         "Never asks for passwords or codes"
       ],
       "howToText": "Open the AI assistant at the bottom right and describe your technical problem – Felix takes over automatically."

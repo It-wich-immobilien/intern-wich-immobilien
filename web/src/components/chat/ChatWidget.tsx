@@ -17,6 +17,7 @@ import { AGENTS } from "@/lib/ai/agents";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { createTicketFromChat } from "@/lib/ai/chatTicket";
 import { uploadTicketFiles } from "@/lib/tickets/files";
+import { imagesForAI, isImage } from "@/lib/ai/chatImages";
 import { CATEGORIES, PRIORITIES } from "@/lib/tickets/types";
 import { SpeechQueue, startRecording, transcribeBlob, type Recorder } from "@/lib/voice/recorder";
 import { detectLang } from "@/lib/voice/lang";
@@ -273,6 +274,8 @@ export function ChatWidget({
     setTurns((all) => [...all.filter((x) => !x.error), { role: "user", content: q, files: attached.length ? attached : undefined }, { role: "assistant", content: "", pending: true }]);
     setInput("");
     setBusy(true);
+    // Screenshots liest die KI mit (WICH-6.5) – solange sie angehängt sind, bei jeder Frage (verkleinert, nicht gespeichert)
+    const images = await imagesForAI(files).catch(() => [] as string[]);
     try {
       // Send – if the connection fails before an answer comes, try once more (the server saves the question only once)
       let res: Response | null = null;
@@ -281,7 +284,7 @@ export function ChatWidget({
           res = await fetch("/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chatId: chatIdRef.current, message: q, locale, attachments: attached }),
+            body: JSON.stringify({ chatId: chatIdRef.current, message: q, locale, attachments: attached, images }),
           });
         } catch (e) {
           if (attempt === 1 || !isNetworkError(e)) throw e;
@@ -959,6 +962,7 @@ export function ChatWidget({
           t={tt.files}
         />
         {fileError && <p className="text-xs text-red-700">{fileError}</p>}
+        {files.some(isImage) && <p className="text-[11px] text-neutral-500">{t.imageHint}</p>}
         <div className="flex flex-wrap items-center gap-2">
           {/* Voice conversation – clearly visible */}
           <button

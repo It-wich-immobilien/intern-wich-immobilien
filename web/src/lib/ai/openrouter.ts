@@ -15,6 +15,9 @@ const BASE = "https://eu.openrouter.ai/api/v1/chat/completions";
 const EU = "https://eu.openrouter.ai/api/v1";
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
+// Nachricht mit Bildern (WICH-6.5): Text + Screenshots als data-URL. Bilder gehen nur an die EU-Route ohne Speicherung.
+export type ContentPart = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
+export type AiMessage = ChatMessage | { role: "user"; content: ContentPart[] };
 
 // Languages people can choose for speaking (ISO-639-1). Default: German and English.
 export function voiceLanguages(): string[] {
@@ -50,7 +53,7 @@ function headers(key: string) {
 const PROVIDER = { data_collection: "deny", zdr: true };
 
 // Short answer, no streaming (used to turn the question into search words)
-export async function complete(messages: ChatMessage[], maxTokens = 80) {
+export async function complete(messages: AiMessage[], maxTokens = 80) {
   const { key, model } = aiConfig();
   const res = await fetch(BASE, {
     method: "POST",
@@ -69,7 +72,7 @@ export async function complete(messages: ChatMessage[], maxTokens = 80) {
 
 // Streaming answer: calls onText for every piece of text, returns the token counts at the end
 export async function stream(
-  messages: ChatMessage[],
+  messages: AiMessage[],
   onText: (text: string) => void,
   maxTokens = 1200,
 ): Promise<{ tokensIn: number; tokensOut: number }> {

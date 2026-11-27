@@ -12,7 +12,7 @@
 //  Angelegt wird das IT-Ticket erst mit dem Klick der Person (lib/ai/chatTicket.ts) – nie durch die KI selbst.
 // Response: one JSON object per line: {"type":"chat"|"sources"|"delta"|"done"|"error", …}
 import { createClient } from "@/lib/supabase/server";
-import { aiConfig, complete, stream, type ChatMessage } from "@/lib/ai/openrouter";
+import { aiConfig, complete, stream, type AiMessage, type ChatMessage, type ContentPart } from "@/lib/ai/openrouter";
 import { logAgentAction } from "@/lib/ai/agentLog";
 import { agentOf, parseDraft } from "@/lib/ai/ticketDraft";
 
@@ -21,11 +21,15 @@ const MAX_QUESTION = 4000;
 
 type Source = { n: number; title: string; path: string };
 
+const MAX_IMAGES = 3;
+const MAX_IMAGE_CHARS = 2_000_000; // data-URL-Länge (~1,5 MB Bild)
+
 function systemPrompt(
   sources: { n: number; title: string; path: string; content: string }[],
   locale: string,
   person: { name: string; roles: string },
   attachments: string[],
+  imageCount: number,
 ) {
   const docs = sources.length
     ? sources.map((s) => `<quelle nr="${s.n}" titel="${s.title}" adresse="/wiki/${s.path}">\n${s.content}\n</quelle>`).join("\n\n")
@@ -60,7 +64,10 @@ function systemPrompt(
     "",
     ...(attachments.length
       ? [
-          `Die Person hat Dateien angehängt: ${attachments.join(", ")}. Du kannst sie nicht sehen; sie werden an das Ticket gehängt. Ist eine Fehlermeldung darauf wichtig, bitte die Person, sie abzuschreiben.`,
+          `Die Person hat Dateien angehängt: ${attachments.join(", ")}. Sie werden an das Ticket gehängt.`,
+          imageCount
+            ? `${imageCount === 1 ? "Ein Bild davon siehst du" : `${imageCount} Bilder davon siehst du`} in der Nachricht der Person (Screenshots). Lies Fehlermeldungen, Programme und Schritte daraus und nutze sie für die Wiki-Lösung und die Ticket-Beschreibung (z. B. „Fehlermeldung laut Screenshot: …“). Sieht man Passwörter, Codes, Kundendaten oder private Inhalte: nicht wiedergeben, nicht ins Ticket – nur kurz darauf hinweisen. Ist ein Bild unscharf oder unklar, frag nach. Andere Dateien (z. B. PDF) siehst du nicht.`
+            : "Du kannst diese Dateien nicht sehen. Ist eine Fehlermeldung darauf wichtig, bitte die Person, sie abzuschreiben.",
           "",
         ]
       : []),
@@ -86,7 +93,7 @@ export async function POST(request: Request) {
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims || auth.claims.aal !== "aal2") return json({ type: "error", error: "unauthorized" }, 401);
 
-  let body: { chatId?: unknown; message?: unknown; locale?: unknown; attachments?: unknown };
+  let body: { chatId?: unknown; message?: unknown; locale?: unknown; attachments?: unknown; images?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -100,6 +107,16 @@ export async function POST(request: Request) {
     .map((a) => String(a).replace(/[\r\n<>]/g, " ").slice(0, 100))
     .filter(Boolean)
     .slice(0, 5);
+  // Screenshots für die KI (WICH-6.5): im Browser verkleinert (JPEG/PNG/WebP), höchstens 3, je höchstens ~1,5 MB.
+  // Gehen nur an die KI (EU, ohne Speicherung) – werden hier nicht gespeichert.
+  const images = (Array.isArray(body.images) ? body.images : [])
+    .map((u) => String(u))
+    .filter((u) => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u) && u.length <= MAX_IMAGE_CHARS)
+    .slice(0, MAX_IMAGES);
+  const withImages = (text: string): AiMessage =>
+    images.length
+      ? { role: "user", content: [{ type: "text", text }, ...images.map((url): ContentPart => ({ type: "image_url", image_url: { url } }))] }
+      : { role: "user", content: text };
 
   // Chat: own existing chat (row-level security only returns own chats) or a new one
   let chat: { id: string; title: string } | null = null;
@@ -180,15 +197,16 @@ export async function POST(request: Request) {
           {
             role: "system",
             content:
-              "Gib für die letzte Nachricht 3 bis 8 deutsche Suchbegriffe für ein Firmen-Wiki zurück (auch Synonyme und Fachbegriffe), nur durch Leerzeichen getrennt, ohne weiteren Text. Ist die Nachricht nur eine Begrüßung, Dank, Smalltalk oder hat sie nichts mit der Firma zu tun, antworte genau mit: -",
+              "Gib für die letzte Nachricht 3 bis 8 deutsche Suchbegriffe für ein Firmen-Wiki zurück (auch Synonyme und Fachbegriffe), nur durch Leerzeichen getrennt, ohne weiteren Text. Ist die Nachricht nur eine Begrüßung, Dank, Smalltalk oder hat sie nichts mit der Firma zu tun, antworte genau mit: -" +
+              (images.length ? " Hängen Screenshots an, nimm Programm und Fehlermeldung daraus mit in die Suchbegriffe (nie Passwörter, Namen oder Kundendaten)." : ""),
           },
-          { role: "user", content: recent },
-        ]);
+          withImages(recent),
+        ], images.length ? 120 : 80);
         tokensIn += kw.tokensIn;
         tokensOut += kw.tokensOut;
 
         // Wiki search with the person's rights (never confidential areas) – not for greetings / small talk
-        const skipSearch = kw.text.trim() === "-";
+        const skipSearch = kw.text.trim() === "-" && !images.length;
         const { data: hits } = skipSearch
           ? { data: [] }
           : await supabase.rpc("ai_search_context", { p_terms: `${kw.text} ${question}`, p_limit: 6 });
@@ -198,7 +216,7 @@ export async function POST(request: Request) {
 
         // Answer, streamed
         const usage = await stream(
-          [{ role: "system", content: systemPrompt(found, locale, person, attachments) }, ...history, { role: "user", content: question }],
+          [{ role: "system", content: systemPrompt(found, locale, person, attachments, images.length) }, ...history, withImages(question)],
           (text) => {
             answer += text;
             send({ type: "delta", text });
