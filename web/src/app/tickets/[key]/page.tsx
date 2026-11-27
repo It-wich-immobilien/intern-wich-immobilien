@@ -620,9 +620,11 @@ export default async function TicketPage({
                       </select>
                     </Row>
                   )}
-                  {ticket.series !== "IT" && (
+                  {/* IT-Tickets: seit 0038 mit verantwortlicher Person (IT-Zuständige); alte IT-Tickets ohne → „–“ */}
+                  {(
                     <Row label={tt.responsibleLabel}>
                       <select name="assignee" defaultValue={ticket.assignee?.id ?? ""} className="field w-full py-1.5">
+                        {ticket.series === "IT" && !ticket.assignee && <option value="">–</option>}
                         {people.map((p) => (
                           <option key={p.id} value={p.id}>
                             {p.name}
@@ -669,7 +671,7 @@ export default async function TicketPage({
                 </form>
               ) : (
                 <>
-                  {ticket.series !== "IT" && <Row label={tt.responsibleLabel}>{nameOf(ticket.assignee)}</Row>}
+                  {(ticket.series !== "IT" || ticket.assignee) && <Row label={tt.responsibleLabel}>{nameOf(ticket.assignee)}</Row>}
                   {!isIdea && <Row label={tt.reviewerLabel}>{ticket.reviewer ? nameOf(ticket.reviewer) : "–"}</Row>}
                   <Row label={tt.priority}>
                     <PriorityBadge priority={ticket.priority} label={tt.priorities[ticket.priority]} />

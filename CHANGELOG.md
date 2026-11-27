@@ -1,6 +1,8 @@
 # Changelog
 
 ## Verbesserungen (27.11.2026, Branch `dev`)
+- **IT-Hilfe im KI-Chat (WICH-6.2, Schritt 1):** erst Lösungen aus dem Wiki, sonst Ticket-Vorschlag als Karte; „Ticket anlegen“ legt ein normales IT-Ticket an (`lib/ai/chatTicket.ts`), Dateien aus dem Chat kommen an das Ticket. Vorschlag-Block `<ticket_vorschlag>` wird nie angezeigt oder vorgelesen (`lib/ai/ticketDraft.ts`).
+- **IT-Zuständige (0038):** alle IT-Tickets gehen an `app_settings.it_assignee` (Caleb), nur sie wird benachrichtigt; Ticket-Seite zeigt bei IT-Tickets „Verantwortlich“.
 - **@-Erwähnungen** in Ticket-Kommentaren: „@“ öffnet die Liste der Kolleg:innen; Erwähnte bekommen eine Benachrichtigung (Art `mention`, keine E-Mail), nur wenn sie das Ticket sehen dürfen – sonst Hinweis. Erwähnte Namen sind im Kommentar hervorgehoben. Migration 0037 (`it_comment` mit `p_mentions`).
 - **Details-Kasten mit einem „Speichern“**: Status, Verantwortlich, Prüfer:in, Priorität und Frist in einem Formular. Vorher speicherte der obere Knopf nur den Status, eine gewählte Prüfer:in ging dabei verloren; außerdem zeigen die Felder nach dem Speichern jetzt den gespeicherten Stand.
 - **Arbeitsweise**: ein Arbeits-Branch `dev`, live per Pull Request `dev` → `main`. Doku `doku-updates/2026-11-27b.json` (Aufgaben und Tickets, Neu in Wich Intern, Ticketsystem technisch, Server und Domain, Konten und Dienste, Entscheidungslog), README, SERVER-SETUP.

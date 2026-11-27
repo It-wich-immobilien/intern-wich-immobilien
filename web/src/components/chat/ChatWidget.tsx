@@ -4,15 +4,22 @@
 //    docked on the right side (the page moves left), or full screen.
 //  • Saved chats like ChatGPT/Claude: list, open, rename, delete, new chat. Only the owner sees them.
 //  • Links in answers open the page behind the chat – the chat stays open (on phones it minimises).
+//  • IT-Hilfe (WICH-6.2): Dateien/Screenshots anhängen; schlägt die KI ein IT-Ticket vor, erscheint eine Karte
+//    zum Prüfen und „Ticket anlegen“ – angelegt wird erst mit diesem Klick, die Dateien kommen an das Ticket.
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { Messages } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/client";
 import { MarkdownContent } from "@/components/wiki/MarkdownContent";
+import { FilePicker } from "@/components/tickets/FilePicker";
+import { parseDraft, visibleText, type TicketDraft } from "@/lib/ai/ticketDraft";
+import { createTicketFromChat } from "@/lib/ai/chatTicket";
+import { uploadTicketFiles } from "@/lib/tickets/files";
+import { CATEGORIES, PRIORITIES } from "@/lib/tickets/types";
 import { SpeechQueue, startRecording, transcribeBlob, type Recorder } from "@/lib/voice/recorder";
 import { detectLang } from "@/lib/voice/lang";
 import { isNetworkError, sleep } from "@/lib/net";
-import { AppWindow, AudioLines, Maximize2, Menu, Minimize2, MessageCircle, Mic, PanelRight, Pencil, Plus, RotateCw, SendHorizontal, Trash2, Volume2, WifiOff, X } from "lucide-react";
+import { AppWindow, AudioLines, LifeBuoy, Paperclip, Maximize2, Menu, Minimize2, MessageCircle, Mic, PanelRight, Pencil, Plus, RotateCw, SendHorizontal, Trash2, Volume2, WifiOff, X } from "lucide-react";
 
 type Source = { n: number; title: string; path: string };
 type Turn = {
@@ -22,6 +29,7 @@ type Turn = {
   error?: string;
   pending?: boolean;
   retry?: string; // question to send again (connection failed)
+  files?: string[]; // names of files attached with this question (only shown, not saved)
   note?: string; // e.g. "waiting for internet", "connection dropped – loading answer"
 };
 type ChatItem = { id: string; title: string; updated_at: string };
@@ -76,13 +84,34 @@ const LANG_NAMES: Record<string, string> = {
 };
 const VOICE_LANG_KEY = "ki-chat-voice-lang";
 
-export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"]; locale: "de" | "en"; voiceLanguages: string[] }) {
+// Texte aus dem Ticket-Bereich, die der Chat für Anhänge und die Ticket-Karte braucht
+export type ChatTicketTexts = {
+  files: Messages["tickets"]["files"];
+  fileErrors: Messages["tickets"]["fileErrors"];
+  errors: Messages["tickets"]["errors"];
+  priorities: Messages["tickets"]["priorities"];
+  categories: Messages["tickets"]["categories"];
+};
+
+export function ChatWidget({
+  t,
+  tt,
+  locale,
+  voiceLanguages,
+}: {
+  t: Messages["chat"];
+  tt: ChatTicketTexts;
+  locale: "de" | "en";
+  voiceLanguages: string[];
+}) {
   const [ui, setUi] = useState<Ui | null>(null); // null until loaded in the browser
   const [view, setView] = useState<"chat" | "list">("chat");
   const [chats, setChats] = useState<ChatItem[]>([]);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [files, setFiles] = useState<File[]>([]); // Anhänge für das nächste Ticket (bleiben im Browser)
+  const [fileError, setFileError] = useState("");
   const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [small, setSmall] = useState(false);
@@ -238,7 +267,8 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
     busyRef.current = true;
     let answer = "";
     let gotChat = false;
-    setTurns((all) => [...all.filter((x) => !x.error), { role: "user", content: q }, { role: "assistant", content: "", pending: true }]);
+    const attached = files.map((f) => f.name || "Screenshot");
+    setTurns((all) => [...all.filter((x) => !x.error), { role: "user", content: q, files: attached.length ? attached : undefined }, { role: "assistant", content: "", pending: true }]);
     setInput("");
     setBusy(true);
     try {
@@ -249,7 +279,7 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
           res = await fetch("/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chatId: chatIdRef.current, message: q, locale }),
+            body: JSON.stringify({ chatId: chatIdRef.current, message: q, locale, attachments: attached }),
           });
         } catch (e) {
           if (attempt === 1 || !isNetworkError(e)) throw e;
@@ -279,8 +309,11 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
             } else if (ev.type === "sources") {
               update((a) => ({ ...a, sources: ev.sources }));
             } else if (ev.type === "delta") {
+              // Vorlesen nur den sichtbaren Text – nie den Ticket-Vorschlag-Block
+              const before = visibleText(answer);
               answer += ev.text;
-              onDelta?.(ev.text);
+              const spoken = visibleText(answer).slice(before.length);
+              if (spoken) onDelta?.(spoken);
               update((a) => ({ ...a, content: a.content + ev.text }));
             } else if (ev.type === "error") {
               const key = (ev.error in t.errors ? ev.error : "ai") as keyof typeof t.errors;
@@ -752,16 +785,56 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
           )}
           {turns.map((turn, i) =>
             turn.role === "user" ? (
-              <div key={i} className="flex justify-end">
+              <div key={i} className="flex flex-col items-end gap-1">
                 <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-neutral-900 px-3 py-2 text-sm text-white">{turn.content}</div>
+                {turn.files && (
+                  <p className="max-w-[85%] truncate text-[11px] text-neutral-500">
+                    <Paperclip className="mr-1 inline h-3 w-3 align-[-2px]" aria-hidden />
+                    {turn.files.join(", ")}
+                  </p>
+                )}
               </div>
             ) : (
               <div key={i} className="text-sm [&_.prose]:text-sm">
-                {turn.content ? (
-                  <MarkdownContent markdown={turn.content} />
+                {visibleText(turn.content) ? (
+                  <MarkdownContent markdown={visibleText(turn.content)} />
                 ) : turn.pending ? (
                   <p className="animate-pulse text-neutral-500">{t.thinking}</p>
                 ) : null}
+                {!turn.pending && parseDraft(turn.content) && (
+                  <TicketDraftCard
+                    key={`${i}:${turn.content.length}`}
+                    draft={parseDraft(turn.content)!}
+                    active={i === turns.length - 1 && !busy}
+                    files={files}
+                    t={t.ticket}
+                    tt={tt}
+                    onCreate={async (d) => {
+                      const res = await createTicketFromChat({
+                        chatId: chatIdRef.current,
+                        title: d.title,
+                        description: d.description,
+                        category: d.category,
+                        priority: d.priority,
+                        answers: Object.fromEntries(Object.entries(d.answers).filter(([, v]) => v)) as Record<string, string>,
+                        locale,
+                      });
+                      if (!res.ok) return tt.errors[res.error as keyof typeof tt.errors] ?? tt.errors.generic;
+                      let note = "";
+                      if (files.length) {
+                        try {
+                          await uploadTicketFiles(res.id, files);
+                        } catch {
+                          note = `\n\n${t.ticket.filesFailed}`;
+                        }
+                      }
+                      setFiles([]);
+                      setTurns((all) => [...all, { role: "assistant", content: res.message + note }]);
+                      loadChats();
+                      return "";
+                    }}
+                  />
+                )}
                 {turn.note && <p className="mt-2 animate-pulse rounded-md bg-amber-50 px-3 py-2 text-amber-900"><WifiOff className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />{turn.note}</p>}
                 {turn.error && (
                   <div className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-red-50 px-3 py-2 text-red-800">
@@ -860,6 +933,17 @@ export function ChatWidget({ t, locale, voiceLanguages }: { t: Messages["chat"];
             (dictation === "recording" ? "border-red-400" : "border-neutral-300")
           }
         />
+        {/* Screenshots/Dateien: klicken, in das Chatfenster ziehen oder mit Strg + V einfügen – sie kommen an das Ticket */}
+        <FilePicker
+          files={files}
+          onChange={(f) => {
+            setFiles(f);
+            setFileError("");
+          }}
+          onError={(c) => setFileError(tt.fileErrors[c as keyof typeof tt.fileErrors] ?? tt.fileErrors.failed)}
+          t={tt.files}
+        />
+        {fileError && <p className="text-xs text-red-700">{fileError}</p>}
         <div className="flex flex-wrap items-center gap-2">
           {/* Voice conversation – clearly visible */}
           <button
@@ -921,5 +1005,97 @@ export function OpenChatButton({ label }: { label: string }) {
     <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_CHAT_EVENT))} className="hover:text-neutral-900">
       {label}
     </button>
+  );
+}
+
+// Karte „IT-Ticket anlegen?“ unter einer KI-Antwort mit Ticket-Vorschlag (WICH-6.2).
+// Nur die neueste Karte ist aktiv; angelegt wird erst mit dem Klick – vorher kann man alles ändern.
+function TicketDraftCard({
+  draft,
+  active,
+  files,
+  t,
+  tt,
+  onCreate,
+}: {
+  draft: TicketDraft;
+  active: boolean;
+  files: File[];
+  t: Messages["chat"]["ticket"];
+  tt: ChatTicketTexts;
+  onCreate: (d: TicketDraft) => Promise<string>; // "" = ok, sonst Fehlermeldung
+}) {
+  const [d, setD] = useState<TicketDraft>(draft);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const field = "field mt-1 block w-full py-1.5 text-sm";
+
+  if (!active) {
+    return (
+      <p className="mt-2 flex items-center gap-1.5 rounded-md border border-neutral-200 px-3 py-2 text-xs text-neutral-500">
+        <LifeBuoy className="h-3.5 w-3.5 shrink-0" aria-hidden /> {t.proposal}: {draft.title}
+      </p>
+    );
+  }
+  return (
+    <div className="mt-3 space-y-2 rounded-lg border border-brand/40 bg-brand/5 p-3">
+      <p className="flex items-center gap-1.5 text-sm font-semibold text-neutral-900">
+        <LifeBuoy className="h-4 w-4 text-brand" aria-hidden /> {t.title}
+      </p>
+      <label className="block text-xs font-medium text-neutral-700">
+        {t.fieldTitle}
+        <input value={d.title} maxLength={200} onChange={(e) => setD({ ...d, title: e.target.value })} className={field} />
+      </label>
+      <label className="block text-xs font-medium text-neutral-700">
+        {t.fieldDescription}
+        <textarea value={d.description} rows={4} maxLength={10000} onChange={(e) => setD({ ...d, description: e.target.value })} className={field} />
+      </label>
+      <div className="grid grid-cols-2 gap-2">
+        <label className="block text-xs font-medium text-neutral-700">
+          {t.fieldCategory}
+          <select value={d.category} onChange={(e) => setD({ ...d, category: e.target.value as TicketDraft["category"] })} className={field}>
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {tt.categories[c]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-xs font-medium text-neutral-700">
+          {t.fieldPriority}
+          <select value={d.priority} onChange={(e) => setD({ ...d, priority: e.target.value as TicketDraft["priority"] })} className={field}>
+            {PRIORITIES.map((p) => (
+              <option key={p} value={p}>
+                {tt.priorities[p]}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <p className="text-xs text-neutral-600">
+        <Paperclip className="mr-1 inline h-3 w-3 align-[-2px]" aria-hidden />
+        {files.length ? `${t.withFiles}: ${files.map((f) => f.name || "Screenshot").join(", ")}` : t.noFiles}
+      </p>
+      {error && <p className="rounded-md bg-red-50 px-2 py-1 text-xs text-red-800">{error}</p>}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          disabled={busy || !d.title.trim()}
+          onClick={async () => {
+            setBusy(true);
+            setError("");
+            const err = await onCreate(d);
+            if (err) {
+              setError(err);
+              setBusy(false);
+            }
+          }}
+          className="btn btn-primary px-3 py-1.5 text-sm disabled:opacity-50"
+        >
+          {busy ? t.creating : t.create}
+        </button>
+        <span className="text-[11px] text-neutral-500">{t.changeHint}</span>
+      </div>
+    </div>
   );
 }

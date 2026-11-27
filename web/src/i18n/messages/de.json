@@ -353,8 +353,23 @@
   },
   "chat": {
     "title": "KI-Assistent",
-    "welcome": "Stell eine Frage – ich antworte aus dem Wiki und nenne die Quellen. Links öffnen die Seite, der Chat bleibt offen.",
+    "welcome": "Stell eine Frage – ich antworte aus dem Wiki und nenne die Quellen. Bei technischen Problemen helfe ich mit Lösungen aus dem Wiki und lege, wenn nötig, ein IT-Ticket für dich an. Links öffnen die Seite, der Chat bleibt offen.",
+    "ticket": {
+      "title": "IT-Ticket anlegen?",
+      "proposal": "Ticket-Vorschlag",
+      "fieldTitle": "Titel",
+      "fieldDescription": "Beschreibung",
+      "fieldCategory": "Bereich",
+      "fieldPriority": "Priorität",
+      "withFiles": "Wird angehängt",
+      "noFiles": "Keine Dateien – Screenshots kannst du unten im Chat anhängen.",
+      "create": "Ticket anlegen",
+      "creating": "Wird angelegt …",
+      "changeHint": "Du kannst alles ändern – oder im Chat sagen, was anders sein soll.",
+      "filesFailed": "Die Dateien konnten nicht angehängt werden – bitte auf der Ticket-Seite erneut anhängen."
+    },
     "examples": [
+      "Mein Drucker druckt nicht mehr – kannst du mir helfen?",
       "Wie setze ich den Authenticator einer Person zurück?",
       "Wie schlage ich eine neue Wiki-Seite vor?",
       "Welche Tools nutzt der Verkauf?"

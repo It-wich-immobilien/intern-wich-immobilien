@@ -153,7 +153,14 @@ export default async function RootLayout({
           </>
         )}
         {/* KI-Chat: stays open while moving through the app */}
-        {viewer && <ChatWidget t={t.chat} locale={locale} voiceLanguages={voiceLanguages()} />}
+        {viewer && (
+          <ChatWidget
+            t={t.chat}
+            tt={{ files: t.tickets.files, fileErrors: t.tickets.fileErrors, errors: t.tickets.errors, priorities: t.tickets.priorities, categories: t.tickets.categories }}
+            locale={locale}
+            voiceLanguages={voiceLanguages()}
+          />
+        )}
       </body>
     </html>
   );

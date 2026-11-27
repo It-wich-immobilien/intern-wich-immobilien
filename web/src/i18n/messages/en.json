@@ -353,8 +353,23 @@
   },
   "chat": {
     "title": "AI assistant",
-    "welcome": "Ask a question – I answer from the wiki and name the sources. Links open the page, the chat stays open.",
+    "welcome": "Ask a question – I answer from the wiki and name the sources. For technical problems I help with solutions from the wiki and, if needed, create an IT ticket for you. Links open the page, the chat stays open.",
+    "ticket": {
+      "title": "Create IT ticket?",
+      "proposal": "Ticket proposal",
+      "fieldTitle": "Title",
+      "fieldDescription": "Description",
+      "fieldCategory": "Area",
+      "fieldPriority": "Priority",
+      "withFiles": "Will be attached",
+      "noFiles": "No files – you can attach screenshots below in the chat.",
+      "create": "Create ticket",
+      "creating": "Creating …",
+      "changeHint": "You can change everything – or say in the chat what should be different.",
+      "filesFailed": "The files could not be attached – please attach them again on the ticket page."
+    },
     "examples": [
+      "My printer has stopped printing – can you help?",
       "How do I reset someone's authenticator?",
       "How do I suggest a new wiki page?",
       "Which tools does sales use?"
