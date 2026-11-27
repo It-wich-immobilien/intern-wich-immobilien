@@ -969,7 +969,9 @@
       "file": "hat die Datei „{name}“ angehängt",
       "confidentialOn": "hat das Ticket als vertraulich markiert",
       "confidentialOff": "hat „vertraulich“ aufgehoben",
-      "titleChanged": "hat den Titel geändert:"
+      "titleChanged": "hat den Titel geändert:",
+      "solution": "hat die Lösung eingetragen",
+      "solutionRemoved": "hat die Lösung entfernt"
     },
     "board": "IT-Board",
     "boardIntro": "Alle Tickets. Karten in eine andere Spalte ziehen, um den Status zu ändern. „Erledigt“ zeigt die letzten 30 Tage.",
@@ -993,7 +995,8 @@
       "reviewRequired": "„Erledigt“ setzt nur die Prüfer:in.",
       "reasonRequired": "Beim Zurückschicken bitte kurz begründen.",
       "creatorDecides": "Annehmen und ablehnen entscheidet die Person, die die Idee angelegt hat.",
-      "ideaNotAccepted": "Nur angenommene Ideen können ein Ticket werden."
+      "ideaNotAccepted": "Nur angenommene Ideen können ein Ticket werden.",
+      "solutionRequired": "IT-Tickets brauchen beim Schließen eine Lösung – bitte unter „Lösung“ kurz eintragen, was geholfen hat."
     },
     "responsible": "verantwortlich:",
     "dueOn": "fällig",
@@ -1047,7 +1050,14 @@
       "abgelehnt": "Abgelehnt"
     },
     "commitText": "Commit",
-    "commitFrom": "aus"
+    "commitFrom": "aus",
+    "solutionTitle": "Lösung",
+    "solutionHint": "Was hat geholfen? Pflicht beim Schließen von IT-Tickets. Felix lernt daraus und kann beim nächsten Mal selbst helfen. Keine Passwörter oder Kundendaten.",
+    "causeLabel": "Ursache",
+    "solutionLabel": "Lösung",
+    "causePh": "Woran lag es? z. B. „Druckertreiber nach Windows-Update veraltet“",
+    "solutionPh": "Was hat geholfen? z. B. „Treiber von der HP-Seite neu installiert, Drucker neu gestartet“",
+    "optional": "optional"
   },
   "tasks": {
     "title": "Aufgaben & Tickets",

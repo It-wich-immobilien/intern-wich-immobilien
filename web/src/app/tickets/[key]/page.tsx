@@ -5,6 +5,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
+import type { Messages } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { addPeople, createSubticketResult, deleteTicketForm, ideaStatusForm, ideaToTicketForm, removePerson, setConfidential, updateTicketForm } from "@/lib/tickets/actions";
@@ -19,7 +20,7 @@ import { CommentBox } from "@/components/tickets/CommentBox";
 import { DiffText } from "@/components/tickets/DiffText";
 import { Alert } from "@/components/ui/Alert";
 import { LAST_LIST_COOKIE } from "@/lib/shell/lastList";
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Eye, FileText, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Eye, FileText, Wrench, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X } from "lucide-react";
 
 type Comment = { id: string; body: string; created_at: string; author: Person | Person[]; acted: Person | Person[] };
 type Event = { id: number; kind: string; old_value: string | null; new_value: string | null; at: string; actor: Person | Person[]; as_user: Person | Person[] };
@@ -207,6 +208,8 @@ export default async function TicketPage({
         return t.ideas.ev.deleted;
       case "restored":
         return t.ideas.ev.restored;
+      case "solution":
+        return ev.new_value ? tt.ev.solution : tt.ev.solutionRemoved;
       default:
         return tt.ev.description;
     }
@@ -277,6 +280,22 @@ export default async function TicketPage({
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {/* ---------- left: content, sub-tickets, history ---------- */}
         <div className="min-w-0 space-y-5">
+          {/* Lösung (WICH-6.4): für alle sichtbar, die das Ticket sehen – so sieht auch die meldende Person, was geholfen hat */}
+          {ticket.series === "IT" && ticket.solution && (
+            <section className="card space-y-2 border-green-200 bg-green-50/40 p-4 md:p-5">
+              <h2 className="flex items-center gap-2 font-semibold">
+                <Wrench className="h-5 w-5 text-green-700" aria-hidden /> {tt.solutionTitle}
+              </h2>
+              {ticket.cause && (
+                <p className="text-sm">
+                  <span className="font-medium">{tt.causeLabel}:</span> <span className="whitespace-pre-wrap">{ticket.cause}</span>
+                </p>
+              )}
+              <p className="text-sm">
+                <span className="font-medium">{tt.solutionLabel}:</span> <span className="whitespace-pre-wrap">{ticket.solution}</span>
+              </p>
+            </section>
+          )}
           {reviewing && (
             <section className="card space-y-3 border-2 border-brand p-4 md:p-5">
               <h2 className="flex items-center gap-2 font-semibold">
@@ -288,6 +307,7 @@ export default async function TicketPage({
                   <input type="hidden" name="id" value={ticket.id} />
                   <input type="hidden" name="key" value={ticket.key} />
                   <input type="hidden" name="status" value="erledigt" />
+                  {ticket.series === "IT" && <SolutionFields ticket={ticket} tt={tt} />}
                   <button type="submit" disabled={openSubs > 0} title={openSubs > 0 ? tt.errors.openSubs : undefined} className="btn bg-green-700 text-white hover:bg-green-800">
                     <Check className="h-4 w-4" aria-hidden /> {tt.approve}
                   </button>
@@ -602,7 +622,7 @@ export default async function TicketPage({
                 // der obere speicherte nur den Status – eine gewählte Prüfer:in ging verloren).
                 // key: nach dem Speichern neu aufbauen, damit die Felder den gespeicherten Stand zeigen.
                 <form
-                  key={[ticket.status, ticket.assignee?.id, ticket.reviewer?.id, ticket.priority, ticket.due_date].join("|")}
+                  key={[ticket.status, ticket.assignee?.id, ticket.reviewer?.id, ticket.priority, ticket.due_date, ticket.solution, ticket.cause].join("|")}
                   action={updateTicketForm}
                   className="space-y-0"
                 >
@@ -662,6 +682,11 @@ export default async function TicketPage({
                     <Row label={t.tasks.due}>
                       <input type="date" name="due" defaultValue={ticket.due_date ?? ""} className="field w-full py-1.5" />
                     </Row>
+                  )}
+                  {ticket.series === "IT" && (
+                    <div className="py-2">
+                      <SolutionFields ticket={ticket} tt={tt} />
+                    </div>
                   )}
                   <div className="py-2">
                     <button type="submit" className="btn btn-primary w-full">
@@ -784,5 +809,26 @@ function withMentions(body: string, people: { name: string }[]) {
     ) : (
       part
     ),
+  );
+}
+
+// Ursache + Lösung bei IT-Tickets (WICH-6.4) – im Details-Formular und beim Freigeben durch die Prüfer:in.
+// Pflicht beim Schließen ist nur die Lösung; die Datenbank prüft das (Fehler „solutionRequired“).
+function SolutionFields({ ticket, tt }: { ticket: Ticket; tt: Messages["tickets"] }) {
+  return (
+    <div id="loesung" className="w-full min-w-64 scroll-mt-24 space-y-2 rounded-md border border-neutral-200 p-3">
+      <p className="flex items-center gap-1.5 text-sm font-semibold">
+        <Wrench className="h-4 w-4 text-neutral-500" aria-hidden /> {tt.solutionTitle}
+      </p>
+      <p className="text-[11px] text-neutral-500">{tt.solutionHint}</p>
+      <label className="block text-xs font-medium text-neutral-700">
+        {tt.causeLabel} <span className="font-normal text-neutral-500">({tt.optional})</span>
+        <textarea name="cause" rows={2} maxLength={4000} defaultValue={ticket.cause ?? ""} placeholder={tt.causePh} className="field mt-1 block w-full py-1.5 text-sm" />
+      </label>
+      <label className="block text-xs font-medium text-neutral-700">
+        {tt.solutionLabel}
+        <textarea name="solution" rows={3} maxLength={4000} defaultValue={ticket.solution ?? ""} placeholder={tt.solutionPh} className="field mt-1 block w-full py-1.5 text-sm" />
+      </label>
+    </div>
   );
 }

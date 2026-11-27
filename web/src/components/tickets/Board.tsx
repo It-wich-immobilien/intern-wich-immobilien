@@ -3,6 +3,7 @@
 // Drag a card into another column to change its status (computer). On the phone: open the card and use the buttons.
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import type { Messages } from "@/i18n/config";
 import { moveTicket } from "@/lib/tickets/actions";
 import { STATUSES, type Priority, type Status } from "@/lib/tickets/types";
@@ -32,6 +33,7 @@ export function Board({ cards: initial, t }: { cards: Card[]; t: Messages["ticke
   const [over, setOver] = useState<Status | null>(null);
   const [error, setError] = useState("");
   const [, startTransition] = useTransition();
+  const router = useRouter();
 
   function drop(id: string, status: Status) {
     const card = cards.find((c) => c.id === id);
@@ -43,6 +45,8 @@ export function Board({ cards: initial, t }: { cards: Card[]; t: Messages["ticke
       const res = await moveTicket(id, status);
       if (!res.ok) {
         setCards(before);
+        // IT-Ticket ohne Lösung nach „Erledigt“ gezogen → Ticket-Seite, dort Lösung eintragen (WICH-6.4)
+        if (res.error === "solutionRequired") return router.push(`/tickets/${card.key}?fehler=solutionRequired#loesung`);
         setError(t.errors[res.error as keyof typeof t.errors] ?? t.errors.generic);
       } else setError("");
     });

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Verbesserungen (27.11.2026, Branch `dev`)
+- **Lösungsgedächtnis (WICH-6.4, 0041):** IT-Tickets nur mit Lösung schließen (Ursache optional); Lösung oben im Ticket für alle sichtbar; IT-Board öffnet bei fehlender Lösung das Ticket; nächtliche dev-Kopie anonymisiert die Felder.
 - **Felix liest Screenshots (WICH-6.5):** angehängte Bilder gehen verkleinert (höchstens 3) mit jeder Frage an die KI (EU, ohne Speicherung) – für Wiki-Suche, Antwort und Ticket-Beschreibung (`lib/ai/chatImages.ts`, `app/api/chat/route.ts`). Hinweis unter dem Eingabefeld.
 - **KI-Agenten (WICH-6.7):** Seite „KI-Agenten“ (Menü Wissen) mit Profil je Agent; erster Agent **Felix** (IT-Hilfe) erscheint im Chat mit Porträt (`public/agenten/`), Name und „KI“-Kennzeichen. Protokoll nur mit Aktionen (0039 `ai_agent_actions`), mit Namen nur für Admins.
 - **Daily Stand-up und Gespräch mit Agenten (WICH-6.7, 0040):** jeder Agent berichtet erledigt/offen/als Nächstes – automatisch um 9:00 über `/api/cron`, sonst „Status abrufen“; Gespräch mit dem Agenten auf seiner Seite (Text, Mikrofon, Vorlesen). Beides nur Admins.

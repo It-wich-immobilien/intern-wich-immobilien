@@ -969,7 +969,9 @@
       "file": "attached the file “{name}”",
       "confidentialOn": "marked the ticket as confidential",
       "confidentialOff": "removed “confidential”",
-      "titleChanged": "changed the title:"
+      "titleChanged": "changed the title:",
+      "solution": "entered the solution",
+      "solutionRemoved": "removed the solution"
     },
     "board": "IT board",
     "boardIntro": "All tickets. Drag cards to another column to change the status. “Done” shows the last 30 days.",
@@ -993,7 +995,8 @@
       "reviewRequired": "Only the supervisor can set “Done”.",
       "reasonRequired": "Please give a short reason when sending it back.",
       "creatorDecides": "Only the person who created the idea accepts or rejects it.",
-      "ideaNotAccepted": "Only accepted ideas can become a ticket."
+      "ideaNotAccepted": "Only accepted ideas can become a ticket.",
+      "solutionRequired": "IT tickets need a solution when closing – please briefly enter under “Solution” what helped."
     },
     "responsible": "responsible:",
     "dueOn": "due",
@@ -1047,7 +1050,14 @@
       "abgelehnt": "Rejected"
     },
     "commitText": "commit",
-    "commitFrom": "from"
+    "commitFrom": "from",
+    "solutionTitle": "Solution",
+    "solutionHint": "What helped? Required when closing IT tickets. Felix learns from it and can help by himself next time. No passwords or customer data.",
+    "causeLabel": "Cause",
+    "solutionLabel": "Solution",
+    "causePh": "What was the cause? e.g. “printer driver outdated after Windows update”",
+    "solutionPh": "What helped? e.g. “reinstalled the driver from the HP site, restarted the printer”",
+    "optional": "optional"
   },
   "tasks": {
     "title": "Tasks & tickets",

@@ -17,6 +17,7 @@ function code(message: string) {
   if (message.includes("open subtickets")) return "openSubs";
   if (message.includes("review required")) return "reviewRequired";
   if (message.includes("reason required")) return "reasonRequired";
+  if (message.includes("solution required")) return "solutionRequired";
   if (message.includes("creator decides")) return "creatorDecides";
   if (message.includes("idea not accepted")) return "ideaNotAccepted";
   if (message.includes("not allowed")) return "notAllowed";
@@ -235,7 +236,11 @@ export async function updateTicketForm(formData: FormData) {
     p_reviewer: has("reviewer") ? String(formData.get("reviewer")) || null : null,
     p_clear_reviewer: has("reviewer") && !String(formData.get("reviewer")),
     p_comment: has("comment") ? String(formData.get("comment")).slice(0, 10000) : null,
+    // Lösungsgedächtnis (WICH-6.4, nur IT): leer gelassen = entfernen, nicht im Formular = unverändert
+    p_cause: has("cause") ? String(formData.get("cause")).slice(0, 4000) : null,
+    p_solution: has("solution") ? String(formData.get("solution")).slice(0, 4000) : null,
   });
+  if (error && code(error.message) === "solutionRequired") redirect(`/tickets/${key}?fehler=solutionRequired#loesung`);
   revalidatePath("/", "layout");
   redirect(`/tickets/${key}${error ? `?fehler=${code(error.message)}` : ""}`);
 }
