@@ -151,7 +151,7 @@ secret = `GITHUB_WEBHOOK_SECRET` (in `.env.production.local` and the password ma
 ## 10. Test version for Niclas (since 27.11.2026)
 `https://intern-dev.wich-immobilien.de` → same tunnel `wich-intern-server` → `http://localhost:3200` → service
 **`wich-intern-dev`** (branch **`dev`**, Supabase **wich-dev**: anonymised copy of prod + test accounts, reset every night).
-Same login rules (password + authenticator). Address `intern-dev.…` (one level) so Cloudflare's free certificate covers it.
+Same login rules (password + authenticator). Every page shows a **yellow "Testversion" bar** and "TEST ·" in the tab (whenever the app is not connected to wich-prod, see `web/src/lib/stage.ts`). Address `intern-dev.…` (one level) so Cloudflare's free certificate covers it.
 
 | Path | What |
 |---|---|

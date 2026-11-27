@@ -1,6 +1,7 @@
 # Changelog
 
 ## Verbesserungen (27.11.2026, Branch `dev`)
+- **Testversion erkennbar:** gelbe Leiste „Testversion“ und „TEST ·“ im Tab, sobald die App nicht mit wich-prod verbunden ist (`lib/stage.ts`, `app/layout.tsx`).
 - **Test-Version auf dem Server:** `intern-dev.wich-immobilien.de` (Dienst `wich-intern-dev`, Port 3200, Branch dev, wich-dev, ohne onOffice); `deploy/wich-intern-dev.service`, `deploy/dev-instanz-setup.sh`, `update.sh --dev`; SERVER-SETUP Abschnitt 10.
 - **Doku automatisch beim Livegang:** `deploy/update.sh` synchronisiert nach dem Umschalten alle neuen/geänderten `doku-updates/*.json` seit der vorigen Live-Version (merkt sich den Stand in `shared/live-commit`), kopiert `dev-auffrischen.mjs` bei Änderung und läuft aus einer Kopie in `/tmp`. Einmalig beim ersten Mal: Repo vorher aktualisieren (SERVER-SETUP 1.5).
 - **PR-Checkliste:** `.github/pull_request_template.md` – Doku, Migrationen, Reihenfolge (erst Datenbank, dann Code), Schritte nach dem Merge.

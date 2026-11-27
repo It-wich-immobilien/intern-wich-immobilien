@@ -18,7 +18,8 @@ import { ThemeToggle, THEME_COOKIE } from "@/components/shell/ThemeToggle";
 import { ViewAsBanner } from "@/components/shell/ViewAsBanner";
 import { BrandLogo } from "@/components/shell/BrandLogo";
 import { signOut } from "@/lib/auth/actions";
-import { Bell } from "lucide-react";
+import { Bell, FlaskConical } from "lucide-react";
+import { isTestStage } from "@/lib/stage";
 
 // Phones: correct width and zoom; the on-screen keyboard resizes the page (needed by the editor).
 export const viewport: Viewport = {
@@ -31,7 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getMessages();
   // "notranslate": the phone's Chrome translated the app on its own ("Wich Intern" → "What internal").
   // The app has its own DE | EN switch, so browser translation is switched off.
-  return { title: t.app.name, description: t.app.tagline, other: { google: "notranslate" } };
+  // Testversion (wich-dev): „TEST ·“ vor dem Titel, damit der Tab nie mit live verwechselt wird
+  return { title: `${isTestStage() ? "TEST · " : ""}${t.app.name}`, description: t.app.tagline, other: { google: "notranslate" } };
 }
 
 export default async function RootLayout({
@@ -101,6 +103,12 @@ export default async function RootLayout({
   return (
     <html lang={locale} translate="no" className={theme === "dark" ? "dark" : undefined}>
       <body className="min-h-screen bg-neutral-50 text-neutral-900 antialiased md:pr-[var(--chat-side,0px)]">
+        {isTestStage() && (
+          // Testversion: immer sichtbar, auch vor der Anmeldung
+          <div role="note" className="flex items-center justify-center gap-2 bg-amber-300 px-3 py-1 text-center text-xs font-semibold text-amber-950">
+            <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden /> {t.shell.testStage}
+          </div>
+        )}
         {viewer ? (
           <div className="flex min-h-screen">
             <Sidebar
