@@ -3,6 +3,7 @@
 ## Verbesserungen (30.11.2026, Branch `dev`)
 - **Mehrfachauswahl für Unteraufgaben:** Kästchen und „Alle auswählen“ auf der Ticket-Seite; gemeinsam ändern: Status, Verantwortlich, Prüfer:in, Fällig am (`components/tickets/SubtaskBulk.tsx`, `bulkUpdateTickets` in `lib/tickets/actions.ts`). Jede Änderung einzeln über it_update – nicht Erlaubtes wird übersprungen und mit Grund genannt.
 - **Hinweis „Hauptticket zur Prüfung geben?“**, sobald alle Unteraufgaben erledigt sind (ein Klick).
+- **App-Symbol:** Web-App-Manifest (`app/manifest.ts`) mit Wich-Symbol in 192/512 px und maskable (`public/icons/`), `favicon.ico`, `apple-icon.png`. Testversion: eigener Name „Wich Intern TEST“ und gelber TEST-Streifen im Symbol. `/manifest.webmanifest` ist im Proxy freigegeben (der Browser lädt es ohne Anmeldung).
 
 ## Doku (30.11.2026, Branch `dev`)
 - Wiki „Aufgaben und Tickets“: Abschnitt Mehrfachauswahl.
