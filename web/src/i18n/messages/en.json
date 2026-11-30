@@ -464,7 +464,7 @@
       "people": "People involved",
       "addPerson": "+ Person",
       "removePerson": "Remove person",
-      "subtaskHint": "Reviewer and people involved also apply to all subtasks. The due date applies only to the main ticket.",
+      "subtaskHint": "People involved also apply to all subtasks. Reviewer and due date apply only to the main ticket.",
       "editProposal": "Change proposal",
       "editTitle": "Change:",
       "notFound": "This ticket doesn't exist or you can't see it.",
@@ -1529,7 +1529,7 @@
         "Finds similar open tasks and tickets so nothing is created twice",
         "Creates WICH tickets with optional subtasks for admins and management",
         "Turns “by Friday” into a date and attaches your files from the chat",
-        "Sets reviewer and people involved – for WICH tickets also on all subtasks",
+        "Sets reviewer and people involved – for WICH tickets the people involved also on all subtasks, the reviewer only on the main ticket",
         "Changes existing tickets by their number (status, priority, due date, people …) or adds a comment – on all tickets you may change yourself"
       ],
       "limits": [

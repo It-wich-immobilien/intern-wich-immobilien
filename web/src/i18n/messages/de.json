@@ -464,7 +464,7 @@
       "people": "Beteiligte",
       "addPerson": "+ Person",
       "removePerson": "Person entfernen",
-      "subtaskHint": "Prüfer:in und Beteiligte gelten auch für alle Unteraufgaben. Die Fälligkeit gilt nur für das Haupt-Ticket.",
+      "subtaskHint": "Beteiligte gelten auch für alle Unteraufgaben. Prüfer:in und Fälligkeit gelten nur für das Haupt-Ticket.",
       "editProposal": "Änderungs-Vorschlag",
       "editTitle": "Ändern:",
       "notFound": "Dieses Ticket gibt es nicht oder du darfst es nicht sehen.",
@@ -1529,7 +1529,7 @@
         "Findet ähnliche offene Aufgaben und Tickets, damit nichts doppelt entsteht",
         "Legt für Admins und die Geschäftsführung WICH-Tickets an, auf Wunsch mit Unteraufgaben",
         "Rechnet „bis Freitag“ in ein Datum um und hängt deine Dateien aus dem Chat an",
-        "Setzt Prüfer:in und Beteiligte – bei WICH-Tickets auch für alle Unteraufgaben",
+        "Setzt Prüfer:in und Beteiligte – bei WICH-Tickets die Beteiligten auch für alle Unteraufgaben, die Prüfer:in nur am Haupt-Ticket",
         "Ändert vorhandene Tickets über ihre Nummer (Status, Priorität, Fälligkeit, Personen …) oder schreibt einen Kommentar dazu – bei allen Tickets, die du selbst ändern darfst"
       ],
       "limits": [

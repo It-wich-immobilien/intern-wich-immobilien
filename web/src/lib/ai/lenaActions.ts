@@ -77,7 +77,7 @@ export async function createWichFromChat(input: {
   priority: string;
   due: string | null; // nur am Haupt-Ticket
   subtasks: string[];
-  reviewer: string; // Prüfer:in – für Haupt-Ticket und alle Unteraufgaben
+  reviewer: string; // Prüfer:in – nur am Haupt-Ticket (Unteraufgaben bleiben ohne, sonst müsste sie jede einzeln abnehmen)
   people: string[]; // Beteiligte – für Haupt-Ticket und alle Unteraufgaben
   locale: "de" | "en";
 }): Promise<Done> {
@@ -102,7 +102,8 @@ export async function createWichFromChat(input: {
     sd.set("title", title);
     sd.set("description", "");
     sd.set("priority", input.priority);
-    if (input.reviewer) sd.set("reviewer", input.reviewer); // Fälligkeit bewusst nur am Haupt-Ticket
+    // Prüfer:in und Fälligkeit bewusst nur am Haupt-Ticket: Unteraufgaben ohne Prüfer:in kann die
+    // verantwortliche Person selbst erledigen; die Prüfer:in nimmt am Ende nur das Haupt-Ticket ab.
     const r = await createSubticketResult(sd);
     if (r.ok) {
       subKeys.push(r.key);

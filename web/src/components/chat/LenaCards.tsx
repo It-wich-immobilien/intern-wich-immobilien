@@ -2,7 +2,7 @@
 // Karten von Lena im KI-Chat (WICH-8): Vorschau für eine Aufgabe (AUF), ein WICH-Ticket oder eine Änderung an einem
 // vorhandenen Ticket. Alles änderbar; erst mit „Anlegen“/„Übernehmen“ passiert etwas. Nur die neueste Karte ist aktiv.
 // Personen (für wen, Prüfer:in, Beteiligte): Auswahl aus den aktiven Kolleg:innen; Lenas Vorschlag ist vorausgewählt.
-// WICH: Prüfer:in und Beteiligte gelten auch für alle Unteraufgaben, die Fälligkeit nur für das Haupt-Ticket.
+// WICH: Beteiligte gelten auch für alle Unteraufgaben; Prüfer:in und Fälligkeit nur für das Haupt-Ticket.
 import { useEffect, useState, type ReactNode } from "react";
 import { ListChecks, ListTodo, Paperclip, PencilLine, Plus, X } from "lucide-react";
 import { PRIORITIES, STATUSES } from "@/lib/tickets/types";
