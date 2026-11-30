@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import type { Messages } from "@/i18n/config";
+import { SubtaskBulk } from "@/components/tickets/SubtaskBulk";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { addPeople, createSubticketResult, deleteTicketForm, ideaStatusForm, ideaToTicketForm, removePerson, setConfidential, updateTicketForm } from "@/lib/tickets/actions";
@@ -397,22 +398,48 @@ export default async function TicketPage({
                 )}
               </div>
               {openSubs > 0 && rights.manage && <p className="text-xs text-neutral-500">{tt.subsRule}</p>}
+              {/* Alle Unteraufgaben erledigt → Hauptticket zur Prüfung geben (ein Klick) */}
+              {rights.manage && subtickets.length > 0 && openSubs === 0 && ["neu", "in_arbeit", "wartet"].includes(ticket.status) && (
+                <form action={updateTicketForm} className="flex flex-wrap items-center gap-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm">
+                  <input type="hidden" name="id" value={ticket.id} />
+                  <input type="hidden" name="key" value={ticket.key} />
+                  <input type="hidden" name="status" value="pruefung" />
+                  <span className="flex-1 text-green-900">{tt.allSubsDone}</span>
+                  <button type="submit" className="btn btn-primary px-3 py-1 text-sm">
+                    {tt.toReview}
+                  </button>
+                </form>
+              )}
               {subtickets.length > 0 && (
-                <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200">
-                  {subtickets.map((x) => (
-                    <li key={x.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-sm">
-                      <Link href={`/tickets/${x.key}`} className="min-w-0 flex-1 hover:underline">
-                        <span className="mr-2 text-xs font-semibold text-neutral-500">{x.key}</span>
-                        {x.confidential && <Lock className="mr-1 inline h-3.5 w-3.5 text-neutral-500" aria-hidden />}
-                        <span className={x.status === "erledigt" ? "text-neutral-400 line-through" : ""}>{x.title}</span>
-                      </Link>
-                      {x.assignee && <span className="text-xs text-neutral-500">{nameOf(x.assignee)}</span>}
-                      {x.due_date && <span className="text-xs text-neutral-500">{fmtDay(x.due_date)}</span>}
-                      <PriorityBadge priority={x.priority} label={tt.priorities[x.priority]} />
-                      <TicketStatusBadge ticket={x} tt={tt} />
-                    </li>
-                  ))}
-                </ul>
+                // Mehrfachauswahl: mehrere Unteraufgaben auf einmal ändern (Status, Verantwortlich, Prüfer:in, Fälligkeit)
+                <SubtaskBulk
+                  canEdit={rights.manage}
+                  people={people.map((p) => ({ id: p.id, name: p.isTest ? `${p.name} · Test` : p.name }))}
+                  t={tt.bulk}
+                  statuses={tt.statuses}
+                  rows={subtickets.map((x) => ({
+                    id: x.id,
+                    key: x.key,
+                    content: (
+                      <>
+                        <Link href={`/tickets/${x.key}`} className="min-w-0 flex-1 hover:underline">
+                          <span className="mr-2 text-xs font-semibold text-neutral-500">{x.key}</span>
+                          {x.confidential && <Lock className="mr-1 inline h-3.5 w-3.5 text-neutral-500" aria-hidden />}
+                          <span className={x.status === "erledigt" ? "text-neutral-400 line-through" : ""}>{x.title}</span>
+                        </Link>
+                        {x.assignee && <span className="text-xs text-neutral-500">{nameOf(x.assignee)}</span>}
+                        {x.reviewer && (
+                          <span className="text-xs text-neutral-500">
+                            {tt.reviewer}: {nameOf(x.reviewer)}
+                          </span>
+                        )}
+                        {x.due_date && <span className="text-xs text-neutral-500">{fmtDay(x.due_date)}</span>}
+                        <PriorityBadge priority={x.priority} label={tt.priorities[x.priority]} />
+                        <TicketStatusBadge ticket={x} tt={tt} />
+                      </>
+                    ),
+                  }))}
+                />
               )}
               {rights.manage && (
                 <details>

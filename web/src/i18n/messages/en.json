@@ -1101,7 +1101,39 @@
     "solutionLabel": "Solution",
     "causePh": "What was the cause? e.g. “printer driver outdated after Windows update”",
     "solutionPh": "What helped? e.g. “reinstalled the driver from the HP site, restarted the printer”",
-    "optional": "optional"
+    "optional": "optional",
+    "bulk": {
+      "selectAll": "Select all",
+      "selectOne": "Select {key}",
+      "selected": "{n} selected:",
+      "what": "What to change?",
+      "fields": {
+        "status": "Status",
+        "assignee": "Responsible",
+        "reviewer": "Reviewer",
+        "due": "Due on"
+      },
+      "choose": "– choose –",
+      "noReviewer": "– no review –",
+      "clearDue": "empty = remove due date",
+      "apply": "Apply",
+      "applying": "Changing …",
+      "clear": "Clear selection",
+      "done": "{n} changed.",
+      "skipped": "{n} skipped:",
+      "reasons": {
+        "solutionRequired": "needs a solution – please close it individually",
+        "reviewRequired": "only the reviewer sets “Done”",
+        "openSubs": "still has open subtasks",
+        "notAllowed": "you don't have permission",
+        "previewOnly": "“View as …” is preview only",
+        "notFound": "not found",
+        "missingFields": "please choose something",
+        "generic": "didn't work"
+      }
+    },
+    "allSubsDone": "All subtasks are done. Send the main ticket to review?",
+    "toReview": "Send to review"
   },
   "tasks": {
     "title": "Tasks & tickets",

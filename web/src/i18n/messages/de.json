@@ -1101,7 +1101,39 @@
     "solutionLabel": "Lösung",
     "causePh": "Woran lag es? z. B. „Druckertreiber nach Windows-Update veraltet“",
     "solutionPh": "Was hat geholfen? z. B. „Treiber von der HP-Seite neu installiert, Drucker neu gestartet“",
-    "optional": "optional"
+    "optional": "optional",
+    "bulk": {
+      "selectAll": "Alle auswählen",
+      "selectOne": "{key} auswählen",
+      "selected": "{n} ausgewählt:",
+      "what": "Was ändern?",
+      "fields": {
+        "status": "Status",
+        "assignee": "Verantwortlich",
+        "reviewer": "Prüfer:in",
+        "due": "Fällig am"
+      },
+      "choose": "– auswählen –",
+      "noReviewer": "– keine Prüfung –",
+      "clearDue": "leer = Fälligkeit entfernen",
+      "apply": "Übernehmen",
+      "applying": "Wird geändert …",
+      "clear": "Auswahl aufheben",
+      "done": "{n} geändert.",
+      "skipped": "{n} übersprungen:",
+      "reasons": {
+        "solutionRequired": "braucht eine Lösung – bitte einzeln schließen",
+        "reviewRequired": "„Erledigt“ setzt nur die Prüfer:in",
+        "openSubs": "hat noch offene Unteraufgaben",
+        "notAllowed": "dafür fehlt dir die Berechtigung",
+        "previewOnly": "„Ansicht als …“ ist nur Vorschau",
+        "notFound": "nicht gefunden",
+        "missingFields": "bitte etwas auswählen",
+        "generic": "hat nicht geklappt"
+      }
+    },
+    "allSubsDone": "Alle Unteraufgaben sind erledigt. Hauptticket zur Prüfung geben?",
+    "toReview": "Zur Prüfung geben"
   },
   "tasks": {
     "title": "Aufgaben & Tickets",

@@ -279,6 +279,35 @@ export async function updateTicketResult(input: {
   return error ? { ok: false, error: code(error.message) } : { ok: true };
 }
 
+// Mehrfachauswahl (Bulk-Aktion): mehrere Tickets auf einmal ändern – z. B. Unteraufgaben „Zur Prüfung“.
+// Jedes Ticket läuft einzeln durch it_update (gleiche Rechte und Regeln wie beim Einzeländern). Was nicht erlaubt ist
+// (z. B. IT-Ticket ohne Lösung, „Erledigt“ nur durch die Prüfer:in), wird übersprungen und mit Grund zurückgemeldet.
+export async function bulkUpdateTickets(
+  ids: string[],
+  change: { status?: string; assignee?: string; reviewer?: string | null; due?: string | null },
+): Promise<{ ok: true; changed: string[]; skipped: { key: string; error: string }[] } | { ok: false; error: string }> {
+  const list = [...new Set(ids.filter((x) => /^[0-9a-f-]{36}$/i.test(x)))].slice(0, 50);
+  if (!list.length) return { ok: false, error: "missingFields" };
+  if (change.status === undefined && change.assignee === undefined && change.reviewer === undefined && change.due === undefined)
+    return { ok: false, error: "missingFields" };
+  const supabase = await createClient();
+  const { data } = await supabase.from("it_tickets").select("id, key").in("id", list);
+  const keyOf = new Map(((data ?? []) as { id: string; key: string }[]).map((r) => [r.id, r.key]));
+  const changed: string[] = [];
+  const skipped: { key: string; error: string }[] = [];
+  for (const id of list) {
+    const key = keyOf.get(id);
+    if (!key) {
+      skipped.push({ key: "?", error: "notFound" });
+      continue;
+    }
+    const r = await updateTicketResult({ ticketId: id, ...change });
+    if (r.ok) changed.push(key);
+    else skipped.push({ key, error: r.error });
+  }
+  return { ok: true, changed, skipped };
+}
+
 // Beteiligte hinzufügen ohne Seitenwechsel (Lena, WICH-8) – it_add_people prüft die Rechte
 export async function addPeopleResult(ticketId: string, users: string[]): Promise<{ ok: true } | { ok: false; error: string }> {
   const { as, blocked } = await actingFor();

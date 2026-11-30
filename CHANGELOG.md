@@ -1,6 +1,11 @@
 # Changelog
 
+## Verbesserungen (30.11.2026, Branch `dev`)
+- **Mehrfachauswahl für Unteraufgaben:** Kästchen und „Alle auswählen“ auf der Ticket-Seite; gemeinsam ändern: Status, Verantwortlich, Prüfer:in, Fällig am (`components/tickets/SubtaskBulk.tsx`, `bulkUpdateTickets` in `lib/tickets/actions.ts`). Jede Änderung einzeln über it_update – nicht Erlaubtes wird übersprungen und mit Grund genannt.
+- **Hinweis „Hauptticket zur Prüfung geben?“**, sobald alle Unteraufgaben erledigt sind (ein Klick).
+
 ## Doku (30.11.2026, Branch `dev`)
+- Wiki „Aufgaben und Tickets“: Abschnitt Mehrfachauswahl.
 - Neue Wiki-Seite **„Wich Intern als App installieren“** (Edge und Chrome, deutsche Menünamen, Ausweg „Verknüpfung erstellen → Als Fenster öffnen“, Entfernen) – `doku-updates/2026-11-30.json`.
 
 ## Verbesserungen (27.11.2026, Branch `dev`)
