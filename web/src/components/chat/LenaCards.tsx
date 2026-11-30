@@ -6,7 +6,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ListChecks, ListTodo, Paperclip, PencilLine, Plus, X } from "lucide-react";
 import { PRIORITIES, STATUSES } from "@/lib/tickets/types";
-import { chatPeople, ticketForEdit, type EditableTicket } from "@/lib/ai/lenaActions";
+import { ticketForEdit, type EditableTicket } from "@/lib/ai/lenaActions";
 import { isNoneName, type EditDraft, type TaskDraft, type WichDraft } from "@/lib/ai/ticketDraft";
 import type { PersonOption } from "@/lib/tickets/people";
 import type { Messages } from "@/i18n/config";
@@ -27,19 +27,43 @@ function match(people: PersonOption[], me: string, name: string): string {
 }
 
 // Kolleg:innen laden (nur für die aktive Karte)
+// Kolleg:innen laden – über /api/people statt Server-Aktion (Bug 30.11.2026: hing das Laden, wartete auch „Anlegen“).
+// Höchstens 15 Sekunden; danach „Erneut laden“ statt einer stillen, leeren Auswahl.
+type PeopleState = { me: string; people: PersonOption[]; ready: boolean; failed: boolean };
 function usePeople(active: boolean) {
-  const [state, setState] = useState<{ me: string; people: PersonOption[]; ready: boolean }>({ me: "", people: [], ready: false });
+  const [state, setState] = useState<PeopleState>({ me: "", people: [], ready: false, failed: false });
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!active) return;
     let alive = true;
-    chatPeople()
-      .then((r) => alive && setState({ ...r, ready: true }))
-      .catch(() => alive && setState((s) => ({ ...s, ready: true })));
+    fetch("/api/people", { cache: "no-store", signal: AbortSignal.timeout(15000) })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((r: { me: string; people: PersonOption[] }) => alive && setState({ ...r, ready: true, failed: false }))
+      .catch(() => alive && setState((s) => ({ ...s, ready: true, failed: true })));
     return () => {
       alive = false;
     };
-  }, [active]);
-  return state;
+  }, [active, attempt]);
+  const reload = () => {
+    setState((s) => ({ ...s, ready: false, failed: false }));
+    setAttempt((n) => n + 1);
+  };
+  return { ...state, reload };
+}
+
+// Anlegen/Übernehmen mit Zeitlimit: Nach 60 Sekunden gibt die Karte den Knopf wieder frei und sagt, was zu prüfen ist
+// (das Anlegen kann im Hintergrund trotzdem fertig werden – daher erst nachsehen, dann erneut versuchen).
+const LIMIT_MS = 60000;
+async function withLimit(p: Promise<string>, slow: string): Promise<string> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<string>((resolve) => {
+    timer = setTimeout(() => resolve(slow), LIMIT_MS);
+  });
+  try {
+    return await Promise.race([p.catch(() => slow), limit]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // Prüfer:in (eine Person oder keine) und Beteiligte (mehrere)
@@ -52,6 +76,9 @@ function ReviewerPeople({
   onInvolved,
   t,
   hint,
+  loading,
+  failed,
+  onReload,
 }: {
   people: PersonOption[];
   me: string;
@@ -61,6 +88,9 @@ function ReviewerPeople({
   onInvolved: (ids: string[]) => void;
   t: T;
   hint?: string;
+  loading?: boolean;
+  failed?: boolean;
+  onReload?: () => void;
 }) {
   const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? "…";
   return (
@@ -68,7 +98,7 @@ function ReviewerPeople({
       <label className="block text-xs font-medium text-neutral-700">
         {t.reviewer}
         <select value={reviewer} onChange={(e) => onReviewer(e.target.value)} className={field}>
-          <option value="">{t.noReviewer}</option>
+          <option value="">{loading ? t.peopleLoading : t.noReviewer}</option>
           {people.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -77,6 +107,16 @@ function ReviewerPeople({
           ))}
         </select>
       </label>
+      {failed && (
+        <p className="flex flex-wrap items-center gap-2 text-[11px] text-amber-900">
+          {t.peopleFailed}
+          {onReload && (
+            <button type="button" onClick={onReload} className="font-medium text-brand hover:underline">
+              {t.peopleReload}
+            </button>
+          )}
+        </p>
+      )}
       <div className="text-xs font-medium text-neutral-700">
         {t.people}
         <div className="mt-1 flex flex-wrap items-center gap-1">
@@ -191,7 +231,7 @@ export function TaskDraftCard({
   const [description, setDescription] = useState(draft.description);
   const [priority, setPriority] = useState<Prio>(draft.priority);
   const [due, setDue] = useState(draft.due ?? "");
-  const { people, me, ready } = usePeople(active);
+  const { people, me, ready, failed, reload } = usePeople(active);
   const [assignee, setAssignee] = useState("");
   const [reviewer, setReviewer] = useState("");
   const [involved, setInvolved] = useState<string[]>([]);
@@ -231,7 +271,7 @@ export function TaskDraftCard({
         </select>
       </label>
       <PrioDue priority={priority} due={due} onPriority={setPriority} onDue={setDue} t={t} priorities={priorities} />
-      <ReviewerPeople people={people} me={me} reviewer={reviewer} onReviewer={setReviewer} involved={involved} onInvolved={setInvolved} t={t} />
+      <ReviewerPeople people={people} me={me} reviewer={reviewer} onReviewer={setReviewer} involved={involved} onInvolved={setInvolved} t={t} loading={!ready} failed={failed} onReload={reload} />
       <Footer
         busy={busy}
         disabled={!title.trim()}
@@ -241,16 +281,19 @@ export function TaskDraftCard({
         onClick={async () => {
           setBusy(true);
           setError("");
-          const err = await onCreate({
-            title,
-            description,
-            assignee,
-            assigneeName: people.find((p) => p.id === assignee)?.name ?? "",
-            due: due || null,
-            priority,
-            reviewer,
-            people: involved,
-          });
+          const err = await withLimit(
+            onCreate({
+              title,
+              description,
+              assignee,
+              assigneeName: people.find((p) => p.id === assignee)?.name ?? "",
+              due: due || null,
+              priority,
+              reviewer,
+              people: involved,
+            }),
+            t.slow,
+          );
           if (err) {
             setError(err);
             setBusy(false);
@@ -281,7 +324,7 @@ export function WichDraftCard({
   const [priority, setPriority] = useState<Prio>(draft.priority);
   const [due, setDue] = useState(draft.due ?? "");
   const [subtasks, setSubtasks] = useState<string[]>(draft.subtasks);
-  const { people, me, ready } = usePeople(active);
+  const { people, me, ready, failed, reload } = usePeople(active);
   const [reviewer, setReviewer] = useState("");
   const [involved, setInvolved] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -336,6 +379,9 @@ export function WichDraftCard({
         onInvolved={setInvolved}
         t={t}
         hint={subtasks.some((x) => x.trim()) ? t.subtaskHint : undefined}
+        loading={!ready}
+        failed={failed}
+        onReload={reload}
       />
       <Footer
         busy={busy}
@@ -346,7 +392,10 @@ export function WichDraftCard({
         onClick={async () => {
           setBusy(true);
           setError("");
-          const err = await onCreate({ title, description, due: due || null, priority, subtasks: subtasks.filter((x) => x.trim()), reviewer, people: involved });
+          const err = await withLimit(
+            onCreate({ title, description, due: due || null, priority, subtasks: subtasks.filter((x) => x.trim()), reviewer, people: involved }),
+            t.slow,
+          );
           if (err) {
             setError(err);
             setBusy(false);
@@ -390,7 +439,7 @@ export function EditDraftCard({
   onApply: (d: EditPayload) => Promise<string>;
 }) {
   const [ticket, setTicket] = useState<EditableTicket | null | "missing">(null);
-  const { people, me, ready } = usePeople(active);
+  const { people, me, ready, failed, reload } = usePeople(active);
   const [status, setStatus] = useState(draft.status ?? "");
   const [priority, setPriority] = useState(draft.priority ?? "");
   const [title, setTitle] = useState(draft.title ?? "");
@@ -563,7 +612,7 @@ export function EditDraftCard({
           onClick={async () => {
             setBusy(true);
             setError("");
-            const err = await onApply({
+            const err = await withLimit(onApply({
               ticketId: ticket.id,
               key: ticket.key,
               status: draft.status !== undefined && status !== ticket.status ? status : undefined,
@@ -577,7 +626,7 @@ export function EditDraftCard({
               addPeople: involved,
               addSubtasks: subtasks.map((x) => x.trim()).filter(Boolean),
               comment,
-            });
+            }), t.slow);
             if (err) {
               setError(err);
               setBusy(false);

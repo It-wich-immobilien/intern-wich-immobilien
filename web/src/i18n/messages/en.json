@@ -483,7 +483,11 @@
       "addSubtasks": "New subtasks",
       "brokenDraft": "The proposal did not arrive completely, so the card is missing.",
       "resend": "Request proposal again",
-      "resendText": "Please send the proposal again in full, as a card."
+      "resendText": "Please send the proposal again in full, as a card.",
+      "peopleLoading": "Loading colleagues …",
+      "peopleFailed": "The list of colleagues could not be loaded.",
+      "peopleReload": "Reload",
+      "slow": "This is taking unusually long. Please check under Tasks & tickets whether the ticket was already created before you try again."
     }
   },
   "admin": {

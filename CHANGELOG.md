@@ -5,9 +5,11 @@
 - **Hinweis „Hauptticket zur Prüfung geben?“**, sobald alle Unteraufgaben erledigt sind (ein Klick).
 - **Unteraufgaben ohne Prüfer:in:** Lena übernimmt die Prüfer:in beim Anlegen eines WICH-Tickets mit Unteraufgaben nicht mehr auf die Unteraufgaben (nur Beteiligte). Die Prüfer:in nimmt nur das Haupt-Ticket ab (`lib/ai/lenaActions.ts`, Prompt, Hinweistext, Wiki).
 - **Lena-Fehler behoben:** lange Vorschläge ohne Karte (Antwortlänge 1600 → 4000, Block tolerant gelesen, Agent auch ohne `[[lena]]` erkannt), Hinweis „Vorschlag neu anfordern“ bei unvollständigem Block, Unteraufgaben an vorhandenes Ticket (`unteraufgaben_hinzu`), alle genannten Unteraufgaben in den Vorschlag, Sprache bleibt, Fehler gehen als IT-Ticket-Vorschlag an Felix (`lib/ai/ticketDraft.ts`, `lenaActions.ts`, `api/chat/route.ts`, `ChatWidget.tsx`, `LenaCards.tsx`).
+- **KI-Chat-Karten:** Kolleg:innen über `/api/people` statt Server-Aktion (leere Prüfer:in-Auswahl, endloses „Wird angelegt …“), „Erneut laden“, Zeitlimit 60 s beim Anlegen/Übernehmen mit Hinweis.
 - **App-Symbol:** Web-App-Manifest (`app/manifest.ts`) mit Wich-Symbol in 192/512 px und maskable (`public/icons/`), `favicon.ico`, `apple-icon.png`. Testversion: eigener Name „Wich Intern TEST“ und gelber TEST-Streifen im Symbol. `/manifest.webmanifest` ist im Proxy freigegeben (der Browser lädt es ohne Anmeldung).
 
 ## Doku (30.11.2026, Branch `dev`)
+- **WICH-7.1 KI-Wissen im Wiki:** `doku-updates/2026-11-30b.json` mit 68 Seiten: „KI-Wissen“ (Übersicht, Firmenwissen 6 Teile + Festlegungen) und „Marketing → Fachwissen“ (Übersicht, 26 Teile je mit Festlegungen). Kopf je Seite: KI-Status, Stand, Quelle; Teile mit der Lockerung vom 30.11. (FA 18) markiert. Erzeugt aus den Word-Dateien von Niclas (pandoc).
 - Wiki „Aufgaben und Tickets“: Abschnitt Mehrfachauswahl.
 - „Neu in Wich Intern“ (30.11.), „Ticketsystem (technisch)“ (Mehrfachauswahl), „Konten und Dienste“ (OpenRouter-DPA liegt vor, ALL-INKL mit Zwei-Faktor), Entscheidungslog.
 - Neue Wiki-Seite **„Wich Intern als App installieren“** (Edge und Chrome, deutsche Menünamen, Ausweg „Verknüpfung erstellen → Als Fenster öffnen“, Entfernen) – `doku-updates/2026-11-30.json`.

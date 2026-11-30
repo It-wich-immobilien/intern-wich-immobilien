@@ -483,7 +483,11 @@
       "addSubtasks": "Neue Unteraufgaben",
       "brokenDraft": "Der Vorschlag ist nicht vollständig angekommen, deshalb fehlt die Karte.",
       "resend": "Vorschlag neu anfordern",
-      "resendText": "Bitte schick den Vorschlag noch einmal vollständig, als Karte."
+      "resendText": "Bitte schick den Vorschlag noch einmal vollständig, als Karte.",
+      "peopleLoading": "Kolleg:innen werden geladen …",
+      "peopleFailed": "Die Liste der Kolleg:innen konnte nicht geladen werden.",
+      "peopleReload": "Erneut laden",
+      "slow": "Das dauert ungewöhnlich lange. Sieh bitte unter Aufgaben & Tickets nach, ob das Ticket schon angelegt ist, bevor du es noch einmal versuchst."
     }
   },
   "admin": {
