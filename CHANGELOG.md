@@ -1,5 +1,8 @@
 # Changelog
 
+## Doku (30.11.2026, Branch `dev`)
+- Neue Wiki-Seite **„Wich Intern als App installieren“** (Edge und Chrome, deutsche Menünamen, Ausweg „Verknüpfung erstellen → Als Fenster öffnen“, Entfernen) – `doku-updates/2026-11-30.json`.
+
 ## Verbesserungen (27.11.2026, Branch `dev`)
 - **Testversion erkennbar:** gelbe Leiste „Testversion“ und „TEST ·“ im Tab, sobald die App nicht mit wich-prod verbunden ist (`lib/stage.ts`, `app/layout.tsx`).
 - **Test-Version auf dem Server:** `intern-dev.wich-immobilien.de` (Dienst `wich-intern-dev`, Port 3200, Branch dev, wich-dev, ohne onOffice); `deploy/wich-intern-dev.service`, `deploy/dev-instanz-setup.sh`, `update.sh --dev`; SERVER-SETUP Abschnitt 10.
