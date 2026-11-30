@@ -26,6 +26,48 @@ const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice
 const oneOf = <T extends readonly string[]>(list: T, v: unknown, fallback: T[number]): T[number] =>
   (list as readonly string[]).includes(String(v)) ? (String(v) as T[number]) : fallback;
 
+// JSON aus dem Block lesen – tolerant (Bug 30.11.2026: lange Vorschläge kamen als ungültiges JSON und die Karte fehlte):
+// Code-Zaun ```json entfernen; Zeilenumbrüche und Tabs in Texten escapen; ein " mitten im Text (z. B. "Mein Tag")
+// gilt als Zeichen, wenn danach nicht , : } ] oder das Ende kommt.
+export function looseJson(text: string): Record<string, unknown> | null {
+  const t = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  const ok = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
+  try {
+    return ok(JSON.parse(t));
+  } catch {
+    /* reparieren */
+  }
+  let out = "";
+  let inStr = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (!inStr) {
+      if (c === '"') inStr = true;
+      out += c;
+      continue;
+    }
+    if (c === "\\") {
+      out += c + (t[i + 1] ?? "");
+      i++;
+    } else if (c === '"') {
+      let k = i + 1;
+      while (k < t.length && /\s/.test(t[k])) k++;
+      if (k >= t.length || ",:}]".includes(t[k])) {
+        inStr = false;
+        out += c;
+      } else out += '\\"';
+    } else if (c === "\n") out += "\\n";
+    else if (c === "\r") continue;
+    else if (c === "\t") out += "\\t";
+    else out += c;
+  }
+  try {
+    return ok(JSON.parse(out));
+  } catch {
+    return null;
+  }
+}
+
 // Welcher Agent antwortet? Die Antwort beginnt dann mit [[felix]] (WICH-6.7)
 const AGENT_RE = /^\s*\[\[([a-z0-9_-]{1,40})\]\]\s*/;
 export function agentOf(raw: string): AgentId | null {
@@ -53,12 +95,8 @@ export function parseDraft(raw: string): TicketDraft | null {
   const a = raw.indexOf(DRAFT_OPEN);
   const b = raw.indexOf(DRAFT_CLOSE, a + DRAFT_OPEN.length);
   if (a < 0 || b < 0) return null;
-  let j: Record<string, unknown>;
-  try {
-    j = JSON.parse(raw.slice(a + DRAFT_OPEN.length, b).trim());
-  } catch {
-    return null;
-  }
+  const j = looseJson(raw.slice(a + DRAFT_OPEN.length, b));
+  if (!j) return null;
   const title = str(j.titel ?? j.title, 200);
   if (!title) return null;
   const ans = (j.antworten ?? j.answers ?? {}) as Record<string, unknown>;
@@ -91,6 +129,7 @@ export type EditDraft = {
   reviewer?: string;
   due?: string | null;
   addPeople: string[];
+  addSubtasks: string[]; // neue Unteraufgaben an einem vorhandenen Haupt-Ticket
   comment: string;
   solution?: string;
 };
@@ -100,12 +139,7 @@ function block(raw: string, tag: string): Record<string, unknown> | null {
   const a = raw.indexOf(open);
   const b = raw.indexOf(`</${tag}>`, a + open.length);
   if (a < 0 || b < 0) return null;
-  try {
-    const j = JSON.parse(raw.slice(a + open.length, b).trim());
-    return j && typeof j === "object" ? (j as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
+  return looseJson(raw.slice(a + open.length, b));
 }
 const names = (v: unknown) => (Array.isArray(v) ? v.map((x) => str(x, 120)).filter(Boolean).slice(0, 20) : []);
 const isoDate = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) ? v.trim() : null);
@@ -161,11 +195,30 @@ export function parseEditDraft(raw: string): EditDraft | null {
     reviewer: has("pruefer", "reviewer") ? str(val("pruefer", "reviewer"), 120) : undefined,
     due: dueRaw === undefined ? undefined : isoDate(dueRaw) ?? (NONE.includes(String(dueRaw ?? "").trim().toLowerCase()) ? null : undefined),
     addPeople: names(j.beteiligte_hinzu ?? j.add_people),
+    addSubtasks: Array.isArray(j.unteraufgaben_hinzu ?? j.add_subtasks)
+      ? ((j.unteraufgaben_hinzu ?? j.add_subtasks) as unknown[]).map((x) => str(x, 200)).filter(Boolean).slice(0, 10)
+      : [],
     comment: str(j.kommentar ?? j.comment, 10000),
     solution: has("loesung", "solution") ? str(val("loesung", "solution"), 4000) || undefined : undefined,
   };
   const changes = [d.status, d.priority, d.title, d.description, d.assignee, d.reviewer, d.due, d.solution].some((x) => x !== undefined);
-  return changes || d.addPeople.length || d.comment ? d : null;
+  return changes || d.addPeople.length || d.addSubtasks.length || d.comment ? d : null;
+}
+
+// Agent einer Antwort: die Markierung [[lena]] – oder, wenn die KI sie vergessen hat, der Block (Bug 30.11.2026:
+// ohne Markierung erschien Lenas Karte nicht, obwohl der Vorschlag da war)
+export function agentOfTurn(raw: string): AgentId | null {
+  const marked = agentOf(raw);
+  if (marked) return marked;
+  if (["<aufgabe_vorschlag>", "<wich_vorschlag>", "<aenderung_vorschlag>"].some((o) => raw.includes(o))) return "lena";
+  if (raw.includes(DRAFT_OPEN)) return "felix";
+  return null;
+}
+
+// Ein Block wurde begonnen, lässt sich aber nicht lesen (abgeschnitten oder kaputt) → Hinweis statt nichts
+export function brokenDraft(raw: string): boolean {
+  if (!OPENERS.some((o) => raw.includes(o))) return false;
+  return !parseDraft(raw) && !parseTaskDraft(raw) && !parseWichDraft(raw) && !parseEditDraft(raw);
 }
 
 export const isNoneName = (v: string) => NONE.includes(v.trim().toLowerCase());

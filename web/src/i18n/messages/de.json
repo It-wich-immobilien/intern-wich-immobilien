@@ -479,7 +479,11 @@
       "commentPh": "Optional – erscheint im Ticket",
       "apply": "Übernehmen",
       "applying": "Wird übernommen …",
-      "editHint": "Du kannst alles ändern. Ob du das Ticket ändern darfst, prüft das System."
+      "editHint": "Du kannst alles ändern. Ob du das Ticket ändern darfst, prüft das System.",
+      "addSubtasks": "Neue Unteraufgaben",
+      "brokenDraft": "Der Vorschlag ist nicht vollständig angekommen, deshalb fehlt die Karte.",
+      "resend": "Vorschlag neu anfordern",
+      "resendText": "Bitte schick den Vorschlag noch einmal vollständig, als Karte."
     }
   },
   "admin": {

@@ -370,6 +370,7 @@ type EditPayload = {
   due?: string | null;
   solution?: string;
   addPeople: string[];
+  addSubtasks: string[];
   comment: string;
 };
 
@@ -399,6 +400,7 @@ export function EditDraftCard({
   const [reviewer, setReviewer] = useState("");
   const [involved, setInvolved] = useState<string[]>([]);
   const [comment, setComment] = useState(draft.comment);
+  const [subtasks, setSubtasks] = useState<string[]>(draft.addSubtasks);
   const [solution, setSolution] = useState(draft.solution ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -531,6 +533,24 @@ export function EditDraftCard({
           </div>
         </div>
       )}
+      {draft.addSubtasks.length > 0 && (
+        <div className="space-y-1">
+          <p className="text-xs font-medium text-neutral-700">{t.addSubtasks}</p>
+          {subtasks.map((s, k) => (
+            <div key={k} className="flex items-center gap-1">
+              <input
+                value={s}
+                maxLength={200}
+                onChange={(e) => setSubtasks(subtasks.map((x, n) => (n === k ? e.target.value : x)))}
+                className={field + " mt-0"}
+              />
+              <button type="button" onClick={() => setSubtasks(subtasks.filter((_, n) => n !== k))} aria-label={t.removeSubtask} className="rounded p-1 text-neutral-500 hover:bg-neutral-200">
+                <X className="h-3.5 w-3.5" aria-hidden />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
       <label className="block text-xs font-medium text-neutral-700">
         {t.comment}
         <textarea value={comment} rows={2} maxLength={10000} onChange={(e) => setComment(e.target.value)} placeholder={t.commentPh} className={field} />
@@ -555,6 +575,7 @@ export function EditDraftCard({
               due: draft.due !== undefined && due !== (ticket.due_date ?? "") ? due || null : undefined,
               solution: closingIt && solution.trim() ? solution : undefined,
               addPeople: involved,
+              addSubtasks: subtasks.map((x) => x.trim()).filter(Boolean),
               comment,
             });
             if (err) {

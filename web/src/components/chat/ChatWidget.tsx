@@ -12,7 +12,7 @@ import type { Messages } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/client";
 import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { FilePicker } from "@/components/tickets/FilePicker";
-import { agentOf, parseDraft, parseEditDraft, parseTaskDraft, parseWichDraft, visibleText, type TicketDraft } from "@/lib/ai/ticketDraft";
+import { agentOfTurn, brokenDraft, parseDraft, parseEditDraft, parseTaskDraft, parseWichDraft, visibleText, type TicketDraft } from "@/lib/ai/ticketDraft";
 import { EditDraftCard, TaskDraftCard, WichDraftCard } from "@/components/chat/LenaCards";
 import { createTaskFromChat, createWichFromChat, editTicketFromChat } from "@/lib/ai/lenaActions";
 import { AGENTS } from "@/lib/ai/agents";
@@ -823,15 +823,15 @@ export function ChatWidget({
             ) : (
               <div key={i} className="text-sm [&_.prose]:text-sm">
                 {/* Antwortet ein KI-Agent (z. B. Felix bei IT-Problemen), steht er mit Bild und Name darüber (WICH-6.7) */}
-                {agentOf(turn.content) && (
+                {agentOfTurn(turn.content) && (
                   <Link
-                    href={`/ki-agenten/${agentOf(turn.content)}`}
+                    href={`/ki-agenten/${agentOfTurn(turn.content)}`}
                     className="mb-1.5 flex w-fit items-center gap-2 text-xs font-semibold text-neutral-800 hover:text-brand"
                   >
-                    <AgentAvatar agent={AGENTS[agentOf(turn.content)!]} size="sm" />
+                    <AgentAvatar agent={AGENTS[agentOfTurn(turn.content)!]} size="sm" />
                     <span>
-                      {AGENTS[agentOf(turn.content)!].name}
-                      <span className="ml-1 font-normal text-neutral-500">· {t.agentRoles[agentOf(turn.content)!]}</span>
+                      {AGENTS[agentOfTurn(turn.content)!].name}
+                      <span className="ml-1 font-normal text-neutral-500">· {t.agentRoles[agentOfTurn(turn.content)!]}</span>
                     </span>
                   </Link>
                 )}
@@ -866,7 +866,7 @@ export function ChatWidget({
                   />
                 )}
                 {/* Lena (WICH-8): Aufgabe (AUF) oder WICH-Ticket – nur in ihren Antworten */}
-                {!turn.pending && agentOf(turn.content) === "lena" && parseTaskDraft(turn.content) && (
+                {!turn.pending && agentOfTurn(turn.content) === "lena" && parseTaskDraft(turn.content) && (
                   <TaskDraftCard
                     key={`t${i}:${turn.content.length}`}
                     draft={parseTaskDraft(turn.content)!}
@@ -877,7 +877,7 @@ export function ChatWidget({
                     onCreate={async (d) => afterCreate(await createTaskFromChat({ chatId: chatIdRef.current, ...d, locale }))}
                   />
                 )}
-                {!turn.pending && agentOf(turn.content) === "lena" && parseEditDraft(turn.content) && (
+                {!turn.pending && agentOfTurn(turn.content) === "lena" && parseEditDraft(turn.content) && (
                   <EditDraftCard
                     key={`e${i}:${turn.content.length}`}
                     draft={parseEditDraft(turn.content)!}
@@ -888,7 +888,7 @@ export function ChatWidget({
                     onApply={async (d) => afterCreate(await editTicketFromChat({ chatId: chatIdRef.current, ...d, locale }), false)}
                   />
                 )}
-                {!turn.pending && agentOf(turn.content) === "lena" && !parseTaskDraft(turn.content) && parseWichDraft(turn.content) && (
+                {!turn.pending && agentOfTurn(turn.content) === "lena" && !parseTaskDraft(turn.content) && parseWichDraft(turn.content) && (
                   <WichDraftCard
                     key={`w${i}:${turn.content.length}`}
                     draft={parseWichDraft(turn.content)!}
@@ -898,6 +898,23 @@ export function ChatWidget({
                     priorities={tt.priorities}
                     onCreate={async (d) => afterCreate(await createWichFromChat({ chatId: chatIdRef.current, ...d, locale }))}
                   />
+                )}
+                {/* Block begonnen, aber abgeschnitten oder unlesbar: sagen statt still nichts zeigen (Bug 30.11.2026) */}
+                {!turn.pending && brokenDraft(turn.content) && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                    <span className="flex-1">{t.lena.brokenDraft}</span>
+                    {i === turns.length - 1 && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => ask(t.lena.resendText)}
+                        className="rounded-md border border-amber-300 bg-white px-3 py-1 font-medium hover:bg-amber-100 disabled:opacity-50"
+                      >
+                        <RotateCw className="mr-1 inline h-3 w-3 align-[-1px]" aria-hidden />
+                        {t.lena.resend}
+                      </button>
+                    )}
+                  </div>
                 )}
                 {turn.note && <p className="mt-2 animate-pulse rounded-md bg-amber-50 px-3 py-2 text-amber-900"><WifiOff className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />{turn.note}</p>}
                 {turn.error && (

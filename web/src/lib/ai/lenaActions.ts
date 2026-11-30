@@ -175,6 +175,7 @@ export async function editTicketFromChat(input: {
   due?: string | null;
   solution?: string;
   addPeople: string[];
+  addSubtasks?: string[]; // neue Unteraufgaben (nur an einem Haupt-Ticket)
   comment: string;
   locale: "de" | "en";
 }): Promise<Done> {
@@ -197,23 +198,46 @@ export async function editTicketFromChat(input: {
     const r = await addPeopleResult(input.ticketId, input.addPeople);
     if (!r.ok) return r;
   }
+  // Unteraufgaben an ein vorhandenes Ticket hängen – gleiche Rechte wie „Unteraufgabe hinzufügen“ (Bug 30.11.2026)
+  const subKeys: string[] = [];
+  let subFailed = 0;
+  for (const title of (input.addSubtasks ?? []).map((x) => x.trim()).filter(Boolean).slice(0, 10)) {
+    const sd = new FormData();
+    sd.set("parent", input.ticketId);
+    sd.set("title", title);
+    sd.set("description", "");
+    sd.set("priority", input.priority ?? "normal");
+    const r = await createSubticketResult(sd);
+    if (r.ok) subKeys.push(r.key);
+    else subFailed++;
+  }
   const commented = !!input.comment.trim();
   if (commented) {
     const r = await commentTicket(input.ticketId, input.comment.trim());
     if (!r.ok) return { ok: false, error: r.error ?? "generic" };
   }
-  if (!fields.length && !input.addPeople.length && !commented) return { ok: false, error: "missingFields" };
+  if (!fields.length && !input.addPeople.length && !commented && !subKeys.length) return { ok: false, error: subFailed ? "notAllowed" : "missingFields" };
 
   const supabase = await createClient();
   await logAgentAction(supabase, "lena", "ticket_updated", {
     ticketId: input.ticketId,
-    detail: { fields, people: input.addPeople.length, comment: commented }, // kein Kommentartext
+    detail: { fields, people: input.addPeople.length, comment: commented, subtasks: subKeys.length }, // kein Kommentartext
   });
   const link = `[${input.key}](/tickets/${input.key})`;
   const de = input.locale !== "en";
   const parts = [
     fields.length || input.addPeople.length ? (de ? `${link} ist aktualisiert.` : `${link} has been updated.`) : "",
     commented ? (de ? `Dein Kommentar steht an ${link}.` : `Your comment has been added to ${link}.`) : "",
+    subKeys.length
+      ? de
+        ? `Neue Unteraufgaben: ${subKeys.map((k) => `[${k}](/tickets/${k})`).join(", ")}.`
+        : `New subtasks: ${subKeys.map((k) => `[${k}](/tickets/${k})`).join(", ")}.`
+      : "",
+    subFailed
+      ? de
+        ? `${subFailed} Unteraufgabe(n) konnten nicht angelegt werden (nur an einem Haupt-Ticket und mit Bearbeiten-Recht möglich).`
+        : `${subFailed} subtask(s) could not be created (only on a main ticket, and only if you may edit it).`
+      : "",
   ].filter(Boolean);
   return { ok: true, id: input.ticketId, key: input.key, message: await confirm(input.chatId, parts.join(" ")) };
 }

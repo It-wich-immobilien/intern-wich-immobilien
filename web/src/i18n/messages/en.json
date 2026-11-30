@@ -479,7 +479,11 @@
       "commentPh": "Optional – appears on the ticket",
       "apply": "Apply",
       "applying": "Applying …",
-      "editHint": "You can change everything. The system checks whether you may edit the ticket."
+      "editHint": "You can change everything. The system checks whether you may edit the ticket.",
+      "addSubtasks": "New subtasks",
+      "brokenDraft": "The proposal did not arrive completely, so the card is missing.",
+      "resend": "Request proposal again",
+      "resendText": "Please send the proposal again in full, as a card."
     }
   },
   "admin": {
