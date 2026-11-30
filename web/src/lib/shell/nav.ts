@@ -1,10 +1,10 @@
 // The side menu: one shared layout for everyone, entries grouped, different entries per role.
 //   Arbeit:     Mein Dashboard · Aufgaben & Tickets · Kalender · Objekte · IT-Hilfe
-//   Wissen:     Wiki · KI-Assistent · Team
+//   Wissen:     Wiki · KI-Assistent · KI-Agenten · Team
 //   Verwaltung: IT-Board · Admin   (admins only)
 // roles: shown if the person has at least one of these roles (empty = everyone).
 // match: other addresses that also belong to this entry (e.g. ticket pages → "Aufgaben & Tickets").
-export type NavKey = "today" | "tasks" | "calendar" | "estates" | "tickets" | "board" | "wiki" | "chat" | "team" | "admin";
+export type NavKey = "today" | "tasks" | "calendar" | "estates" | "tickets" | "board" | "wiki" | "chat" | "agents" | "team" | "admin";
 export type NavGroup = "work" | "knowledge" | "manage";
 
 export type NavItem = {
@@ -28,6 +28,7 @@ export const NAV: NavItem[] = [
   { key: "tickets", group: "work", href: "/tickets", icon: "help", exact: true, ready: true }, // IT-Hilfe: "Problem melden" + my reports
   { key: "wiki", group: "knowledge", href: "/wiki", icon: "wiki", ready: true },
   { key: "chat", group: "knowledge", action: "chat", icon: "ai", ready: true },
+  { key: "agents", group: "knowledge", href: "/ki-agenten", icon: "agents", ready: true }, // Felix & Co. (WICH-6.7)
   { key: "team", group: "knowledge", href: "/team", icon: "team", ready: true }, // who has which role
   { key: "board", group: "manage", href: "/board", icon: "board", adminOnly: true, ready: true },
   { key: "admin", group: "manage", href: "/admin", icon: "admin", adminOnly: true, ready: true },

@@ -1,6 +1,6 @@
 # intern-wich-immobilien
 
-Interne Plattform der Wich Immobilien GmbH: Dokumentation, Onboarding, KI-Chat.
+Interne Plattform der Wich Immobilien GmbH: Dokumentation (Wiki), Aufgaben und Tickets, onOffice-Daten, KI-Chat mit den KI-Agenten Felix (IT-Hilfe) und Lena (Aufgaben & Tickets).
 
 ## Regeln
 - Nur Firmenkonten, Firmengeräte, Firmenzahlung.
@@ -8,11 +8,14 @@ Interne Plattform der Wich Immobilien GmbH: Dokumentation, Onboarding, KI-Chat.
 - Entwicklung nur auf **wich-dev** (Testkonten + jede Nacht eine anonymisierte Kopie von wich-prod). Echte Daten nur in **wich-prod**.
 
 ## Arbeitsweise
-- Großes Ticket = ein Branch, z. B. `wich-1-dokumentation`
-- Teilaufgaben (WICH-1.1, 1.2 …) = Commits auf diesem Branch
-- Commit-Nachricht: `WICH-1.1 Update 2: App-Grundgerüst mit Sprachumschalter`
-- Merge in `main` per Pull Request („Create a merge commit“) – `main` ist das, was live läuft
-- Live stellen: auf dem Server `bash /opt/wich-intern/repo/deploy/update.sh` (siehe `SERVER-SETUP.md`)
+- Gearbeitet wird im Branch **`dev`** (seit 27.11.2026), `main` ist das, was live läuft
+- Commit-Nachricht mit Ticketnummer am Anfang: `WICH-6.4: Ursache und Lösung beim Erledigen`
+- Live: Pull Request `dev` → `main` („Create a merge commit“, kein Squash); nichts direkt auf `main` pushen
+- Doku: kommt mit dem Code – jede Änderung bringt ihre `doku-updates/…json` mit, `update.sh` übernimmt neue Doku-Dateien beim Livegang automatisch ins Wiki
+- Live stellen: **erst Datenbank, dann Code** – neue Migrationen nach wich-prod pushen, dann PR mergen, dann auf dem Server `bash /opt/wich-intern/repo/deploy/update.sh` (siehe `SERVER-SETUP.md`). Umgekehrt zeigt die App „column … does not exist“.
+- ZIP/Änderung mit neuer Datei in `supabase/migrations/`: direkt danach `npx supabase db push --remote` (wich-dev), dann erst die App testen
+- Pull Request: die Checkliste aus `.github/pull_request_template.md` erscheint automatisch – erst abhaken, dann mergen (Doku, Migrationen, Reihenfolge)
+- Commits erscheinen Sekunden nach `git push` an den Tickets (GitHub-Webhook, alle Ticketnummern der **ersten Zeile**)
 
 ## Ordner
 | Ordner | Inhalt |
@@ -71,9 +74,22 @@ Fehlt ein Text auf Englisch, meldet die App beim Bauen einen Fehler.
 | `/wiki/verschieben/<id>` | Seite verschieben | nein |
 | `/benachrichtigungen` | Benachrichtigungen (Glocke) | nein |
 | `/chat` | Öffnet das KI-Chat-Fenster (WICH-1.3; der Chat ist auf jeder Seite unten rechts) | nein |
+| `/aufgaben`, `/aufgaben/neu` | Meine Aufgaben, neue Aufgabe (AUF) | nein |
+| `/board`, `/board/neu` | IT-Board (Admins), neues WICH-Ticket | nein |
+| `/tickets/<nummer>` | Ein Ticket (IT, AUF, WICH, IDEE) mit Verlauf, Kommentaren, Lösung (IT) | nein |
+| `/ki-agenten` | KI-Agenten (Felix, Lena) – für Admins oben das Daily Stand-up | nein |
+| `/ki-agenten/<agent>` | Profil, Zahlen; für Admins Gespräch mit dem Agenten und Protokoll | nein |
 | `/admin` | Admin-Dashboard: Übersicht, Personen, Wer sieht was, Aktivitäten (nur Admins) | nein |
 
 Der Türsteher steht in `web/src/proxy.ts` → `web/src/lib/supabase/proxy.ts`.
+
+## KI-Chat und KI-Agenten
+- Chat-Anfragen: `web/src/app/api/chat/route.ts` (Wiki-Suche, gelöste IT-Tickets, offene Tickets, Systemprompt). KI über OpenRouter (EU, ohne Speicherung).
+- Agenten: `web/src/lib/ai/agents.ts` (Name, Bild in `web/public/agenten/`), Texte unter `agents.<id>` in `de.json`/`en.json`, Regeln in `lib/ai/agentProfile.ts`. Antworten als Agent beginnen mit `[[felix]]` / `[[lena]]`.
+- Vorschläge (Karten im Chat): `lib/ai/ticketDraft.ts`; Anlegen/Ändern nur per Klick über `lib/ai/chatTicket.ts` (Felix) und `lib/ai/lenaActions.ts` (Lena) – mit denselben Rechten wie die Formulare.
+- Daily Stand-up (9:00, über `/api/cron`) und Gespräch mit dem Agenten brauchen `SUPABASE_SECRET_KEY` – auf dem Laptop in `web/.env.local` (wich-dev-Key), auf dem Server in `/opt/wich-intern/shared/`.
+- Neuer Agent: Eintrag in `AGENT_IDS`/`AGENTS`, Texte de/en, Regeln, Abschnitt mit eigener Markierung im Systemprompt.
+- Ausführlich: Wiki → Architektur → KI-Chat.
 
 ## Anmeldung in drei Stufen
 1. E-Mail + Passwort
@@ -84,6 +100,8 @@ Authenticator verloren → `docs/05-admin/authenticator-zuruecksetzen.md`
 
 ## Live-Betrieb
 https://intern.wich-immobilien.de – Hostinger-Server mit Supabase **wich-prod**. Alles dazu: `SERVER-SETUP.md` und Wiki → Server und Domain.
+
+**Test-Version:** https://intern-dev.wich-immobilien.de – Branch `dev` mit Supabase **wich-dev** (anonymisierte Daten, jede Nacht neu), zum Ausprobieren vor dem Livegang. Erkennbar an der **gelben Leiste „Testversion“** oben und „TEST ·“ im Browser-Tab (auch auf dem Laptop) – `web/src/lib/stage.ts` erkennt das an der verbundenen Datenbank. Aktualisieren: auf dem Server `bash /opt/wich-intern-dev/repo/deploy/update.sh --dev` (SERVER-SETUP 10).
 
 ## Dokumentation
 **Quelle ist das Wiki in der App** (`/wiki`). Der Ordner `docs/` ist ein automatischer Export als Sicherung:

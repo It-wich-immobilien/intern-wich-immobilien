@@ -347,20 +347,41 @@
       "idea_returned": "Idee zurück an dich",
       "idea_decided": "Idee entschieden",
       "note_reminder": "Erinnerung",
-      "news": "Neuigkeit"
+      "news": "Neuigkeit",
+      "mention": "Erwähnt dich"
     }
   },
   "chat": {
     "title": "KI-Assistent",
-    "welcome": "Stell eine Frage – ich antworte aus dem Wiki und nenne die Quellen. Links öffnen die Seite, der Chat bleibt offen.",
+    "welcome": "Stell eine Frage – ich antworte aus dem Wiki und nenne die Quellen. Bei technischen Problemen hilft dir Felix, unser KI-Agent für IT. Aufgaben und Tickets legt Lena für dich an. Links öffnen die Seite, der Chat bleibt offen.",
+    "imageHint": "Die KI liest angehängte Bilder mit, um den Fehler zu verstehen (EU-Verarbeitung, nichts wird gespeichert). Bitte keine Passwörter oder Kundendaten auf Screenshots zeigen.",
+    "ticket": {
+      "title": "IT-Ticket anlegen?",
+      "proposal": "Ticket-Vorschlag",
+      "fieldTitle": "Titel",
+      "fieldDescription": "Beschreibung",
+      "fieldCategory": "Bereich",
+      "fieldPriority": "Priorität",
+      "withFiles": "Wird angehängt",
+      "noFiles": "Keine Dateien – Screenshots kannst du unten im Chat anhängen.",
+      "create": "Ticket anlegen",
+      "creating": "Wird angelegt …",
+      "changeHint": "Du kannst alles ändern – oder im Chat sagen, was anders sein soll.",
+      "filesFailed": "Die Dateien konnten nicht angehängt werden – bitte auf der Ticket-Seite erneut anhängen."
+    },
     "examples": [
+      "Mein Drucker druckt nicht mehr – kannst du mir helfen?",
+      "Erstelle eine Aufgabe für mich: bis Freitag die Schlüsselliste aktualisieren",
       "Wie setze ich den Authenticator einer Person zurück?",
       "Wie schlage ich eine neue Wiki-Seite vor?",
       "Welche Tools nutzt der Verkauf?"
     ],
     "placeholder": "Frage eingeben … (Enter = senden, Umschalt + Enter = neue Zeile)",
     "send": "Senden",
-    "thinking": "Sucht im Wiki …",
+    "thinking": "Einen Moment …",
+    "readingPage": "Liest eine Wiki-Seite …",
+    "readingPages": "Liest {n} Wiki-Seiten …",
+    "writing": "Schreibt …",
     "sources": "Quellen",
     "newChat": "Neuer Chat",
     "disclaimer": "Antworten nur aus Wiki-Seiten, die du sehen darfst – nie aus vertraulichen Bereichen. KI kann Fehler machen: im Zweifel die Quelle öffnen. Keine Kundendaten oder Passwörter eingeben.",
@@ -414,7 +435,52 @@
     "offlineHint": "Kein Internet. Fragen werden gesendet, sobald die Verbindung wieder da ist.",
     "waitingOnline": "Kein Internet – wird gesendet, sobald die Verbindung wieder da ist.",
     "recovering": "Verbindung unterbrochen – die Antwort wird fertig geschrieben und gleich geladen …",
-    "modeExitFull": "Vollbild verlassen"
+    "modeExitFull": "Vollbild verlassen",
+    "agentRoles": {
+      "felix": "IT-Hilfe",
+      "lena": "Aufgaben & Tickets"
+    },
+    "lena": {
+      "taskTitle": "Aufgabe anlegen?",
+      "wichTitle": "WICH-Ticket anlegen?",
+      "taskProposal": "Aufgaben-Vorschlag",
+      "wichProposal": "Ticket-Vorschlag",
+      "title": "Titel",
+      "description": "Beschreibung",
+      "for": "Für",
+      "me": "Mich selbst",
+      "priority": "Priorität",
+      "due": "Fällig am",
+      "subtasks": "Unteraufgaben",
+      "addSubtask": "Unteraufgabe hinzufügen",
+      "removeSubtask": "Unteraufgabe entfernen",
+      "withFiles": "Wird angehängt",
+      "create": "Anlegen",
+      "creating": "Wird angelegt …",
+      "changeHint": "Du kannst alles ändern – oder im Chat sagen, was anders sein soll.",
+      "reviewer": "Prüfer:in",
+      "noReviewer": "– keine Prüfung –",
+      "meShort": "ich",
+      "people": "Beteiligte",
+      "addPerson": "+ Person",
+      "removePerson": "Person entfernen",
+      "subtaskHint": "Beteiligte gelten auch für alle Unteraufgaben. Prüfer:in und Fälligkeit gelten nur für das Haupt-Ticket.",
+      "editProposal": "Änderungs-Vorschlag",
+      "editTitle": "Ändern:",
+      "notFound": "Dieses Ticket gibt es nicht oder du darfst es nicht sehen.",
+      "loading": "Ticket wird geladen …",
+      "before": "bisher",
+      "status": "Status",
+      "solution": "Lösung (Pflicht beim Schließen von IT-Tickets)",
+      "responsible": "Verantwortlich",
+      "choose": "– auswählen –",
+      "addPeople": "Beteiligte hinzufügen",
+      "comment": "Kommentar",
+      "commentPh": "Optional – erscheint im Ticket",
+      "apply": "Übernehmen",
+      "applying": "Wird übernommen …",
+      "editHint": "Du kannst alles ändern. Ob du das Ticket ändern darfst, prüft das System."
+    }
   },
   "admin": {
     "title": "Admin-Dashboard",
@@ -670,6 +736,7 @@
       "wiki": "Wiki",
       "chat": "KI-Assistent",
       "team": "Team",
+      "agents": "KI-Agenten",
       "board": "IT-Board",
       "admin": "Admin",
       "group_work": "Arbeit",
@@ -688,7 +755,8 @@
     "offline": {
       "text": "Verbindung zum Server ist gerade schwach – Inhalte konnten nicht geladen werden. Du bist weiterhin angemeldet.",
       "reload": "Neu laden"
-    }
+    },
+    "testStage": "Testversion – Daten aus wich-dev, werden jede Nacht zurückgesetzt. Echte Arbeit bitte auf intern.wich-immobilien.de."
   },
   "today": {
     "morning": "Guten Morgen",
@@ -925,6 +993,8 @@
     "editText": "Titel und Beschreibung bearbeiten",
     "history": "Verlauf und Kommentare",
     "commentPh": "Kommentar schreiben … (Strg + Enter zum Senden)",
+    "mentionHint": "Tipp: Mit @ erwähnst du Kolleg:innen – sie bekommen eine Benachrichtigung.",
+    "mentionNotVisible": "Nicht benachrichtigt (können dieses Ticket nicht sehen): {names}. Füge sie unter „Beteiligte“ hinzu, falls sie es sehen sollen.",
     "comment": "Kommentieren",
     "ev": {
       "created": "hat das Ticket angelegt",
@@ -943,7 +1013,9 @@
       "file": "hat die Datei „{name}“ angehängt",
       "confidentialOn": "hat das Ticket als vertraulich markiert",
       "confidentialOff": "hat „vertraulich“ aufgehoben",
-      "titleChanged": "hat den Titel geändert:"
+      "titleChanged": "hat den Titel geändert:",
+      "solution": "hat die Lösung eingetragen",
+      "solutionRemoved": "hat die Lösung entfernt"
     },
     "board": "IT-Board",
     "boardIntro": "Alle Tickets. Karten in eine andere Spalte ziehen, um den Status zu ändern. „Erledigt“ zeigt die letzten 30 Tage.",
@@ -967,7 +1039,8 @@
       "reviewRequired": "„Erledigt“ setzt nur die Prüfer:in.",
       "reasonRequired": "Beim Zurückschicken bitte kurz begründen.",
       "creatorDecides": "Annehmen und ablehnen entscheidet die Person, die die Idee angelegt hat.",
-      "ideaNotAccepted": "Nur angenommene Ideen können ein Ticket werden."
+      "ideaNotAccepted": "Nur angenommene Ideen können ein Ticket werden.",
+      "solutionRequired": "IT-Tickets brauchen beim Schließen eine Lösung – bitte unter „Lösung“ kurz eintragen, was geholfen hat."
     },
     "responsible": "verantwortlich:",
     "dueOn": "fällig",
@@ -1021,7 +1094,46 @@
       "abgelehnt": "Abgelehnt"
     },
     "commitText": "Commit",
-    "commitFrom": "aus"
+    "commitFrom": "aus",
+    "solutionTitle": "Lösung",
+    "solutionHint": "Was hat geholfen? Pflicht beim Schließen von IT-Tickets. Felix lernt daraus und kann beim nächsten Mal selbst helfen. Keine Passwörter oder Kundendaten.",
+    "causeLabel": "Ursache",
+    "solutionLabel": "Lösung",
+    "causePh": "Woran lag es? z. B. „Druckertreiber nach Windows-Update veraltet“",
+    "solutionPh": "Was hat geholfen? z. B. „Treiber von der HP-Seite neu installiert, Drucker neu gestartet“",
+    "optional": "optional",
+    "bulk": {
+      "selectAll": "Alle auswählen",
+      "selectOne": "{key} auswählen",
+      "selected": "{n} ausgewählt:",
+      "what": "Was ändern?",
+      "fields": {
+        "status": "Status",
+        "assignee": "Verantwortlich",
+        "reviewer": "Prüfer:in",
+        "due": "Fällig am"
+      },
+      "choose": "– auswählen –",
+      "noReviewer": "– keine Prüfung –",
+      "clearDue": "leer = Fälligkeit entfernen",
+      "apply": "Übernehmen",
+      "applying": "Wird geändert …",
+      "clear": "Auswahl aufheben",
+      "done": "{n} geändert.",
+      "skipped": "{n} übersprungen:",
+      "reasons": {
+        "solutionRequired": "braucht eine Lösung – bitte einzeln schließen",
+        "reviewRequired": "„Erledigt“ setzt nur die Prüfer:in",
+        "openSubs": "hat noch offene Unteraufgaben",
+        "notAllowed": "dafür fehlt dir die Berechtigung",
+        "previewOnly": "„Ansicht als …“ ist nur Vorschau",
+        "notFound": "nicht gefunden",
+        "missingFields": "bitte etwas auswählen",
+        "generic": "hat nicht geklappt"
+      }
+    },
+    "allSubsDone": "Alle Unteraufgaben sind erledigt. Hauptticket zur Prüfung geben?",
+    "toReview": "Zur Prüfung geben"
   },
   "tasks": {
     "title": "Aufgaben & Tickets",
@@ -1324,6 +1436,109 @@
       "empty": "Der Papierkorb ist leer.",
       "confidential": "(vertraulich)",
       "restore": "Wiederherstellen"
+    }
+  },
+  "agents": {
+    "title": "KI-Agenten",
+    "intro": "Unsere KI-Agenten helfen wie Kolleginnen und Kollegen – sind aber eine KI. Jeder hat eine feste Aufgabe und handelt nie ohne deine Bestätigung.",
+    "badge": "KI",
+    "since": "Im Einsatz seit {date}",
+    "open": "Profil ansehen",
+    "back": "Alle KI-Agenten",
+    "noPortrait": "Porträt folgt",
+    "photoAlt": "{name} an seinem Arbeitsplatz (KI-generiertes Bild)",
+    "skills": "Das kann {name}",
+    "limits": "Das macht {name} nicht",
+    "howTo": "So erreichst du {name}",
+    "openChat": "KI-Assistent öffnen",
+    "stats": "Letzte 30 Tage",
+    "log": "Protokoll",
+    "logIntro": "Nur was {name} getan hat – keine Gesprächsinhalte. Nur für Admins sichtbar.",
+    "logEmpty": "Noch keine Einträge.",
+    "logAdminOnly": "Das Protokoll mit Namen sehen nur Admins.",
+    "forPerson": "für {name}",
+    "pages": "Seiten",
+    "logError": "Das Protokoll konnte nicht geladen werden.",
+    "kinds": {
+      "wiki_fix": "Lösung aus dem Wiki gezeigt",
+      "ticket_solution": "Lösung aus gelöstem Ticket gezeigt",
+      "ticket_suggested": "Ticket vorgeschlagen",
+      "ticket_created": "Ticket angelegt",
+      "ticket_updated": "Ticket geändert oder kommentiert"
+    },
+    "felix": {
+      "role": "IT-Hilfe",
+      "about": "Felix hilft bei technischen Problemen – Computer, Handy, Drucker, E-Mail, onOffice, Anmeldung und Wich Intern. Er sucht zuerst eine Lösung im Wiki und in bereits gelösten IT-Tickets und schlägt erst dann ein neues IT-Ticket vor.",
+      "skills": [
+        "Findet Lösungen im Wiki und in gelösten IT-Tickets und erklärt sie Schritt für Schritt – mit Link",
+        "Fragt nach, was für ein Ticket noch fehlt (was, seit wann, Fehlermeldung)",
+        "Schlägt ein IT-Ticket vor, das du prüfen und ändern kannst",
+        "Liest deine Screenshots (z. B. Fehlermeldungen) und hängt sie mit deinen Dateien an das Ticket"
+      ],
+      "limits": [
+        "Gibt keine Tipps aus dem Internet – nur Lösungen aus dem Wiki und aus gelösten IT-Tickets",
+        "Legt nie selbst ein Ticket an – erst wenn du auf „Ticket anlegen“ klickst",
+        "Liest keine PDFs und gibt Passwörter oder Kundendaten von Screenshots nie wieder",
+        "Fragt nie nach Passwörtern oder Codes"
+      ],
+      "howToText": "Öffne unten rechts den KI-Assistenten und beschreibe dein technisches Problem – Felix übernimmt automatisch."
+    },
+    "standup": {
+      "title": "Daily Stand-up",
+      "auto": "Automatisch am {when}",
+      "manual": "Abgerufen von {name} am {when}",
+      "since": "berichtet seit {when}",
+      "none": "Noch kein Stand-up. Es kommt jeden Tag um 9:00 – oder jetzt mit „Status abrufen“.",
+      "done": "Erledigt",
+      "open": "Offen",
+      "next": "Als Nächstes",
+      "refresh": "Status abrufen",
+      "refreshing": "Agenten berichten …",
+      "errors": {
+        "notAllowed": "Nur Admins mit Authenticator können den Status abrufen.",
+        "tooSoon": "Gerade erst abgerufen – bitte in 2 Minuten noch einmal.",
+        "failed": "Das Stand-up konnte nicht erstellt werden. Bitte erneut versuchen."
+      }
+    },
+    "chat": {
+      "title": "Mit {name} sprechen",
+      "intro": "Frag {name}, was er getan hat, was offen ist oder was er kann und was nicht. Er antwortet nur aus seinem Profil, seinem Protokoll und dem Stand-up. Nur für Admins; nichts wird gespeichert.",
+      "examples": [
+        "Was hast du heute gemacht?",
+        "Was kannst du – und was nicht?",
+        "Welche Tickets sind noch offen?",
+        "Welche Wiki-Seiten fehlen dir?"
+      ],
+      "placeholder": "Frag {name} etwas … (Enter = senden)",
+      "send": "Senden",
+      "mic": "Frage sprechen",
+      "stopMic": "Aufnahme beenden und senden",
+      "listening": "Ich höre zu … zum Senden auf Stopp klicken",
+      "transcribing": "Wird in Text umgewandelt …",
+      "readAloud": "Antworten vorlesen",
+      "thinking": "Denkt nach …",
+      "error": "Das hat nicht geklappt. Bitte erneut versuchen.",
+      "micError": "Das Mikrofon hat nicht geklappt. Bitte Zugriff erlauben oder die Frage tippen."
+    },
+    "lena": {
+      "role": "Aufgaben & Tickets",
+      "about": "Lena legt im KI-Chat Aufgaben für dich oder Kolleg:innen an – und für Admins und die Geschäftsführung auch WICH-Tickets mit Unteraufgaben. Sie fragt nach, was fehlt, prüft, ob es schon ein passendes Ticket gibt, und zeigt dir einen Vorschlag zum Anlegen.",
+      "skills": [
+        "Legt Aufgaben (AUF) für dich oder Kolleg:innen an – die zuständige Person wird benachrichtigt",
+        "Fragt nach, was fehlt: was genau, für wen, bis wann, wie wichtig",
+        "Findet ähnliche offene Aufgaben und Tickets, damit nichts doppelt entsteht",
+        "Legt für Admins und die Geschäftsführung WICH-Tickets an, auf Wunsch mit Unteraufgaben",
+        "Rechnet „bis Freitag“ in ein Datum um und hängt deine Dateien aus dem Chat an",
+        "Setzt Prüfer:in und Beteiligte – bei WICH-Tickets die Beteiligten auch für alle Unteraufgaben, die Prüfer:in nur am Haupt-Ticket",
+        "Ändert vorhandene Tickets über ihre Nummer (Status, Priorität, Fälligkeit, Personen …) oder schreibt einen Kommentar dazu – bei allen Tickets, die du selbst ändern darfst"
+      ],
+      "limits": [
+        "Legt nie selbst etwas an – erst wenn du auf „Anlegen“ klickst",
+        "WICH-Tickets nur für Admins und die Geschäftsführung (wie im Formular)",
+        "Keine IT-Probleme – dafür ist Felix da",
+        "Keine Kundendaten, Passwörter oder Zugangsdaten in Aufgaben"
+      ],
+      "howToText": "Öffne unten rechts den KI-Assistenten und schreib, was zu tun ist – z. B. „Erinnere Sandra, bis Freitag das Exposé zu prüfen“. Lena übernimmt automatisch. Zum Ändern einfach die Nummer nennen, z. B. „Setz AUF-12 auf erledigt und schreib dazu: Vertrag ist raus“."
     }
   }
 }

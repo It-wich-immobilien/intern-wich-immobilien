@@ -126,6 +126,9 @@ for (const t of tickets) {
   t.title = label(t);
   if ("description" in t) t.description = t.description ? "Text entfernt (anonymisierte Kopie aus wich-prod)." : t.description;
   if ("answers" in t && t.answers) t.answers = Array.isArray(t.answers) ? [] : {};
+  // Lösungsgedächtnis (0041): Ursache/Lösung können Namen oder Details enthalten
+  if ("cause" in t && t.cause) t.cause = "Text entfernt (anonymisierte Kopie aus wich-prod).";
+  if ("solution" in t && t.solution) t.solution = "Lösung entfernt (anonymisierte Kopie aus wich-prod).";
 }
 for (const c of data.it_ticket_comments?.rows ?? []) {
   if (keepTicket.get(c.ticket_id)) continue;

@@ -8,6 +8,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Every path except static files, images, /api/cron and /api/github (both bring their own secret).
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/cron|api/github|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  // Every path except static files, images, the app manifest (the browser loads it without login cookies),
+  // /api/cron and /api/github (both bring their own secret).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|api/cron|api/github|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };

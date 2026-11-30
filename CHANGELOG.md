@@ -1,5 +1,36 @@
 # Changelog
 
+## Verbesserungen (30.11.2026, Branch `dev`)
+- **Mehrfachauswahl für Unteraufgaben:** Kästchen und „Alle auswählen“ auf der Ticket-Seite; gemeinsam ändern: Status, Verantwortlich, Prüfer:in, Fällig am (`components/tickets/SubtaskBulk.tsx`, `bulkUpdateTickets` in `lib/tickets/actions.ts`). Jede Änderung einzeln über it_update – nicht Erlaubtes wird übersprungen und mit Grund genannt.
+- **Hinweis „Hauptticket zur Prüfung geben?“**, sobald alle Unteraufgaben erledigt sind (ein Klick).
+- **Unteraufgaben ohne Prüfer:in:** Lena übernimmt die Prüfer:in beim Anlegen eines WICH-Tickets mit Unteraufgaben nicht mehr auf die Unteraufgaben (nur Beteiligte). Die Prüfer:in nimmt nur das Haupt-Ticket ab (`lib/ai/lenaActions.ts`, Prompt, Hinweistext, Wiki).
+- **App-Symbol:** Web-App-Manifest (`app/manifest.ts`) mit Wich-Symbol in 192/512 px und maskable (`public/icons/`), `favicon.ico`, `apple-icon.png`. Testversion: eigener Name „Wich Intern TEST“ und gelber TEST-Streifen im Symbol. `/manifest.webmanifest` ist im Proxy freigegeben (der Browser lädt es ohne Anmeldung).
+
+## Doku (30.11.2026, Branch `dev`)
+- Wiki „Aufgaben und Tickets“: Abschnitt Mehrfachauswahl.
+- „Neu in Wich Intern“ (30.11.), „Ticketsystem (technisch)“ (Mehrfachauswahl), „Konten und Dienste“ (OpenRouter-DPA liegt vor, ALL-INKL mit Zwei-Faktor), Entscheidungslog.
+- Neue Wiki-Seite **„Wich Intern als App installieren“** (Edge und Chrome, deutsche Menünamen, Ausweg „Verknüpfung erstellen → Als Fenster öffnen“, Entfernen) – `doku-updates/2026-11-30.json`.
+
+## Verbesserungen (27.11.2026, Branch `dev`)
+- **Testversion erkennbar:** gelbe Leiste „Testversion“ und „TEST ·“ im Tab, sobald die App nicht mit wich-prod verbunden ist (`lib/stage.ts`, `app/layout.tsx`).
+- **Test-Version auf dem Server:** `intern-dev.wich-immobilien.de` (Dienst `wich-intern-dev`, Port 3200, Branch dev, wich-dev, ohne onOffice); `deploy/wich-intern-dev.service`, `deploy/dev-instanz-setup.sh`, `update.sh --dev`; SERVER-SETUP Abschnitt 10.
+- **Doku automatisch beim Livegang:** `deploy/update.sh` synchronisiert nach dem Umschalten alle neuen/geänderten `doku-updates/*.json` seit der vorigen Live-Version (merkt sich den Stand in `shared/live-commit`), kopiert `dev-auffrischen.mjs` bei Änderung und läuft aus einer Kopie in `/tmp`. Einmalig beim ersten Mal: Repo vorher aktualisieren (SERVER-SETUP 1.5).
+- **PR-Checkliste:** `.github/pull_request_template.md` – Doku, Migrationen, Reihenfolge (erst Datenbank, dann Code), Schritte nach dem Merge.
+- **Doku (27.11.2026, Nachmittag):** README (Seiten Aufgaben/Board/Tickets/KI-Agenten, Abschnitt KI-Chat und Agenten, „erst Datenbank, dann Code“), SERVER-SETUP (Migrationen prüfen, GitHub-Webhook eingerichtet und alte Commits nachgetragen, Stand-up im Betrieb), Wiki „Server und Domain“ und „Konten und Dienste“ (Geheimnisse, Migrationsstand).
+- **GitHub-Webhook eingerichtet (27.11.2026):** Commits erscheinen Sekunden nach dem Push an den Tickets in wich-prod; alte Commits einmalig nachgetragen.
+- **KI-Agentin Lena (WICH-8, 0043):** legt im KI-Chat Aufgaben (alle) und WICH-Tickets mit Unteraufgaben (Admin/Geschäftsführung) an – mit Duplikat-Suche, Vorschau-Karte und Anlegen per Klick; Profil, Porträt, Protokoll, Stand-up und Gespräch wie bei Felix.
+- **Lena: Prüfer:in, Beteiligte, Ändern (WICH-8, 0044):** Prüfer:in und Beteiligte auf den Karten (WICH: auch für alle Unteraufgaben, Fälligkeit nur Haupt-Ticket); vorhandene Tickets jeder Serie über die Nummer ändern oder kommentieren – Karte „bisher → neu“, „Übernehmen“; Protokoll `ticket_updated`.
+- **Felix nutzt gelöste IT-Tickets (WICH-6.1, 0042):** `ai_search_solutions` liefert passende erledigte IT-Tickets mit Lösung (nie vertraulich); Felix zeigt sie nach dem Wiki mit Link; neue Protokoll-Aktion `ticket_solution`, auch im Stand-up und auf der Agenten-Seite.
+- **Lösungsgedächtnis (WICH-6.4, 0041):** IT-Tickets nur mit Lösung schließen (Ursache optional); Lösung oben im Ticket für alle sichtbar; IT-Board öffnet bei fehlender Lösung das Ticket; nächtliche dev-Kopie anonymisiert die Felder.
+- **Felix liest Screenshots (WICH-6.5):** angehängte Bilder gehen verkleinert (höchstens 3) mit jeder Frage an die KI (EU, ohne Speicherung) – für Wiki-Suche, Antwort und Ticket-Beschreibung (`lib/ai/chatImages.ts`, `app/api/chat/route.ts`). Hinweis unter dem Eingabefeld.
+- **KI-Agenten (WICH-6.7):** Seite „KI-Agenten“ (Menü Wissen) mit Profil je Agent; erster Agent **Felix** (IT-Hilfe) erscheint im Chat mit Porträt (`public/agenten/`), Name und „KI“-Kennzeichen. Protokoll nur mit Aktionen (0039 `ai_agent_actions`), mit Namen nur für Admins.
+- **Daily Stand-up und Gespräch mit Agenten (WICH-6.7, 0040):** jeder Agent berichtet erledigt/offen/als Nächstes – automatisch um 9:00 über `/api/cron`, sonst „Status abrufen“; Gespräch mit dem Agenten auf seiner Seite (Text, Mikrofon, Vorlesen). Beides nur Admins.
+- **IT-Hilfe im KI-Chat (WICH-6.2, Schritt 1):** erst Lösungen aus dem Wiki, sonst Ticket-Vorschlag als Karte; „Ticket anlegen“ legt ein normales IT-Ticket an (`lib/ai/chatTicket.ts`), Dateien aus dem Chat kommen an das Ticket. Vorschlag-Block `<ticket_vorschlag>` wird nie angezeigt oder vorgelesen (`lib/ai/ticketDraft.ts`).
+- **IT-Zuständige (0038):** alle IT-Tickets gehen an `app_settings.it_assignee` (Caleb), nur sie wird benachrichtigt; Ticket-Seite zeigt bei IT-Tickets „Verantwortlich“.
+- **@-Erwähnungen** in Ticket-Kommentaren: „@“ öffnet die Liste der Kolleg:innen; Erwähnte bekommen eine Benachrichtigung (Art `mention`, keine E-Mail), nur wenn sie das Ticket sehen dürfen – sonst Hinweis. Erwähnte Namen sind im Kommentar hervorgehoben. Migration 0037 (`it_comment` mit `p_mentions`).
+- **Details-Kasten mit einem „Speichern“**: Status, Verantwortlich, Prüfer:in, Priorität und Frist in einem Formular. Vorher speicherte der obere Knopf nur den Status, eine gewählte Prüfer:in ging dabei verloren; außerdem zeigen die Felder nach dem Speichern jetzt den gespeicherten Stand.
+- **Arbeitsweise**: ein Arbeits-Branch `dev`, live per Pull Request `dev` → `main`. Doku `doku-updates/2026-11-27b.json` (Aufgaben und Tickets, Neu in Wich Intern, Ticketsystem technisch, Server und Domain, Konten und Dienste, Entscheidungslog), README, SERVER-SETUP.
+
 ## WICH-1.4 Livegang (Hostinger)
 - **Live auf Hostinger** (25.11.2026): VPS KVM 2 in Deutschland, Ubuntu 26.04 LTS, `deploy/server-setup.sh` (Benutzer `wich`, nur SSH-Schlüssel, Firewall, Sicherheitsupdates, Node 24, cloudflared), Dienst `deploy/wich-intern.service`, Updates mit `deploy/update.sh` (baut, schaltet erst bei Erfolg um, `--zurueck`). Supabase **wich-prod** neu (Migrationen 0001–0035, Auth wie wich-dev). Daten-Umzug wich-dev → wich-prod mit `deploy/daten-umzug.mjs` (Wiki, Tickets, Personen über E-Mail). Cloudflare-Tunnel `wich-intern-server` auf dem Server, Laptop-Tunnel gelöscht. WICH-3 in `main` gemergt (PR #1); der Server läuft auf `main`.
 - **wich-dev jede Nacht aufgefrischt** (27.11.2026): `deploy/dev-auffrischen.mjs`, 03:15, Kopie von wich-prod, anonymisiert (IT/AUF und vertrauliche Tickets; keine Notizen, KI-Chats, Ticket-Dateien).

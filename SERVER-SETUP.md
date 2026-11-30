@@ -16,25 +16,36 @@ Which window is which:
 ---
 
 ## 1. Daily work: bring a new version live
-1. Laptop: new branch from `main`, develop, test with `npm run dev` (wich-dev).
-2. Database changes (`supabase/migrations/00xx_….sql`), in the main folder on the laptop:
+1. Laptop: work on the branch **`dev`**, test with `npm run dev` (wich-dev). Never push directly to `main`.
+2. Database changes (`supabase/migrations/00xx_….sql`), in the main folder on the laptop – **always before step 4**
+   (new code asking for new columns against an old database fails with "column … does not exist"):
    ```
    npx supabase db push --remote                              # wich-dev (check the Target: line)
    npx supabase link --project-ref vjambrgvikpsfcamxnrc       # switch to wich-prod
    npx supabase db push --remote                              # wich-prod (check the Target: line)
    npx supabase link --project-ref znfbintkkbzwzcsaqcit       # switch back to wich-dev at once
    ```
-3. Commit and push. GitHub → pull request into `main` → **Create a merge commit** (first line starts with the ticket number).
+3. Commit and push to `dev`. GitHub → pull request **`dev` → `main`** → **Create a merge commit** (not squash; first line starts with the ticket number). Keep working on `dev` afterwards.
 4. Server:
    ```
    bash /opt/wich-intern/repo/deploy/update.sh
    ```
    Fetches `main`, installs, builds, and only switches over if everything worked (`== Läuft: <commit>`).
    The site stays up while it builds. Back to the previous version: `bash /opt/wich-intern/repo/deploy/update.sh --zurueck`.
-5. Wiki update from `doku-updates/<date>.json` (writes to wich-prod; wich-dev gets it the next night):
+   **Then automatically (since 27.11.2026):** every file in `doku-updates/` that is new or changed since the previous
+   live version is synced into the wiki, oldest first (`== Doku: <date>`), and `deploy/dev-auffrischen.mjs` is copied
+   to `~/umzug` if it changed. The last live commit is kept in `/opt/wich-intern/shared/live-commit`.
+   Pages edited in the wiki are not overwritten ("KONFLIKT" → they wait under Freigaben). Skip the docs once: `--ohne-doku`.
+   A line starting with `!!` means: do that step by hand, e.g. `cd /opt/wich-intern/current/web && npm run doku:sync -- <date>`.
+5. **One-off, the first update with this new script:** the old script would replace itself while running, so fetch first:
    ```
-   cd /opt/wich-intern/current/web && npm run doku:sync -- <date>
+   git -C /opt/wich-intern/repo fetch -q origin && git -C /opt/wich-intern/repo reset -q --hard origin/main
+   bash /opt/wich-intern/repo/deploy/update.sh
    ```
+   (From then on the script runs from a copy in `/tmp` and this is not needed.)
+
+Check which migrations a project has (laptop, main folder): `npx supabase projects list` (● = linked project),
+`npx supabase migration list --remote` (Local vs Remote). Without `--remote` the CLI looks for a local Docker database.
 
 ## 2. Checking the server
 ```
@@ -67,8 +78,9 @@ Administrator tasks (rare): Hostinger hPanel → VPS → Manage → **Web Consol
 - Copied as is: wiki, WICH/IDEE tickets, commits. Anonymised: IT/AUF tickets, confidential tickets.
   Not copied: ticket files, notes, AI chats, notifications, onOffice copy, accounts/roles.
 - Run by hand: `cd ~/umzug && node dev-auffrischen.mjs` (preview) / `… --ja`.
-- New version of the script: copy `deploy/dev-auffrischen.mjs` from the laptop with
-  `scp deploy\dev-auffrischen.mjs wich@187.126.15.28:~/umzug/`.
+- New version of the script: after the server update `cp /opt/wich-intern/current/deploy/dev-auffrischen.mjs ~/umzug/`
+  (or from the laptop: `scp deploy\dev-auffrischen.mjs wich@187.126.15.28:~/umzug/`). Since 0041 it also anonymises
+  cause/solution of IT tickets.
 - After changing a database password, rewrite the secrets file (on the server, hidden input):
   ```
   read -s -p "wich-dev Datenbank-Passwort: " A; echo
@@ -112,6 +124,51 @@ Table permissions are not granted automatically in new projects; migration 0035 
 - Never copy DNS lists with browser translation switched on.
 - Certificate warning right after a switch: stale DNS cache (`chrome://net-internals/#dns` → Clear host cache, wait a few minutes).
 
-## 8. GitHub webhook (commits on tickets)
+## 8. GitHub webhook (commits on tickets) – set up 27.11.2026
 Repository → Settings → Webhooks: `https://intern.wich-immobilien.de/api/github`, `application/json`,
-secret = `GITHUB_WEBHOOK_SECRET`, push events only. Missed deliveries: Recent Deliveries → Redeliver.
+secret = `GITHUB_WEBHOOK_SECRET` (in `.env.production.local` and the password manager, entry
+"GitHub Webhook Secret Wich Intern"), push events only, SSL verification on.
+- Every push (any branch) links commits to all ticket numbers in the **first line** of the message, in wich-prod, within seconds.
+- Check: Webhooks → the hook → Recent Deliveries (green = ok; 401 = secret differs; 404 = secret missing on the server).
+  Missed deliveries: Redeliver.
+- New secret: `echo "GITHUB_WEBHOOK_SECRET=$(openssl rand -hex 32)" >> /opt/wich-intern/shared/.env.production.local`,
+  `sudo systemctl restart wich-intern`, then paste the same value in GitHub (never in a chat).
+- Old commits (one-off, done 27.11.2026; repeating is harmless):
+  ```
+  git -C /opt/wich-intern/repo fetch --quiet origin
+  cd /opt/wich-intern/current/web && GIT_DIR=/opt/wich-intern/repo/.git node scripts/commits-import.mjs
+  ```
+- wich-dev gets the links with the nightly copy (or on the laptop: `cd web && npm run commits:import`).
+
+## 9. AI agents in operation (Felix, Lena)
+- Daily stand-up: the server calls `/api/cron` every 5 minutes; from 9:00 (German time) the first call creates the
+  day's stand-up (table `ai_standups`, once per day). Log line: `Scheduled job: Daily Stand-up der KI-Agenten erstellt`
+  (`sudo journalctl -u wich-intern --since today | grep -i stand-up`).
+- Needs `SUPABASE_SECRET_KEY` (already in `/opt/wich-intern/shared/.env`) and the OpenRouter key; without AI the
+  stand-up is written from the numbers only.
+- Agent pictures are in `web/public/agenten/` (reachable without login – only AI-generated, harmless images).
+
+## 10. Test version for Niclas (since 27.11.2026)
+`https://intern-dev.wich-immobilien.de` → same tunnel `wich-intern-server` → `http://localhost:3200` → service
+**`wich-intern-dev`** (branch **`dev`**, Supabase **wich-dev**: anonymised copy of prod + test accounts, reset every night).
+Same login rules (password + authenticator). Every page shows a **yellow "Testversion" bar** and "TEST ·" in the tab (whenever the app is not connected to wich-prod, see `web/src/lib/stage.ts`). Address `intern-dev.…` (one level) so Cloudflare's free certificate covers it.
+
+| Path | What |
+|---|---|
+| `/opt/wich-intern-dev/repo` | own clone, branch `dev` |
+| `/opt/wich-intern-dev/current` | running test version |
+| `/opt/wich-intern-dev/shared/.env` | wich-dev keys (copy of the laptop's `web/.env` + `web/.env.local`), **no onOffice keys** – so no customer data ever lands in wich-dev |
+| `/opt/wich-intern-dev/shared/.env.production.local` | `SITE_URL=https://intern-dev.wich-immobilien.de`, `PORT=3200`, own `CRON_SECRET` |
+
+- Bring `dev` to the test version (after `git push` to `dev`): `bash /opt/wich-intern-dev/repo/deploy/update.sh --dev`
+  (no doc sync – its wiki comes from prod every night; back: `… update.sh --dev --zurueck`).
+- Check: `sudo systemctl status wich-intern-dev`, `sudo journalctl -u wich-intern-dev -n 50 --no-pager`.
+- Its cron runs note reminders and the stand-up against wich-dev; onOffice stays off (no keys).
+- Accounts: wich-dev has its own. New person: wich-dev → SQL Editor:
+  `insert into public.allowed_emails (email, full_name, roles) values ('<e-mail>', '<Name>', '{everyone,management}') on conflict do nothing;`
+  then the person registers at `https://intern-dev.wich-immobilien.de/registrieren` and sets up the authenticator.
+- Supabase wich-dev → Authentication → URL Configuration: **Site URL `https://intern-dev.wich-immobilien.de`** (the e-mail
+  templates build links from the Site URL – so reset/sign-up links of wich-dev open the test version; the same password
+  then works on the laptop too, same database). Redirect URLs: `http://localhost:3000/**` and `https://intern-dev.wich-immobilien.de/**`.
+- One-off setup (done 27.11.2026): `deploy/dev-instanz-setup.sh` as root (folder, service, sudoers), clone, env files, `update.sh --dev`, tunnel route.
+

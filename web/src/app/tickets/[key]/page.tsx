@@ -5,6 +5,8 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
+import type { Messages } from "@/i18n/config";
+import { SubtaskBulk } from "@/components/tickets/SubtaskBulk";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { addPeople, createSubticketResult, deleteTicketForm, ideaStatusForm, ideaToTicketForm, removePerson, setConfidential, updateTicketForm } from "@/lib/tickets/actions";
@@ -19,7 +21,7 @@ import { CommentBox } from "@/components/tickets/CommentBox";
 import { DiffText } from "@/components/tickets/DiffText";
 import { Alert } from "@/components/ui/Alert";
 import { LAST_LIST_COOKIE } from "@/lib/shell/lastList";
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Eye, FileText, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Eye, FileText, Wrench, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X } from "lucide-react";
 
 type Comment = { id: string; body: string; created_at: string; author: Person | Person[]; acted: Person | Person[] };
 type Event = { id: number; kind: string; old_value: string | null; new_value: string | null; at: string; actor: Person | Person[]; as_user: Person | Person[] };
@@ -120,6 +122,8 @@ export default async function TicketPage({
   const madeKey = (madeTicket as { key: string } | null)?.key ?? null;
   const ideaKey = (sourceIdea as { key: string } | null)?.key ?? null;
   const people = rights.manage || rights.people ? await getPeople(viewer) : [];
+  // @-Erwähnungen im Kommentar: alle aktiven Kolleg:innen (0037)
+  const mentionPeople = (people.length ? people : await getPeople(viewer)).map((p) => ({ id: p.id, name: p.name }));
   const involvedIds = [ticket.reporter?.id, ticket.assignee?.id, ticket.reviewer?.id, ...participants.map((p) => p.user_id)].filter(Boolean) as string[];
   const isParticipant = participants.some((p) => p.user_id === viewer.id);
   const comments = (c ?? []) as Comment[];
@@ -205,6 +209,8 @@ export default async function TicketPage({
         return t.ideas.ev.deleted;
       case "restored":
         return t.ideas.ev.restored;
+      case "solution":
+        return ev.new_value ? tt.ev.solution : tt.ev.solutionRemoved;
       default:
         return tt.ev.description;
     }
@@ -275,6 +281,22 @@ export default async function TicketPage({
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {/* ---------- left: content, sub-tickets, history ---------- */}
         <div className="min-w-0 space-y-5">
+          {/* Lösung (WICH-6.4): für alle sichtbar, die das Ticket sehen – so sieht auch die meldende Person, was geholfen hat */}
+          {ticket.series === "IT" && ticket.solution && (
+            <section className="card space-y-2 border-green-200 bg-green-50/40 p-4 md:p-5">
+              <h2 className="flex items-center gap-2 font-semibold">
+                <Wrench className="h-5 w-5 text-green-700" aria-hidden /> {tt.solutionTitle}
+              </h2>
+              {ticket.cause && (
+                <p className="text-sm">
+                  <span className="font-medium">{tt.causeLabel}:</span> <span className="whitespace-pre-wrap">{ticket.cause}</span>
+                </p>
+              )}
+              <p className="text-sm">
+                <span className="font-medium">{tt.solutionLabel}:</span> <span className="whitespace-pre-wrap">{ticket.solution}</span>
+              </p>
+            </section>
+          )}
           {reviewing && (
             <section className="card space-y-3 border-2 border-brand p-4 md:p-5">
               <h2 className="flex items-center gap-2 font-semibold">
@@ -286,6 +308,7 @@ export default async function TicketPage({
                   <input type="hidden" name="id" value={ticket.id} />
                   <input type="hidden" name="key" value={ticket.key} />
                   <input type="hidden" name="status" value="erledigt" />
+                  {ticket.series === "IT" && <SolutionFields ticket={ticket} tt={tt} />}
                   <button type="submit" disabled={openSubs > 0} title={openSubs > 0 ? tt.errors.openSubs : undefined} className="btn bg-green-700 text-white hover:bg-green-800">
                     <Check className="h-4 w-4" aria-hidden /> {tt.approve}
                   </button>
@@ -375,22 +398,48 @@ export default async function TicketPage({
                 )}
               </div>
               {openSubs > 0 && rights.manage && <p className="text-xs text-neutral-500">{tt.subsRule}</p>}
+              {/* Alle Unteraufgaben erledigt → Hauptticket zur Prüfung geben (ein Klick) */}
+              {rights.manage && subtickets.length > 0 && openSubs === 0 && ["neu", "in_arbeit", "wartet"].includes(ticket.status) && (
+                <form action={updateTicketForm} className="flex flex-wrap items-center gap-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm">
+                  <input type="hidden" name="id" value={ticket.id} />
+                  <input type="hidden" name="key" value={ticket.key} />
+                  <input type="hidden" name="status" value="pruefung" />
+                  <span className="flex-1 text-green-900">{tt.allSubsDone}</span>
+                  <button type="submit" className="btn btn-primary px-3 py-1 text-sm">
+                    {tt.toReview}
+                  </button>
+                </form>
+              )}
               {subtickets.length > 0 && (
-                <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200">
-                  {subtickets.map((x) => (
-                    <li key={x.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-sm">
-                      <Link href={`/tickets/${x.key}`} className="min-w-0 flex-1 hover:underline">
-                        <span className="mr-2 text-xs font-semibold text-neutral-500">{x.key}</span>
-                        {x.confidential && <Lock className="mr-1 inline h-3.5 w-3.5 text-neutral-500" aria-hidden />}
-                        <span className={x.status === "erledigt" ? "text-neutral-400 line-through" : ""}>{x.title}</span>
-                      </Link>
-                      {x.assignee && <span className="text-xs text-neutral-500">{nameOf(x.assignee)}</span>}
-                      {x.due_date && <span className="text-xs text-neutral-500">{fmtDay(x.due_date)}</span>}
-                      <PriorityBadge priority={x.priority} label={tt.priorities[x.priority]} />
-                      <TicketStatusBadge ticket={x} tt={tt} />
-                    </li>
-                  ))}
-                </ul>
+                // Mehrfachauswahl: mehrere Unteraufgaben auf einmal ändern (Status, Verantwortlich, Prüfer:in, Fälligkeit)
+                <SubtaskBulk
+                  canEdit={rights.manage}
+                  people={people.map((p) => ({ id: p.id, name: p.isTest ? `${p.name} · Test` : p.name }))}
+                  t={tt.bulk}
+                  statuses={tt.statuses}
+                  rows={subtickets.map((x) => ({
+                    id: x.id,
+                    key: x.key,
+                    content: (
+                      <>
+                        <Link href={`/tickets/${x.key}`} className="min-w-0 flex-1 hover:underline">
+                          <span className="mr-2 text-xs font-semibold text-neutral-500">{x.key}</span>
+                          {x.confidential && <Lock className="mr-1 inline h-3.5 w-3.5 text-neutral-500" aria-hidden />}
+                          <span className={x.status === "erledigt" ? "text-neutral-400 line-through" : ""}>{x.title}</span>
+                        </Link>
+                        {x.assignee && <span className="text-xs text-neutral-500">{nameOf(x.assignee)}</span>}
+                        {x.reviewer && (
+                          <span className="text-xs text-neutral-500">
+                            {tt.reviewer}: {nameOf(x.reviewer)}
+                          </span>
+                        )}
+                        {x.due_date && <span className="text-xs text-neutral-500">{fmtDay(x.due_date)}</span>}
+                        <PriorityBadge priority={x.priority} label={tt.priorities[x.priority]} />
+                        <TicketStatusBadge ticket={x} tt={tt} />
+                      </>
+                    ),
+                  }))}
+                />
               )}
               {rights.manage && (
                 <details>
@@ -499,7 +548,7 @@ export default async function TicketPage({
                         </b>{" "}
                         · {fmt(item.at)}
                       </p>
-                      <p className="mt-1 whitespace-pre-wrap text-sm">{item.comment.body}</p>
+                      <p className="mt-1 whitespace-pre-wrap text-sm">{withMentions(item.comment.body, mentionPeople)}</p>
                     </div>
                   </li>
                 ) : (
@@ -527,7 +576,7 @@ export default async function TicketPage({
               )}
             </ol>
             <div className="mt-6 border-t border-neutral-200 pt-4">
-              <CommentBox ticketId={ticket.id} t={tt} />
+              <CommentBox ticketId={ticket.id} t={tt} people={mentionPeople} me={viewer.id} />
             </div>
           </section>
         </div>
@@ -590,35 +639,39 @@ export default async function TicketPage({
                 )}
               </div>
             )}
-            {!isIdea && rights.manage && !reviewing ? (
-              <form action={updateTicketForm} className="mb-2 flex gap-2">
-                <input type="hidden" name="id" value={ticket.id} />
-                <input type="hidden" name="key" value={ticket.key} />
-                <select name="status" defaultValue={ticket.status} className="field min-w-0 flex-1 font-medium" aria-label={tt.status}>
-                  {STATUSES.map((st) => (
-                    <option key={st} value={st} disabled={st === "erledigt" && !canFinish && ticket.status !== "erledigt"}>
-                      {statusLabel(st)}
-                      {st === "erledigt" && !canFinish && ticket.status !== "erledigt" ? ` – ${!rights.finish ? tt.onlyReviewer : tt.subsOpenShort}` : ""}
-                    </option>
-                  ))}
-                </select>
-                <button type="submit" className="btn btn-primary">
-                  {tt.save}
-                </button>
-              </form>
-            ) : null}
             {ticket.reviewer && !rights.finish && ticket.status !== "erledigt" && rights.manage && (
               <p className="mb-2 text-xs text-neutral-500">{tt.reviewHint.replace("{person}", nameOf(ticket.reviewer))}</p>
             )}
 
             <div className="divide-y divide-neutral-100">
               {rights.manage && !reviewing ? (
-                <form action={updateTicketForm} className="space-y-0">
+                // Ein Formular, ein Speichern-Knopf für Status und alle Angaben (vorher zwei getrennte Knöpfe:
+                // der obere speicherte nur den Status – eine gewählte Prüfer:in ging verloren).
+                // key: nach dem Speichern neu aufbauen, damit die Felder den gespeicherten Stand zeigen.
+                <form
+                  key={[ticket.status, ticket.assignee?.id, ticket.reviewer?.id, ticket.priority, ticket.due_date, ticket.solution, ticket.cause].join("|")}
+                  action={updateTicketForm}
+                  className="space-y-0"
+                >
                   <input type="hidden" name="id" value={ticket.id} />
                   <input type="hidden" name="key" value={ticket.key} />
-                  {ticket.series !== "IT" && (
+                  {!isIdea && (
+                    <Row label={tt.status}>
+                      <select name="status" defaultValue={ticket.status} className="field w-full py-1.5 font-medium">
+                        {STATUSES.map((st) => (
+                          <option key={st} value={st} disabled={st === "erledigt" && !canFinish && ticket.status !== "erledigt"}>
+                            {statusLabel(st)}
+                            {st === "erledigt" && !canFinish && ticket.status !== "erledigt" ? ` – ${!rights.finish ? tt.onlyReviewer : tt.subsOpenShort}` : ""}
+                          </option>
+                        ))}
+                      </select>
+                    </Row>
+                  )}
+                  {/* IT-Tickets: seit 0038 mit verantwortlicher Person (IT-Zuständige); alte IT-Tickets ohne → „–“ */}
+                  {(
                     <Row label={tt.responsibleLabel}>
                       <select name="assignee" defaultValue={ticket.assignee?.id ?? ""} className="field w-full py-1.5">
+                        {ticket.series === "IT" && !ticket.assignee && <option value="">–</option>}
                         {people.map((p) => (
                           <option key={p.id} value={p.id}>
                             {p.name}
@@ -657,15 +710,20 @@ export default async function TicketPage({
                       <input type="date" name="due" defaultValue={ticket.due_date ?? ""} className="field w-full py-1.5" />
                     </Row>
                   )}
+                  {ticket.series === "IT" && (
+                    <div className="py-2">
+                      <SolutionFields ticket={ticket} tt={tt} />
+                    </div>
+                  )}
                   <div className="py-2">
-                    <button type="submit" className="btn btn-secondary w-full">
-                      {tt.saveDetails}
+                    <button type="submit" className="btn btn-primary w-full">
+                      {tt.save}
                     </button>
                   </div>
                 </form>
               ) : (
                 <>
-                  {ticket.series !== "IT" && <Row label={tt.responsibleLabel}>{nameOf(ticket.assignee)}</Row>}
+                  {(ticket.series !== "IT" || ticket.assignee) && <Row label={tt.responsibleLabel}>{nameOf(ticket.assignee)}</Row>}
                   {!isIdea && <Row label={tt.reviewerLabel}>{ticket.reviewer ? nameOf(ticket.reviewer) : "–"}</Row>}
                   <Row label={tt.priority}>
                     <PriorityBadge priority={ticket.priority} label={tt.priorities[ticket.priority]} />
@@ -760,6 +818,44 @@ export default async function TicketPage({
           )}
         </aside>
       </div>
+    </div>
+  );
+}
+
+// "@Vorname Nachname" im Kommentar hervorheben (nur bekannte Namen, längste zuerst)
+function withMentions(body: string, people: { name: string }[]) {
+  const names = [...new Set(people.map((p) => p.name).filter(Boolean))].sort((a, b) => b.length - a.length);
+  if (!names.length || !body.includes("@")) return body;
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const parts = body.split(new RegExp(`(@(?:${names.map(esc).join("|")}))`, "g"));
+  return parts.map((part, i) =>
+    i % 2 === 1 ? (
+      <span key={i} className="rounded bg-brand/10 px-1 font-medium text-brand">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
+// Ursache + Lösung bei IT-Tickets (WICH-6.4) – im Details-Formular und beim Freigeben durch die Prüfer:in.
+// Pflicht beim Schließen ist nur die Lösung; die Datenbank prüft das (Fehler „solutionRequired“).
+function SolutionFields({ ticket, tt }: { ticket: Ticket; tt: Messages["tickets"] }) {
+  return (
+    <div id="loesung" className="w-full min-w-64 scroll-mt-24 space-y-2 rounded-md border border-neutral-200 p-3">
+      <p className="flex items-center gap-1.5 text-sm font-semibold">
+        <Wrench className="h-4 w-4 text-neutral-500" aria-hidden /> {tt.solutionTitle}
+      </p>
+      <p className="text-[11px] text-neutral-500">{tt.solutionHint}</p>
+      <label className="block text-xs font-medium text-neutral-700">
+        {tt.causeLabel} <span className="font-normal text-neutral-500">({tt.optional})</span>
+        <textarea name="cause" rows={2} maxLength={4000} defaultValue={ticket.cause ?? ""} placeholder={tt.causePh} className="field mt-1 block w-full py-1.5 text-sm" />
+      </label>
+      <label className="block text-xs font-medium text-neutral-700">
+        {tt.solutionLabel}
+        <textarea name="solution" rows={3} maxLength={4000} defaultValue={ticket.solution ?? ""} placeholder={tt.solutionPh} className="field mt-1 block w-full py-1.5 text-sm" />
+      </label>
     </div>
   );
 }

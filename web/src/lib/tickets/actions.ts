@@ -17,6 +17,7 @@ function code(message: string) {
   if (message.includes("open subtickets")) return "openSubs";
   if (message.includes("review required")) return "reviewRequired";
   if (message.includes("reason required")) return "reasonRequired";
+  if (message.includes("solution required")) return "solutionRequired";
   if (message.includes("creator decides")) return "creatorDecides";
   if (message.includes("idea not accepted")) return "ideaNotAccepted";
   if (message.includes("not allowed")) return "notAllowed";
@@ -235,19 +236,105 @@ export async function updateTicketForm(formData: FormData) {
     p_reviewer: has("reviewer") ? String(formData.get("reviewer")) || null : null,
     p_clear_reviewer: has("reviewer") && !String(formData.get("reviewer")),
     p_comment: has("comment") ? String(formData.get("comment")).slice(0, 10000) : null,
+    // Lösungsgedächtnis (WICH-6.4, nur IT): leer gelassen = entfernen, nicht im Formular = unverändert
+    p_cause: has("cause") ? String(formData.get("cause")).slice(0, 4000) : null,
+    p_solution: has("solution") ? String(formData.get("solution")).slice(0, 4000) : null,
   });
+  if (error && code(error.message) === "solutionRequired") redirect(`/tickets/${key}?fehler=solutionRequired#loesung`);
   revalidatePath("/", "layout");
   redirect(`/tickets/${key}${error ? `?fehler=${code(error.message)}` : ""}`);
 }
 
-export async function commentTicket(ticketId: string, body: string): Promise<{ ok: boolean; error?: string }> {
+// Ändern ohne Seitenwechsel – für Lena im KI-Chat (WICH-8). Gleiche Prüfung wie das Formular (it_update).
+// undefined = unverändert; due/reviewer: null = entfernen.
+export async function updateTicketResult(input: {
+  ticketId: string;
+  status?: string;
+  priority?: string;
+  title?: string;
+  description?: string;
+  due?: string | null;
+  assignee?: string;
+  reviewer?: string | null;
+  solution?: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { as, blocked } = await actingFor();
+  if (blocked) return { ok: false, error: "previewOnly" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("it_update", {
+    p_ticket: input.ticketId,
+    p_status: input.status ? pick(STATUSES, input.status, "neu") : null,
+    p_priority: input.priority ? pick(PRIORITIES, input.priority, "normal") : null,
+    p_title: input.title?.trim() ? input.title.trim().slice(0, 200) : null,
+    p_description: input.description !== undefined ? input.description.slice(0, 10000) : null,
+    p_due: input.due ? date(input.due) : null,
+    p_clear_due: input.due === null,
+    p_assignee: input.assignee || null,
+    p_as: as,
+    p_reviewer: input.reviewer || null,
+    p_clear_reviewer: input.reviewer === null,
+    p_solution: input.solution?.trim() ? input.solution.slice(0, 4000) : null,
+  });
+  revalidatePath("/", "layout");
+  return error ? { ok: false, error: code(error.message) } : { ok: true };
+}
+
+// Mehrfachauswahl (Bulk-Aktion): mehrere Tickets auf einmal ändern – z. B. Unteraufgaben „Zur Prüfung“.
+// Jedes Ticket läuft einzeln durch it_update (gleiche Rechte und Regeln wie beim Einzeländern). Was nicht erlaubt ist
+// (z. B. IT-Ticket ohne Lösung, „Erledigt“ nur durch die Prüfer:in), wird übersprungen und mit Grund zurückgemeldet.
+export async function bulkUpdateTickets(
+  ids: string[],
+  change: { status?: string; assignee?: string; reviewer?: string | null; due?: string | null },
+): Promise<{ ok: true; changed: string[]; skipped: { key: string; error: string }[] } | { ok: false; error: string }> {
+  const list = [...new Set(ids.filter((x) => /^[0-9a-f-]{36}$/i.test(x)))].slice(0, 50);
+  if (!list.length) return { ok: false, error: "missingFields" };
+  if (change.status === undefined && change.assignee === undefined && change.reviewer === undefined && change.due === undefined)
+    return { ok: false, error: "missingFields" };
+  const supabase = await createClient();
+  const { data } = await supabase.from("it_tickets").select("id, key").in("id", list);
+  const keyOf = new Map(((data ?? []) as { id: string; key: string }[]).map((r) => [r.id, r.key]));
+  const changed: string[] = [];
+  const skipped: { key: string; error: string }[] = [];
+  for (const id of list) {
+    const key = keyOf.get(id);
+    if (!key) {
+      skipped.push({ key: "?", error: "notFound" });
+      continue;
+    }
+    const r = await updateTicketResult({ ticketId: id, ...change });
+    if (r.ok) changed.push(key);
+    else skipped.push({ key, error: r.error });
+  }
+  return { ok: true, changed, skipped };
+}
+
+// Beteiligte hinzufügen ohne Seitenwechsel (Lena, WICH-8) – it_add_people prüft die Rechte
+export async function addPeopleResult(ticketId: string, users: string[]): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { as, blocked } = await actingFor();
+  if (blocked) return { ok: false, error: "previewOnly" };
+  const list = [...new Set(users.filter((u) => /^[0-9a-f-]{36}$/i.test(u)))].slice(0, 20);
+  if (!list.length) return { ok: true };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("it_add_people", { p_ticket: ticketId, p_users: list, p_as: as });
+  revalidatePath("/", "layout");
+  return error ? { ok: false, error: code(error.message) } : { ok: true };
+}
+
+// Kommentar, optional mit @-Erwähnungen (0037). notVisible: Erwähnte, die das Ticket nicht sehen dürfen (nicht benachrichtigt).
+export async function commentTicket(
+  ticketId: string,
+  body: string,
+  mentions: string[] = [],
+): Promise<{ ok: boolean; error?: string; notVisible?: string[] }> {
   const { as, blocked } = await actingFor();
   if (blocked) return { ok: false, error: "previewOnly" };
   if (!body.trim()) return { ok: true };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("it_comment", { p_ticket: ticketId, p_body: body.slice(0, 10000), p_as: as });
+  const ids = [...new Set(mentions.filter((m) => /^[0-9a-f-]{36}$/i.test(m)))].slice(0, 20);
+  const { data, error } = await supabase.rpc("it_comment", { p_ticket: ticketId, p_body: body.slice(0, 10000), p_as: as, p_mentions: ids });
   revalidatePath("/", "layout");
-  return error ? { ok: false, error: code(error.message) } : { ok: true };
+  if (error) return { ok: false, error: code(error.message) };
+  return { ok: true, notVisible: ((data as { not_visible?: string[] } | null)?.not_visible ?? []).map(String) };
 }
 
 export async function registerTicketFile(ticketId: string, path: string, name: string, mime: string, size: number) {

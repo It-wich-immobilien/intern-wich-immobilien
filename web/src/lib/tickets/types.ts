@@ -38,6 +38,9 @@ export type Ticket = {
   parent?: { id: string; key: string; title: string } | null; // sub-ticket of … (filled by withParents)
   idea_outcome?: "angenommen" | "abgelehnt" | null; // ideas only
   from_idea?: string | null; // WICH ticket made from an idea
+  cause?: string | null; // IT: woran es lag (optional) – Lösungsgedächtnis, WICH-6.4
+  solution?: string | null; // IT: was geholfen hat (Pflicht beim Schließen)
+  solution_at?: string | null;
 };
 
 // Adds key + title of the parent ticket. (Loaded separately: a ticket table pointing to itself
@@ -52,7 +55,7 @@ export async function withParents<T extends Ticket>(supabase: any, tickets: T[])
 }
 
 export const TICKET_SELECT =
-  "id, key, series, number, title, description, category, answers, priority, status, created_at, updated_at, done_at, reporter:profiles!it_tickets_reporter_fkey(id, full_name, email), due_date, assignee:profiles!it_tickets_assignee_fkey(id, full_name, email), parent_id, confidential, reviewer:profiles!it_tickets_reviewer_fkey(id, full_name, email), idea_outcome, from_idea";
+  "id, key, series, number, title, description, category, answers, priority, status, created_at, updated_at, done_at, reporter:profiles!it_tickets_reporter_fkey(id, full_name, email), due_date, assignee:profiles!it_tickets_assignee_fkey(id, full_name, email), parent_id, confidential, reviewer:profiles!it_tickets_reviewer_fkey(id, full_name, email), idea_outcome, from_idea, cause, solution, solution_at";
 
 export const nameOf = (p: Person) => p?.full_name || p?.email || "–";
 

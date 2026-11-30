@@ -1,12 +1,14 @@
 // Scheduled job, called every 5 minutes by scripts/server.mjs (npm run server) on the computer/server running the app.
 //  1. Note reminders: delivers every due reminder (notes_deliver_all) – also when nobody has the app open.
 //  2. onOffice copy: starts the sync when the last successful one is older than 15 minutes.
+//  3. Daily Stand-up der KI-Agenten: ab 9:00 (deutsche Zeit) einmal pro Tag (WICH-6.7).
 // Protected by CRON_SECRET (in .env.production.local, never in Git). Without the right secret: 404, nothing happens.
 // Read only towards onOffice – nothing is ever written there.
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { onofficeConfigured } from "@/lib/onoffice/client";
 import { runOnOfficeSync } from "@/lib/onoffice/sync";
+import { standupIfDue } from "@/lib/ai/standup";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +53,14 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const failed = Boolean((result.notes as { error?: string })?.error) ||
+  // 3. Daily Stand-up (Fehler hier stoppen nichts anderes)
+  try {
+    result.standup = await standupIfDue();
+  } catch (e) {
+    result.standup = { error: e instanceof Error ? e.message : String(e) };
+  }
+
+  const failed = Boolean((result.standup as { error?: string })?.error) || Boolean((result.notes as { error?: string })?.error) ||
     (typeof result.onoffice === "object" && result.onoffice !== null && (result.onoffice as { ok?: boolean }).ok === false);
   if (failed) console.error("[cron]", JSON.stringify(result));
   return NextResponse.json({ ok: !failed, ...result }, { status: failed ? 500 : 200 });

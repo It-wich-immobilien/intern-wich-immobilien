@@ -347,20 +347,41 @@
       "idea_returned": "Idea sent back to you",
       "idea_decided": "Idea decided",
       "note_reminder": "Reminder",
-      "news": "News"
+      "news": "News",
+      "mention": "Mentioned you"
     }
   },
   "chat": {
     "title": "AI assistant",
-    "welcome": "Ask a question – I answer from the wiki and name the sources. Links open the page, the chat stays open.",
+    "welcome": "Ask a question – I answer from the wiki and name the sources. For technical problems, Felix, our AI agent for IT, helps you. Lena creates tasks and tickets for you. Links open the page, the chat stays open.",
+    "imageHint": "The AI reads attached images to understand the problem (processed in the EU, nothing is stored). Please don't show passwords or customer data on screenshots.",
+    "ticket": {
+      "title": "Create IT ticket?",
+      "proposal": "Ticket proposal",
+      "fieldTitle": "Title",
+      "fieldDescription": "Description",
+      "fieldCategory": "Area",
+      "fieldPriority": "Priority",
+      "withFiles": "Will be attached",
+      "noFiles": "No files – you can attach screenshots below in the chat.",
+      "create": "Create ticket",
+      "creating": "Creating …",
+      "changeHint": "You can change everything – or say in the chat what should be different.",
+      "filesFailed": "The files could not be attached – please attach them again on the ticket page."
+    },
     "examples": [
+      "My printer has stopped printing – can you help?",
+      "Create a task for me: update the key list by Friday",
       "How do I reset someone's authenticator?",
       "How do I suggest a new wiki page?",
       "Which tools does sales use?"
     ],
     "placeholder": "Type a question … (Enter = send, Shift + Enter = new line)",
     "send": "Send",
-    "thinking": "Searching the wiki …",
+    "thinking": "One moment …",
+    "readingPage": "Reading a wiki page …",
+    "readingPages": "Reading {n} wiki pages …",
+    "writing": "Writing …",
     "sources": "Sources",
     "newChat": "New chat",
     "disclaimer": "Answers only from wiki pages you may see – never from confidential areas. AI can make mistakes: open the source if in doubt. Do not enter customer data or passwords.",
@@ -414,7 +435,52 @@
     "offlineHint": "No internet. Questions are sent as soon as the connection is back.",
     "waitingOnline": "No internet – will be sent as soon as the connection is back.",
     "recovering": "Connection dropped – the answer is being finished and will load in a moment …",
-    "modeExitFull": "Exit full screen"
+    "modeExitFull": "Exit full screen",
+    "agentRoles": {
+      "felix": "IT help",
+      "lena": "Tasks & tickets"
+    },
+    "lena": {
+      "taskTitle": "Create task?",
+      "wichTitle": "Create WICH ticket?",
+      "taskProposal": "Task proposal",
+      "wichProposal": "Ticket proposal",
+      "title": "Title",
+      "description": "Description",
+      "for": "For",
+      "me": "Myself",
+      "priority": "Priority",
+      "due": "Due on",
+      "subtasks": "Subtasks",
+      "addSubtask": "Add subtask",
+      "removeSubtask": "Remove subtask",
+      "withFiles": "Will be attached",
+      "create": "Create",
+      "creating": "Creating …",
+      "changeHint": "You can change everything – or say in the chat what should be different.",
+      "reviewer": "Reviewer",
+      "noReviewer": "– no review –",
+      "meShort": "me",
+      "people": "People involved",
+      "addPerson": "+ Person",
+      "removePerson": "Remove person",
+      "subtaskHint": "People involved also apply to all subtasks. Reviewer and due date apply only to the main ticket.",
+      "editProposal": "Change proposal",
+      "editTitle": "Change:",
+      "notFound": "This ticket doesn't exist or you can't see it.",
+      "loading": "Loading ticket …",
+      "before": "before",
+      "status": "Status",
+      "solution": "Solution (required when closing IT tickets)",
+      "responsible": "Responsible",
+      "choose": "– choose –",
+      "addPeople": "Add people",
+      "comment": "Comment",
+      "commentPh": "Optional – appears on the ticket",
+      "apply": "Apply",
+      "applying": "Applying …",
+      "editHint": "You can change everything. The system checks whether you may edit the ticket."
+    }
   },
   "admin": {
     "title": "Admin dashboard",
@@ -670,6 +736,7 @@
       "wiki": "Wiki",
       "chat": "AI assistant",
       "team": "Team",
+      "agents": "AI agents",
       "board": "IT board",
       "admin": "Admin",
       "group_work": "Work",
@@ -688,7 +755,8 @@
     "offline": {
       "text": "The connection to the server is weak right now – content couldn't be loaded. You are still signed in.",
       "reload": "Reload"
-    }
+    },
+    "testStage": "Test version – data from wich-dev, reset every night. Real work please on intern.wich-immobilien.de."
   },
   "today": {
     "morning": "Good morning",
@@ -925,6 +993,8 @@
     "editText": "Edit title and description",
     "history": "History and comments",
     "commentPh": "Write a comment … (Ctrl + Enter to send)",
+    "mentionHint": "Tip: use @ to mention colleagues – they get a notification.",
+    "mentionNotVisible": "Not notified (cannot see this ticket): {names}. Add them under “People involved” if they should see it.",
     "comment": "Comment",
     "ev": {
       "created": "created the ticket",
@@ -943,7 +1013,9 @@
       "file": "attached the file “{name}”",
       "confidentialOn": "marked the ticket as confidential",
       "confidentialOff": "removed “confidential”",
-      "titleChanged": "changed the title:"
+      "titleChanged": "changed the title:",
+      "solution": "entered the solution",
+      "solutionRemoved": "removed the solution"
     },
     "board": "IT board",
     "boardIntro": "All tickets. Drag cards to another column to change the status. “Done” shows the last 30 days.",
@@ -967,7 +1039,8 @@
       "reviewRequired": "Only the supervisor can set “Done”.",
       "reasonRequired": "Please give a short reason when sending it back.",
       "creatorDecides": "Only the person who created the idea accepts or rejects it.",
-      "ideaNotAccepted": "Only accepted ideas can become a ticket."
+      "ideaNotAccepted": "Only accepted ideas can become a ticket.",
+      "solutionRequired": "IT tickets need a solution when closing – please briefly enter under “Solution” what helped."
     },
     "responsible": "responsible:",
     "dueOn": "due",
@@ -1021,7 +1094,46 @@
       "abgelehnt": "Rejected"
     },
     "commitText": "commit",
-    "commitFrom": "from"
+    "commitFrom": "from",
+    "solutionTitle": "Solution",
+    "solutionHint": "What helped? Required when closing IT tickets. Felix learns from it and can help by himself next time. No passwords or customer data.",
+    "causeLabel": "Cause",
+    "solutionLabel": "Solution",
+    "causePh": "What was the cause? e.g. “printer driver outdated after Windows update”",
+    "solutionPh": "What helped? e.g. “reinstalled the driver from the HP site, restarted the printer”",
+    "optional": "optional",
+    "bulk": {
+      "selectAll": "Select all",
+      "selectOne": "Select {key}",
+      "selected": "{n} selected:",
+      "what": "What to change?",
+      "fields": {
+        "status": "Status",
+        "assignee": "Responsible",
+        "reviewer": "Reviewer",
+        "due": "Due on"
+      },
+      "choose": "– choose –",
+      "noReviewer": "– no review –",
+      "clearDue": "empty = remove due date",
+      "apply": "Apply",
+      "applying": "Changing …",
+      "clear": "Clear selection",
+      "done": "{n} changed.",
+      "skipped": "{n} skipped:",
+      "reasons": {
+        "solutionRequired": "needs a solution – please close it individually",
+        "reviewRequired": "only the reviewer sets “Done”",
+        "openSubs": "still has open subtasks",
+        "notAllowed": "you don't have permission",
+        "previewOnly": "“View as …” is preview only",
+        "notFound": "not found",
+        "missingFields": "please choose something",
+        "generic": "didn't work"
+      }
+    },
+    "allSubsDone": "All subtasks are done. Send the main ticket to review?",
+    "toReview": "Send to review"
   },
   "tasks": {
     "title": "Tasks & tickets",
@@ -1324,6 +1436,109 @@
       "empty": "The recycle bin is empty.",
       "confidential": "(confidential)",
       "restore": "Restore"
+    }
+  },
+  "agents": {
+    "title": "AI agents",
+    "intro": "Our AI agents help like colleagues – but they are an AI. Each has a fixed job and never acts without your confirmation.",
+    "badge": "AI",
+    "since": "In use since {date}",
+    "open": "View profile",
+    "back": "All AI agents",
+    "noPortrait": "Portrait coming",
+    "photoAlt": "{name} at his desk (AI-generated image)",
+    "skills": "What {name} can do",
+    "limits": "What {name} doesn't do",
+    "howTo": "How to reach {name}",
+    "openChat": "Open AI assistant",
+    "stats": "Last 30 days",
+    "log": "Log",
+    "logIntro": "Only what {name} did – no conversation content. Visible to admins only.",
+    "logEmpty": "No entries yet.",
+    "logAdminOnly": "Only admins see the log with names.",
+    "forPerson": "for {name}",
+    "pages": "Pages",
+    "logError": "The log could not be loaded.",
+    "kinds": {
+      "wiki_fix": "Showed a solution from the wiki",
+      "ticket_solution": "Showed a solution from a solved ticket",
+      "ticket_suggested": "Suggested a ticket",
+      "ticket_created": "Created a ticket",
+      "ticket_updated": "Changed or commented on a ticket"
+    },
+    "felix": {
+      "role": "IT help",
+      "about": "Felix helps with technical problems – computer, phone, printer, email, onOffice, sign-in and Wich Intern. He looks for a solution in the wiki and in already solved IT tickets first and only then suggests a new IT ticket.",
+      "skills": [
+        "Finds solutions in the wiki and in solved IT tickets and explains them step by step – with a link",
+        "Asks for what a ticket still needs (what, since when, error message)",
+        "Suggests an IT ticket that you can check and change",
+        "Reads your screenshots (e.g. error messages) and attaches them with your files to the ticket"
+      ],
+      "limits": [
+        "Gives no tips from the internet – only solutions from the wiki and from solved IT tickets",
+        "Never creates a ticket by himself – only when you click “Create ticket”",
+        "Doesn't read PDFs and never repeats passwords or customer data from screenshots",
+        "Never asks for passwords or codes"
+      ],
+      "howToText": "Open the AI assistant at the bottom right and describe your technical problem – Felix takes over automatically."
+    },
+    "standup": {
+      "title": "Daily stand-up",
+      "auto": "Automatic on {when}",
+      "manual": "Requested by {name} on {when}",
+      "since": "reporting since {when}",
+      "none": "No stand-up yet. It comes every day at 9:00 – or now with “Get status”.",
+      "done": "Done",
+      "open": "Open",
+      "next": "Next",
+      "refresh": "Get status",
+      "refreshing": "Agents are reporting …",
+      "errors": {
+        "notAllowed": "Only admins with an authenticator can get the status.",
+        "tooSoon": "Just requested – please try again in 2 minutes.",
+        "failed": "The stand-up could not be created. Please try again."
+      }
+    },
+    "chat": {
+      "title": "Talk to {name}",
+      "intro": "Ask {name} what he did, what is open, or what he can and can't do. He answers only from his profile, his log and the stand-up. Admins only; nothing is saved.",
+      "examples": [
+        "What did you do today?",
+        "What can you do – and what not?",
+        "Which tickets are still open?",
+        "Which wiki pages are you missing?"
+      ],
+      "placeholder": "Ask {name} something … (Enter = send)",
+      "send": "Send",
+      "mic": "Speak a question",
+      "stopMic": "Stop recording and send",
+      "listening": "Listening … click stop to send",
+      "transcribing": "Converting to text …",
+      "readAloud": "Read answers aloud",
+      "thinking": "Thinking …",
+      "error": "That didn't work. Please try again.",
+      "micError": "The microphone didn't work. Please allow access or type the question."
+    },
+    "lena": {
+      "role": "Tasks & tickets",
+      "about": "Lena creates tasks for you or colleagues in the AI chat – and for admins and management also WICH tickets with subtasks. She asks for what's missing, checks whether a matching ticket already exists and shows you a proposal to create.",
+      "skills": [
+        "Creates tasks (AUF) for you or colleagues – the responsible person is notified",
+        "Asks for what's missing: what exactly, for whom, by when, how important",
+        "Finds similar open tasks and tickets so nothing is created twice",
+        "Creates WICH tickets with optional subtasks for admins and management",
+        "Turns “by Friday” into a date and attaches your files from the chat",
+        "Sets reviewer and people involved – for WICH tickets the people involved also on all subtasks, the reviewer only on the main ticket",
+        "Changes existing tickets by their number (status, priority, due date, people …) or adds a comment – on all tickets you may change yourself"
+      ],
+      "limits": [
+        "Never creates anything by herself – only when you click “Create”",
+        "WICH tickets only for admins and management (as in the form)",
+        "No IT problems – that's what Felix is for",
+        "No customer data, passwords or credentials in tasks"
+      ],
+      "howToText": "Open the AI assistant at the bottom right and write what needs to be done – e.g. “Remind Sandra to check the exposé by Friday”. Lena takes over automatically. To change a ticket just name its number, e.g. “Set AUF-12 to done and comment: contract has been sent”."
     }
   }
 }
