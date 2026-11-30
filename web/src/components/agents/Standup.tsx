@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { CalendarClock } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { AGENTS, isAgentId } from "@/lib/ai/agents";
+import { AGENTS, agentLabel, isAgentId } from "@/lib/ai/agents";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { StandupRefresh } from "@/components/agents/StandupRefresh";
@@ -50,7 +50,7 @@ export async function Standup({ t, badge, locale }: { t: Messages["agents"]["sta
             return (
               <li key={r.agent} className="rounded-lg border border-neutral-200 p-3">
                 <Link href={`/ki-agenten/${a.id}`} className="mb-2 flex w-fit items-center gap-2 font-semibold hover:text-brand">
-                  <AgentAvatar agent={a} size="sm" label={badge} /> {a.name}
+                  <AgentAvatar agent={a} size="sm" label={badge} /> {agentLabel(a)}
                 </Link>
                 <div className="grid gap-3 md:grid-cols-3 [&_.prose]:text-sm">
                   {([

@@ -15,7 +15,7 @@ import { FilePicker } from "@/components/tickets/FilePicker";
 import { agentOfTurn, brokenDraft, parseDraft, parseEditDraft, parseTaskDraft, parseWichDraft, visibleText, type TicketDraft } from "@/lib/ai/ticketDraft";
 import { EditDraftCard, TaskDraftCard, WichDraftCard } from "@/components/chat/LenaCards";
 import { createTaskFromChat, createWichFromChat, editTicketFromChat } from "@/lib/ai/lenaActions";
-import { AGENTS } from "@/lib/ai/agents";
+import { AGENTS, agentLabel } from "@/lib/ai/agents";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { createTicketFromChat } from "@/lib/ai/chatTicket";
 import { uploadTicketFiles } from "@/lib/tickets/files";
@@ -830,7 +830,7 @@ export function ChatWidget({
                   >
                     <AgentAvatar agent={AGENTS[agentOfTurn(turn.content)!]} size="sm" />
                     <span>
-                      {AGENTS[agentOfTurn(turn.content)!].name}
+                      {agentLabel(AGENTS[agentOfTurn(turn.content)!])}
                       <span className="ml-1 font-normal text-neutral-500">· {t.agentRoles[agentOfTurn(turn.content)!]}</span>
                     </span>
                   </Link>

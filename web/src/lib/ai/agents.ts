@@ -27,6 +27,9 @@ export const AGENTS: Record<AgentId, Agent> = {
   lena: { id: "lena", name: "Lena", avatar: "/agenten/lena.jpg", photo: "/agenten/lena-buero.jpg", since: "2026-11-27", ticket: "WICH-8" },
 };
 
+// Name mit Zusatz „(KI)“ – überall, wo ein KI-Assistent genannt wird (Vorgabe Niclas 30.11.2026: niemand soll ihn für einen Menschen halten)
+export const agentLabel = (a: { name: string }) => `${a.name} (KI)`;
+
 export const isAgentId = (v: string): v is AgentId => (AGENT_IDS as readonly string[]).includes(v);
 
 export const agentMarker = (id: AgentId) => `[[${id}]]`;
