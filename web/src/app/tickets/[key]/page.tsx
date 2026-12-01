@@ -23,6 +23,8 @@ import { DiffText } from "@/components/tickets/DiffText";
 import { Alert } from "@/components/ui/Alert";
 import { LAST_LIST_COOKIE } from "@/lib/shell/lastList";
 import { RouteBox } from "@/components/ki-team/RouteBox";
+import { agentName } from "@/lib/ki-team/route";
+import { agentLabel } from "@/lib/ai/agents";
 import { ArrowLeft, ArrowRight, Bug, Check, ChevronRight, Eye, FileText, Wrench, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X } from "lucide-react";
 
 type Comment = { id: string; body: string; created_at: string; author: Person | Person[]; acted: Person | Person[] };
@@ -222,6 +224,24 @@ export default async function TicketPage({
         return t.ideas.ev.restored;
       case "solution":
         return ev.new_value ? tt.ev.solution : tt.ev.solutionRemoved;
+      // Weg einer Aufgabe (WICH-7.3, 0049)
+      case "route_step":
+        return tt.ev.routeStep.replace("{to}", ev.new_value && ev.new_value in t.route.steps ? t.route.steps[ev.new_value as keyof typeof t.route.steps] : ev.new_value ?? "");
+      case "route_version":
+        return tt.ev.routeVersion.replace("{nr}", ev.new_value ?? "");
+      case "route_check":
+        return tt.ev.routeCheck.replace("{result}", ev.new_value === "frei" ? t.route.free : t.route.notFree);
+      case "route_change":
+        return tt.ev.routeChange.replace("{text}", ev.new_value ?? "");
+      case "route_message": {
+        const [msg, ...rest] = (ev.new_value ?? "").split(": ");
+        const label = msg in t.route.messages ? t.route.messages[msg as keyof typeof t.route.messages] : msg;
+        return tt.ev.routeMessage.replace("{text}", rest.length ? `${label}: ${rest.join(": ")}` : label);
+      }
+      case "route_answer":
+        return tt.ev.routeAnswer.replace("{text}", ev.new_value ?? "");
+      case "route_approver":
+        return tt.ev.routeApprover.replace("{person}", personName(ev.new_value));
       default:
         return tt.ev.description;
     }
@@ -561,7 +581,12 @@ export default async function TicketPage({
                 ) : (
                   <li key={`e${i}`} className="relative text-xs text-neutral-500">
                     <span className="absolute -left-[25px] top-1 h-2 w-2 rounded-full bg-neutral-300" aria-hidden />
-                    <b className="text-neutral-700">{who(item.event!.actor, item.event!.as_user)}</b> {eventText(item.event!)} · {fmt(item.at)}
+                    <b className="text-neutral-700">
+                      {(item.event!.kind === "route_message" || item.event!.kind === "route_check") && item.event!.old_value
+                        ? agentLabel({ name: agentName(item.event!.old_value) ?? item.event!.old_value })
+                        : who(item.event!.actor, item.event!.as_user)}
+                    </b>{" "}
+                    {eventText(item.event!)} · {fmt(item.at)}
                     {/* Title: old → new, with the changed letters/words marked */}
                     {item.event!.kind === "title" && (
                       <p className="mt-1 text-sm text-neutral-800">

@@ -3,6 +3,7 @@
 ## WICH-7.3 Der Weg einer Aufgabe (01.12.2026, Branch `dev`, vor Freigabe des Konzepts durch Niclas)
 - Migration **0049**: Weg-Spalten an `it_tickets`, `it_ticket_versions`, Status-Wächter, `ki_task_start`, `ki_route_report` (vier Meldungen), `ki_route_answer` / `submit` / `approve` / `change` / `done` / `set_approver`, `ki_route_stats`; neue Arten in Verlauf und Benachrichtigungen.
 - App: `lib/ki-team/route.ts` (startbare Aufgaben 1, 4, 5 und ihre Angaben), `routeActions.ts`, `routeStats.ts`; Startseite `/ki-team/marketing/starten`; `RouteBox` auf der Ticket-Seite (Weg mit Namen, Rückfragen, Fassungen mit Paulas Urteil, Freigeben / Ändern lassen, Umsetzen, Vertretung, Test-Meldungen für Admins); „Starten“ und Erstfreigabe-Quote in den Aufgabenlisten; Tab „Prüfen“ mit Freigaben; Texte de/en.
+- Fix: Verlauf zeigt die Schritte des Wegs richtig („Weg: jetzt KI arbeitet“, Fassungen, Meldungen als „Theo (KI) meldet …“) statt „hat die Beschreibung geändert“.
 - `deploy/dev-auffrischen.mjs`: Angaben und Rückfragen anonymisiert, Fassungen nicht kopiert.
 - Doku (`doku-updates/2026-12-01e.json`): KI-Team, Neu in Wich Intern, Entscheidungslog, Ticketsystem (technisch).
 

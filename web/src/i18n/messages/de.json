@@ -1033,7 +1033,14 @@
       "confidentialOff": "hat „vertraulich“ aufgehoben",
       "titleChanged": "hat den Titel geändert:",
       "solution": "hat die Lösung eingetragen",
-      "solutionRemoved": "hat die Lösung entfernt"
+      "solutionRemoved": "hat die Lösung entfernt",
+      "routeStep": "Weg: jetzt „{to}“",
+      "routeVersion": "Fassung {nr} liegt vor",
+      "routeCheck": "Prüfung: {result}",
+      "routeChange": "wünscht eine Änderung: „{text}“",
+      "routeMessage": "meldet: {text}",
+      "routeAnswer": "hat geantwortet: „{text}“",
+      "routeApprover": "Freigabe geht an {person}"
     },
     "board": "IT-Board",
     "boardIntro": "Alle Tickets. Karten in eine andere Spalte ziehen, um den Status zu ändern. „Erledigt“ zeigt die letzten 30 Tage.",

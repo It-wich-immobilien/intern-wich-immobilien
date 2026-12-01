@@ -1033,7 +1033,14 @@
       "confidentialOff": "removed “confidential”",
       "titleChanged": "changed the title:",
       "solution": "entered the solution",
-      "solutionRemoved": "removed the solution"
+      "solutionRemoved": "removed the solution",
+      "routeStep": "Route: now “{to}”",
+      "routeVersion": "Version {nr} is ready",
+      "routeCheck": "Check: {result}",
+      "routeChange": "requests a change: “{text}”",
+      "routeMessage": "reports: {text}",
+      "routeAnswer": "answered: “{text}”",
+      "routeApprover": "Approval goes to {person}"
     },
     "board": "IT board",
     "boardIntro": "All tickets. Drag cards to another column to change the status. “Done” shows the last 30 days.",
