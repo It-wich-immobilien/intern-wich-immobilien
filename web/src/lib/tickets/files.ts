@@ -38,7 +38,8 @@ export function checkFile(file: File) {
   if (file.size > MAX_FILE_BYTES) throw new UploadError("size");
 }
 
-export async function uploadTicketFiles(ticketId: string, files: File[]) {
+// commentId: the files belong to this comment and are shown in it (0048); without → ticket attachments
+export async function uploadTicketFiles(ticketId: string, files: File[], commentId?: string) {
   const supabase = createClient();
   for (const file of files) {
     checkFile(file);
@@ -48,7 +49,7 @@ export async function uploadTicketFiles(ticketId: string, files: File[]) {
       .from("ticket-files")
       .upload(path, file, { contentType: type, upsert: false, cacheControl: "31536000" });
     if (error) throw new UploadError("failed");
-    const res = await registerTicketFile(ticketId, path, file.name || "Screenshot", type, file.size);
+    const res = await registerTicketFile(ticketId, path, file.name || "Screenshot", type, file.size, commentId);
     if (!res.ok) throw new UploadError("failed");
   }
 }

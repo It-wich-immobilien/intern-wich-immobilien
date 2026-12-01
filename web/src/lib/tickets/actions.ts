@@ -369,19 +369,21 @@ export async function commentTicket(
   ticketId: string,
   body: string,
   mentions: string[] = [],
-): Promise<{ ok: boolean; error?: string; notVisible?: string[] }> {
+  withFiles = false, // files follow → the comment may be without text (0048)
+): Promise<{ ok: boolean; error?: string; notVisible?: string[]; commentId?: string }> {
   const { as, blocked } = await actingFor();
   if (blocked) return { ok: false, error: "previewOnly" };
-  if (!body.trim()) return { ok: true };
+  if (!body.trim() && !withFiles) return { ok: true };
   const supabase = await createClient();
   const ids = [...new Set(mentions.filter((m) => /^[0-9a-f-]{36}$/i.test(m)))].slice(0, 20);
-  const { data, error } = await supabase.rpc("it_comment", { p_ticket: ticketId, p_body: body.slice(0, 10000), p_as: as, p_mentions: ids });
+  const { data, error } = await supabase.rpc("it_comment", { p_ticket: ticketId, p_body: body.slice(0, 10000), p_as: as, p_mentions: ids, p_files: withFiles });
   revalidatePath("/", "layout");
   if (error) return { ok: false, error: code(error.message) };
-  return { ok: true, notVisible: ((data as { not_visible?: string[] } | null)?.not_visible ?? []).map(String) };
+  const res = data as { id?: string; not_visible?: string[] } | null;
+  return { ok: true, commentId: res?.id ? String(res.id) : undefined, notVisible: (res?.not_visible ?? []).map(String) };
 }
 
-export async function registerTicketFile(ticketId: string, path: string, name: string, mime: string, size: number) {
+export async function registerTicketFile(ticketId: string, path: string, name: string, mime: string, size: number, commentId?: string) {
   const { as, blocked } = await actingFor();
   if (blocked) return { ok: false };
   const supabase = await createClient();
@@ -392,6 +394,7 @@ export async function registerTicketFile(ticketId: string, path: string, name: s
     p_mime: mime,
     p_size: size,
     p_as: as,
+    p_comment: commentId ?? null,
   });
   return { ok: !error };
 }

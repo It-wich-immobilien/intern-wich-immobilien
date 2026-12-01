@@ -26,7 +26,7 @@ import { ArrowLeft, ArrowRight, Bug, Check, ChevronRight, Eye, FileText, Wrench,
 
 type Comment = { id: string; body: string; created_at: string; author: Person | Person[]; acted: Person | Person[] };
 type Event = { id: number; kind: string; old_value: string | null; new_value: string | null; at: string; actor: Person | Person[]; as_user: Person | Person[] };
-type FileRow = { id: string; path: string; name: string; mime: string | null; created_at: string };
+type FileRow = { id: string; path: string; name: string; mime: string | null; created_at: string; comment_id: string | null };
 type Participant = { user_id: string; person: Person | Person[] };
 type Commit = { id: string; ticket_id: string; sha: string; message: string; author: string | null; url: string | null; repo: string | null; branch: string | null; committed_at: string | null; created_at: string; fromKey?: string };
 
@@ -79,7 +79,7 @@ export default async function TicketPage({
       .eq("ticket_id", ticket.id)
       .neq("kind", "comment") // comments are shown with their full text
       .order("id"),
-    supabase.from("it_ticket_files").select("id, path, name, mime, created_at").eq("ticket_id", ticket.id).order("created_at"),
+    supabase.from("it_ticket_files").select("id, path, name, mime, created_at, comment_id").eq("ticket_id", ticket.id).order("created_at"),
     supabase
       .from("it_ticket_participants")
       .select("user_id, person:profiles!it_ticket_participants_user_id_fkey(id, full_name, email)")
@@ -142,7 +142,9 @@ export default async function TicketPage({
     : { data: [] };
   const nameById = new Map(((named ?? []) as { id: string; full_name: string | null; email: string }[]).map((p) => [p.id, p.full_name || p.email]));
   const personName = (id: string | null) => (id ? nameById.get(id) ?? "–" : "–");
-  const files = (f ?? []) as FileRow[];
+  const allFiles = (f ?? []) as FileRow[];
+  const files = allFiles.filter((x) => !x.comment_id); // ticket attachments; files of a comment show in the comment (0048)
+  const filesOf = (commentId: string) => allFiles.filter((x) => x.comment_id === commentId);
 
   const admin = viewer.isAdmin && viewer.viewAdmin; // not while viewing as a non-admin
   const involved = involvedIds.includes(viewer.id);
@@ -357,20 +359,7 @@ export default async function TicketPage({
                 <p className="label-sm mb-2 flex items-center gap-1">
                   <Paperclip className="h-3.5 w-3.5" aria-hidden /> {tt.attachments}
                 </p>
-                <div className="flex flex-wrap gap-3">
-                  {files.map((x) => (
-                    <a key={x.id} href={ticketFileUrl(x.path)} target="_blank" rel="noreferrer" className="block rounded-lg border border-neutral-200 p-1 hover:border-brand">
-                      {x.mime?.startsWith("image/") ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={ticketFileUrl(x.path)} alt={x.name} className="h-28 max-w-56 rounded object-cover" />
-                      ) : (
-                        <span className="flex items-center gap-2 px-3 py-2 text-sm">
-                          <FileText className="h-4 w-4" aria-hidden /> {x.name}
-                        </span>
-                      )}
-                    </a>
-                  ))}
-                </div>
+                <FileList files={files} />
               </div>
             )}
             {rights.manage && !reviewing && (
@@ -557,7 +546,12 @@ export default async function TicketPage({
                         </b>{" "}
                         · {fmt(item.at)}
                       </p>
-                      <p className="mt-1 whitespace-pre-wrap text-sm">{withMentions(item.comment.body, mentionPeople)}</p>
+                      {item.comment.body && <p className="mt-1 whitespace-pre-wrap text-sm">{withMentions(item.comment.body, mentionPeople)}</p>}
+                      {filesOf(item.comment.id).length > 0 && (
+                        <div className="mt-2">
+                          <FileList files={filesOf(item.comment.id)} small />
+                        </div>
+                      )}
                     </div>
                   </li>
                 ) : (
@@ -843,6 +837,26 @@ export default async function TicketPage({
           )}
         </aside>
       </div>
+    </div>
+  );
+}
+
+// Attachments: images as preview, everything else (PDF, Word, Excel, PowerPoint) as a chip with its name
+function FileList({ files, small = false }: { files: FileRow[]; small?: boolean }) {
+  return (
+    <div className="flex flex-wrap gap-3">
+      {files.map((x) => (
+        <a key={x.id} href={ticketFileUrl(x.path)} target="_blank" rel="noreferrer" className="block rounded-lg border border-neutral-200 p-1 hover:border-brand">
+          {x.mime?.startsWith("image/") ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={ticketFileUrl(x.path)} alt={x.name} className={`${small ? "h-20 max-w-40" : "h-28 max-w-56"} rounded object-cover`} />
+          ) : (
+            <span className="flex items-center gap-2 px-3 py-2 text-sm">
+              <FileText className="h-4 w-4" aria-hidden /> {x.name}
+            </span>
+          )}
+        </a>
+      ))}
     </div>
   );
 }

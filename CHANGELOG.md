@@ -1,5 +1,10 @@
 # Changelog
 
+## Dateien in Kommentaren (01.12.2026, Branch `dev`)
+- Migration **0048**: `it_ticket_files.comment_id`; `it_comment(…, p_files)` – Kommentar ohne Text, wenn Dateien folgen, gibt die ID zurück; `it_add_file(…, p_comment)` – nur eigener, frischer Kommentar desselben Tickets.
+- `CommentBox` lädt die Dateien zum neuen Kommentar hoch; Ticket-Seite zeigt sie im Kommentar (`FileList`), oben nur Dateien ohne Kommentar.
+- Doku (`doku-updates/2026-12-01d.json`): Aufgaben und Tickets, Ticketsystem (technisch), Neu in Wich Intern, Entscheidungslog.
+
 ## Tickets löschen und Office-Anhänge (01.12.2026, Branch `dev`)
 - Migration **0047**: `it_delete` für alle mit `ticket_can_manage` (nicht mehr nur Admins); `it_restore` auch für die Person, die gelöscht hat; `it_purge_due_ids` / `it_purge_files` / `it_purge` (nur `service_role`) entfernen Tickets 30 Tage nach dem Löschen endgültig. Bucket `ticket-files`: 25 MB, zusätzlich docx, doc, xlsx, xls, pptx.
 - `/api/cron` Schritt 4: erst Dateien im Speicher löschen, dann Tickets. „Rückgängig“ direkt nach dem Löschen (`/aufgaben`), Papierkorb zeigt „endgültig weg am …“. Ticket-Seite: Löschen für alle, die bearbeiten dürfen.
