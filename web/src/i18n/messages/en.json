@@ -1600,6 +1600,63 @@
         "No customer data, passwords or credentials in tasks"
       ],
       "howToText": "Open the AI assistant at the bottom right and write what needs to be done – e.g. “Remind Sandra to check the exposé by Friday”. Lena (KI) takes over automatically. To change a ticket just name its number, e.g. “Set AUF-12 to done and comment: contract has been sent”."
+    },
+    "team": {
+      "title": "AI team marketing",
+      "intro": "Seven AI assistants for marketing – each with its card: what it does, what it does not do, its limits and tasks. Niclas defined the cards (in German). None has started yet: an assistant starts only with its first task card and the ten start points from the blueprint.",
+      "notStarted": "set up, not started yet",
+      "tasksCount": "{n} tasks",
+      "allTasks": "All marketing tasks",
+      "back": "AI agents",
+      "front": "Front",
+      "backSide": "Back",
+      "mission": "Mission",
+      "notMission": "Not its job",
+      "limits": "Limits",
+      "access": "Access",
+      "measure": "Key figure and cross-check",
+      "edgeTests": "Boundary tests before start",
+      "tasks": "Tasks",
+      "common": "The same for all marketing AI assistants",
+      "commonItems": [
+        "Niclas is responsible. The stand-in is still open.",
+        "If it does not know something: \"I don't know that yet. Your question has been reported.\" – business questions go to management, technical ones to IT.",
+        "Reachable through the one AI chat in Wich Intern; the tool picks the assistant.",
+        "No AI assistant sends, publishes or switches anything on, and none logs in to an ad account.",
+        "Management and IT can stop it."
+      ],
+      "source": "Source: \"KI-Assistenten im Marketing\" ({cards}) and \"Aufgaben im Marketing\" ({tasks}) by Niclas.",
+      "catalog": {
+        "title": "Marketing tasks",
+        "intro": "All tasks from Niclas's list: no. 1–55 are approved, no. 56–111 are drafts (no. 64 was removed). Each task belongs to exactly one AI assistant. A task starts only when its specialist knowledge is in place.",
+        "search": "Search",
+        "block": "Area",
+        "assistant": "AI assistant",
+        "status": "State",
+        "any": "all",
+        "approved": "approved (1–55)",
+        "draft": "draft (56–111)",
+        "unassigned": "nobody yet",
+        "filter": "Filter",
+        "reset": "Reset",
+        "colNr": "No.",
+        "colTask": "Task",
+        "colKind": "Type",
+        "colKnowledge": "Knowledge",
+        "count": "{n} of {total} tasks",
+        "none": "No task matches the filter.",
+        "kinds": {
+          "erstellen": "Create",
+          "auswerten": "Evaluate",
+          "entscheidung": "Prepare a decision",
+          "open": "open"
+        },
+        "firstLoop": "Ad loop",
+        "knowledgeMissing": "missing",
+        "knowledgeLater": "missing, postponed",
+        "noPage": "no page yet",
+        "draftBadge": "Draft"
+      }
     }
   }
 }

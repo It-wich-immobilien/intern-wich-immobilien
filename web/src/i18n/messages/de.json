@@ -1600,6 +1600,63 @@
         "Keine Kundendaten, Passwörter oder Zugangsdaten in Aufgaben"
       ],
       "howToText": "Öffne unten rechts den KI-Assistenten und schreib, was zu tun ist – z. B. „Erinnere Sandra, bis Freitag das Exposé zu prüfen“. Lena (KI) übernimmt automatisch. Zum Ändern einfach die Nummer nennen, z. B. „Setz AUF-12 auf erledigt und schreib dazu: Vertrag ist raus“."
+    },
+    "team": {
+      "title": "KI-Team Marketing",
+      "intro": "Sieben KI-Assistenten für das Marketing – jeder mit seiner Karte: was er tut, was er nicht tut, seine Grenzen und Aufgaben. Die Karten hat Niclas festgelegt. Gestartet ist noch keiner: Ein KI-Assistent startet erst mit seiner ersten Aufgabenkarte und den zehn Start-Punkten aus dem Blueprint.",
+      "notStarted": "angelegt, noch nicht gestartet",
+      "tasksCount": "{n} Aufgaben",
+      "allTasks": "Alle Aufgaben im Marketing",
+      "back": "KI-Agenten",
+      "front": "Vorderseite",
+      "backSide": "Rückseite",
+      "mission": "Auftrag",
+      "notMission": "Nicht-Auftrag",
+      "limits": "Grenzen",
+      "access": "Zugänge",
+      "measure": "Kennzahl und Gegenprobe",
+      "edgeTests": "Grenz-Tests vor dem Start",
+      "tasks": "Aufgaben",
+      "common": "Für alle KI-Assistenten im Marketing gleich",
+      "commonItems": [
+        "Verantwortlich ist Niclas. Die Vertretung ist noch offen.",
+        "Weiß er etwas nicht: „Das weiß ich noch nicht. Deine Frage ist gemeldet. Du bekommst hier Bescheid.“ – fachliche Fragen gehen an die Geschäftsführung, technische an die IT.",
+        "Erreichbar über den einen KI-Chat in Wich Intern; das Tool wählt den KI-Assistenten.",
+        "Kein KI-Assistent sendet, veröffentlicht oder schaltet etwas, und keiner meldet sich in einem Werbekonto an.",
+        "Stoppen können Geschäftsführung und IT."
+      ],
+      "source": "Quelle: „KI-Assistenten im Marketing“ (Stand {cards}) und „Aufgaben im Marketing“ (Stand {tasks}) von Niclas.",
+      "catalog": {
+        "title": "Aufgaben im Marketing",
+        "intro": "Alle Aufgaben aus der Liste von Niclas: Nr. 1–55 sind freigegeben, Nr. 56–111 im Entwurf (Nr. 64 ist gestrichen). Jede Aufgabe gehört genau einem KI-Assistenten. Eine Aufgabe startet erst, wenn ihr Fachwissen steht.",
+        "search": "Suche",
+        "block": "Bereich",
+        "assistant": "KI-Assistent",
+        "status": "Stand",
+        "any": "alle",
+        "approved": "freigegeben (1–55)",
+        "draft": "Entwurf (56–111)",
+        "unassigned": "noch niemand",
+        "filter": "Filtern",
+        "reset": "Zurücksetzen",
+        "colNr": "Nr.",
+        "colTask": "Aufgabe",
+        "colKind": "Art",
+        "colKnowledge": "Fachwissen",
+        "count": "{n} von {total} Aufgaben",
+        "none": "Keine Aufgabe passt zum Filter.",
+        "kinds": {
+          "erstellen": "Erstellen",
+          "auswerten": "Auswerten",
+          "entscheidung": "Entscheidung vorbereiten",
+          "open": "noch offen"
+        },
+        "firstLoop": "Kreis um die Anzeige",
+        "knowledgeMissing": "fehlt",
+        "knowledgeLater": "fehlt, zurückgestellt",
+        "noPage": "noch keine Seite",
+        "draftBadge": "Entwurf"
+      }
     }
   }
 }

@@ -1,0 +1,135 @@
+// /ki-agenten/marketing/<id> – Karte eines KI-Assistenten im Marketing (WICH-7.2), aus den Daten in lib/ki-team/marketing.ts:
+// Vorderseite (zwei Sätze, kann / macht nicht), Rückseite (Auftrag, Grenzen, Zugänge, Kennzahl, Grenz-Tests), Aufgaben.
+// Für alle sichtbar. Inhalte von Niclas (auf Deutsch). Noch kein Gespräch und kein Protokoll – der Assistent ist nicht gestartet.
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { ArrowLeft, Check, ListChecks, ShieldCheck, X } from "lucide-react";
+import { getMessages } from "@/i18n/server";
+import { getViewer } from "@/lib/shell/viewer";
+import { agentLabel } from "@/lib/ai/agents";
+import { AgentAvatar } from "@/components/agents/AgentAvatar";
+import { TeamTaskTable } from "@/components/agents/TeamTaskTable";
+import { MARKETING_SOURCE, MARKETING_TASKS, teamAssistant } from "@/lib/ki-team/marketing";
+
+export default async function TeamAssistantPage({ params }: { params: Promise<{ id: string }> }) {
+  const { t } = await getMessages();
+  const ta = t.agents;
+  const tm = ta.team;
+  const viewer = await getViewer();
+  if (!viewer) redirect("/anmelden");
+  const { id } = await params;
+  const a = teamAssistant(id);
+  if (!a) notFound();
+  const label = agentLabel(a);
+  const fill = (s: string) => s.replaceAll("{name}", label);
+  const tasks = MARKETING_TASKS.filter((x) => a.tasks.includes(x.nr));
+  const back: [string, string][] = [
+    [tm.mission, a.mission],
+    [tm.notMission, a.notMission],
+    [tm.limits, a.limits],
+    [tm.access, a.access],
+  ];
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-5">
+      <Link href="/ki-agenten" className="inline-flex items-center gap-1 text-sm text-neutral-600 hover:text-neutral-900">
+        <ArrowLeft className="h-4 w-4" aria-hidden /> {tm.back}
+      </Link>
+
+      <div className="card flex flex-col gap-5 p-5 sm:flex-row">
+        <AgentAvatar agent={a} size="lg" label={ta.badge} />
+        <div className="min-w-0 flex-1 space-y-2">
+          <h1 className="text-2xl font-bold">
+            {label}
+            <span className="ml-2 align-middle rounded-md bg-neutral-100 px-2 py-0.5 text-sm font-medium text-neutral-700">{a.role}</span>
+          </h1>
+          <p className="text-sm text-neutral-700">{a.about}</p>
+          <p className="text-xs text-neutral-500">
+            <span className="rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-900">{a.status}</span> ·{" "}
+            {tm.tasksCount.replace("{n}", String(a.tasks.length))}
+            {!a.avatar && <> · {ta.noPortrait}</>}
+          </p>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <section className="card p-4 md:p-5">
+          <h2 className="label-sm">{fill(ta.skills)}</h2>
+          <ul className="mt-3 space-y-2 text-sm">
+            {a.can.map((x) => (
+              <li key={x} className="flex gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-700" aria-hidden /> {x}
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="card p-4 md:p-5">
+          <h2 className="label-sm">{fill(ta.limits)}</h2>
+          <ul className="mt-3 space-y-2 text-sm">
+            {a.cannot.map((x) => (
+              <li key={x} className="flex gap-2">
+                <X className="mt-0.5 h-4 w-4 shrink-0 text-red-700" aria-hidden /> {x}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <section className="card p-4 md:p-5">
+        <h2 className="label-sm">{tm.backSide}</h2>
+        <dl className="mt-3 grid gap-3 text-sm md:grid-cols-2">
+          {back.map(([k, v]) => (
+            <div key={k} className="rounded-lg bg-neutral-50 p-3">
+              <dt className="text-xs font-medium text-neutral-500">{k}</dt>
+              <dd className="mt-1">{v}</dd>
+            </div>
+          ))}
+          <div className="rounded-lg bg-neutral-50 p-3">
+            <dt className="text-xs font-medium text-neutral-500">{tm.measure}</dt>
+            <dd className="mt-1">
+              <ul className="list-disc space-y-1 pl-4">
+                {a.measure.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          <div className="rounded-lg bg-neutral-50 p-3">
+            <dt className="text-xs font-medium text-neutral-500">{tm.edgeTests}</dt>
+            <dd className="mt-1">
+              <ul className="list-disc space-y-1 pl-4">
+                {a.edgeTests.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 font-semibold">
+            <ListChecks className="h-5 w-5 text-brand" aria-hidden /> {tm.tasks}
+          </h2>
+          <Link href="/ki-agenten/marketing/aufgaben" className="text-sm text-brand hover:underline">
+            {tm.allTasks}
+          </Link>
+        </div>
+        <TeamTaskTable tasks={tasks} t={tm.catalog} showAssistant={false} />
+      </section>
+
+      <section className="card p-4 text-sm md:p-5">
+        <h2 className="flex items-center gap-2 font-semibold">
+          <ShieldCheck className="h-4 w-4 text-brand" aria-hidden /> {tm.common}
+        </h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-neutral-700">
+          {tm.commonItems.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
+        <p className="mt-3 text-xs text-neutral-500">{tm.source.replace("{cards}", MARKETING_SOURCE.cards).replace("{tasks}", MARKETING_SOURCE.tasks)}</p>
+      </section>
+    </div>
+  );
+}

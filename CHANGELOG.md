@@ -1,5 +1,8 @@
 # Changelog
 
+## KI-Team Marketing (01.12.2026, Branch `dev`)
+- **WICH-7.2:** 7 Karten und 110 Aufgaben als Daten (`lib/ki-team/marketing.ts`, erzeugt mit `web/scripts/ki-team-marketing.py`), Abschnitt auf KI-Agenten, Karte je KI-Assistent (`/ki-agenten/marketing/<id>`), „Aufgaben im Marketing“ mit Filter. Platzhalter-Porträts. `web/scripts/ki-wissen-wiki.py` (Generator für WICH-7.1) ins Repo. Doku: KI-Agenten, Neu in Wich Intern, KI-Chat (technisch), Entscheidungslog.
+
 ## Hotfix-Weg (01.12.2026)
 - README, SERVER-SETUP und Wiki „Server und Domain“: Hotfix-Branch `hotfix/<ticket>`, danach `main` in `dev`; Schritt „Doku-Update“ korrigiert (läuft automatisch über `update.sh`). Entscheidungslog (`doku-updates/2026-12-01b.json`).
 

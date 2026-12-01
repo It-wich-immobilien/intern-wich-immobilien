@@ -1,14 +1,16 @@
 // /ki-agenten – alle KI-Agenten wie eine Team-Liste: Porträt mit „KI“-Kennzeichen, Name, Aufgabe (WICH-6.7).
 // Für alle sichtbar. Admins sehen oben das Daily Stand-up (9:00 automatisch, sonst „Status abrufen“);
 // das Protokoll und das Gespräch mit dem Agenten stehen auf der Seite des Agenten – nur für Admins.
+// Darunter das KI-Team Marketing (WICH-7.2): die sieben Karten von Niclas, noch nicht gestartet.
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bot } from "lucide-react";
+import { Bot, ListChecks } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { AGENT_IDS, AGENTS, agentLabel } from "@/lib/ai/agents";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { Standup } from "@/components/agents/Standup";
+import { MARKETING_TEAM } from "@/lib/ki-team/marketing";
 
 export default async function AgentsPage() {
   const { t, locale } = await getMessages();
@@ -50,6 +52,39 @@ export default async function AgentsPage() {
           );
         })}
       </ul>
+
+      {/* KI-Team Marketing (WICH-7.2) */}
+      <section className="space-y-3 pt-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold">{ta.team.title}</h2>
+            <p className="max-w-3xl text-sm text-neutral-600">{ta.team.intro}</p>
+          </div>
+          <Link href="/ki-agenten/marketing/aufgaben" className="btn btn-secondary">
+            <ListChecks className="h-4 w-4" aria-hidden /> {ta.team.allTasks}
+          </Link>
+        </div>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {MARKETING_TEAM.map((a) => (
+            <li key={a.id}>
+              <Link href={`/ki-agenten/marketing/${a.id}`} className="card flex h-full gap-4 p-4 transition-colors hover:border-brand/50">
+                <AgentAvatar agent={a} size="md" label={ta.badge} />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">
+                    {agentLabel(a)}
+                    <span className="ml-2 rounded-md bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-700">{a.role}</span>
+                  </p>
+                  <p className="mt-1 line-clamp-3 text-sm text-neutral-600">{a.about}</p>
+                  <p className="mt-2 text-xs text-neutral-500">
+                    {ta.team.notStarted} · {ta.team.tasksCount.replace("{n}", String(a.tasks.length))}
+                    {!a.avatar && <> · {ta.noPortrait}</>}
+                  </p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

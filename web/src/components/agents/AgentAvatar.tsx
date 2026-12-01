@@ -8,7 +8,8 @@ const SIZES = {
   lg: { box: "h-24 w-24", text: "text-3xl", badge: "bottom-0 right-0 px-1.5 text-[11px]" },
 };
 
-export function AgentAvatar({ agent, size = "md", label = "KI" }: { agent: Agent; size?: keyof typeof SIZES; label?: string }) {
+// Felix/Lena (Agent) und das KI-Team Marketing (WICH-7.2) – es braucht nur Name und Porträt
+export function AgentAvatar({ agent, size = "md", label = "KI" }: { agent: Pick<Agent, "name" | "avatar">; size?: keyof typeof SIZES; label?: string }) {
   const s = SIZES[size];
   return (
     <span className={`relative inline-block shrink-0 ${s.box}`}>
