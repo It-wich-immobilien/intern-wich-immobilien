@@ -1,5 +1,8 @@
 # Changelog
 
+## Fehler-Tickets ohne Pflicht-Lösung (01.12.2026, Branch `dev`)
+- Migration **0046**: `it_update` verlangt die Lösung beim Schließen wieder nur bei IT. Bei BUG Erinnerung im Lösungs-Feld, wenn erledigt und leer. Texte de/en, Doku: Aufgaben und Tickets, Ticketsystem (technisch), Neu in Wich Intern, Entscheidungslog.
+
 ## Rückmeldungen Niclas: Karten (BUG-4) und Rückfragen im Chat (01.12.2026, Branch `dev`)
 - **Karten:** Hugo Nr. 64 von der Karte übernommen (111 Aufgaben), Greta Nr. 67 „ruht“ mit Grund und eigenem Zähler, `/ki-team/marketing` leitet zur Übersicht, „Agent“ aus Oberfläche und Systemanweisungen entfernt.
 - **Chat:** immer nur eine Rückfrage pro Nachricht; Lena fragt nach der Prüfer:in; Antwort-Knöpfe (`<auswahl>`, `parseChoices`, ChatWidget).

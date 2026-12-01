@@ -1054,7 +1054,7 @@
       "reasonRequired": "Please give a short reason when sending it back.",
       "creatorDecides": "Only the person who created the idea accepts or rejects it.",
       "ideaNotAccepted": "Only accepted ideas can become a ticket.",
-      "solutionRequired": "IT and bug tickets need a solution when closing – please enter briefly under \"Solution\" what helped or what was fixed.",
+      "solutionRequired": "IT tickets need a solution when closing – please enter briefly under \"Solution\" what helped.",
       "missingFields": "Please fill in all required fields."
     },
     "responsible": "responsible:",
@@ -1194,7 +1194,8 @@
       "moveConfirm": "Move {key} now",
       "moved": "Moved: {old} is now {key}. The old number still leads here."
     },
-    "solutionHintBug": "What was fixed? Required when closing bug tickets – briefly in your own words."
+    "solutionHintBug": "What was fixed? Optional for bug tickets, but helpful – briefly in your own words.",
+    "solutionRemindBug": "This bug ticket is done, but it does not say yet what was fixed. One sentence helps later."
   },
   "tasks": {
     "title": "Tasks & tickets",

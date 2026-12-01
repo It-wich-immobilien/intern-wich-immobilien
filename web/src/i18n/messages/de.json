@@ -1054,7 +1054,7 @@
       "reasonRequired": "Beim Zurückschicken bitte kurz begründen.",
       "creatorDecides": "Annehmen und ablehnen entscheidet die Person, die die Idee angelegt hat.",
       "ideaNotAccepted": "Nur angenommene Ideen können ein Ticket werden.",
-      "solutionRequired": "IT- und Fehler-Tickets brauchen beim Schließen eine Lösung – bitte unter „Lösung“ kurz eintragen, was geholfen hat bzw. was behoben wurde.",
+      "solutionRequired": "IT-Tickets brauchen beim Schließen eine Lösung – bitte unter „Lösung“ kurz eintragen, was geholfen hat.",
       "missingFields": "Bitte alle Pflichtfelder ausfüllen."
     },
     "responsible": "verantwortlich:",
@@ -1194,7 +1194,8 @@
       "moveConfirm": "{key} jetzt verschieben",
       "moved": "Verschoben: {old} heißt jetzt {key}. Die alte Nummer führt weiter hierher."
     },
-    "solutionHintBug": "Was wurde behoben? Pflicht beim Schließen von Fehler-Tickets – kurz in eigenen Worten, z. B. „Karte lädt Kolleg:innen jetzt separat“."
+    "solutionHintBug": "Was wurde behoben? Bei Fehler-Tickets freiwillig, aber hilfreich – kurz in eigenen Worten, z. B. „Karte lädt Kolleg:innen jetzt separat“.",
+    "solutionRemindBug": "Dieses Fehler-Ticket ist erledigt, aber es steht noch nicht drin, was behoben wurde. Ein Satz hilft später beim Nachvollziehen."
   },
   "tasks": {
     "title": "Aufgaben & Tickets",

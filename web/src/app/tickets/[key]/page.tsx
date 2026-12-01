@@ -865,13 +865,17 @@ function withMentions(body: string, people: { name: string }[]) {
 }
 
 // Ursache + Lösung bei IT-Tickets (WICH-6.4) – im Details-Formular und beim Freigeben durch die Prüfer:in.
-// Pflicht beim Schließen ist nur die Lösung; die Datenbank prüft das (Fehler „solutionRequired“).
+// Pflicht beim Schließen ist nur die Lösung – bei IT; bei BUG freiwillig mit Erinnerung (0046). Die Datenbank prüft das (Fehler „solutionRequired“).
 function SolutionFields({ ticket, tt }: { ticket: Ticket; tt: Messages["tickets"] }) {
   return (
     <div id="loesung" className="w-full min-w-64 scroll-mt-24 space-y-2 rounded-md border border-neutral-200 p-3">
       <p className="flex items-center gap-1.5 text-sm font-semibold">
         <Wrench className="h-4 w-4 text-neutral-500" aria-hidden /> {tt.solutionTitle}
       </p>
+      {/* BUG: Lösung freiwillig (0046) – nur Erinnerung, wenn erledigt und noch leer */}
+      {ticket.series === "BUG" && ticket.status === "erledigt" && !ticket.solution && (
+        <p className="rounded-md bg-amber-50 px-2 py-1.5 text-xs text-amber-900">{tt.solutionRemindBug}</p>
+      )}
       <p className="text-[11px] text-neutral-500">{ticket.series === "BUG" ? tt.solutionHintBug : tt.solutionHint}</p>
       <label className="block text-xs font-medium text-neutral-700">
         {tt.causeLabel} <span className="font-normal text-neutral-500">({tt.optional})</span>
