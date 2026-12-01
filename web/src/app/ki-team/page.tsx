@@ -54,7 +54,7 @@ export default async function AgentsPage() {
       </ul>
 
       {/* KI-Team Marketing (WICH-7.2) */}
-      <section className="space-y-3 pt-4">
+      <section id="marketing" className="scroll-mt-20 space-y-3 pt-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold">{ta.team.title}</h2>
@@ -76,7 +76,7 @@ export default async function AgentsPage() {
                   </p>
                   <p className="mt-1 line-clamp-3 text-sm text-neutral-600">{a.about}</p>
                   <p className="mt-2 text-xs text-neutral-500">
-                    {ta.team.notStarted} · {readyLater(a.tasks, ta.team.tasksCount)}
+                    {ta.team.notStarted} · {readyLater(a.tasks, ta.team.tasksCount, ta.team.tasksPaused)}
                     {!a.avatar && <> · {ta.noPortrait}</>}
                   </p>
                 </div>

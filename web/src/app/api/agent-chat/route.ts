@@ -1,4 +1,4 @@
-// Gespräch mit einem KI-Agenten auf seiner Profilseite (WICH-6.7) – nur Admins mit Authenticator.
+// Gespräch mit einem KI-Assistenten auf seiner Profilseite (WICH-6.7) – nur Admins mit Authenticator.
 // Wie ein kurzes Gespräch mit einem Kollegen: „Was hast du heute gemacht?“, „Was kannst du nicht?“.
 // Der Agent antwortet NUR aus seinem Profil, seinen Regeln, seinem Protokoll (letzte 7 Tage + 30-Tage-Zahlen),
 // seinen offenen Tickets und dem letzten Stand-up. Das Gespräch wird nicht gespeichert.
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
   const name = AGENTS[agent].name;
 
   const system = [
-    `Du bist ${name}, ein KI-Agent bei der Wich Immobilien GmbH. Gerade spricht ein Admin (Wich Intern) mit dir – wie in einem kurzen Gespräch unter Kollegen.`,
+    `Du bist ${name}, ein KI-Assistent bei der Wich Immobilien GmbH. Gerade spricht ein Admin (Wich Intern) mit dir – wie in einem kurzen Gespräch unter Kollegen.`,
     "Dein Profil:",
     agentProfileText(agent, lang),
     "",

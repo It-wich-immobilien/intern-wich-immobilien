@@ -12,7 +12,7 @@ import type { Messages } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/client";
 import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { FilePicker } from "@/components/tickets/FilePicker";
-import { agentOfTurn, brokenDraft, parseDraft, parseEditDraft, parseTaskDraft, parseWichDraft, visibleText, type TicketDraft } from "@/lib/ai/ticketDraft";
+import { agentOfTurn, brokenDraft, parseChoices, parseDraft, parseEditDraft, parseTaskDraft, parseWichDraft, visibleText, type TicketDraft } from "@/lib/ai/ticketDraft";
 import { EditDraftCard, TaskDraftCard, WichDraftCard } from "@/components/chat/LenaCards";
 import { createTaskFromChat, createWichFromChat, editTicketFromChat } from "@/lib/ai/lenaActions";
 import { AGENTS, agentLabel } from "@/lib/ai/agents";
@@ -912,6 +912,21 @@ export function ChatWidget({
                     priorities={tt.priorities}
                     onCreate={async (d) => afterCreate(await createWichFromChat({ chatId: chatIdRef.current, ...d, locale }))}
                   />
+                )}
+                {/* Antwort-Knöpfe unter der letzten Rückfrage (<auswahl>) – Klick schickt den Text; frei antworten geht weiter */}
+                {!turn.pending && turn.role === "assistant" && i === turns.length - 1 && !busy && parseChoices(turn.content).length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {parseChoices(turn.content).map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => ask(c)}
+                        className="rounded-full border border-brand/40 bg-white px-3 py-1 text-xs font-medium text-brand hover:bg-brand/10"
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
                 )}
                 {/* Block begonnen, aber abgeschnitten oder unlesbar: sagen statt still nichts zeigen (Bug 30.11.2026) */}
                 {!turn.pending && brokenDraft(turn.content) && (

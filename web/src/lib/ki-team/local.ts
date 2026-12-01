@@ -24,9 +24,19 @@ export function localTasks(lang: Lang): TeamTask[] {
 }
 
 // „11 bereit · 5 später“ – bereit = Aufgaben aus der freigegebenen Liste (1–55)
-export function readyLater(nrs: number[], text: string) {
-  const ready = MARKETING_TASKS.filter((t) => nrs.includes(t.nr) && t.approved).length;
-  return text.replace("{ready}", String(ready)).replace("{later}", String(nrs.length - ready));
+// „ruht“ zählt extra (Greta Nr. 67, BUG-4): „1 bereit · 6 später · 1 ruht“
+export function readyLater(nrs: number[], text: string, pausedText = "") {
+  const mine = MARKETING_TASKS.filter((t) => nrs.includes(t.nr));
+  const ready = mine.filter((t) => t.approved).length;
+  const paused = mine.filter((t) => !t.approved && t.knowledgeState.startsWith("ruht")).length;
+  const out = text.replace("{ready}", String(ready)).replace("{later}", String(mine.length - ready - paused));
+  return paused && pausedText ? out + pausedText.replace("{n}", String(paused)) : out;
+}
+
+// Besonderer Stand einer späteren Aufgabe, z. B. „ruht: widerspricht dem Firmenwissen (FW 32)“ (BUG-4) – sonst null
+export function pausedNote(state: string, lang: Lang): string | null {
+  if (!state.startsWith("ruht")) return null;
+  return lang === "en" ? state.replace(/^ruht:\s*widerspricht dem Firmenwissen/, "paused: contradicts company knowledge").replace(/^ruht/, "paused") : state;
 }
 
 export const blockLabel = (block: string, lang: Lang) => (lang === "en" ? BLOCKS_EN[block] ?? block : block);

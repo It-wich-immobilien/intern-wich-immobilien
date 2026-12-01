@@ -1,5 +1,10 @@
 # Changelog
 
+## Rückmeldungen Niclas: Karten (BUG-4) und Rückfragen im Chat (01.12.2026, Branch `dev`)
+- **Karten:** Hugo Nr. 64 von der Karte übernommen (111 Aufgaben), Greta Nr. 67 „ruht“ mit Grund und eigenem Zähler, `/ki-team/marketing` leitet zur Übersicht, „Agent“ aus Oberfläche und Systemanweisungen entfernt.
+- **Chat:** immer nur eine Rückfrage pro Nachricht; Lena fragt nach der Prüfer:in; Antwort-Knöpfe (`<auswahl>`, `parseChoices`, ChatWidget).
+- Doku: KI-Team, Aufgaben und Tickets (Rückmeldungen aus der Testversion), Neu in Wich Intern, KI-Chat (technisch), Entscheidungslog; „KI-Agent“ → „KI-Assistent“ auf den Wiki-Seiten für alle.
+
 ## BUG-1 bis BUG-3 und Fehler-Tickets unter „Für mich“ (01.12.2026, Branch `dev`)
 - **BUG-1:** Menüpunkt, Überschrift und Adresse „KI-Team“ (`/ki-team`), alte Adresse `/ki-agenten/…` leitet dauerhaft weiter.
 - **BUG-2, BUG-3:** Aufgaben 56–111 als „später“ (eingeklappt, nur Name), Zähler „bereit · später“, kein „Fachwissen fehlt“ und keine alten Beschreibungen mehr; Namen und Bereiche mit „und“ statt „&“ (Generator, Englisch).

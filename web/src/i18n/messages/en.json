@@ -353,7 +353,7 @@
   },
   "chat": {
     "title": "AI assistant",
-    "welcome": "Ask a question – I answer from the wiki and name the sources. For technical problems, Felix (KI), our AI agent for IT, helps you. Lena (KI) creates tasks and tickets for you. Links open the page, the chat stays open.",
+    "welcome": "Ask a question – I answer from the wiki and name the sources. For technical problems, Felix (KI), our AI assistant for IT, helps you. Lena (KI) creates tasks and tickets for you. Links open the page, the chat stays open.",
     "imageHint": "The AI reads attached images to understand the problem (processed in the EU, nothing is stored). Please don't show passwords or customer data on screenshots.",
     "ticket": {
       "title": "Create IT ticket?",
@@ -1554,7 +1554,7 @@
       "open": "Open",
       "next": "Next",
       "refresh": "Get status",
-      "refreshing": "Agents are reporting …",
+      "refreshing": "AI assistants are reporting …",
       "errors": {
         "notAllowed": "Only admins with an authenticator can get the status.",
         "tooSoon": "Just requested – please try again in 2 minutes.",
@@ -1628,7 +1628,7 @@
       "source": "Source: \"KI-Assistenten im Marketing\" ({cards}) and \"Aufgaben im Marketing\" ({tasks}) by Niclas.",
       "catalog": {
         "title": "Marketing tasks",
-        "intro": "All tasks from Niclas's list. \"Ready\" are no. 1–55: worked out and linked to their specialist knowledge. \"Later\" are no. 56–111 from the extended list (no. 64 was removed) – only their name is shown until they are worked out. Each task belongs to exactly one AI assistant. The specialist knowledge pages in the wiki are in German.",
+        "intro": "All tasks from Niclas's list. \"Ready\" are no. 1–55: worked out and linked to their specialist knowledge. \"Later\" are no. 56–111 from the extended list – only their name is shown until they are worked out. Each task belongs to exactly one AI assistant. The specialist knowledge pages in the wiki are in German.",
         "search": "Search",
         "block": "Area",
         "assistant": "AI assistant",
@@ -1658,7 +1658,8 @@
         "draftBadge": "later"
       },
       "later": "Later ({n})",
-      "laterHint": "From Niclas's extended list (no. 56–111). They will be worked out and linked to their specialist knowledge before an AI assistant takes them on – until then, only the name."
+      "laterHint": "From Niclas's extended list (no. 56–111). They will be worked out and linked to their specialist knowledge before an AI assistant takes them on – until then, only the name.",
+      "tasksPaused": " · {n} paused"
     }
   }
 }

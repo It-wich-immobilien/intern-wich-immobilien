@@ -293,6 +293,7 @@ export const TASKS_EN: Record<number, [string, string]> = {
   61: ["Write portal listing", "Creates title and copy for ImmoScout24 and Immowelt within the portals' character limits."],
   62: ["Derive property ad and post", "Derives a Meta ad and a social post about the house from the exposé (uses blocks 1 and 6)."],
   63: ["Check exposé", "Checks facts against documents, mandatory energy certificate details, disclosure of defects, tone and brand."],
+  64: ["Write marketing report for the owner", ""],
   65: ["Select images", "Picks the strongest photos from the shoot and sets the order for exposé and portals."],
   66: ["Optimise exposé image", "Straightens, crops, corrects light and colour, replaces the sky if needed – only within the permitted frame."],
   67: ["Prepare virtual home staging", "Creates furnished versions of empty rooms, always labelled as virtually furnished."],

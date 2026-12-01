@@ -1,7 +1,7 @@
 // KI-Team Marketing (WICH-7.2) – erzeugt aus den Unterlagen von Niclas, nicht von Hand ändern:
 //   „KI-Assistenten im Marketing“ (Stand 29.11.2026): 7 Karten (Vorderseite, Rückseite, Aufgaben)
 //   „Aufgaben im Marketing“ Nr. 1–55 (freigegeben, aus der Marketing-Demo vom 30.11.2026)
-//   „KI-Aufgabenliste Marketing“ Nr. 56–111 (Entwurf; Nr. 64 ist dort gestrichen)
+//   „KI-Aufgabenliste Marketing“ Nr. 56–111 (Entwurf; Nr. 64 ist dort gestrichen, steht aber auf Hugos Karte und wird von dort übernommen)
 // Neue Fassung von Niclas → web/scripts/ki-team-marketing.py erneut laufen lassen; Änderungen nachvollziehbar über Git.
 // Fachwissen verlinkt auf die Wiki-Seiten unter /wiki/marketing/fachwissen (WICH-7.1); path null = noch keine Seite.
 
@@ -1454,6 +1454,17 @@ export const MARKETING_TASKS: TeamTask[] = [
     "knowledge": [],
     "approved": false,
     "assistant": "paula",
+    "knowledgeState": "fehlt"
+  },
+  {
+    "nr": 64,
+    "name": "Vermarktungsbericht für Eigentümer",
+    "text": "",
+    "kind": null,
+    "block": "Objektwerbung: Exposé und einzelnes Haus",
+    "knowledge": [],
+    "approved": false,
+    "assistant": "hugo",
     "knowledgeState": "fehlt"
   },
   {

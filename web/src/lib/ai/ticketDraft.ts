@@ -87,16 +87,33 @@ export function agentOf(raw: string): AgentId | null {
 
 // Sichtbarer Text: ohne Agent-Markierung und ohne Ticket-Block – auch während des Streamens,
 // wenn erst "[[fe" oder "<ticket_vo" angekommen ist
+// Antwort-Knöpfe unter einer Rückfrage (Wunsch Niclas, 01.12.2026): <auswahl>["Niclas Wich", "keine Prüfung"]</auswahl>
+const CHOICE_OPEN = "<auswahl>";
+const CHOICE_CLOSE = "</auswahl>";
+export function parseChoices(raw: string): string[] {
+  const a = raw.indexOf(CHOICE_OPEN);
+  const b = raw.indexOf(CHOICE_CLOSE, a + CHOICE_OPEN.length);
+  if (a < 0 || b < 0) return [];
+  try {
+    const v = JSON.parse(raw.slice(a + CHOICE_OPEN.length, b).trim());
+    return Array.isArray(v)
+      ? [...new Set(v.map((x) => (typeof x === "string" ? x.trim().slice(0, 80) : "")).filter(Boolean))].slice(0, 6)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 export function visibleText(raw: string): string {
   const head = raw.trimStart();
   if (/^\[\[?[a-z0-9_-]{0,40}\]?$/.test(head)) return ""; // angefangene Markierung zurückhalten
   raw = raw.replace(AGENT_RE, "");
-  const cut = OPENERS.map((o) => raw.indexOf(o.slice(0, -1))).filter((i) => i >= 0);
+  const cut = [...OPENERS, CHOICE_OPEN].map((o) => raw.indexOf(o.slice(0, -1))).filter((i) => i >= 0);
   if (cut.length) return raw.slice(0, Math.min(...cut)).trimEnd();
   // angefangener Block am Ende zurückhalten ("<", "<ti", "<auf", …)
   for (let k = Math.min(raw.length, 19); k > 0; k--) {
     const tail = raw.slice(-k);
-    if (OPENERS.some((o) => o.startsWith(tail))) return raw.slice(0, -k);
+    if ([...OPENERS, CHOICE_OPEN].some((o) => o.startsWith(tail))) return raw.slice(0, -k);
   }
   return raw;
 }

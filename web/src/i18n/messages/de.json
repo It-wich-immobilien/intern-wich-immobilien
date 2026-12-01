@@ -353,7 +353,7 @@
   },
   "chat": {
     "title": "KI-Assistent",
-    "welcome": "Stell eine Frage – ich antworte aus dem Wiki und nenne die Quellen. Bei technischen Problemen hilft dir Felix (KI), unser KI-Agent für IT. Aufgaben und Tickets legt Lena (KI) für dich an. Links öffnen die Seite, der Chat bleibt offen.",
+    "welcome": "Stell eine Frage – ich antworte aus dem Wiki und nenne die Quellen. Bei technischen Problemen hilft dir Felix (KI), unser KI-Assistent für IT. Aufgaben und Tickets legt Lena (KI) für dich an. Links öffnen die Seite, der Chat bleibt offen.",
     "imageHint": "Die KI liest angehängte Bilder mit, um den Fehler zu verstehen (EU-Verarbeitung, nichts wird gespeichert). Bitte keine Passwörter oder Kundendaten auf Screenshots zeigen.",
     "ticket": {
       "title": "IT-Ticket anlegen?",
@@ -1554,7 +1554,7 @@
       "open": "Offen",
       "next": "Als Nächstes",
       "refresh": "Status abrufen",
-      "refreshing": "Agenten berichten …",
+      "refreshing": "KI-Assistenten berichten …",
       "errors": {
         "notAllowed": "Nur Admins mit Authenticator können den Status abrufen.",
         "tooSoon": "Gerade erst abgerufen – bitte in 2 Minuten noch einmal.",
@@ -1628,7 +1628,7 @@
       "source": "Quelle: „KI-Assistenten im Marketing“ (Stand {cards}) und „Aufgaben im Marketing“ (Stand {tasks}) von Niclas.",
       "catalog": {
         "title": "Aufgaben im Marketing",
-        "intro": "Alle Aufgaben aus der Liste von Niclas. „Bereit“ sind Nr. 1–55: ausgearbeitet und mit ihrem Fachwissen verbunden. „Später“ sind Nr. 56–111 aus der erweiterten Liste (Nr. 64 ist gestrichen) – davon steht hier nur der Name, bis sie ausgearbeitet sind. Jede Aufgabe gehört genau einem KI-Assistenten.",
+        "intro": "Alle Aufgaben aus der Liste von Niclas. „Bereit“ sind Nr. 1–55: ausgearbeitet und mit ihrem Fachwissen verbunden. „Später“ sind Nr. 56–111 aus der erweiterten Liste – davon steht hier nur der Name, bis sie ausgearbeitet sind. Jede Aufgabe gehört genau einem KI-Assistenten.",
         "search": "Suche",
         "block": "Bereich",
         "assistant": "KI-Assistent",
@@ -1658,7 +1658,8 @@
         "draftBadge": "später"
       },
       "later": "Später ({n})",
-      "laterHint": "Aus der erweiterten Liste von Niclas (Nr. 56–111). Sie werden ausgearbeitet und bekommen ihr Fachwissen zugeordnet, bevor ein KI-Assistent sie übernimmt – bis dahin nur der Name."
+      "laterHint": "Aus der erweiterten Liste von Niclas (Nr. 56–111). Sie werden ausgearbeitet und bekommen ihr Fachwissen zugeordnet, bevor ein KI-Assistent sie übernimmt – bis dahin nur der Name.",
+      "tasksPaused": " · {n} ruht"
     }
   }
 }

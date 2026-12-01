@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { Messages } from "@/i18n/config";
 import { agentLabel } from "@/lib/ai/agents";
 import { FIRST_LOOP, teamAssistant, type TeamTask } from "@/lib/ki-team/marketing";
-import { blockLabel } from "@/lib/ki-team/local";
+import { blockLabel, pausedNote } from "@/lib/ki-team/local";
 
 type T = Messages["agents"]["team"]["catalog"];
 
@@ -54,7 +54,11 @@ export function TeamTaskTable({ tasks, t, locale, showAssistant = true }: { task
                 <td className="whitespace-nowrap px-3 py-2 text-xs">{x.approved ? t.kinds[(x.kind ?? "open") as keyof typeof t.kinds] : "–"}</td>
                 <td className="px-3 py-2 text-xs">
                   {!x.approved ? (
-                    <span className="text-neutral-400">–</span>
+                    pausedNote(x.knowledgeState, locale) ? (
+                      <span className="text-amber-800">{pausedNote(x.knowledgeState, locale)}</span>
+                    ) : (
+                      <span className="text-neutral-400">–</span>
+                    )
                   ) : x.knowledge.length ? (
                     <ul className="space-y-0.5">
                       {x.knowledge.map((k) => (

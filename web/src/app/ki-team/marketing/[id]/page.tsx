@@ -10,7 +10,7 @@ import { agentLabel } from "@/lib/ai/agents";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { TeamTaskTable } from "@/components/agents/TeamTaskTable";
 import { MARKETING_SOURCE } from "@/lib/ki-team/marketing";
-import { localAssistant, localTasks, readyLater } from "@/lib/ki-team/local";
+import { localAssistant, localTasks, pausedNote, readyLater } from "@/lib/ki-team/local";
 
 export default async function TeamAssistantPage({ params }: { params: Promise<{ id: string }> }) {
   const { t, locale } = await getMessages();
@@ -49,7 +49,7 @@ export default async function TeamAssistantPage({ params }: { params: Promise<{ 
           <p className="text-sm text-neutral-700">{a.about}</p>
           <p className="text-xs text-neutral-500">
             <span className="rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-900">{a.status}</span> ·{" "}
-            {readyLater(a.tasks, tm.tasksCount)}
+            {readyLater(a.tasks, tm.tasksCount, tm.tasksPaused)}
             {!a.avatar && <> · {ta.noPortrait}</>}
           </p>
         </div>
@@ -130,7 +130,13 @@ export default async function TeamAssistantPage({ params }: { params: Promise<{ 
             <ul className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
               {later.map((x) => (
                 <li key={x.nr} className="flex gap-2">
-                  <span className="w-8 shrink-0 tabular-nums text-neutral-400">{x.nr}</span> {x.name}
+                  <span className="w-8 shrink-0 tabular-nums text-neutral-400">{x.nr}</span>
+                  <span>
+                    {x.name}
+                    {pausedNote(x.knowledgeState, locale) && (
+                      <span className="block text-xs text-amber-800">{pausedNote(x.knowledgeState, locale)}</span>
+                    )}
+                  </span>
                 </li>
               ))}
             </ul>

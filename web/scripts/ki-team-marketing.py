@@ -66,7 +66,13 @@ for bm in re.finditer(r"# Block (\d+) – ([^\n]+)\n(.*?)(?=\n# |\Z)", liste, re
         nr=int(r[0])
         if nr in tasks: continue
         tasks[nr]={"nr":nr,"name":r[1],"text":r[2],"kind":None,"block":block,"knowledge":[],"approved":False}
-assert sorted(tasks)==[n for n in range(1,112) if n != 64], [n for n in range(1,112) if n not in tasks]  # 64 ist gestrichen
+# Aufgaben, die auf einer Karte stehen, in der Liste aber fehlen oder gestrichen sind (z. B. Nr. 64 bei Hugo, BUG-4):
+# aus der Karte übernehmen – Name von der Karte, Bereich wie die Aufgabe davor, „später“
+for nr in sorted(owner):
+    if nr not in tasks:
+        prev=max(n for n in tasks if n < nr)
+        tasks[nr]={"nr":nr,"name":card_name[nr],"text":"","kind":None,"block":tasks[prev]["block"],"knowledge":[],"approved":False}
+assert sorted(tasks)==list(range(1,112)), [n for n in range(1,112) if n not in tasks]
 for nr,t in tasks.items():
     # Namen wie auf den Karten (dort „und“ statt „&“, BUG-2/BUG-3)
     t["name"]=card_name.get(nr) or re.sub(r"\s*&\s*"," und ",t["name"])
@@ -77,7 +83,7 @@ missing=sorted({k["name"] for t in tasks.values() for k in t["knowledge"] if not
 ts = f'''// KI-Team Marketing (WICH-7.2) – erzeugt aus den Unterlagen von Niclas, nicht von Hand ändern:
 //   „KI-Assistenten im Marketing“ (Stand 29.11.2026): 7 Karten (Vorderseite, Rückseite, Aufgaben)
 //   „Aufgaben im Marketing“ Nr. 1–55 (freigegeben, aus der Marketing-Demo vom 30.11.2026)
-//   „KI-Aufgabenliste Marketing“ Nr. 56–111 (Entwurf; Nr. 64 ist dort gestrichen)
+//   „KI-Aufgabenliste Marketing“ Nr. 56–111 (Entwurf; Nr. 64 ist dort gestrichen, steht aber auf Hugos Karte und wird von dort übernommen)
 // Neue Fassung von Niclas → web/scripts/ki-team-marketing.py erneut laufen lassen; Änderungen nachvollziehbar über Git.
 // Fachwissen verlinkt auf die Wiki-Seiten unter /wiki/marketing/fachwissen (WICH-7.1); path null = noch keine Seite.
 

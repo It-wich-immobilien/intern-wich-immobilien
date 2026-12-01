@@ -1,4 +1,4 @@
-// Daily Stand-up der KI-Agenten (WICH-6.7): jeder Agent berichtet kurz in der Ich-Form –
+// Daily Stand-up der KI-Assistenten (WICH-6.7): jeder Agent berichtet kurz in der Ich-Form –
 //   erledigt (seit dem letzten automatischen Stand-up) · offen · als Nächstes.
 // Automatisch jeden Tag ab 9:00 deutscher Zeit (aus /api/cron), dazwischen per „Status abrufen“ (Admins).
 // Grundlage: nur agentFacts() – Protokoll + Ticket-Status, keine Gesprächsinhalte. Die KI formuliert nur;
@@ -44,7 +44,7 @@ function fallback(f: AgentFacts, lang: "de" | "en"): Omit<StandupReport, "agent"
 async function writeReport(agent: AgentId, f: AgentFacts, lang: "de" | "en") {
   const name = AGENTS[agent].name;
   const system = [
-    `Du bist ${name}, ein KI-Agent bei der Wich Immobilien GmbH. Dein Profil:`,
+    `Du bist ${name}, ein KI-Assistent bei der Wich Immobilien GmbH. Dein Profil:`,
     agentProfileText(agent, lang),
     "",
     "Schreibe deinen Beitrag zum Daily Stand-up – kurz, in der Ich-Form, freundlich und sachlich, wie ein Kollege im Stand-up.",
