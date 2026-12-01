@@ -1,5 +1,12 @@
 # Changelog
 
+## Fehler-Tickets (01.12.2026, Branch `dev`)
+- **Neue Serie BUG-x** (Migration **0045**): `it_bug`, Sichtbarkeit nur Beteiligte + Admins, sonst wie IT (Admins ändern, Lösung beim Schließen, Benachrichtigung). `it_move_to_bug` verschiebt vorhandene Tickets (alte Nummer in `old_key`, Weiterleitung, Commits). Nummernvergabe zählt verschobene Nummern mit.
+- **„Fehler melden“** unten im Menü (nimmt die Seite mit), Formular `BugForm` auf `/tickets?art=fehler`, Schwere → Priorität, Browser/Fenstergröße/Sprache automatisch. „Meine Meldungen“, IT-Board (Filter „Fehler“), Alle Tickets, Dashboard-Zähler mit BUG.
+- **KI-Chat:** Felix (KI) schlägt bei Fehlern in Wich Intern ein Fehler-Ticket vor (`"art": "fehler"`), Karte mit Umschalter IT-Problem / Fehler; Lena gibt Fehlermeldungen als Fehler-Ticket an Felix.
+- Webhook und Ticketnummern erkennen `BUG-…`; nächtliche dev-Kopie anonymisiert BUG.
+- Doku: „Aufgaben und Tickets“, „Anleitung“ (9b), „Ticketsystem (technisch)“, „Neu in Wich Intern“, Entscheidungslog.
+
 ## Kalender (01.12.2026, Branch `dev`)
 - **Woche Montag bis Freitag:** Samstag und Sonntag nur, wenn dort Termine liegen (`app/kalender/page.tsx`, `shownDays`); Hinweistext de/en; Wiki „Kalender“, „Neu in Wich Intern“, Entscheidungslog (`doku-updates/2026-12-01.json`).
 

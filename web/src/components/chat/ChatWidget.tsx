@@ -20,11 +20,11 @@ import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { createTicketFromChat } from "@/lib/ai/chatTicket";
 import { uploadTicketFiles } from "@/lib/tickets/files";
 import { imagesForAI, isImage } from "@/lib/ai/chatImages";
-import { CATEGORIES, PRIORITIES } from "@/lib/tickets/types";
+import { CATEGORIES, PRIORITIES, SEVERITIES } from "@/lib/tickets/types";
 import { SpeechQueue, startRecording, transcribeBlob, type Recorder } from "@/lib/voice/recorder";
 import { detectLang } from "@/lib/voice/lang";
 import { isNetworkError, sleep } from "@/lib/net";
-import { AppWindow, AudioLines, LifeBuoy, Paperclip, Maximize2, Menu, Minimize2, MessageCircle, Mic, PanelRight, Pencil, Plus, RotateCw, SendHorizontal, Trash2, Volume2, WifiOff, X } from "lucide-react";
+import { AppWindow, AudioLines, Bug, LifeBuoy, Paperclip, Maximize2, Menu, Minimize2, MessageCircle, Mic, PanelRight, Pencil, Plus, RotateCw, SendHorizontal, Trash2, Volume2, WifiOff, X } from "lucide-react";
 
 type Source = { n: number; title: string; path: string };
 type Turn = {
@@ -97,6 +97,7 @@ export type ChatTicketTexts = {
   statuses: Messages["tickets"]["statuses"]; // Lena: Ticket ändern (WICH-8)
   priorities: Messages["tickets"]["priorities"];
   categories: Messages["tickets"]["categories"];
+  severities: Messages["tickets"]["bug"]["severities"]; // Fehler-Ticket (BUG)
 };
 
 export function ChatWidget({
@@ -854,11 +855,24 @@ export function ChatWidget({
                     onCreate={async (d) => {
                       const res = await createTicketFromChat({
                         chatId: chatIdRef.current,
+                        kind: d.kind,
                         title: d.title,
                         description: d.description,
                         category: d.category,
                         priority: d.priority,
-                        answers: Object.fromEntries(Object.entries(d.answers).filter(([, v]) => v)) as Record<string, string>,
+                        answers: Object.fromEntries(
+                          Object.entries(
+                            d.kind === "bug"
+                              ? {
+                                  ...d.answers,
+                                  page: d.answers.page || window.location.pathname,
+                                  browser: navigator.userAgent.slice(0, 300),
+                                  screen: `${window.innerWidth} × ${window.innerHeight}`,
+                                  language: locale,
+                                }
+                              : d.answers,
+                          ).filter(([, v]) => v),
+                        ) as Record<string, string>,
                         locale,
                       });
                       return afterCreate(res);
@@ -1122,8 +1136,17 @@ function TicketDraftCard({
   return (
     <div className="mt-3 space-y-2 rounded-lg border border-brand/40 bg-brand/5 p-3">
       <p className="flex items-center gap-1.5 text-sm font-semibold text-neutral-900">
-        <LifeBuoy className="h-4 w-4 text-brand" aria-hidden /> {t.title}
+        {d.kind === "bug" ? <Bug className="h-4 w-4 text-brand" aria-hidden /> : <LifeBuoy className="h-4 w-4 text-brand" aria-hidden />}{" "}
+        {d.kind === "bug" ? t.bugTitle : t.title}
       </p>
+      {/* Art: IT-Problem oder Fehler in Wich Intern – die Person kann umstellen */}
+      <label className="block text-xs font-medium text-neutral-700">
+        {t.fieldKind}
+        <select value={d.kind} onChange={(e) => setD({ ...d, kind: e.target.value as TicketDraft["kind"] })} className={field}>
+          <option value="it">{t.kindIt}</option>
+          <option value="bug">{t.kindBug}</option>
+        </select>
+      </label>
       <label className="block text-xs font-medium text-neutral-700">
         {t.fieldTitle}
         <input value={d.title} maxLength={200} onChange={(e) => setD({ ...d, title: e.target.value })} className={field} />
@@ -1132,6 +1155,22 @@ function TicketDraftCard({
         {t.fieldDescription}
         <textarea value={d.description} rows={4} maxLength={10000} onChange={(e) => setD({ ...d, description: e.target.value })} className={field} />
       </label>
+      {d.kind === "bug" ? (
+        <label className="block text-xs font-medium text-neutral-700">
+          {t.fieldSeverity}
+          <select
+            value={d.answers.severity ?? "stoert"}
+            onChange={(e) => setD({ ...d, answers: { ...d.answers, severity: e.target.value as TicketDraft["answers"]["severity"] } })}
+            className={field}
+          >
+            {SEVERITIES.map((sv) => (
+              <option key={sv} value={sv}>
+                {tt.severities[sv]}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
       <div className="grid grid-cols-2 gap-2">
         <label className="block text-xs font-medium text-neutral-700">
           {t.fieldCategory}
@@ -1154,6 +1193,7 @@ function TicketDraftCard({
           </select>
         </label>
       </div>
+      )}
       <p className="text-xs text-neutral-600">
         <Paperclip className="mr-1 inline h-3 w-3 align-[-2px]" aria-hidden />
         {files.length ? `${t.withFiles}: ${files.map((f) => f.name || "Screenshot").join(", ")}` : t.noFiles}

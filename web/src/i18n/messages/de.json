@@ -367,7 +367,12 @@
       "create": "Ticket anlegen",
       "creating": "Wird angelegt …",
       "changeHint": "Du kannst alles ändern – oder im Chat sagen, was anders sein soll.",
-      "filesFailed": "Die Dateien konnten nicht angehängt werden – bitte auf der Ticket-Seite erneut anhängen."
+      "filesFailed": "Die Dateien konnten nicht angehängt werden – bitte auf der Ticket-Seite erneut anhängen.",
+      "bugTitle": "Fehler-Ticket anlegen?",
+      "fieldKind": "Art",
+      "kindIt": "IT-Problem (Gerät, Zugang, E-Mail …)",
+      "kindBug": "Fehler in Wich Intern",
+      "fieldSeverity": "Wie schlimm?"
     },
     "examples": [
       "Mein Drucker druckt nicht mehr – kannst du mir helfen?",
@@ -749,7 +754,8 @@
       "admin": "Admin",
       "group_work": "Arbeit",
       "group_knowledge": "Wissen",
-      "group_manage": "Verwaltung"
+      "group_manage": "Verwaltung",
+      "reportBug": "Fehler melden"
     },
     "viewAs": {
       "viewingAs": "Du siehst Wich Immobilien Intern als",
@@ -1048,7 +1054,8 @@
       "reasonRequired": "Beim Zurückschicken bitte kurz begründen.",
       "creatorDecides": "Annehmen und ablehnen entscheidet die Person, die die Idee angelegt hat.",
       "ideaNotAccepted": "Nur angenommene Ideen können ein Ticket werden.",
-      "solutionRequired": "IT-Tickets brauchen beim Schließen eine Lösung – bitte unter „Lösung“ kurz eintragen, was geholfen hat."
+      "solutionRequired": "IT- und Fehler-Tickets brauchen beim Schließen eine Lösung – bitte unter „Lösung“ kurz eintragen, was geholfen hat bzw. was behoben wurde.",
+      "missingFields": "Bitte alle Pflichtfelder ausfüllen."
     },
     "responsible": "verantwortlich:",
     "dueOn": "fällig",
@@ -1141,7 +1148,53 @@
       }
     },
     "allSubsDone": "Alle Unteraufgaben sind erledigt. Hauptticket zur Prüfung geben?",
-    "toReview": "Zur Prüfung geben"
+    "toReview": "Zur Prüfung geben",
+    "bug": {
+      "tabIt": "Problem mit Gerät oder Zugang",
+      "tabBug": "Fehler in Wich Intern",
+      "heading": "Fehler in Wich Intern melden",
+      "intro": "Etwas in Wich Intern funktioniert nicht wie es soll – eine Seite, ein Knopf, eine Anzeige oder der KI-Chat? Beschreib kurz, was passiert ist. Die Seite, dein Browser und die Fenstergröße werden automatisch mitgeschickt.",
+      "title": "Kurz: Was ist kaputt?",
+      "titlePh": "z. B. „Aufgaben: Speichern lädt endlos“",
+      "doing": "Was wolltest du tun?",
+      "doingPh": "z. B. „Ein Ticket mit 5 Unteraufgaben über Lena anlegen“",
+      "happened": "Was ist passiert?",
+      "happenedPh": "Genau so, wie du es gesehen hast – mit Fehlermeldung, falls es eine gab",
+      "expected": "Was hätte passieren sollen?",
+      "expectedPh": "z. B. „Das Ticket wird mit allen Unteraufgaben angelegt“",
+      "steps": "Schritte zum Nachstellen",
+      "stepsPh": "1. Seite … öffnen\n2. Auf … klicken\n3. …",
+      "severity": "Wie schlimm ist es?",
+      "severities": {
+        "blockiert": "Blockiert meine Arbeit",
+        "stoert": "Stört, aber ich komme weiter",
+        "optisch": "Nur optisch"
+      },
+      "severityHints": {
+        "blockiert": "Wird dringend behandelt.",
+        "stoert": "Es gibt einen Umweg.",
+        "optisch": "Falsche Schrift, verrutscht, Tippfehler."
+      },
+      "page": "Auf welcher Seite?",
+      "screenshot": "Screenshot (sehr hilfreich – Strg + V)",
+      "auto": "Wird automatisch mitgeschickt: Seite, Browser und Gerät, Fenstergröße, Sprache. Fenstergröße gerade:",
+      "send": "Fehler melden",
+      "filter": "Fehler",
+      "answerLabels": {
+        "expected": "Was hätte passieren sollen?",
+        "steps": "Schritte zum Nachstellen",
+        "severity": "Wie schlimm?",
+        "page": "Seite",
+        "browser": "Browser und Gerät",
+        "screen": "Fenstergröße",
+        "language": "Sprache"
+      },
+      "move": "Als Fehler-Ticket verschieben",
+      "moveText": "{key} bekommt eine BUG-Nummer – mit allen Unteraufgaben, Kommentaren, Dateien und Commits. Danach sehen es nur noch Beteiligte und Admins. Die alte Nummer {key} führt weiter zum Ticket.",
+      "moveConfirm": "{key} jetzt verschieben",
+      "moved": "Verschoben: {old} heißt jetzt {key}. Die alte Nummer führt weiter hierher."
+    },
+    "solutionHintBug": "Was wurde behoben? Pflicht beim Schließen von Fehler-Tickets – kurz in eigenen Worten, z. B. „Karte lädt Kolleg:innen jetzt separat“."
   },
   "tasks": {
     "title": "Aufgaben & Tickets",

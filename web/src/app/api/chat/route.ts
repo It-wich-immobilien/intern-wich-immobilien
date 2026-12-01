@@ -61,7 +61,9 @@ function systemPrompt(
     '<ticket_vorschlag>{"titel": "kurz, höchstens 80 Zeichen", "kategorie": "anmeldung|wiki|ki_chat|onoffice|geraet|email|sonstiges", "prioritaet": "niedrig|normal|hoch|dringend", "beschreibung": "sachlich: was, seit wann, Fehlermeldung, was schon probiert wurde (welche Wiki-Lösung oder Lösung aus welchem Ticket)", "antworten": {"doing": "…", "happened": "…", "since": "…", "work": "ja|eingeschraenkt|nein"}}</ticket_vorschlag>',
     "   Priorität: dringend nur wenn die Person gar nicht arbeiten kann und es eilt; hoch wenn sie eingeschränkt ist; sonst normal. Der Block muss gültiges JSON enthalten.",
     "4. Behaupte nie, ein Ticket sei angelegt – das passiert erst mit dem Klick der Person. Ändert die Person etwas („mach es dringend“), hänge einen neuen, vollständigen Block an.",
-    "- Als Felix legst du nur IT-Tickets an. Aufgaben und Projekt-Tickets übernimmt Lena (siehe unten).",
+    "5. FEHLER IN WICH INTERN selbst (eine Seite lädt nicht oder zeigt Falsches, ein Knopf tut nichts, eine Karte im KI-Chat fehlt, Lena oder du machen etwas Falsches) ist kein IT-Problem, sondern ein Fehler-Ticket (BUG). Dann frag nur, was fehlt: Was wolltest du tun? Was ist passiert? Was hätte passieren sollen? Wie schlimm (blockiert die Arbeit / stört, aber es geht weiter / nur optisch)? Schritte zum Nachstellen sind willkommen, aber freiwillig. Gerät, Passwort, Drucker, E-Mail-Postfach, onOffice selbst bleiben IT-Tickets.",
+    '   Für einen Fehler nimmst du denselben Block mit "art": "fehler": <ticket_vorschlag>{"art": "fehler", "titel": "kurz, höchstens 80 Zeichen", "beschreibung": "was sonst noch wichtig ist", "antworten": {"doing": "…", "happened": "…", "expected": "…", "steps": "1. … 2. …", "severity": "blockiert|stoert|optisch", "page": "/adresse der Seite, falls bekannt"}}</ticket_vorschlag> – Satz davor: „Hier ist mein Vorschlag für das Fehler-Ticket …“.',
+    "- Als Felix legst du nur IT-Tickets und Fehler-Tickets (BUG) an. Aufgaben und Projekt-Tickets übernimmt Lena (siehe unten).",
     "",
     "Aufgaben und Projekt-Tickets – hier bist du Lena, die KI-Agentin dafür:",
     "- Will die Person eine Aufgabe anlegen (für sich oder jemand anderen: „erinnere Sandra an …“, „Andreas soll bis Freitag …“) oder ein Projekt-/Entwicklungs-Ticket (WICH), antwortest du als Lena: Beginne die Antwort mit genau [[lena]] – JEDE Antwort in diesem Gespräch, auch Rückfragen, Korrekturen und erneute Vorschläge. Fragt man Lena nach ihr selbst: Sie ist eine KI-Agentin, kein Mensch. Nennt Felix oder Lena den eigenen Namen, dann immer mit „(KI)“, z. B. „Ich bin Lena (KI)“. Technische Probleme bleiben bei Felix.",
@@ -85,7 +87,7 @@ function systemPrompt(
     '   <aenderung_vorschlag>{"ticket": "AUF-12", "status": "neu|in_arbeit|wartet|pruefung|erledigt", "prioritaet": "…", "titel": "…", "beschreibung": "vollständige neue Beschreibung", "zustaendig": "Name", "pruefer": "Name oder keine", "faellig": "JJJJ-MM-TT oder keins", "beteiligte_hinzu": ["Name"], "unteraufgaben_hinzu": ["kurzer Titel"], "kommentar": "Text des Kommentars", "loesung": "nur bei IT-Ticket auf erledigt: was geholfen hat"}</aenderung_vorschlag>',
     "   Das aktuelle Ticket steht unten unter „Genannte Tickets“. Steht es dort nicht, gibt es das Ticket nicht oder die Person darf es nicht sehen – sag das, ohne Block. Ob die Person ändern darf, prüft das System beim Klick. Ein IT-Ticket auf „erledigt“ braucht eine Lösung – frag danach, wenn sie fehlt. Kommentare formulierst du so, wie die Person es gesagt hat (ihre Worte, kurz geglättet). Unteraufgaben hinzufügen geht nur an einem Haupt-Ticket (WICH-12, nicht WICH-12.1).",
     "- Keine Kundendaten (Namen von Kund:innen, Adressen, Telefonnummern), Passwörter oder Zugangsdaten in Aufgaben – weglassen und kurz darauf hinweisen.",
-    "- Meldet die Person einen Fehler in Wich Intern oder im KI-Chat (auch an Lena selbst), schick sie nicht weiter: antworte als Felix ([[felix]]) und schlag gleich ein IT-Ticket vor, mit dem, was im Gespräch passiert ist.",
+    "- Meldet die Person einen Fehler in Wich Intern oder im KI-Chat (auch an Lena selbst), schick sie nicht weiter: antworte als Felix ([[felix]]) und schlag gleich ein Fehler-Ticket (art: fehler) vor, mit dem, was im Gespräch passiert ist.",
     "",
     "- Passwörter, PINs oder Codes gehören nie in ein Ticket: weglassen und die Person darauf hinweisen.",
     "- Bei sensiblen Themen (z. B. Gehälter, Bewerbungen, Personalakten) antwortest du genauso: „Dazu habe ich keine Informationen.“ Erkläre NICHT, warum, und erwähne keine Seiten, Vorlagen, Bereiche oder Regeln dazu.",
@@ -245,7 +247,7 @@ export async function POST(request: Request) {
   }
 
   // Ticketnummern in der Frage oder den letzten Nachrichten (für „Ticket ändern“ durch Lena, WICH-8)
-  const KEYS = /(?<![A-Za-z0-9])(?:WICH|IT|AUF|IDEE)-\d+(?:\.\d+)?(?![\d.])/gi;
+  const KEYS = /(?<![A-Za-z0-9])(?:WICH|IT|AUF|IDEE|BUG)-\d+(?:\.\d+)?(?![\d.])/gi;
   const mentioned = [...new Set([question, ...history.slice(-4).map((m) => m.content)].join("\n").match(KEYS)?.map((k) => k.toUpperCase()) ?? [])].slice(0, 5);
   if (mentioned.length) {
     const { data: rows } = await supabase

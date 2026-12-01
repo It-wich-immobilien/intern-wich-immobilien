@@ -367,7 +367,12 @@
       "create": "Create ticket",
       "creating": "Creating …",
       "changeHint": "You can change everything – or say in the chat what should be different.",
-      "filesFailed": "The files could not be attached – please attach them again on the ticket page."
+      "filesFailed": "The files could not be attached – please attach them again on the ticket page.",
+      "bugTitle": "Create bug ticket?",
+      "fieldKind": "Type",
+      "kindIt": "IT problem (device, access, e-mail …)",
+      "kindBug": "Bug in Wich Intern",
+      "fieldSeverity": "How bad?"
     },
     "examples": [
       "My printer has stopped printing – can you help?",
@@ -749,7 +754,8 @@
       "admin": "Admin",
       "group_work": "Work",
       "group_knowledge": "Knowledge",
-      "group_manage": "Management"
+      "group_manage": "Management",
+      "reportBug": "Report a bug"
     },
     "viewAs": {
       "viewingAs": "You are viewing Wich Immobilien Intern as",
@@ -1048,7 +1054,8 @@
       "reasonRequired": "Please give a short reason when sending it back.",
       "creatorDecides": "Only the person who created the idea accepts or rejects it.",
       "ideaNotAccepted": "Only accepted ideas can become a ticket.",
-      "solutionRequired": "IT tickets need a solution when closing – please briefly enter under “Solution” what helped."
+      "solutionRequired": "IT and bug tickets need a solution when closing – please enter briefly under \"Solution\" what helped or what was fixed.",
+      "missingFields": "Please fill in all required fields."
     },
     "responsible": "responsible:",
     "dueOn": "due",
@@ -1141,7 +1148,53 @@
       }
     },
     "allSubsDone": "All subtasks are done. Send the main ticket to review?",
-    "toReview": "Send to review"
+    "toReview": "Send to review",
+    "bug": {
+      "tabIt": "Problem with device or access",
+      "tabBug": "Bug in Wich Intern",
+      "heading": "Report a bug in Wich Intern",
+      "intro": "Something in Wich Intern does not work as it should – a page, a button, a display or the AI chat? Briefly describe what happened. The page, your browser and the window size are sent automatically.",
+      "title": "In short: what is broken?",
+      "titlePh": "e.g. \"Tasks: saving loads forever\"",
+      "doing": "What were you trying to do?",
+      "doingPh": "e.g. \"Create a ticket with 5 subtasks via Lena\"",
+      "happened": "What happened?",
+      "happenedPh": "Exactly as you saw it – with the error message, if there was one",
+      "expected": "What should have happened?",
+      "expectedPh": "e.g. \"The ticket is created with all subtasks\"",
+      "steps": "Steps to reproduce",
+      "stepsPh": "1. Open page …\n2. Click …\n3. …",
+      "severity": "How bad is it?",
+      "severities": {
+        "blockiert": "Blocks my work",
+        "stoert": "Annoying, but I can continue",
+        "optisch": "Cosmetic only"
+      },
+      "severityHints": {
+        "blockiert": "Handled urgently.",
+        "stoert": "There is a workaround.",
+        "optisch": "Wrong font, misaligned, typo."
+      },
+      "page": "On which page?",
+      "screenshot": "Screenshot (very helpful – Ctrl + V)",
+      "auto": "Sent automatically: page, browser and device, window size, language. Current window size:",
+      "send": "Report bug",
+      "filter": "Bugs",
+      "answerLabels": {
+        "expected": "What should have happened?",
+        "steps": "Steps to reproduce",
+        "severity": "How bad?",
+        "page": "Page",
+        "browser": "Browser and device",
+        "screen": "Window size",
+        "language": "Language"
+      },
+      "move": "Move to bug tickets",
+      "moveText": "{key} gets a BUG number – with all subtasks, comments, files and commits. Afterwards only people involved and admins can see it. The old number {key} still leads to the ticket.",
+      "moveConfirm": "Move {key} now",
+      "moved": "Moved: {old} is now {key}. The old number still leads here."
+    },
+    "solutionHintBug": "What was fixed? Required when closing bug tickets – briefly in your own words."
   },
   "tasks": {
     "title": "Tasks & tickets",

@@ -481,7 +481,7 @@ export function EditDraftCard({
   if (!ticket) return <p className="mt-2 animate-pulse text-xs text-neutral-500">{t.loading}</p>;
 
   const was = (v: string | null | undefined) => <span className="text-[11px] font-normal text-neutral-500"> ({t.before}: {v || "–"})</span>;
-  const closingIt = ticket.series === "IT" && status === "erledigt" && ticket.status !== "erledigt";
+  const closingIt = (ticket.series === "IT" || ticket.series === "BUG") && status === "erledigt" && ticket.status !== "erledigt";
   return (
     <Shell
       icon={<PencilLine className="h-4 w-4 text-brand" aria-hidden />}

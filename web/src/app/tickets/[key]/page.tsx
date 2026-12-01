@@ -9,8 +9,9 @@ import type { Messages } from "@/i18n/config";
 import { SubtaskBulk } from "@/components/tickets/SubtaskBulk";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
-import { addPeople, createSubticketResult, deleteTicketForm, ideaStatusForm, ideaToTicketForm, removePerson, setConfidential, updateTicketForm } from "@/lib/tickets/actions";
+import { addPeople, createSubticketResult, deleteTicketForm, ideaStatusForm, ideaToTicketForm, moveToBugForm, removePerson, setConfidential, updateTicketForm } from "@/lib/tickets/actions";
 import { ideaState } from "@/lib/tickets/types";
+import { isSupport } from "@/lib/tickets/types";
 import { FilesForm, FormFiles } from "@/components/tickets/FilesForm";
 import { getPeople } from "@/lib/tickets/people";
 import { PeopleSelect } from "@/components/tickets/PeopleSelect";
@@ -21,7 +22,7 @@ import { CommentBox } from "@/components/tickets/CommentBox";
 import { DiffText } from "@/components/tickets/DiffText";
 import { Alert } from "@/components/ui/Alert";
 import { LAST_LIST_COOKIE } from "@/lib/shell/lastList";
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Eye, FileText, Wrench, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bug, Check, ChevronRight, Eye, FileText, Wrench, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X } from "lucide-react";
 
 type Comment = { id: string; body: string; created_at: string; author: Person | Person[]; acted: Person | Person[] };
 type Event = { id: number; kind: string; old_value: string | null; new_value: string | null; at: string; actor: Person | Person[]; as_user: Person | Person[] };
@@ -34,7 +35,7 @@ export default async function TicketPage({
   searchParams,
 }: {
   params: Promise<{ key: string }>;
-  searchParams: Promise<{ neu?: string; fehler?: string }>;
+  searchParams: Promise<{ neu?: string; fehler?: string; verschoben?: string }>;
 }) {
   const { t, locale } = await getMessages();
   const tt = t.tickets;
@@ -42,7 +43,7 @@ export default async function TicketPage({
   if (!viewer) redirect("/anmelden");
   const { key: rawKey } = await params;
   const key = decodeURIComponent(rawKey).toUpperCase();
-  const { neu, fehler } = await searchParams;
+  const { neu, fehler, verschoben } = await searchParams;
   const supabase = await createClient();
 
   const { data: ticketRow, error: ticketError } = isKey(key)
@@ -50,6 +51,11 @@ export default async function TicketPage({
     : { data: null, error: null };
   if (ticketError) console.error(`[ticket ${key}] ${ticketError.message}`);
   const ticket = ticketRow ? (await withParents(supabase, [ticketRow as unknown as Ticket]))[0] : null;
+  if (!ticket && isKey(key)) {
+    // moved to BUG (0045): the old number leads to the ticket
+    const { data: moved } = await supabase.from("it_tickets").select("key").eq("old_key", key).maybeSingle();
+    if (moved) redirect(`/tickets/${(moved as { key: string }).key}`);
+  }
   if (!ticket) {
     return (
       <div className="mx-auto max-w-2xl space-y-4">
@@ -143,7 +149,7 @@ export default async function TicketPage({
   // "Back": to the list the person came from (remembered by RememberList, incl. tab and filters).
   // Without it (e.g. link from an e-mail): a sensible list for this ticket.
   const fallbackBack = !involved && !admin ? "/tickets/alle"
-    : ticket.series === "AUF" ? "/aufgaben" : admin ? "/board" : ticket.series === "IT" && ticket.reporter?.id === viewer.id ? "/tickets" : "/aufgaben";
+    : ticket.series === "AUF" ? "/aufgaben" : admin ? "/board" : isSupport(ticket.series) && ticket.reporter?.id === viewer.id ? "/tickets" : "/aufgaben";
   let remembered = "";
   try {
     remembered = decodeURIComponent((await cookies()).get(LAST_LIST_COOKIE)?.value ?? "");
@@ -241,6 +247,7 @@ export default async function TicketPage({
         <ArrowLeft className="h-4 w-4" aria-hidden /> {backLabel}
       </Link>
       {neu && <Alert kind="success">{(ticket.series === "AUF" ? t.tasks.created : tt.sent).replace("{key}", ticket.key)}</Alert>}
+      {verschoben && ticket.old_key && <Alert kind="success">{tt.bug.moved.replace("{old}", ticket.old_key).replace("{key}", ticket.key)}</Alert>}
       {fehler && <Alert kind="error">{fehler === "upload" ? tt.fileErrors.failed : tt.errors[fehler as keyof typeof tt.errors] ?? tt.errors.generic}</Alert>}
 
       {/* Header: breadcrumb, title, badges */}
@@ -282,7 +289,7 @@ export default async function TicketPage({
         {/* ---------- left: content, sub-tickets, history ---------- */}
         <div className="min-w-0 space-y-5">
           {/* Lösung (WICH-6.4): für alle sichtbar, die das Ticket sehen – so sieht auch die meldende Person, was geholfen hat */}
-          {ticket.series === "IT" && ticket.solution && (
+          {isSupport(ticket.series) && ticket.solution && (
             <section className="card space-y-2 border-green-200 bg-green-50/40 p-4 md:p-5">
               <h2 className="flex items-center gap-2 font-semibold">
                 <Wrench className="h-5 w-5 text-green-700" aria-hidden /> {tt.solutionTitle}
@@ -308,7 +315,7 @@ export default async function TicketPage({
                   <input type="hidden" name="id" value={ticket.id} />
                   <input type="hidden" name="key" value={ticket.key} />
                   <input type="hidden" name="status" value="erledigt" />
-                  {ticket.series === "IT" && <SolutionFields ticket={ticket} tt={tt} />}
+                  {isSupport(ticket.series) && <SolutionFields ticket={ticket} tt={tt} />}
                   <button type="submit" disabled={openSubs > 0} title={openSubs > 0 ? tt.errors.openSubs : undefined} className="btn bg-green-700 text-white hover:bg-green-800">
                     <Check className="h-4 w-4" aria-hidden /> {tt.approve}
                   </button>
@@ -332,8 +339,10 @@ export default async function TicketPage({
               <dl className="mt-3 grid gap-3 text-sm md:grid-cols-2">
                 {answers.map(([k, v]) => (
                   <div key={k} className="rounded-lg bg-neutral-50 p-3">
-                    <dt className="text-xs font-medium text-neutral-500">{tt.answerLabels[k as keyof typeof tt.answerLabels] ?? k}</dt>
-                    <dd className="mt-1 whitespace-pre-wrap">{k === "work" ? tt.work[v as keyof typeof tt.work] ?? v : v}</dd>
+                    <dt className="text-xs font-medium text-neutral-500">{tt.answerLabels[k as keyof typeof tt.answerLabels] ?? tt.bug.answerLabels[k as keyof typeof tt.bug.answerLabels] ?? k}</dt>
+                    <dd className={"mt-1 whitespace-pre-wrap" + (k === "browser" ? " break-all font-mono text-xs" : "")}>
+                      {k === "work" ? tt.work[v as keyof typeof tt.work] ?? v : k === "severity" ? tt.bug.severities[v as keyof typeof tt.bug.severities] ?? v : v}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -453,8 +462,8 @@ export default async function TicketPage({
                     <textarea name="description" rows={3} placeholder={tt.fields.description} className="field md:col-span-2" />
                     <label className="text-sm">
                       {t.tasks.forWhom}
-                      <select name="assignee" defaultValue={ticket.series === "IT" ? "" : viewer.id} className="field mt-1 block w-full">
-                        {ticket.series === "IT" && <option value="">–</option>}
+                      <select name="assignee" defaultValue={isSupport(ticket.series) ? "" : viewer.id} className="field mt-1 block w-full">
+                        {isSupport(ticket.series) && <option value="">–</option>}
                         {people.map((p) => (
                           <option key={p.id} value={p.id}>
                             {p.name}
@@ -671,7 +680,7 @@ export default async function TicketPage({
                   {(
                     <Row label={tt.responsibleLabel}>
                       <select name="assignee" defaultValue={ticket.assignee?.id ?? ""} className="field w-full py-1.5">
-                        {ticket.series === "IT" && !ticket.assignee && <option value="">–</option>}
+                        {isSupport(ticket.series) && !ticket.assignee && <option value="">–</option>}
                         {people.map((p) => (
                           <option key={p.id} value={p.id}>
                             {p.name}
@@ -705,12 +714,12 @@ export default async function TicketPage({
                       ))}
                     </select>
                   </Row>
-                  {ticket.series !== "IT" && (
+                  {!isSupport(ticket.series) && (
                     <Row label={t.tasks.due}>
                       <input type="date" name="due" defaultValue={ticket.due_date ?? ""} className="field w-full py-1.5" />
                     </Row>
                   )}
-                  {ticket.series === "IT" && (
+                  {isSupport(ticket.series) && (
                     <div className="py-2">
                       <SolutionFields ticket={ticket} tt={tt} />
                     </div>
@@ -723,12 +732,12 @@ export default async function TicketPage({
                 </form>
               ) : (
                 <>
-                  {(ticket.series !== "IT" || ticket.assignee) && <Row label={tt.responsibleLabel}>{nameOf(ticket.assignee)}</Row>}
+                  {(!isSupport(ticket.series) || ticket.assignee) && <Row label={tt.responsibleLabel}>{nameOf(ticket.assignee)}</Row>}
                   {!isIdea && <Row label={tt.reviewerLabel}>{ticket.reviewer ? nameOf(ticket.reviewer) : "–"}</Row>}
                   <Row label={tt.priority}>
                     <PriorityBadge priority={ticket.priority} label={tt.priorities[ticket.priority]} />
                   </Row>
-                  {ticket.series !== "IT" && (
+                  {!isSupport(ticket.series) && (
                     <Row label={t.tasks.due}>
                       {ticket.due_date ? (
                         <span className={ticket.status !== "erledigt" && ticket.due_date < today ? "font-medium text-red-700" : ""}>{fmtDay(ticket.due_date)}</span>
@@ -739,7 +748,7 @@ export default async function TicketPage({
                   )}
                 </>
               )}
-              <Row label={ticket.series === "IT" ? tt.reportedByLabel : tt.createdByLabel}>{nameOf(ticket.reporter)}</Row>
+              <Row label={isSupport(ticket.series) ? tt.reportedByLabel : tt.createdByLabel}>{nameOf(ticket.reporter)}</Row>
               <Row label={tt.createdAt}>{fmt(ticket.created_at)}</Row>
               {ticket.done_at && <Row label={tt.doneAtLabel}>{fmt(ticket.done_at)}</Row>}
             </div>
@@ -800,6 +809,22 @@ export default async function TicketPage({
               </form>
             </section>
           )}
+          {/* move to BUG (0045) – admins only, main tickets of WICH/IT/AUF; the old number keeps working */}
+          {admin && !ticket.parent_id && ["WICH", "IT", "AUF"].includes(ticket.series) && (
+            <details className="card p-4 text-sm">
+              <summary className="inline-flex cursor-pointer items-center gap-2 font-medium text-neutral-700">
+                <Bug className="h-4 w-4" aria-hidden /> {tt.bug.move}
+              </summary>
+              <p className="mt-2 text-neutral-600">{tt.bug.moveText.replace("{key}", ticket.key)}</p>
+              <form action={moveToBugForm} className="mt-3">
+                <input type="hidden" name="id" value={ticket.id} />
+                <input type="hidden" name="key" value={ticket.key} />
+                <button type="submit" className="btn btn-secondary">
+                  <Bug className="h-4 w-4" aria-hidden /> {tt.bug.moveConfirm.replace("{key}", ticket.key)}
+                </button>
+              </form>
+            </details>
+          )}
           {/* delete – admins only, can be restored under Admin → Papierkorb */}
           {viewer.isAdmin && (
             <details className="card p-4 text-sm">
@@ -847,7 +872,7 @@ function SolutionFields({ ticket, tt }: { ticket: Ticket; tt: Messages["tickets"
       <p className="flex items-center gap-1.5 text-sm font-semibold">
         <Wrench className="h-4 w-4 text-neutral-500" aria-hidden /> {tt.solutionTitle}
       </p>
-      <p className="text-[11px] text-neutral-500">{tt.solutionHint}</p>
+      <p className="text-[11px] text-neutral-500">{ticket.series === "BUG" ? tt.solutionHintBug : tt.solutionHint}</p>
       <label className="block text-xs font-medium text-neutral-700">
         {tt.causeLabel} <span className="font-normal text-neutral-500">({tt.optional})</span>
         <textarea name="cause" rows={2} maxLength={4000} defaultValue={ticket.cause ?? ""} placeholder={tt.causePh} className="field mt-1 block w-full py-1.5 text-sm" />

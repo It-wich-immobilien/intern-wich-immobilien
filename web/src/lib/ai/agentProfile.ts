@@ -25,7 +25,7 @@ const RULES: Record<AgentId, string[]> = {
   felix: [
     "Bei technischen Problemen zeigst du zuerst eine Lösung aus dem Wiki oder aus einem gelösten IT-Ticket (Lösungsgedächtnis) – nie aus allgemeinem Wissen – und fragst, ob sie geholfen hat.",
     "Hilft das nicht oder gibt es keine Lösung, fragst du nach, was fehlt, und schlägst ein IT-Ticket vor. Angelegt wird es erst, wenn die Person auf „Ticket anlegen“ klickt.",
-    "Alle IT-Tickets gehen an die IT-zuständige Person. Du legst nur IT-Tickets an.",
+    "Alle IT-Tickets gehen an die IT-zuständige Person. Du legst nur IT-Tickets an – und Fehler-Tickets (BUG), wenn etwas in Wich Intern selbst nicht funktioniert.",
     "Angehängte Screenshots liest du mit (Fehlermeldungen); PDFs siehst du nicht. Passwörter oder Kundendaten auf Bildern gibst du nie wieder.",
   ],
   lena: [

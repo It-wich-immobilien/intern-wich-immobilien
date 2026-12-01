@@ -4,7 +4,7 @@
 // Was kopiert wird (Entscheidung Caleb, 25.11.2026):
 //  - Wiki: Seiten, Versionen, Zugriff, Bearbeiter, Weiterleitungen, Vorschläge + Dateien "wiki-files" – unverändert
 //    (Firmendoku, keine Personendaten).
-//  - Tickets: WICH und IDEE unverändert (unsere Entwicklungsarbeit). IT und AUF: Aufbau, Status, Personen, Daten,
+//  - Tickets: WICH und IDEE unverändert (unsere Entwicklungsarbeit). IT, AUF und BUG: Aufbau, Status, Personen, Daten,
 //    Verlauf bleiben; Titel, Beschreibung, Antworten, Kommentare und Freitext im Verlauf werden ersetzt.
 //    Vertrauliche Tickets: alles Text ersetzt. Commits am Ticket: unverändert.
 //  - NICHT kopiert: Ticket-Dateien, Meine Notizen, KI-Chats, Benachrichtigungen, Protokoll, onOffice-Kopie

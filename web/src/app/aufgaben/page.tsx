@@ -34,8 +34,8 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   const supabase = await createClient();
 
   let query = supabase.from("it_tickets").select(TICKET_SELECT).order("due_date", { ascending: true, nullsFirst: false }).limit(200);
-  if (tab === "fuer-mich") query = query.eq("assignee", viewer.id).not("series", "in", "(IT,IDEE)");
-  if (tab === "von-mir") query = query.eq("reporter", viewer.id).neq("assignee", viewer.id).not("series", "in", "(IT,IDEE)");
+  if (tab === "fuer-mich") query = query.eq("assignee", viewer.id).not("series", "in", "(IT,IDEE,BUG)");
+  if (tab === "von-mir") query = query.eq("reporter", viewer.id).neq("assignee", viewer.id).not("series", "in", "(IT,IDEE,BUG)");
   if (tab === "ideen") query = query.eq("series", "IDEE").order("created_at", { ascending: false });
   if (tab === "pruefen") query = query.eq("reviewer", viewer.id);
   if (tab === "beteiligt") {
