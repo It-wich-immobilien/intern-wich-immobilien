@@ -825,8 +825,8 @@ export default async function TicketPage({
               </form>
             </details>
           )}
-          {/* delete – admins only, can be restored under Admin → Papierkorb */}
-          {viewer.isAdmin && (
+          {/* delete – everyone who may edit the ticket (0047); 30 days in Admin → Papierkorb, undo right after */}
+          {(viewer.isAdmin || rights.manage) && (
             <details className="card p-4 text-sm">
               <summary className="inline-flex cursor-pointer items-center gap-2 font-medium text-red-700">
                 <Trash2 className="h-4 w-4" aria-hidden /> {t.ideas.del.button}

@@ -931,7 +931,7 @@
       "sincePh": "e.g. since this morning, every time",
       "work": "Can you keep working?",
       "more": "Anything else? (optional)",
-      "screenshot": "Screenshot or PDF (optional, up to 5 files, 10 MB each)"
+      "screenshot": "Screenshot, PDF or Office file (optional, up to 5 files, 25 MB each)"
     },
     "work": {
       "ja": "Yes",
@@ -980,8 +980,8 @@
       "dropHere": "Drop to attach"
     },
     "fileErrors": {
-      "type": "Only images (PNG, JPG, WebP, GIF) and PDFs.",
-      "size": "The file is larger than 10 MB.",
+      "type": "Only images (PNG, JPG, WebP, GIF), PDF, Word, Excel and PowerPoint.",
+      "size": "The file is larger than 25 MB.",
       "failed": "The file could not be uploaded. The report itself is saved."
     },
     "send": "Send report",
@@ -1466,7 +1466,8 @@
     "create": "Create idea",
     "onlyLeads": "Ideas are created by admins and management. You can view and comment on ideas.",
     "empty": "No ideas yet.",
-    "deleted": "{key} was deleted. Admins can restore it under Admin → Recycle bin.",
+    "deleted": "{key} was deleted. It stays in the recycle bin for 30 days, then it is gone for good.",
+    "undo": "Undo",
     "becameTicket": "Became {key}",
     "fromIdea": "From idea {key}",
     "creatorHint": "You created this idea – you decide: accept or reject.",
@@ -1486,13 +1487,14 @@
     },
     "del": {
       "button": "Delete ticket",
-      "text": "The ticket disappears from all lists. It stays stored and can be restored under Admin → Recycle bin.",
-      "textSubs": "The ticket and its {n} sub-tickets disappear from all lists. They stay stored and can be restored under Admin → Recycle bin.",
+      "text": "The ticket disappears from all lists. It stays in the recycle bin for 30 days and can be restored until then; after that it is gone for good, with comments and files.",
+      "textSubs": "The ticket and its {n} sub-tickets disappear from all lists. They stay in the recycle bin for 30 days and can be restored until then; after that they are gone for good, with comments and files.",
       "confirm": "Really delete {key}"
     },
     "trash": {
       "title": "Recycle bin",
-      "intro": "Deleted tickets, tasks and ideas. Nothing is lost: “Restore” brings the ticket back with history, comments, files and the sub-tickets deleted with it.",
+      "intro": "Deleted tickets, tasks and ideas stay here for 30 days. “Restore” brings the ticket back with history, comments, files and the sub-tickets deleted with it. After 30 days it is deleted for good.",
+      "purgeOn": "gone for good on {date}",
       "restored": "{key} is restored.",
       "open": "Open",
       "empty": "The recycle bin is empty.",

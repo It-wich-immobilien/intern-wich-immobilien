@@ -931,7 +931,7 @@
       "sincePh": "z. B. seit heute Morgen, jedes Mal",
       "work": "Kannst du weiterarbeiten?",
       "more": "Sonst noch etwas? (optional)",
-      "screenshot": "Screenshot oder PDF (optional, bis 5 Dateien, je 10 MB)"
+      "screenshot": "Screenshot, PDF oder Office-Datei (optional, bis 5 Dateien, je 25 MB)"
     },
     "work": {
       "ja": "Ja",
@@ -980,8 +980,8 @@
       "dropHere": "Loslassen zum Anhängen"
     },
     "fileErrors": {
-      "type": "Nur Bilder (PNG, JPG, WebP, GIF) und PDFs.",
-      "size": "Die Datei ist größer als 10 MB.",
+      "type": "Nur Bilder (PNG, JPG, WebP, GIF), PDF, Word, Excel und PowerPoint.",
+      "size": "Die Datei ist größer als 25 MB.",
       "failed": "Die Datei konnte nicht hochgeladen werden. Die Meldung ist aber gespeichert."
     },
     "send": "Meldung absenden",
@@ -1466,7 +1466,8 @@
     "create": "Idee anlegen",
     "onlyLeads": "Ideen legen Admins und die Geschäftsführung an. Du kannst Ideen ansehen und kommentieren.",
     "empty": "Noch keine Ideen.",
-    "deleted": "{key} wurde gelöscht. Admins können es unter Admin → Papierkorb wiederherstellen.",
+    "deleted": "{key} wurde gelöscht. Es liegt 30 Tage im Papierkorb, danach ist es endgültig weg.",
+    "undo": "Rückgängig",
     "becameTicket": "Wurde zu {key}",
     "fromIdea": "Aus Idee {key}",
     "creatorHint": "Du hast die Idee angelegt – du entscheidest: annehmen oder ablehnen.",
@@ -1486,13 +1487,14 @@
     },
     "del": {
       "button": "Ticket löschen",
-      "text": "Das Ticket verschwindet aus allen Listen. Es bleibt gespeichert und kann unter Admin → Papierkorb wiederhergestellt werden.",
-      "textSubs": "Das Ticket und seine {n} Unteraufgaben verschwinden aus allen Listen. Sie bleiben gespeichert und können unter Admin → Papierkorb wiederhergestellt werden.",
+      "text": "Das Ticket verschwindet aus allen Listen. Es liegt 30 Tage im Papierkorb und kann so lange wiederhergestellt werden; danach ist es mit Kommentaren und Dateien endgültig weg.",
+      "textSubs": "Das Ticket und seine {n} Unteraufgaben verschwinden aus allen Listen. Sie liegen 30 Tage im Papierkorb und können so lange wiederhergestellt werden; danach sind sie mit Kommentaren und Dateien endgültig weg.",
       "confirm": "{key} wirklich löschen"
     },
     "trash": {
       "title": "Papierkorb",
-      "intro": "Gelöschte Tickets, Aufgaben und Ideen. Nichts ist verloren: „Wiederherstellen“ holt das Ticket mit Verlauf, Kommentaren, Dateien und den mitgelöschten Unteraufgaben zurück.",
+      "intro": "Gelöschte Tickets, Aufgaben und Ideen bleiben 30 Tage hier. „Wiederherstellen“ holt das Ticket mit Verlauf, Kommentaren, Dateien und den mitgelöschten Unteraufgaben zurück. Nach 30 Tagen wird es endgültig gelöscht.",
+      "purgeOn": "endgültig weg am {date}",
       "restored": "{key} ist wiederhergestellt.",
       "open": "Öffnen",
       "empty": "Der Papierkorb ist leer.",

@@ -10,7 +10,8 @@ import { getViewer } from "@/lib/shell/viewer";
 import { nameOf, TICKET_SELECT, todayBerlin, withParents, type Ticket } from "@/lib/tickets/types";
 import { PriorityBadge, TicketStatusBadge } from "@/components/tickets/Badges";
 import { TasksHeader, type TasksTab } from "@/components/tickets/TasksHeader";
-import { CornerDownRight, Lock } from "lucide-react";
+import { CornerDownRight, Lock, RotateCcw } from "lucide-react";
+import { restoreTicketForm } from "@/lib/tickets/actions";
 import { Alert } from "@/components/ui/Alert";
 import { Board } from "@/components/tickets/Board";
 import { ViewToggle } from "@/components/tickets/ViewToggle";
@@ -19,13 +20,13 @@ import { getTasksView } from "@/lib/prefs";
 
 const RANK = { dringend: 0, hoch: 1, normal: 2, niedrig: 3 } as const;
 
-export default async function TasksPage({ searchParams }: { searchParams: Promise<{ ansicht?: string; erledigt?: string; geloescht?: string }> }) {
+export default async function TasksPage({ searchParams }: { searchParams: Promise<{ ansicht?: string; erledigt?: string; geloescht?: string; id?: string }> }) {
   const { t, locale } = await getMessages();
   const tt = t.tickets;
   const ta = t.tasks;
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
-  const { ansicht, erledigt, geloescht } = await searchParams;
+  const { ansicht, erledigt, geloescht, id: deletedId } = await searchParams;
   const tab: TasksTab = ansicht === "von-mir" || ansicht === "beteiligt" || ansicht === "pruefen" || ansicht === "ideen" ? ansicht : "fuer-mich";
   const canIdea = viewer.roles.includes("admin") || viewer.roles.includes("management");
   // "Board" view (columns like the IT board) or "Liste". Ideas have their own steps → always list.
@@ -73,7 +74,23 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   return (
     <div className={(board ? "" : "mx-auto max-w-5xl ") + "space-y-5"}>
       <RememberList />
-      {geloescht && <Alert kind="success">{t.ideas.deleted.replace("{key}", geloescht)}</Alert>}
+      {geloescht && (
+        <Alert kind="success">
+          <span className="flex flex-wrap items-center gap-3">
+            {t.ideas.deleted.replace("{key}", geloescht)}
+            {deletedId && (
+              <form action={restoreTicketForm}>
+                <input type="hidden" name="id" value={deletedId} />
+                <input type="hidden" name="key" value={geloescht} />
+                <input type="hidden" name="back" value="ticket" />
+                <button type="submit" className="inline-flex items-center gap-1 font-medium underline">
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden /> {t.ideas.undo}
+                </button>
+              </form>
+            )}
+          </span>
+        </Alert>
+      )}
       <TasksHeader
         tab={tab}
         t={ta}

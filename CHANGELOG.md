@@ -1,5 +1,11 @@
 # Changelog
 
+## Tickets löschen und Office-Anhänge (01.12.2026, Branch `dev`)
+- Migration **0047**: `it_delete` für alle mit `ticket_can_manage` (nicht mehr nur Admins); `it_restore` auch für die Person, die gelöscht hat; `it_purge_due_ids` / `it_purge_files` / `it_purge` (nur `service_role`) entfernen Tickets 30 Tage nach dem Löschen endgültig. Bucket `ticket-files`: 25 MB, zusätzlich docx, doc, xlsx, xls, pptx.
+- `/api/cron` Schritt 4: erst Dateien im Speicher löschen, dann Tickets. „Rückgängig“ direkt nach dem Löschen (`/aufgaben`), Papierkorb zeigt „endgültig weg am …“. Ticket-Seite: Löschen für alle, die bearbeiten dürfen.
+- Anhänge: `fileType()` erkennt Office-Dateien auch an der Endung; Download-Route liefert Office-Dateien mit Originalnamen als Download. Texte de/en.
+- Doku (`doku-updates/2026-12-01c.json`): Aufgaben und Tickets, Ticketsystem (technisch), Neu in Wich Intern, Entscheidungslog.
+
 ## Fehler-Tickets ohne Pflicht-Lösung (01.12.2026, Branch `dev`)
 - Migration **0046**: `it_update` verlangt die Lösung beim Schließen wieder nur bei IT. Bei BUG Erinnerung im Lösungs-Feld, wenn erledigt und leer. Texte de/en, Doku: Aufgaben und Tickets, Ticketsystem (technisch), Neu in Wich Intern, Entscheidungslog.
 

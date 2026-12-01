@@ -441,20 +441,26 @@ export async function ideaToTicketForm(formData: FormData) {
   redirect(`/tickets/${(data as { key: string }).key}?neu=1`);
 }
 
-// ---------- Delete (admins only, can be restored under Admin → Papierkorb) ----------
+// ---------- Delete (everyone who may edit, 0047). 30 days in Admin → Papierkorb; the deleter can undo ----------
 export async function deleteTicketForm(formData: FormData) {
   const key = String(formData.get("key") ?? "");
   const supabase = await createClient();
   const { error } = await supabase.rpc("it_delete", { p_ticket: String(formData.get("id") ?? "") });
   revalidatePath("/", "layout");
   if (error) redirect(`/tickets/${key}?fehler=${code(error.message)}`);
-  redirect(`/aufgaben?geloescht=${encodeURIComponent(key)}`);
+  redirect(`/aufgaben?geloescht=${encodeURIComponent(key)}&id=${encodeURIComponent(String(formData.get("id") ?? ""))}`);
 }
 
 export async function restoreTicketForm(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.rpc("it_restore", { p_ticket: String(formData.get("id") ?? "") });
   revalidatePath("/", "layout");
+  const key = String(formData.get("key") ?? "");
+  // "Rückgängig" right after deleting → back to the ticket; from the bin → stay in the bin
+  if (formData.get("back") === "ticket") {
+    if (error) redirect(`/aufgaben?fehler=${code(error.message)}`);
+    redirect(`/tickets/${encodeURIComponent(key)}`);
+  }
   if (error) redirect(`/admin/papierkorb?fehler=${code(error.message)}`);
-  redirect(`/admin/papierkorb?ok=${encodeURIComponent(String(formData.get("key") ?? ""))}`);
+  redirect(`/admin/papierkorb?ok=${encodeURIComponent(key)}`);
 }

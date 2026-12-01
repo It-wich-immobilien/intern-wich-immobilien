@@ -2,6 +2,8 @@
 //  1. Note reminders: delivers every due reminder (notes_deliver_all) – also when nobody has the app open.
 //  2. onOffice copy: starts the sync when the last successful one is older than 15 minutes.
 //  3. Daily Stand-up der KI-Agenten: ab 9:00 (deutsche Zeit) einmal pro Tag (WICH-6.7).
+//  4. Papierkorb: Tickets, die seit mehr als 30 Tagen gelöscht sind, endgültig entfernen – erst die Dateien im
+//     Speicher, dann die Tickets (0047). Schlägt das Löschen der Dateien fehl, bleiben die Tickets bis zum nächsten Lauf.
 // Protected by CRON_SECRET (in .env.production.local, never in Git). Without the right secret: 404, nothing happens.
 // Read only towards onOffice – nothing is ever written there.
 import { NextResponse, type NextRequest } from "next/server";
@@ -60,7 +62,23 @@ export async function GET(request: NextRequest) {
     result.standup = { error: e instanceof Error ? e.message : String(e) };
   }
 
-  const failed = Boolean((result.standup as { error?: string })?.error) || Boolean((result.notes as { error?: string })?.error) ||
+  // 4. Papierkorb nach 30 Tagen leeren
+  try {
+    const files = await db.rpc("it_purge_files");
+    if (files.error) throw new Error(files.error.message);
+    const paths = (files.data ?? []) as string[];
+    for (let i = 0; i < paths.length; i += 100) {
+      const removed = await db.storage.from("ticket-files").remove(paths.slice(i, i + 100));
+      if (removed.error) throw new Error(removed.error.message);
+    }
+    const purged = await db.rpc("it_purge");
+    if (purged.error) throw new Error(purged.error.message);
+    result.purge = { files: paths.length, tickets: purged.data ?? 0 };
+  } catch (e) {
+    result.purge = { error: e instanceof Error ? e.message : String(e) };
+  }
+
+  const failed = Boolean((result.purge as { error?: string })?.error) || Boolean((result.standup as { error?: string })?.error) || Boolean((result.notes as { error?: string })?.error) ||
     (typeof result.onoffice === "object" && result.onoffice !== null && (result.onoffice as { ok?: boolean }).ok === false);
   if (failed) console.error("[cron]", JSON.stringify(result));
   return NextResponse.json({ ok: !failed, ...result }, { status: failed ? 500 : 200 });
