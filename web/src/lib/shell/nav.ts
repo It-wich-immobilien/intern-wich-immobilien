@@ -28,7 +28,7 @@ export const NAV: NavItem[] = [
   { key: "tickets", group: "work", href: "/tickets", icon: "help", exact: true, ready: true }, // IT-Hilfe: "Problem melden" + my reports
   { key: "wiki", group: "knowledge", href: "/wiki", icon: "wiki", ready: true },
   { key: "chat", group: "knowledge", action: "chat", icon: "ai", ready: true },
-  { key: "agents", group: "knowledge", href: "/ki-agenten", icon: "agents", ready: true }, // Felix & Co. (WICH-6.7)
+  { key: "agents", group: "knowledge", href: "/ki-team", icon: "agents", ready: true }, // Felix & Co. (WICH-6.7)
   { key: "team", group: "knowledge", href: "/team", icon: "team", ready: true }, // who has which role
   { key: "board", group: "manage", href: "/board", icon: "board", adminOnly: true, ready: true },
   { key: "admin", group: "manage", href: "/admin", icon: "admin", adminOnly: true, ready: true },

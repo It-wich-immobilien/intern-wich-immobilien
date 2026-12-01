@@ -33,7 +33,7 @@ wiki_paths = {p["path"] for p in json.load(open(WIKI, encoding="utf-8"))}
 def wiki_of(name):
     p = f"marketing/fachwissen/{slug(name)}"
     return p if p in wiki_paths else None
-assistants=[]; owner={}; fw_state={}
+assistants=[]; owner={}; fw_state={}; card_name={}
 for m in re.finditer(r"## Karte \d+ · (\w+) \(KI\) · ([^\n]+)\n(.*?)(?=\n## Karte|\Z)", cards_md, re.S):
     name, etikett, body = m.group(1), m.group(2).strip(), m.group(3)
     front = body.split("**Vorderseite**")[1].split("**Rückseite**")[0]
@@ -44,7 +44,7 @@ for m in re.finditer(r"## Karte \d+ · (\w+) \(KI\) · ([^\n]+)\n(.*?)(?=\n## Ka
     split = lambda s: [x.strip() for x in s.split(" · ") if x.strip()]
     nrs=[]
     for r in rows(tasks):
-        nr=int(r[0]); nrs.append(nr); owner[nr]=name; fw_state[nr]=r[2]
+        nr=int(r[0]); nrs.append(nr); owner[nr]=name; fw_state[nr]=r[2]; card_name[nr]=r[1]
     assistants.append({
         "id": slug(name), "name": name, "role": etikett,
         "about": f["Zwei Sätze"], "status": f["Stand"],
@@ -60,7 +60,7 @@ tasks={}
 for a in demo["aufgaben"]:
     tasks[a["nr"]]={"nr":a["nr"],"name":a["name"],"text":a["satz"],"kind":{"Entscheidung vorbereiten":"entscheidung"}.get(a["art"],a["art"]),"block":a["block"],"knowledge":a["wissen"],"approved":True}
 for bm in re.finditer(r"# Block (\d+) – ([^\n]+)\n(.*?)(?=\n# |\Z)", liste, re.S):
-    block=re.sub(r"\s*\(.*\)$","",bm.group(2)).strip()
+    block=re.sub(r"\s*&\s*"," und ",re.sub(r"\s*\(.*\)$","",bm.group(2)).strip())
     for r in rows(bm.group(3)):
         if not r or not r[0].isdigit(): continue
         nr=int(r[0])
@@ -68,6 +68,8 @@ for bm in re.finditer(r"# Block (\d+) – ([^\n]+)\n(.*?)(?=\n# |\Z)", liste, re
         tasks[nr]={"nr":nr,"name":r[1],"text":r[2],"kind":None,"block":block,"knowledge":[],"approved":False}
 assert sorted(tasks)==[n for n in range(1,112) if n != 64], [n for n in range(1,112) if n not in tasks]  # 64 ist gestrichen
 for nr,t in tasks.items():
+    # Namen wie auf den Karten (dort „und“ statt „&“, BUG-2/BUG-3)
+    t["name"]=card_name.get(nr) or re.sub(r"\s*&\s*"," und ",t["name"])
     t["assistant"]=slug(owner[nr]) if nr in owner else None
     t["knowledgeState"]=fw_state.get(nr) or ("vorhanden" if t["knowledge"] else "fehlt")
     t["knowledge"]=[{"name":k,"path":wiki_of(k)} for k in t["knowledge"]]
@@ -87,7 +89,7 @@ export type TeamTask = {{
   block: string;
   knowledge: {{ name: string; path: string | null }}[];
   knowledgeState: string; // vorhanden · fehlt · fehlt, zurückgestellt
-  approved: boolean; // in der freigegebenen Liste (1–55)
+  approved: boolean; // in der freigegebenen Liste (1–55) = „bereit“; sonst „später“ (nur der Name wird gezeigt, BUG-2/BUG-3)
   assistant: string | null; // id, null = noch keinem KI-Assistenten zugeordnet
 }};
 

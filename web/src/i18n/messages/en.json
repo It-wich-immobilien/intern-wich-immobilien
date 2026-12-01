@@ -749,7 +749,7 @@
       "wiki": "Wiki",
       "chat": "AI assistant",
       "team": "Team",
-      "agents": "AI agents",
+      "agents": "AI team",
       "board": "IT board",
       "admin": "Admin",
       "group_work": "Work",
@@ -1500,12 +1500,12 @@
     }
   },
   "agents": {
-    "title": "AI agents",
-    "intro": "Our AI agents help like colleagues – but they are an AI. Each has a fixed job and never acts without your confirmation.",
+    "title": "AI team",
+    "intro": "Our AI assistants help like colleagues – but they are an AI. Each has a fixed job and never acts without your confirmation.",
     "badge": "AI",
     "since": "In use since {date}",
     "open": "View profile",
-    "back": "All AI agents",
+    "back": "Back to the AI team",
     "noPortrait": "Portrait coming",
     "photoAlt": "{name} at his desk (AI-generated image)",
     "skills": "What {name} can do",
@@ -1605,9 +1605,9 @@
       "title": "AI team marketing",
       "intro": "Seven AI assistants for marketing – each with its card: what it does, what it does not do, its limits and tasks. Niclas wrote the cards in German; this is the English translation. None has started yet: an assistant starts only with its first task card and the ten start points from the blueprint.",
       "notStarted": "set up, not started yet",
-      "tasksCount": "{n} tasks",
+      "tasksCount": "{ready} ready · {later} later",
       "allTasks": "All marketing tasks",
-      "back": "AI agents",
+      "back": "AI team",
       "front": "Front",
       "backSide": "Back",
       "mission": "Mission",
@@ -1628,14 +1628,14 @@
       "source": "Source: \"KI-Assistenten im Marketing\" ({cards}) and \"Aufgaben im Marketing\" ({tasks}) by Niclas.",
       "catalog": {
         "title": "Marketing tasks",
-        "intro": "All tasks from Niclas's list: no. 1–55 are approved, no. 56–111 are drafts (no. 64 was removed). Each task belongs to exactly one AI assistant. A task starts only when its specialist knowledge is in place. The specialist knowledge pages in the wiki are in German.",
+        "intro": "All tasks from Niclas's list. \"Ready\" are no. 1–55: worked out and linked to their specialist knowledge. \"Later\" are no. 56–111 from the extended list (no. 64 was removed) – only their name is shown until they are worked out. Each task belongs to exactly one AI assistant. The specialist knowledge pages in the wiki are in German.",
         "search": "Search",
         "block": "Area",
         "assistant": "AI assistant",
         "status": "State",
         "any": "all",
-        "approved": "approved (1–55)",
-        "draft": "draft (56–111)",
+        "approved": "ready (1–55)",
+        "draft": "later (56–111)",
         "unassigned": "nobody yet",
         "filter": "Filter",
         "reset": "Reset",
@@ -1655,8 +1655,10 @@
         "knowledgeMissing": "missing",
         "knowledgeLater": "missing, postponed",
         "noPage": "no page yet",
-        "draftBadge": "Draft"
-      }
+        "draftBadge": "later"
+      },
+      "later": "Later ({n})",
+      "laterHint": "From Niclas's extended list (no. 56–111). They will be worked out and linked to their specialist knowledge before an AI assistant takes them on – until then, only the name."
     }
   }
 }

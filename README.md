@@ -78,8 +78,9 @@ Fehlt ein Text auf Englisch, meldet die App beim Bauen einen Fehler.
 | `/aufgaben`, `/aufgaben/neu` | Meine Aufgaben, neue Aufgabe (AUF) | nein |
 | `/board`, `/board/neu` | IT-Board (Admins), neues WICH-Ticket | nein |
 | `/tickets/<nummer>` | Ein Ticket (IT, AUF, WICH, IDEE) mit Verlauf, Kommentaren, Lösung (IT) | nein |
-| `/ki-agenten` | KI-Agenten (Felix, Lena) – für Admins oben das Daily Stand-up | nein |
-| `/ki-agenten/<agent>` | Profil, Zahlen; für Admins Gespräch mit dem Agenten und Protokoll | nein |
+| `/ki-team` | KI-Team (Felix, Lena, KI-Team Marketing) – für Admins oben das Daily Stand-up; `/ki-agenten` leitet weiter | nein |
+| `/ki-team/<agent>` | Profil, Zahlen; für Admins Gespräch mit dem Agenten und Protokoll | nein |
+| `/ki-team/marketing/<id>`, `/ki-team/marketing/aufgaben` | Karten der KI-Assistenten im Marketing, Aufgaben im Marketing | nein |
 | `/admin` | Admin-Dashboard: Übersicht, Personen, Wer sieht was, Aktivitäten (nur Admins) | nein |
 
 Der Türsteher steht in `web/src/proxy.ts` → `web/src/lib/supabase/proxy.ts`.

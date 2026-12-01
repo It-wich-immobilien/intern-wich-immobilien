@@ -23,4 +23,10 @@ export function localTasks(lang: Lang): TeamTask[] {
   });
 }
 
+// „11 bereit · 5 später“ – bereit = Aufgaben aus der freigegebenen Liste (1–55)
+export function readyLater(nrs: number[], text: string) {
+  const ready = MARKETING_TASKS.filter((t) => nrs.includes(t.nr) && t.approved).length;
+  return text.replace("{ready}", String(ready)).replace("{later}", String(nrs.length - ready));
+}
+
 export const blockLabel = (block: string, lang: Lang) => (lang === "en" ? BLOCKS_EN[block] ?? block : block);

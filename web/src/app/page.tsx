@@ -65,7 +65,7 @@ export default async function DashboardPage() {
   let ticketQuery = supabase.from("it_tickets").select("id", { count: "exact", head: true }).neq("status", "erledigt");
   ticketQuery = board ? ticketQuery.in("series", ["WICH", "IT", "BUG"]) : ticketQuery.in("series", ["IT", "BUG"]).eq("reporter", viewer.id);
   const mine = () =>
-    supabase.from("it_tickets").select("id", { count: "exact", head: true }).eq("assignee", viewer.id).not("series", "in", "(IT,BUG)").neq("status", "erledigt");
+    supabase.from("it_tickets").select("id", { count: "exact", head: true }).eq("assignee", viewer.id).neq("series", "IT").neq("status", "erledigt");
 
   const [{ count: openTickets }, { count: dueToday }, { count: overdue }, { count: openTasks }, { data: dated }, { data: apptData }, { data: notaryData }, { data: estateRows }] =
     await Promise.all([

@@ -1,4 +1,4 @@
-// /ki-agenten/<id> – Profil eines KI-Agenten (WICH-6.7): Porträt, Aufgabe, was er kann und was nicht, Zahlen der
+// /ki-team/<id> – Profil eines KI-Agenten (WICH-6.7): Porträt, Aufgabe, was er kann und was nicht, Zahlen der
 // letzten 30 Tage (für alle). Nur Admins: Gespräch mit dem Agenten (Text oder Sprache) und das Protokoll –
 // nur was der Agent getan hat, keine Gesprächsinhalte.
 import Link from "next/link";
@@ -49,7 +49,7 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <Link href="/ki-agenten" className="inline-flex items-center gap-1 text-sm text-neutral-600 hover:text-brand">
+      <Link href="/ki-team" className="inline-flex items-center gap-1 text-sm text-neutral-600 hover:text-brand">
         <ArrowLeft className="h-4 w-4" aria-hidden /> {ta.back}
       </Link>
 

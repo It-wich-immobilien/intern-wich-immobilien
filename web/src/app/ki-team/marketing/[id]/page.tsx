@@ -1,16 +1,16 @@
-// /ki-agenten/marketing/<id> – Karte eines KI-Assistenten im Marketing (WICH-7.2), aus den Daten in lib/ki-team/marketing.ts:
+// /ki-team/marketing/<id> – Karte eines KI-Assistenten im Marketing (WICH-7.2), aus den Daten in lib/ki-team/marketing.ts:
 // Vorderseite (zwei Sätze, kann / macht nicht), Rückseite (Auftrag, Grenzen, Zugänge, Kennzahl, Grenz-Tests), Aufgaben.
 // Für alle sichtbar. Inhalte von Niclas (Deutsch; Englisch als Übersetzung in lib/ki-team/marketing.en.ts). Noch kein Gespräch und kein Protokoll – der Assistent ist nicht gestartet.
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, Check, ListChecks, ShieldCheck, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Clock, ListChecks, ShieldCheck, X } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { agentLabel } from "@/lib/ai/agents";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { TeamTaskTable } from "@/components/agents/TeamTaskTable";
 import { MARKETING_SOURCE } from "@/lib/ki-team/marketing";
-import { localAssistant, localTasks } from "@/lib/ki-team/local";
+import { localAssistant, localTasks, readyLater } from "@/lib/ki-team/local";
 
 export default async function TeamAssistantPage({ params }: { params: Promise<{ id: string }> }) {
   const { t, locale } = await getMessages();
@@ -24,6 +24,8 @@ export default async function TeamAssistantPage({ params }: { params: Promise<{ 
   const label = agentLabel(a);
   const fill = (s: string) => s.replaceAll("{name}", label);
   const tasks = localTasks(locale).filter((x) => a.tasks.includes(x.nr));
+  const ready = tasks.filter((x) => x.approved);
+  const later = tasks.filter((x) => !x.approved);
   const back: [string, string][] = [
     [tm.mission, a.mission],
     [tm.notMission, a.notMission],
@@ -33,7 +35,7 @@ export default async function TeamAssistantPage({ params }: { params: Promise<{ 
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <Link href="/ki-agenten" className="inline-flex items-center gap-1 text-sm text-neutral-600 hover:text-neutral-900">
+      <Link href="/ki-team" className="inline-flex items-center gap-1 text-sm text-neutral-600 hover:text-neutral-900">
         <ArrowLeft className="h-4 w-4" aria-hidden /> {tm.back}
       </Link>
 
@@ -47,7 +49,7 @@ export default async function TeamAssistantPage({ params }: { params: Promise<{ 
           <p className="text-sm text-neutral-700">{a.about}</p>
           <p className="text-xs text-neutral-500">
             <span className="rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-900">{a.status}</span> ·{" "}
-            {tm.tasksCount.replace("{n}", String(a.tasks.length))}
+            {readyLater(a.tasks, tm.tasksCount)}
             {!a.avatar && <> · {ta.noPortrait}</>}
           </p>
         </div>
@@ -113,11 +115,27 @@ export default async function TeamAssistantPage({ params }: { params: Promise<{ 
           <h2 className="flex items-center gap-2 font-semibold">
             <ListChecks className="h-5 w-5 text-brand" aria-hidden /> {tm.tasks}
           </h2>
-          <Link href="/ki-agenten/marketing/aufgaben" className="text-sm text-brand hover:underline">
+          <Link href="/ki-team/marketing/aufgaben" className="text-sm text-brand hover:underline">
             {tm.allTasks}
           </Link>
         </div>
-        <TeamTaskTable tasks={tasks} t={tm.catalog} locale={locale} showAssistant={false} />
+        {ready.length > 0 && <TeamTaskTable tasks={ready} t={tm.catalog} locale={locale} showAssistant={false} />}
+        {later.length > 0 && (
+          <details className="card group p-4 text-sm">
+            <summary className="flex cursor-pointer list-none items-center gap-2 font-medium text-neutral-700">
+              <ChevronRight className="h-4 w-4 transition-transform group-open:rotate-90" aria-hidden />
+              <Clock className="h-4 w-4 text-neutral-500" aria-hidden /> {tm.later.replace("{n}", String(later.length))}
+            </summary>
+            <p className="mt-2 text-xs text-neutral-500">{tm.laterHint}</p>
+            <ul className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+              {later.map((x) => (
+                <li key={x.nr} className="flex gap-2">
+                  <span className="w-8 shrink-0 tabular-nums text-neutral-400">{x.nr}</span> {x.name}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </section>
 
       <section className="card p-4 text-sm md:p-5">

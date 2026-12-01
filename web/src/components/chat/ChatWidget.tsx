@@ -826,7 +826,7 @@ export function ChatWidget({
                 {/* Antwortet ein KI-Agent (z. B. Felix bei IT-Problemen), steht er mit Bild und Name darüber (WICH-6.7) */}
                 {agentOfTurn(turn.content) && (
                   <Link
-                    href={`/ki-agenten/${agentOfTurn(turn.content)}`}
+                    href={`/ki-team/${agentOfTurn(turn.content)}`}
                     className="mb-1.5 flex w-fit items-center gap-2 text-xs font-semibold text-neutral-800 hover:text-brand"
                   >
                     <AgentAvatar agent={AGENTS[agentOfTurn(turn.content)!]} size="sm" />

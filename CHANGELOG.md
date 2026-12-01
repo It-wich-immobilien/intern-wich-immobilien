@@ -1,5 +1,11 @@
 # Changelog
 
+## BUG-1 bis BUG-3 und Fehler-Tickets unter „Für mich“ (01.12.2026, Branch `dev`)
+- **BUG-1:** Menüpunkt, Überschrift und Adresse „KI-Team“ (`/ki-team`), alte Adresse `/ki-agenten/…` leitet dauerhaft weiter.
+- **BUG-2, BUG-3:** Aufgaben 56–111 als „später“ (eingeklappt, nur Name), Zähler „bereit · später“, kein „Fachwissen fehlt“ und keine alten Beschreibungen mehr; Namen und Bereiche mit „und“ statt „&“ (Generator, Englisch).
+- **Fehler-Tickets** stehen bei der verantwortlichen Person unter „Aufgaben & Tickets → Für mich“ (und beim Melder unter „Von mir“); Zähler auf dem Dashboard zählt sie mit.
+- Doku: KI-Team (Wiki-Seite umbenannt), Neu in Wich Intern, Aufgaben und Tickets, KI-Chat (technisch), Entscheidungslog, README.
+
 ## KI-Team Marketing (01.12.2026, Branch `dev`)
 - **WICH-7.2:** 7 Karten und 110 Aufgaben als Daten (`lib/ki-team/marketing.ts`, erzeugt mit `web/scripts/ki-team-marketing.py`), Abschnitt auf KI-Agenten, Karte je KI-Assistent (`/ki-agenten/marketing/<id>`), „Aufgaben im Marketing“ mit Filter. Platzhalter-Porträts. `web/scripts/ki-wissen-wiki.py` (Generator für WICH-7.1) ins Repo. Englische Fassung der Karten und Aufgaben (`lib/ki-team/marketing.en.ts`, `local.ts`). Doku: KI-Agenten, Neu in Wich Intern, KI-Chat (technisch), Entscheidungslog.
 

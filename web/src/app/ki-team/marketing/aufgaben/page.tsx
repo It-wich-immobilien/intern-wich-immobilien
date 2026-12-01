@@ -1,4 +1,4 @@
-// /ki-agenten/marketing/aufgaben – alle Aufgaben im Marketing (WICH-7.2): Nr., Aufgabe, KI-Assistent, Art, Fachwissen.
+// /ki-team/marketing/aufgaben – alle Aufgaben im Marketing (WICH-7.2): Nr., Aufgabe, KI-Assistent, Art, Fachwissen.
 // Filter über die Adresse (?bereich=…&ki=…&stand=freigegeben|entwurf&q=…), damit man einen Filter verlinken kann.
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -30,13 +30,13 @@ export default async function MarketingTasksPage({ searchParams }: { searchParam
       (!bereich || x.block === bereich) &&
       (!ki || (ki === "keiner" ? !x.assistant : x.assistant === ki)) &&
       (!stand || (stand === "freigegeben" ? x.approved : !x.approved)) &&
-      (!q || `${x.nr} ${x.name} ${x.text}`.toLowerCase().includes(q)),
+      (!q || `${x.nr} ${x.name} ${x.approved ? x.text : ""}`.toLowerCase().includes(q)),
   );
   const field = "field mt-1 block py-1.5 text-sm";
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
-      <Link href="/ki-agenten" className="inline-flex items-center gap-1 text-sm text-neutral-600 hover:text-neutral-900">
+      <Link href="/ki-team" className="inline-flex items-center gap-1 text-sm text-neutral-600 hover:text-neutral-900">
         <ArrowLeft className="h-4 w-4" aria-hidden /> {tm.back}
       </Link>
       <div>
@@ -86,7 +86,7 @@ export default async function MarketingTasksPage({ searchParams }: { searchParam
           {tc.filter}
         </button>
         {(bereich || ki || stand || q) && (
-          <Link href="/ki-agenten/marketing/aufgaben" className="btn btn-ghost px-3 py-1.5 text-sm">
+          <Link href="/ki-team/marketing/aufgaben" className="btn btn-ghost px-3 py-1.5 text-sm">
             {tc.reset}
           </Link>
         )}

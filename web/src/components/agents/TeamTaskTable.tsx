@@ -1,5 +1,6 @@
 // Aufgaben des KI-Teams Marketing als Tabelle (WICH-7.2) – auf der Karte eines KI-Assistenten und auf der Seite „Aufgaben im Marketing“.
 // Fachwissen verlinkt auf die Wiki-Seite (WICH-7.1); ohne Seite steht „noch keine Seite“.
+// „Später“ (Nr. 56–111, nicht freigegeben): nur Nummer, Name und KI-Assistent – keine alte Beschreibung, kein „Fachwissen fehlt“ (BUG-2/BUG-3).
 import Link from "next/link";
 import type { Messages } from "@/i18n/config";
 import { agentLabel } from "@/lib/ai/agents";
@@ -36,13 +37,13 @@ export function TeamTaskTable({ tasks, t, locale, showAssistant = true }: { task
                     )}
                     {!x.approved && <span className="ml-2 rounded bg-neutral-100 px-1.5 py-0.5 text-[11px] font-medium text-neutral-600">{t.draftBadge}</span>}
                   </p>
-                  <p className="mt-0.5 text-xs text-neutral-600">{x.text}</p>
+                  {x.approved && <p className="mt-0.5 text-xs text-neutral-600">{x.text}</p>}
                   <p className="mt-0.5 text-[11px] text-neutral-400">{blockLabel(x.block, locale)}</p>
                 </td>
                 {showAssistant && (
                   <td className="whitespace-nowrap px-3 py-2">
                     {a ? (
-                      <Link href={`/ki-agenten/marketing/${a.id}`} className="hover:text-brand hover:underline">
+                      <Link href={`/ki-team/marketing/${a.id}`} className="hover:text-brand hover:underline">
                         {agentLabel(a)}
                       </Link>
                     ) : (
@@ -50,9 +51,11 @@ export function TeamTaskTable({ tasks, t, locale, showAssistant = true }: { task
                     )}
                   </td>
                 )}
-                <td className="whitespace-nowrap px-3 py-2 text-xs">{t.kinds[(x.kind ?? "open") as keyof typeof t.kinds]}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-xs">{x.approved ? t.kinds[(x.kind ?? "open") as keyof typeof t.kinds] : "–"}</td>
                 <td className="px-3 py-2 text-xs">
-                  {x.knowledge.length ? (
+                  {!x.approved ? (
+                    <span className="text-neutral-400">–</span>
+                  ) : x.knowledge.length ? (
                     <ul className="space-y-0.5">
                       {x.knowledge.map((k) => (
                         <li key={k.name}>

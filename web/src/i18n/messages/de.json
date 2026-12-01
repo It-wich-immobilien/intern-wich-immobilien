@@ -749,7 +749,7 @@
       "wiki": "Wiki",
       "chat": "KI-Assistent",
       "team": "Team",
-      "agents": "KI-Agenten",
+      "agents": "KI-Team",
       "board": "IT-Board",
       "admin": "Admin",
       "group_work": "Arbeit",
@@ -1500,12 +1500,12 @@
     }
   },
   "agents": {
-    "title": "KI-Agenten",
-    "intro": "Unsere KI-Agenten helfen wie Kolleginnen und Kollegen – sind aber eine KI. Jeder hat eine feste Aufgabe und handelt nie ohne deine Bestätigung.",
+    "title": "KI-Team",
+    "intro": "Unsere KI-Assistenten helfen wie Kolleginnen und Kollegen – sind aber eine KI. Jeder hat eine feste Aufgabe und handelt nie ohne deine Bestätigung.",
     "badge": "KI",
     "since": "Im Einsatz seit {date}",
     "open": "Profil ansehen",
-    "back": "Alle KI-Agenten",
+    "back": "Zum KI-Team",
     "noPortrait": "Porträt folgt",
     "photoAlt": "{name} an seinem Arbeitsplatz (KI-generiertes Bild)",
     "skills": "Das kann {name}",
@@ -1605,9 +1605,9 @@
       "title": "KI-Team Marketing",
       "intro": "Sieben KI-Assistenten für das Marketing – jeder mit seiner Karte: was er tut, was er nicht tut, seine Grenzen und Aufgaben. Die Karten hat Niclas festgelegt. Gestartet ist noch keiner: Ein KI-Assistent startet erst mit seiner ersten Aufgabenkarte und den zehn Start-Punkten aus dem Blueprint.",
       "notStarted": "angelegt, noch nicht gestartet",
-      "tasksCount": "{n} Aufgaben",
+      "tasksCount": "{ready} bereit · {later} später",
       "allTasks": "Alle Aufgaben im Marketing",
-      "back": "KI-Agenten",
+      "back": "KI-Team",
       "front": "Vorderseite",
       "backSide": "Rückseite",
       "mission": "Auftrag",
@@ -1628,14 +1628,14 @@
       "source": "Quelle: „KI-Assistenten im Marketing“ (Stand {cards}) und „Aufgaben im Marketing“ (Stand {tasks}) von Niclas.",
       "catalog": {
         "title": "Aufgaben im Marketing",
-        "intro": "Alle Aufgaben aus der Liste von Niclas: Nr. 1–55 sind freigegeben, Nr. 56–111 im Entwurf (Nr. 64 ist gestrichen). Jede Aufgabe gehört genau einem KI-Assistenten. Eine Aufgabe startet erst, wenn ihr Fachwissen steht.",
+        "intro": "Alle Aufgaben aus der Liste von Niclas. „Bereit“ sind Nr. 1–55: ausgearbeitet und mit ihrem Fachwissen verbunden. „Später“ sind Nr. 56–111 aus der erweiterten Liste (Nr. 64 ist gestrichen) – davon steht hier nur der Name, bis sie ausgearbeitet sind. Jede Aufgabe gehört genau einem KI-Assistenten.",
         "search": "Suche",
         "block": "Bereich",
         "assistant": "KI-Assistent",
         "status": "Stand",
         "any": "alle",
-        "approved": "freigegeben (1–55)",
-        "draft": "Entwurf (56–111)",
+        "approved": "bereit (1–55)",
+        "draft": "später (56–111)",
         "unassigned": "noch niemand",
         "filter": "Filtern",
         "reset": "Zurücksetzen",
@@ -1655,8 +1655,10 @@
         "knowledgeMissing": "fehlt",
         "knowledgeLater": "fehlt, zurückgestellt",
         "noPage": "noch keine Seite",
-        "draftBadge": "Entwurf"
-      }
+        "draftBadge": "später"
+      },
+      "later": "Später ({n})",
+      "laterHint": "Aus der erweiterten Liste von Niclas (Nr. 56–111). Sie werden ausgearbeitet und bekommen ihr Fachwissen zugeordnet, bevor ein KI-Assistent sie übernimmt – bis dahin nur der Name."
     }
   }
 }
