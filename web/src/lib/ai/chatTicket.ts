@@ -4,12 +4,13 @@
 // gleiche verantwortliche Person (IT-Zuständige, 0038), gleiche Benachrichtigung.
 // Danach steht im Chat eine kurze Bestätigung mit Link (gespeichert wie eine Antwort der KI).
 import { createClient } from "@/lib/supabase/server";
-import { reportProblem } from "@/lib/tickets/actions";
+import { reportBug, reportProblem } from "@/lib/tickets/actions";
 import { logAgentAction } from "@/lib/ai/agentLog";
 import { agentMarker } from "@/lib/ai/agents";
 
 export type ChatTicketInput = {
   chatId: string | null;
+  kind?: "it" | "bug"; // "bug" = Fehler in Wich Intern (BUG-x, 0045)
   title: string;
   description: string;
   category: string;
@@ -23,13 +24,16 @@ export async function createTicketFromChat(
 ): Promise<{ ok: true; id: string; key: string; message: string } | { ok: false; error: string }> {
   const title = input.title.trim();
   if (!title) return { ok: false, error: "missingFields" };
-  const res = await reportProblem({
-    title,
-    description: input.description,
-    category: input.category,
-    answers: input.answers ?? {},
-    priority: input.priority,
-  });
+  const res =
+    input.kind === "bug"
+      ? await reportBug({ title, description: input.description, answers: input.answers ?? {} })
+      : await reportProblem({
+          title,
+          description: input.description,
+          category: input.category,
+          answers: input.answers ?? {},
+          priority: input.priority,
+        });
   if (!res.ok) return res;
 
   const message =

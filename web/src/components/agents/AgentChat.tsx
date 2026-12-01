@@ -7,7 +7,7 @@ import { Mic, Send, Square, Volume2, VolumeX } from "lucide-react";
 import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { startRecording, transcribeBlob, speakText, type Recorder } from "@/lib/voice/recorder";
-import type { Agent } from "@/lib/ai/agents";
+import { agentLabel, type Agent } from "@/lib/ai/agents";
 import type { Messages } from "@/i18n/config";
 
 type Turn = { role: "user" | "assistant"; content: string };
@@ -21,7 +21,7 @@ export function AgentChat({ agent, t, badge, locale }: { agent: Agent; t: Messag
   const [readAloud, setReadAloud] = useState(false);
   const recorder = useRef<Recorder | null>(null);
   const speaking = useRef<{ stop: () => void } | null>(null);
-  const fill = (s: string) => s.replaceAll("{name}", agent.name);
+  const fill = (s: string) => s.replaceAll("{name}", agentLabel(agent));
 
   async function ask(q: string) {
     const question = q.trim();

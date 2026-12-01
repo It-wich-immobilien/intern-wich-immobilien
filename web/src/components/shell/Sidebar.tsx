@@ -9,7 +9,7 @@ import { OPEN_CHAT_EVENT } from "@/components/chat/ChatWidget";
 import { GROUPS, matchScore, type NavItem } from "@/lib/shell/nav";
 import { NavIcon } from "@/components/ui/NavIcon";
 import { BrandLogo } from "./BrandLogo";
-import { Loader2, Menu } from "lucide-react";
+import { Bug, Loader2, Menu } from "lucide-react";
 
 export const TOGGLE_MENU_EVENT = "menu:toggle";
 
@@ -23,6 +23,8 @@ export function Sidebar({
   footer: React.ReactNode;
 }) {
   const pathname = usePathname();
+  // „Fehler melden“ (BUG, 0045) unten im Menü – nimmt die aktuelle Seite mit, damit niemand sie abtippen muss
+  const bugHref = `/tickets?art=fehler&seite=${encodeURIComponent(pathname ?? "")}`;
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState<string | null>(null); // entry tapped, page still loading
 
@@ -110,6 +112,15 @@ export function Sidebar({
             );
           })}
         </nav>
+        {labels.reportBug && (
+          <Link
+            href={bugHref}
+            onClick={() => setOpen(false)}
+            className="mx-3 mb-2 flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+          >
+            <Bug className="h-3.5 w-3.5" aria-hidden /> {labels.reportBug}
+          </Link>
+        )}
         <div className="border-t border-neutral-200 p-3">{footer}</div>
       </aside>
     </>

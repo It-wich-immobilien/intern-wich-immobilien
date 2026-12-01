@@ -8,7 +8,7 @@ import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { getPeople } from "@/lib/tickets/people";
-import { nameOf, PRIORITIES, STATUSES, TICKET_SELECT, todayBerlin, withParents, type Ticket } from "@/lib/tickets/types";
+import { nameOf, PRIORITIES, STATUSES, TICKET_SELECT, todayBerlin, withParents, type Ticket, isSupport } from "@/lib/tickets/types";
 import { PriorityBadge, TicketStatusBadge } from "@/components/tickets/Badges";
 import { TasksHeader } from "@/components/tickets/TasksHeader";
 import { AlarmClock, CornerDownRight, Lock } from "lucide-react";
@@ -30,7 +30,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
   if (!viewer) redirect("/anmelden");
   const p = await searchParams;
   const q = (p.q ?? "").replace(/[,()*%"\\]/g, " ").trim().slice(0, 80);
-  const serie = ["WICH", "IT", "AUF"].includes(p.serie ?? "") ? p.serie! : "";
+  const serie = ["WICH", "IT", "AUF", "BUG"].includes(p.serie ?? "") ? p.serie! : "";
   const status = p.status === "alle" || p.status === "erledigt" || (STATUSES as readonly string[]).includes(p.status ?? "") ? p.status! : "offen";
   const person = /^[0-9a-f-]{36}$/.test(p.person ?? "") ? p.person! : "";
   const rolle = ["verantwortlich", "erstellt", "pruefer", "beteiligt"].includes(p.rolle ?? "") ? p.rolle! : "alle";
@@ -91,7 +91,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
         supabase,
         rows,
         locale,
-        (r) => (r.series === "IT" && !r.assignee ? `${tt.reportedBy} ${nameOf(r.reporter)}` : `→ ${nameOf(r.assignee)}`),
+        (r) => (isSupport(r.series) && !r.assignee ? `${tt.reportedBy} ${nameOf(r.reporter)}` : `→ ${nameOf(r.assignee)}`),
         { today: t.tasks.today },
       )
     : [];
@@ -119,6 +119,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
             <option value="WICH">WICH – {ta.seriesWich}</option>
             <option value="IT">IT – {ta.seriesIt}</option>
             <option value="AUF">AUF – {ta.seriesAuf}</option>
+            <option value="BUG">BUG – {tt.bug.filter}</option>
             <option value="IDEE">IDEE – {t.ideas.title}</option>
           </select>
         </label>
@@ -209,7 +210,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
                 {r.title}
               </p>
               <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
-                <span>{r.series === "IT" && !r.assignee ? nameOf(r.reporter) : nameOf(r.assignee)}</span>
+                <span>{isSupport(r.series) && !r.assignee ? nameOf(r.reporter) : nameOf(r.assignee)}</span>
                 <PriorityBadge priority={r.priority} label={tt.priorities[r.priority]} />
                 {r.due_date && (
                   <span className={r.due_date < today && r.status !== "erledigt" ? "font-medium text-red-700" : ""}>{fmtDay(r.due_date)}</span>
@@ -251,7 +252,7 @@ export default async function AllTickets({ searchParams }: { searchParams: Promi
                   </Link>
                   {r.parent && <span className="ml-2 text-xs text-neutral-500"><CornerDownRight className="mr-0.5 inline h-3 w-3 align-[-1px]" aria-hidden />{r.parent.key}</span>}
                 </td>
-                <td className="px-3 py-2 text-neutral-600">{r.series === "IT" && !r.assignee ? `${tt.reportedBy} ${nameOf(r.reporter)}` : nameOf(r.assignee)}</td>
+                <td className="px-3 py-2 text-neutral-600">{isSupport(r.series) && !r.assignee ? `${tt.reportedBy} ${nameOf(r.reporter)}` : nameOf(r.assignee)}</td>
                 <td className="px-3 py-2 text-neutral-600">{r.reviewer ? nameOf(r.reviewer) : "–"}</td>
                 <td className="px-3 py-2">
                   <TicketStatusBadge ticket={r} tt={tt} />

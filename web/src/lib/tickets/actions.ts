@@ -1,5 +1,5 @@
 "use server";
-// Tickets: report a problem (IT), create a development ticket (WICH) or a task (AUF), change, comment,
+// Tickets: report a problem (IT) or a fault in Wich Intern (BUG), create a development ticket (WICH) or a task (AUF), change, comment,
 // add/remove people, register files.
 // Every rule is checked again in the database (functions it_*). With "Ansicht als …" in test mode
 // the action is done for the shown person and saved as "Caleb als Andreas".
@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { emailTicketNotifications } from "@/lib/notify/email";
-import { CATEGORIES, PRIORITIES, STATUSES } from "./types";
+import { CATEGORIES, PRIORITIES, SEVERITIES, SEVERITY_PRIORITY, STATUSES } from "./types";
 
 type Result = { ok: true; id: string; key: string } | { ok: false; error: string };
 
@@ -20,6 +20,7 @@ function code(message: string) {
   if (message.includes("solution required")) return "solutionRequired";
   if (message.includes("creator decides")) return "creatorDecides";
   if (message.includes("idea not accepted")) return "ideaNotAccepted";
+  if (message.includes("missing fields")) return "missingFields";
   if (message.includes("not allowed")) return "notAllowed";
   if (message.includes("check constraint") || message.includes("violates")) return "invalid";
   return "generic";
@@ -67,6 +68,49 @@ export async function reportProblem(input: {
   await emailTicketNotifications(r.id); // only for "dringend"
   revalidatePath("/", "layout");
   return { ok: true, id: r.id, key: r.key };
+}
+
+// Fehler in Wich Intern melden (BUG-x, 0045): alle dürfen; verantwortlich ist die IT-zuständige Person.
+// answers: doing, happened, expected, steps, severity + automatisch page, browser, screen, version, language
+export async function reportBug(input: {
+  title: string;
+  description?: string;
+  answers: Record<string, string>;
+}): Promise<Result> {
+  const { as, blocked } = await actingFor();
+  if (blocked) return { ok: false, error: "previewOnly" };
+  const answers = Object.fromEntries(
+    Object.entries(input.answers ?? {})
+      .map(([k, v]) => [k.slice(0, 40), String(v ?? "").slice(0, 2000).trim()])
+      .filter(([, v]) => v),
+  );
+  if (!input.title.trim() || !answers.happened || !answers.expected) return { ok: false, error: "missingFields" };
+  const severity = pick(SEVERITIES, answers.severity, "stoert");
+  answers.severity = severity;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("it_bug", {
+    p_title: input.title.slice(0, 200),
+    p_description: (input.description ?? "").slice(0, 10000),
+    p_answers: answers,
+    p_priority: SEVERITY_PRIORITY[severity],
+    p_as: as,
+  });
+  if (error || !data) return { ok: false, error: code(error?.message ?? "") };
+  const r = data as { id: string; key: string };
+  await emailTicketNotifications(r.id); // only for "dringend" (= blockiert)
+  revalidatePath("/", "layout");
+  return { ok: true, id: r.id, key: r.key };
+}
+
+// Vorhandenes Ticket als Fehler-Ticket verschieben (nur Admins, 0045). Alte Nummer führt weiter zum Ticket.
+export async function moveToBugForm(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const key = String(formData.get("key") ?? "");
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("it_move_to_bug", { p_ticket: id });
+  if (error || !data) redirect(`/tickets/${key}?fehler=${code(error?.message ?? "")}`);
+  revalidatePath("/", "layout");
+  redirect(`/tickets/${(data as { key: string }).key}?verschoben=1`);
 }
 
 const ids = (formData: FormData, key: string) => [...new Set(formData.getAll(key).map(String).filter(Boolean))];

@@ -142,7 +142,7 @@ export type EditableTicket = {
 
 // Aktueller Stand für die Karte (nur sichtbare Tickets – Zeilenschutz)
 export async function ticketForEdit(key: string): Promise<EditableTicket | null> {
-  if (!/^(WICH|IT|AUF|IDEE)-\d+(\.\d+)?$/.test(key)) return null;
+  if (!/^(WICH|IT|AUF|IDEE|BUG)-\d+(\.\d+)?$/.test(key)) return null;
   const supabase = await createClient();
   const { data } = await supabase
     .from("it_tickets")

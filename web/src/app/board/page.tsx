@@ -20,13 +20,13 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
   if (!viewer.isAdmin || !viewer.viewAdmin) return <Alert kind="error">{tt.errors.notAllowed}</Alert>;
 
   const { serie } = await searchParams;
-  const series = serie === "WICH" || serie === "IT" ? serie : null;
+  const series = serie === "WICH" || serie === "IT" || serie === "BUG" ? serie : null;
   const supabase = await createClient();
   const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
   let query = supabase
     .from("it_tickets")
     .select(TICKET_SELECT)
-    .in("series", ["WICH", "IT"]) // tasks (AUF) are under "Aufgaben"
+    .in("series", ["WICH", "IT", "BUG"]) // tasks (AUF) are under "Aufgaben"
     .or(`status.neq.erledigt,done_at.gte."${since}"`)
     .order("created_at");
   if (series) query = query.eq("series", series);
@@ -93,6 +93,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
           {tab(null, tt.filterAll)}
           {tab("WICH", tt.filterWich)}
           {tab("IT", tt.filterIt)}
+          {tab("BUG", tt.bug.filter)}
           <Link href="/board/neu" className="btn btn-primary ml-2">
             <Plus className="h-4 w-4" aria-hidden /> {tt.newOwn}
           </Link>

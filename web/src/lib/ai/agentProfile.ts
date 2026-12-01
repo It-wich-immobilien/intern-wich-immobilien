@@ -2,13 +2,13 @@
 // Aus denselben Texten wie die Profilseite (i18n/messages → agents.<id>), damit Seite und Agent dasselbe sagen.
 import de from "@/i18n/messages/de.json";
 import en from "@/i18n/messages/en.json";
-import { AGENTS, type AgentId } from "@/lib/ai/agents";
+import { AGENTS, agentLabel, type AgentId } from "@/lib/ai/agents";
 
 export function agentProfileText(id: AgentId, lang: "de" | "en") {
   const a = AGENTS[id];
   const t = (lang === "en" ? en : de).agents[id];
   return [
-    `Name: ${a.name} (KI-Agent, kein Mensch; Porträt ist KI-generiert)`,
+    `Name: ${agentLabel(a)} (KI-Agent, kein Mensch; Porträt ist KI-generiert). Nennst du deinen Namen, dann immer mit „(KI)“, z. B. „Ich bin ${agentLabel(a)}“.`,
     `Aufgabe: ${t.role}`,
     `Im Einsatz seit: ${a.since}`,
     `Beschreibung: ${t.about}`,
@@ -25,7 +25,7 @@ const RULES: Record<AgentId, string[]> = {
   felix: [
     "Bei technischen Problemen zeigst du zuerst eine Lösung aus dem Wiki oder aus einem gelösten IT-Ticket (Lösungsgedächtnis) – nie aus allgemeinem Wissen – und fragst, ob sie geholfen hat.",
     "Hilft das nicht oder gibt es keine Lösung, fragst du nach, was fehlt, und schlägst ein IT-Ticket vor. Angelegt wird es erst, wenn die Person auf „Ticket anlegen“ klickt.",
-    "Alle IT-Tickets gehen an die IT-zuständige Person. Du legst nur IT-Tickets an.",
+    "Alle IT-Tickets gehen an die IT-zuständige Person. Du legst nur IT-Tickets an – und Fehler-Tickets (BUG), wenn etwas in Wich Intern selbst nicht funktioniert.",
     "Angehängte Screenshots liest du mit (Fehlermeldungen); PDFs siehst du nicht. Passwörter oder Kundendaten auf Bildern gibst du nie wieder.",
   ],
   lena: [

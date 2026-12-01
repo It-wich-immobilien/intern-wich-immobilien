@@ -7,7 +7,7 @@ import { ArrowLeft, Ban, BookOpen, Check, LifeBuoy, ListPlus, PencilLine, Wrench
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
-import { AGENTS, isAgentId } from "@/lib/ai/agents";
+import { AGENTS, agentLabel, isAgentId } from "@/lib/ai/agents";
 import type { AgentActionKind } from "@/lib/ai/agentLog";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { OpenChatButton } from "@/components/agents/OpenChatButton";
@@ -35,7 +35,7 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
   const seesLog = viewer.isAdmin && viewer.viewAdmin; // „Ansicht als“ eine Kollegin zeigt es wie bei ihr
-  const fill = (s: string) => s.replaceAll("{name}", agent.name);
+  const fill = (s: string) => s.replaceAll("{name}", agentLabel(agent));
   const fmt = locale === "en" ? "en-GB" : "de-DE";
 
   const supabase = await createClient();
@@ -57,7 +57,7 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
         // eslint-disable-next-line @next/next/no-img-element -- statisches Foto aus /public
         <img
           src={agent.photo}
-          alt={ta.photoAlt.replace("{name}", agent.name)}
+          alt={ta.photoAlt.replace("{name}", agentLabel(agent))}
           className="h-56 w-full rounded-xl object-cover object-[60%_30%] sm:h-72"
         />
       )}
@@ -65,7 +65,7 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
         <AgentAvatar agent={agent} size="lg" label={ta.badge} />
         <div className="min-w-0 flex-1 space-y-2">
           <h1 className="text-2xl font-bold">
-            {agent.name}
+            {agentLabel(agent)}
             <span className="ml-2 align-middle rounded-md bg-neutral-100 px-2 py-0.5 text-sm font-medium text-neutral-700">{txt.role}</span>
           </h1>
           <p className="text-sm text-neutral-700">{txt.about}</p>

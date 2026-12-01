@@ -1,4 +1,4 @@
-// Tickets (WICH-3.2/3.3): WICH-x development, IT-x reported problems, AUF-x tasks. Shared values for pages, forms, board.
+// Tickets (WICH-3.2/3.3): WICH-x development, IT-x reported problems, AUF-x tasks, BUG-x faults in Wich Intern (0045). Shared values for pages, forms, board.
 export const STATUSES = ["neu", "in_arbeit", "wartet", "pruefung", "erledigt"] as const;
 export const PRIORITIES = ["niedrig", "normal", "hoch", "dringend"] as const;
 export const CATEGORIES = ["anmeldung", "wiki", "ki_chat", "onoffice", "geraet", "email", "sonstiges"] as const;
@@ -18,8 +18,9 @@ export type Person = { id: string; full_name: string | null; email: string } | n
 export type Ticket = {
   id: string;
   key: string; // WICH-5, IT-3
-  series: "WICH" | "IT" | "AUF" | "IDEE";
+  series: "WICH" | "IT" | "AUF" | "IDEE" | "BUG";
   number: number;
+  old_key?: string | null; // before moving to BUG (0045)
   title: string;
   description: string;
   category: Category | null;
@@ -55,7 +56,7 @@ export async function withParents<T extends Ticket>(supabase: any, tickets: T[])
 }
 
 export const TICKET_SELECT =
-  "id, key, series, number, title, description, category, answers, priority, status, created_at, updated_at, done_at, reporter:profiles!it_tickets_reporter_fkey(id, full_name, email), due_date, assignee:profiles!it_tickets_assignee_fkey(id, full_name, email), parent_id, confidential, reviewer:profiles!it_tickets_reviewer_fkey(id, full_name, email), idea_outcome, from_idea, cause, solution, solution_at";
+  "id, key, series, number, title, description, category, answers, priority, status, created_at, updated_at, done_at, reporter:profiles!it_tickets_reporter_fkey(id, full_name, email), due_date, assignee:profiles!it_tickets_assignee_fkey(id, full_name, email), parent_id, confidential, reviewer:profiles!it_tickets_reviewer_fkey(id, full_name, email), idea_outcome, from_idea, cause, solution, solution_at, old_key";
 
 export const nameOf = (p: Person) => p?.full_name || p?.email || "–";
 
@@ -67,8 +68,16 @@ export const PRIORITY_STYLE: Record<Priority, string> = {
   dringend: "bg-red-100 text-red-800",
 };
 
-// WICH-3, IT-12, AUF-5, IDEE-2 – sub-tickets with a dot: WICH-3.1, AUF-5.2
-export const isKey = (s: string) => /^(WICH|IT|AUF|IDEE)-\d{1,6}(\.\d{1,4})?$/.test(s);
+// WICH-3, IT-12, AUF-5, IDEE-2, BUG-4 – sub-tickets with a dot: WICH-3.1, AUF-5.2
+export const isKey = (s: string) => /^(WICH|IT|AUF|IDEE|BUG)-\d{1,6}(\.\d{1,4})?$/.test(s);
+
+// IT problems and faults in Wich Intern (BUG) work alike: reported by anyone, handled by IT, closed only with a solution.
+export const isSupport = (series: string) => series === "IT" || series === "BUG";
+
+// Fehler melden (BUG): how bad? → priority
+export const SEVERITIES = ["blockiert", "stoert", "optisch"] as const;
+export type Severity = (typeof SEVERITIES)[number];
+export const SEVERITY_PRIORITY: Record<Severity, Priority> = { blockiert: "dringend", stoert: "normal", optisch: "niedrig" };
 export const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
 
 // Today in Berlin as YYYY-MM-DD (for "due today" / "overdue")

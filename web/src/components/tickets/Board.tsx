@@ -13,7 +13,7 @@ import { CalendarClock, CornerDownRight, Eye, Lock } from "lucide-react";
 export type Card = {
   id: string;
   key: string;
-  series: "WICH" | "IT" | "AUF" | "IDEE";
+  series: "WICH" | "IT" | "AUF" | "IDEE" | "BUG";
   title: string;
   priority: Priority;
   status: Status;

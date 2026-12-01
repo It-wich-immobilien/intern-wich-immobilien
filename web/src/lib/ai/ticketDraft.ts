@@ -6,7 +6,7 @@
 //   Lena (Ändern/Kommentar, jedes Ticket): <aenderung_vorschlag>{"ticket": "AUF-12", nur geänderte Felder …, "kommentar"}</aenderung_vorschlag>
 // Der Chat zeigt den Text davor als Antwort und den Block als Karte mit „Ticket anlegen“.
 // Die KI legt nie selbst etwas an – angelegt wird erst mit dem Klick der Person.
-import { CATEGORIES, PRIORITIES, STATUSES } from "@/lib/tickets/types";
+import { CATEGORIES, PRIORITIES, SEVERITIES, STATUSES } from "@/lib/tickets/types";
 import { isAgentId, type AgentId } from "@/lib/ai/agents";
 
 export const DRAFT_OPEN = "<ticket_vorschlag>";
@@ -15,11 +15,21 @@ const DRAFT_CLOSE = "</ticket_vorschlag>";
 const WORK = ["ja", "eingeschraenkt", "nein"] as const;
 
 export type TicketDraft = {
+  kind: "it" | "bug"; // "bug" = Fehler in Wich Intern (BUG-x, 0045)
   title: string;
   category: (typeof CATEGORIES)[number];
   priority: (typeof PRIORITIES)[number];
   description: string;
-  answers: { doing?: string; happened?: string; since?: string; work?: (typeof WORK)[number] };
+  answers: {
+    doing?: string;
+    happened?: string;
+    since?: string;
+    work?: (typeof WORK)[number];
+    expected?: string; // BUG
+    steps?: string; // BUG
+    severity?: (typeof SEVERITIES)[number]; // BUG
+    page?: string; // BUG
+  };
 };
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -100,7 +110,9 @@ export function parseDraft(raw: string): TicketDraft | null {
   const title = str(j.titel ?? j.title, 200);
   if (!title) return null;
   const ans = (j.antworten ?? j.answers ?? {}) as Record<string, unknown>;
+  const art = String(j.art ?? j.kind ?? "").toLowerCase();
   return {
+    kind: art === "fehler" || art === "bug" ? "bug" : "it",
     title,
     category: oneOf(CATEGORIES, j.kategorie ?? j.category, "sonstiges"),
     priority: oneOf(PRIORITIES, j.prioritaet ?? j.priority, "normal"),
@@ -110,6 +122,10 @@ export function parseDraft(raw: string): TicketDraft | null {
       happened: str(ans.happened, 2000) || undefined,
       since: str(ans.since, 200) || undefined,
       work: (WORK as readonly string[]).includes(String(ans.work)) ? (String(ans.work) as TicketDraft["answers"]["work"]) : undefined,
+      expected: str(ans.expected, 2000) || undefined,
+      steps: str(ans.steps, 2000) || undefined,
+      severity: (SEVERITIES as readonly string[]).includes(String(ans.severity)) ? (String(ans.severity) as TicketDraft["answers"]["severity"]) : undefined,
+      page: str(ans.page, 200) || undefined,
     },
   };
 }
@@ -175,7 +191,7 @@ export function parseWichDraft(raw: string): WichDraft | null {
   };
 }
 
-const KEY_RE = /^(WICH|IT|AUF|IDEE)-\d+(\.\d+)?$/;
+const KEY_RE = /^(WICH|IT|AUF|IDEE|BUG)-\d+(\.\d+)?$/;
 const NONE = ["", "keine", "keiner", "keins", "niemand", "none", "null", "-", "–"];
 
 export function parseEditDraft(raw: string): EditDraft | null {

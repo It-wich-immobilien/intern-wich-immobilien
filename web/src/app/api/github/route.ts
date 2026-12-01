@@ -1,5 +1,5 @@
 // GitHub → Wich Intern: GitHub calls this address after every push (webhook).
-// If the FIRST LINE of a commit message contains a ticket number (WICH-3, WICH-3.6, IT-12, AUF-4, IDEE-2), the commit is shown
+// If the FIRST LINE of a commit message contains a ticket number (WICH-3, WICH-3.6, IT-12, AUF-4, IDEE-2, BUG-1), the commit is shown
 // in that ticket's history (table it_ticket_commits, migration 0031). Numbers further down in the description are
 // ignored (they often only mention other tickets). Display only – no status changes.
 // Protected by GITHUB_WEBHOOK_SECRET (same value in GitHub → Settings → Webhooks): GitHub signs every
@@ -10,7 +10,7 @@ import { createClient } from "@supabase/supabase-js";
 
 export const dynamic = "force-dynamic";
 
-const KEY = /(?<![A-Za-z0-9])(?:WICH|IT|AUF|IDEE)-\d+(?:\.\d+)?(?!\d)/g;
+const KEY = /(?<![A-Za-z0-9])(?:WICH|IT|AUF|IDEE|BUG)-\d+(?:\.\d+)?(?!\d)/g;
 
 type PushCommit = { id: string; message: string; url?: string; timestamp?: string; author?: { name?: string } };
 type Push = { ref?: string; repository?: { full_name?: string }; commits?: PushCommit[] };
@@ -61,6 +61,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false }, { status: 500 });
   }
   const idByKey = new Map(((tickets ?? []) as { id: string; key: string }[]).map((t) => [t.key, t.id]));
+  // moved to BUG (0045): the old number still finds the ticket
+  const missing = allKeys.filter((k) => !idByKey.has(k));
+  if (missing.length) {
+    const { data: moved } = await db.from("it_tickets").select("id, old_key").in("old_key", missing).is("deleted_at", null);
+    for (const t of (moved ?? []) as { id: string; old_key: string }[]) idByKey.set(t.old_key, t.id);
+  }
 
   const rows = byCommit.flatMap(({ c, keys }) =>
     keys

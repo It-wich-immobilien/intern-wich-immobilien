@@ -1,13 +1,26 @@
 # Changelog
 
+## Fehler-Tickets (01.12.2026, Branch `dev`)
+- **Neue Serie BUG-x** (Migration **0045**): `it_bug`, Sichtbarkeit nur Beteiligte + Admins, sonst wie IT (Admins ändern, Lösung beim Schließen, Benachrichtigung). `it_move_to_bug` verschiebt vorhandene Tickets (alte Nummer in `old_key`, Weiterleitung, Commits). Nummernvergabe zählt verschobene Nummern mit.
+- **„Fehler melden“** unten im Menü (nimmt die Seite mit), Formular `BugForm` auf `/tickets?art=fehler`, Schwere → Priorität, Browser/Fenstergröße/Sprache automatisch. „Meine Meldungen“, IT-Board (Filter „Fehler“), Alle Tickets, Dashboard-Zähler mit BUG.
+- **KI-Chat:** Felix (KI) schlägt bei Fehlern in Wich Intern ein Fehler-Ticket vor (`"art": "fehler"`), Karte mit Umschalter IT-Problem / Fehler; Lena gibt Fehlermeldungen als Fehler-Ticket an Felix.
+- Webhook und Ticketnummern erkennen `BUG-…`; nächtliche dev-Kopie anonymisiert BUG.
+- Doku: „Aufgaben und Tickets“, „Anleitung“ (9b), „Ticketsystem (technisch)“, „Neu in Wich Intern“, Entscheidungslog.
+
+## Kalender (01.12.2026, Branch `dev`)
+- **Woche Montag bis Freitag:** Samstag und Sonntag nur, wenn dort Termine liegen (`app/kalender/page.tsx`, `shownDays`); Hinweistext de/en; Wiki „Kalender“, „Neu in Wich Intern“, Entscheidungslog (`doku-updates/2026-12-01.json`).
+
 ## Verbesserungen (30.11.2026, Branch `dev`)
 - **Mehrfachauswahl für Unteraufgaben:** Kästchen und „Alle auswählen“ auf der Ticket-Seite; gemeinsam ändern: Status, Verantwortlich, Prüfer:in, Fällig am (`components/tickets/SubtaskBulk.tsx`, `bulkUpdateTickets` in `lib/tickets/actions.ts`). Jede Änderung einzeln über it_update – nicht Erlaubtes wird übersprungen und mit Grund genannt.
 - **Hinweis „Hauptticket zur Prüfung geben?“**, sobald alle Unteraufgaben erledigt sind (ein Klick).
 - **Unteraufgaben ohne Prüfer:in:** Lena übernimmt die Prüfer:in beim Anlegen eines WICH-Tickets mit Unteraufgaben nicht mehr auf die Unteraufgaben (nur Beteiligte). Die Prüfer:in nimmt nur das Haupt-Ticket ab (`lib/ai/lenaActions.ts`, Prompt, Hinweistext, Wiki).
 - **Lena-Fehler behoben:** lange Vorschläge ohne Karte (Antwortlänge 1600 → 4000, Block tolerant gelesen, Agent auch ohne `[[lena]]` erkannt), Hinweis „Vorschlag neu anfordern“ bei unvollständigem Block, Unteraufgaben an vorhandenes Ticket (`unteraufgaben_hinzu`), alle genannten Unteraufgaben in den Vorschlag, Sprache bleibt, Fehler gehen als IT-Ticket-Vorschlag an Felix (`lib/ai/ticketDraft.ts`, `lenaActions.ts`, `api/chat/route.ts`, `ChatWidget.tsx`, `LenaCards.tsx`).
+- **KI-Chat-Karten:** Kolleg:innen über `/api/people` statt Server-Aktion (leere Prüfer:in-Auswahl, endloses „Wird angelegt …“), „Erneut laden“, Zeitlimit 60 s beim Anlegen/Übernehmen mit Hinweis.
+- **„(KI)“ hinter jedem KI-Namen** (Vorgabe Niclas): `agentLabel()` in `lib/ai/agents.ts`, genutzt in Chat, KI-Agenten-Liste, Profil, Stand-up, Gespräch, Porträt-Alt-Text; Texte in de/en; Agenten nennen sich selbst „Felix (KI)“/„Lena (KI)“. Wiki-Seiten KI-Agenten, Aufgaben und Tickets, Als App installieren, Neu in Wich Intern angepasst; Entscheidungslog.
 - **App-Symbol:** Web-App-Manifest (`app/manifest.ts`) mit Wich-Symbol in 192/512 px und maskable (`public/icons/`), `favicon.ico`, `apple-icon.png`. Testversion: eigener Name „Wich Intern TEST“ und gelber TEST-Streifen im Symbol. `/manifest.webmanifest` ist im Proxy freigegeben (der Browser lädt es ohne Anmeldung).
 
 ## Doku (30.11.2026, Branch `dev`)
+- **WICH-7.1 KI-Wissen im Wiki:** `doku-updates/2026-11-30b.json` mit 68 Seiten: „KI-Wissen“ (Übersicht, Firmenwissen 6 Teile + Festlegungen) und „Marketing → Fachwissen“ (Übersicht, 26 Teile je mit Festlegungen). Kopf je Seite: KI-Status, Stand, Quelle; Teile mit der Lockerung vom 30.11. (FA 18) markiert. Erzeugt aus den Word-Dateien von Niclas (pandoc).
 - Wiki „Aufgaben und Tickets“: Abschnitt Mehrfachauswahl.
 - „Neu in Wich Intern“ (30.11.), „Ticketsystem (technisch)“ (Mehrfachauswahl), „Konten und Dienste“ (OpenRouter-DPA liegt vor, ALL-INKL mit Zwei-Faktor), Entscheidungslog.
 - Neue Wiki-Seite **„Wich Intern als App installieren“** (Edge und Chrome, deutsche Menünamen, Ausweg „Verknüpfung erstellen → Als Fenster öffnen“, Entfernen) – `doku-updates/2026-11-30.json`.

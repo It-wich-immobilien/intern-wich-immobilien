@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { Bot } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { getViewer } from "@/lib/shell/viewer";
-import { AGENT_IDS, AGENTS } from "@/lib/ai/agents";
+import { AGENT_IDS, AGENTS, agentLabel } from "@/lib/ai/agents";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { Standup } from "@/components/agents/Standup";
 
@@ -36,7 +36,7 @@ export default async function AgentsPage() {
                 <AgentAvatar agent={a} size="md" label={ta.badge} />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">
-                    {a.name}
+                    {agentLabel(a)}
                     <span className="ml-2 rounded-md bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-700">{txt.role}</span>
                   </p>
                   <p className="mt-1 line-clamp-3 text-sm text-neutral-600">{txt.about}</p>
