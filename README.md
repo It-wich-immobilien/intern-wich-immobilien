@@ -11,6 +11,7 @@ Interne Plattform der Wich Immobilien GmbH: Dokumentation (Wiki), Aufgaben und T
 - Gearbeitet wird im Branch **`dev`** (seit 27.11.2026), `main` ist das, was live läuft
 - Commit-Nachricht mit Ticketnummer am Anfang: `WICH-6.4: Ursache und Lösung beim Erledigen`
 - Live: Pull Request `dev` → `main` („Create a merge commit“, kein Squash); nichts direkt auf `main` pushen
+- **Dringend (Hotfix):** eigener Branch `hotfix/<ticket>` (z. B. `hotfix/wich-13`) – von `main`, wenn die Änderung unabhängig ist, sonst von `dev`. Testen (`npm run build`), Migration zuerst nach wich-prod, Pull Request `hotfix/…` → `main` (Merge-Commit), `update.sh`. **Danach sofort** `git checkout dev`, `git merge origin/main`, `git push` – sonst laufen `dev` und `main` auseinander. Hotfix-Branch danach löschen.
 - Doku: kommt mit dem Code – jede Änderung bringt ihre `doku-updates/…json` mit, `update.sh` übernimmt neue Doku-Dateien beim Livegang automatisch ins Wiki
 - Live stellen: **erst Datenbank, dann Code** – neue Migrationen nach wich-prod pushen, dann PR mergen, dann auf dem Server `bash /opt/wich-intern/repo/deploy/update.sh` (siehe `SERVER-SETUP.md`). Umgekehrt zeigt die App „column … does not exist“.
 - ZIP/Änderung mit neuer Datei in `supabase/migrations/`: direkt danach `npx supabase db push --remote` (wich-dev), dann erst die App testen

@@ -32,6 +32,7 @@ Which window is which:
    ```
    Fetches `main`, installs, builds, and only switches over if everything worked (`== Läuft: <commit>`).
    The site stays up while it builds. Back to the previous version: `bash /opt/wich-intern/repo/deploy/update.sh --zurueck`.
+5. **Urgent fix (hotfix):** branch `hotfix/<ticket>` (from `main` if the change stands alone, otherwise from `dev`), `npm run build`, migration to wich-prod first, pull request `hotfix/…` → `main` (merge commit), then step 4. **Right after:** `git checkout dev`, `git merge origin/main`, `git push`, and delete the hotfix branch on GitHub. Used first on 01.12.2026 for WICH-13.
    **Then automatically (since 27.11.2026):** every file in `doku-updates/` that is new or changed since the previous
    live version is synced into the wiki, oldest first (`== Doku: <date>`), and `deploy/dev-auffrischen.mjs` is copied
    to `~/umzug` if it changed. The last live commit is kept in `/opt/wich-intern/shared/live-commit`.
