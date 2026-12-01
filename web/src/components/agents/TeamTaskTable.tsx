@@ -4,10 +4,11 @@ import Link from "next/link";
 import type { Messages } from "@/i18n/config";
 import { agentLabel } from "@/lib/ai/agents";
 import { FIRST_LOOP, teamAssistant, type TeamTask } from "@/lib/ki-team/marketing";
+import { blockLabel } from "@/lib/ki-team/local";
 
 type T = Messages["agents"]["team"]["catalog"];
 
-export function TeamTaskTable({ tasks, t, showAssistant = true }: { tasks: TeamTask[]; t: T; showAssistant?: boolean }) {
+export function TeamTaskTable({ tasks, t, locale, showAssistant = true }: { tasks: TeamTask[]; t: T; locale: string; showAssistant?: boolean }) {
   if (!tasks.length) return <p className="card p-6 text-sm text-neutral-500">{t.none}</p>;
   return (
     <div className="card overflow-x-auto">
@@ -36,7 +37,7 @@ export function TeamTaskTable({ tasks, t, showAssistant = true }: { tasks: TeamT
                     {!x.approved && <span className="ml-2 rounded bg-neutral-100 px-1.5 py-0.5 text-[11px] font-medium text-neutral-600">{t.draftBadge}</span>}
                   </p>
                   <p className="mt-0.5 text-xs text-neutral-600">{x.text}</p>
-                  <p className="mt-0.5 text-[11px] text-neutral-400">{x.block}</p>
+                  <p className="mt-0.5 text-[11px] text-neutral-400">{blockLabel(x.block, locale)}</p>
                 </td>
                 {showAssistant && (
                   <td className="whitespace-nowrap px-3 py-2">

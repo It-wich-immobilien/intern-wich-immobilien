@@ -10,7 +10,7 @@ import { getViewer } from "@/lib/shell/viewer";
 import { AGENT_IDS, AGENTS, agentLabel } from "@/lib/ai/agents";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { Standup } from "@/components/agents/Standup";
-import { MARKETING_TEAM } from "@/lib/ki-team/marketing";
+import { localTeam } from "@/lib/ki-team/local";
 
 export default async function AgentsPage() {
   const { t, locale } = await getMessages();
@@ -65,7 +65,7 @@ export default async function AgentsPage() {
           </Link>
         </div>
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {MARKETING_TEAM.map((a) => (
+          {localTeam(locale).map((a) => (
             <li key={a.id}>
               <Link href={`/ki-agenten/marketing/${a.id}`} className="card flex h-full gap-4 p-4 transition-colors hover:border-brand/50">
                 <AgentAvatar agent={a} size="md" label={ta.badge} />

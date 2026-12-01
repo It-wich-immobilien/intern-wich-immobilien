@@ -1603,7 +1603,7 @@
     },
     "team": {
       "title": "AI team marketing",
-      "intro": "Seven AI assistants for marketing – each with its card: what it does, what it does not do, its limits and tasks. Niclas defined the cards (in German). None has started yet: an assistant starts only with its first task card and the ten start points from the blueprint.",
+      "intro": "Seven AI assistants for marketing – each with its card: what it does, what it does not do, its limits and tasks. Niclas wrote the cards in German; this is the English translation. None has started yet: an assistant starts only with its first task card and the ten start points from the blueprint.",
       "notStarted": "set up, not started yet",
       "tasksCount": "{n} tasks",
       "allTasks": "All marketing tasks",
@@ -1628,7 +1628,7 @@
       "source": "Source: \"KI-Assistenten im Marketing\" ({cards}) and \"Aufgaben im Marketing\" ({tasks}) by Niclas.",
       "catalog": {
         "title": "Marketing tasks",
-        "intro": "All tasks from Niclas's list: no. 1–55 are approved, no. 56–111 are drafts (no. 64 was removed). Each task belongs to exactly one AI assistant. A task starts only when its specialist knowledge is in place.",
+        "intro": "All tasks from Niclas's list: no. 1–55 are approved, no. 56–111 are drafts (no. 64 was removed). Each task belongs to exactly one AI assistant. A task starts only when its specialist knowledge is in place. The specialist knowledge pages in the wiki are in German.",
         "search": "Search",
         "block": "Area",
         "assistant": "AI assistant",

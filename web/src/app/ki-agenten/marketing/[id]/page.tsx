@@ -1,6 +1,6 @@
 // /ki-agenten/marketing/<id> – Karte eines KI-Assistenten im Marketing (WICH-7.2), aus den Daten in lib/ki-team/marketing.ts:
 // Vorderseite (zwei Sätze, kann / macht nicht), Rückseite (Auftrag, Grenzen, Zugänge, Kennzahl, Grenz-Tests), Aufgaben.
-// Für alle sichtbar. Inhalte von Niclas (auf Deutsch). Noch kein Gespräch und kein Protokoll – der Assistent ist nicht gestartet.
+// Für alle sichtbar. Inhalte von Niclas (Deutsch; Englisch als Übersetzung in lib/ki-team/marketing.en.ts). Noch kein Gespräch und kein Protokoll – der Assistent ist nicht gestartet.
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Check, ListChecks, ShieldCheck, X } from "lucide-react";
@@ -9,20 +9,21 @@ import { getViewer } from "@/lib/shell/viewer";
 import { agentLabel } from "@/lib/ai/agents";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { TeamTaskTable } from "@/components/agents/TeamTaskTable";
-import { MARKETING_SOURCE, MARKETING_TASKS, teamAssistant } from "@/lib/ki-team/marketing";
+import { MARKETING_SOURCE } from "@/lib/ki-team/marketing";
+import { localAssistant, localTasks } from "@/lib/ki-team/local";
 
 export default async function TeamAssistantPage({ params }: { params: Promise<{ id: string }> }) {
-  const { t } = await getMessages();
+  const { t, locale } = await getMessages();
   const ta = t.agents;
   const tm = ta.team;
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
   const { id } = await params;
-  const a = teamAssistant(id);
+  const a = localAssistant(id, locale);
   if (!a) notFound();
   const label = agentLabel(a);
   const fill = (s: string) => s.replaceAll("{name}", label);
-  const tasks = MARKETING_TASKS.filter((x) => a.tasks.includes(x.nr));
+  const tasks = localTasks(locale).filter((x) => a.tasks.includes(x.nr));
   const back: [string, string][] = [
     [tm.mission, a.mission],
     [tm.notMission, a.notMission],
@@ -116,7 +117,7 @@ export default async function TeamAssistantPage({ params }: { params: Promise<{ 
             {tm.allTasks}
           </Link>
         </div>
-        <TeamTaskTable tasks={tasks} t={tm.catalog} showAssistant={false} />
+        <TeamTaskTable tasks={tasks} t={tm.catalog} locale={locale} showAssistant={false} />
       </section>
 
       <section className="card p-4 text-sm md:p-5">

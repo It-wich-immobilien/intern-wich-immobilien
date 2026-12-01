@@ -8,11 +8,12 @@ import { getViewer } from "@/lib/shell/viewer";
 import { agentLabel } from "@/lib/ai/agents";
 import { TeamTaskTable } from "@/components/agents/TeamTaskTable";
 import { MARKETING_TASKS, MARKETING_TEAM } from "@/lib/ki-team/marketing";
+import { blockLabel, localTasks, localTeam } from "@/lib/ki-team/local";
 
 type Search = { bereich?: string; ki?: string; stand?: string; q?: string };
 
 export default async function MarketingTasksPage({ searchParams }: { searchParams: Promise<Search> }) {
-  const { t } = await getMessages();
+  const { t, locale } = await getMessages();
   const tm = t.agents.team;
   const tc = tm.catalog;
   const viewer = await getViewer();
@@ -24,7 +25,7 @@ export default async function MarketingTasksPage({ searchParams }: { searchParam
   const stand = p.stand === "freigegeben" || p.stand === "entwurf" ? p.stand : "";
   const q = (p.q ?? "").trim().toLowerCase().slice(0, 80);
 
-  const list = MARKETING_TASKS.filter(
+  const list = localTasks(locale).filter(
     (x) =>
       (!bereich || x.block === bereich) &&
       (!ki || (ki === "keiner" ? !x.assistant : x.assistant === ki)) &&
@@ -56,7 +57,7 @@ export default async function MarketingTasksPage({ searchParams }: { searchParam
             <option value="">{tc.any}</option>
             {blocks.map((b) => (
               <option key={b} value={b}>
-                {b}
+                {blockLabel(b, locale)}
               </option>
             ))}
           </select>
@@ -65,7 +66,7 @@ export default async function MarketingTasksPage({ searchParams }: { searchParam
           {tc.assistant}
           <select name="ki" defaultValue={ki} className={field}>
             <option value="">{tc.any}</option>
-            {MARKETING_TEAM.map((a) => (
+            {localTeam(locale).map((a) => (
               <option key={a.id} value={a.id}>
                 {agentLabel(a)} · {a.role}
               </option>
@@ -92,7 +93,7 @@ export default async function MarketingTasksPage({ searchParams }: { searchParam
       </form>
 
       <p className="text-xs text-neutral-500">{tc.count.replace("{n}", String(list.length)).replace("{total}", String(MARKETING_TASKS.length))}</p>
-      <TeamTaskTable tasks={list} t={tc} />
+      <TeamTaskTable tasks={list} t={tc} locale={locale} />
     </div>
   );
 }
