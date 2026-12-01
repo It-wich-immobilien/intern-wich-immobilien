@@ -1384,7 +1384,7 @@
     "colorByType": "Terminart",
     "colorByPerson": "Person",
     "teamHint": "Eine Spalte pro Person – Klick auf den Namen zeigt die Woche dieser Person.",
-    "weekHint": "Klick auf einen Tag zeigt den Team-Tag."
+    "weekHint": "Klick auf einen Tag zeigt den Team-Tag. Samstag und Sonntag erscheinen nur, wenn dort Termine sind."
   },
   "team": {
     "title": "Team",

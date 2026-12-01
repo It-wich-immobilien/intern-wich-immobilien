@@ -1,5 +1,8 @@
 # Changelog
 
+## Kalender (01.12.2026, Branch `dev`)
+- **Woche Montag bis Freitag:** Samstag und Sonntag nur, wenn dort Termine liegen (`app/kalender/page.tsx`, `shownDays`); Hinweistext de/en; Wiki „Kalender“, „Neu in Wich Intern“, Entscheidungslog (`doku-updates/2026-12-01.json`).
+
 ## Verbesserungen (30.11.2026, Branch `dev`)
 - **Mehrfachauswahl für Unteraufgaben:** Kästchen und „Alle auswählen“ auf der Ticket-Seite; gemeinsam ändern: Status, Verantwortlich, Prüfer:in, Fällig am (`components/tickets/SubtaskBulk.tsx`, `bulkUpdateTickets` in `lib/tickets/actions.ts`). Jede Änderung einzeln über it_update – nicht Erlaubtes wird übersprungen und mit Grund genannt.
 - **Hinweis „Hauptticket zur Prüfung geben?“**, sobald alle Unteraufgaben erledigt sind (ein Klick).

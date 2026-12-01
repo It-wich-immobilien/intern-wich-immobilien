@@ -1384,7 +1384,7 @@
     "colorByType": "Type",
     "colorByPerson": "Person",
     "teamHint": "One column per person – click a name to see that person's week.",
-    "weekHint": "Click a day to see the team day."
+    "weekHint": "Click a day to see the team day. Saturday and Sunday only appear when they have appointments."
   },
   "team": {
     "title": "Team",

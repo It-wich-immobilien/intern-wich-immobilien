@@ -1,5 +1,5 @@
 // /kalender – team calendar from onOffice (copy, refreshed every 15 min). Read only.
-//  • Woche (default on computer): 7 day columns with time axis, coloured blocks by type, "now" line
+//  • Woche (default on computer): Monday–Friday columns (Saturday/Sunday only when they have appointments) with time axis, coloured blocks by type, "now" line
 //  • Team-Tag: one column per person for one day – who is free when (scrolls sideways on small screens)
 //  • Liste (default on phone): day by day
 // Filters: person (default: me) and type. Navigation week by week / day by day. Private appointments of others: "Privat".
@@ -74,14 +74,16 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     for (const [k, v] of Object.entries(extra)) if (v) sp.set(k, v);
     return `/kalender?${sp.toString()}`;
   };
-  const weekLabel = `${new Date(`${monday}T12:00:00`).toLocaleDateString(dl, { day: "numeric", month: "short" })} – ${new Date(
-    `${addDays(monday, 6)}T12:00:00`,
-  ).toLocaleDateString(dl, { day: "numeric", month: "short", year: "numeric" })}`;
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  // Woche: Montag bis Freitag – Samstag und Sonntag nur, wenn dort ein Termin liegt (mehr Platz je Tag, nichts verschwindet)
+  const shownDays = weekDays.filter((d, i) => i < 5 || list.some((a) => berlinDay(a.start_at) === d));
+  const weekLabel = `${new Date(`${monday}T12:00:00`).toLocaleDateString(dl, { day: "numeric", month: "short" })} – ${new Date(
+    `${shownDays[shownDays.length - 1]}T12:00:00`,
+  ).toLocaleDateString(dl, { day: "numeric", month: "short", year: "numeric" })}`;
   const columns: GridColumn[] =
     view === "team"
       ? team.map((u) => ({ key: u.id, day: listStart, userId: u.id, href: keep({ ansicht: "woche", woche: listStart, person: u.id }) }))
-      : weekDays.map((d) => ({ key: d, day: d, href: keep({ ansicht: "team", tag: d }) }));
+      : shownDays.map((d) => ({ key: d, day: d, href: keep({ ansicht: "team", tag: d }) }));
   const dayLabel = new Date(`${listStart}T12:00:00`).toLocaleDateString(dl, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   // keep() without the person filter (colour switch, view switch)
   const withColor = (c: "type" | "person") => {
