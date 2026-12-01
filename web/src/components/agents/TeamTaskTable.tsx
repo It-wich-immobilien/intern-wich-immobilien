@@ -6,10 +6,29 @@ import type { Messages } from "@/i18n/config";
 import { agentLabel } from "@/lib/ai/agents";
 import { FIRST_LOOP, teamAssistant, type TeamTask } from "@/lib/ki-team/marketing";
 import { blockLabel, pausedNote } from "@/lib/ki-team/local";
+import { startable } from "@/lib/ki-team/route";
+import { Play } from "lucide-react";
 
 type T = Messages["agents"]["team"]["catalog"];
+// Erstfreigabe-Quote je Aufgabe (ki_route_stats, WICH-7.3)
+export type RouteStats = Map<number, { approved: number; first_pass: number; open: number }>;
+type R = Messages["route"];
 
-export function TeamTaskTable({ tasks, t, locale, showAssistant = true }: { tasks: TeamTask[]; t: T; locale: string; showAssistant?: boolean }) {
+export function TeamTaskTable({
+  tasks,
+  t,
+  locale,
+  showAssistant = true,
+  route,
+  stats,
+}: {
+  tasks: TeamTask[];
+  t: T;
+  locale: string;
+  showAssistant?: boolean;
+  route?: R; // mit Texten: „Starten“ bei startbaren Aufgaben und die Erstfreigabe-Quote
+  stats?: RouteStats;
+}) {
   if (!tasks.length) return <p className="card p-6 text-sm text-neutral-500">{t.none}</p>;
   return (
     <div className="card overflow-x-auto">
@@ -39,6 +58,20 @@ export function TeamTaskTable({ tasks, t, locale, showAssistant = true }: { task
                   </p>
                   {x.approved && <p className="mt-0.5 text-xs text-neutral-600">{x.text}</p>}
                   <p className="mt-0.5 text-[11px] text-neutral-400">{blockLabel(x.block, locale)}</p>
+                  {route && startable(x.nr) && (
+                    <p className="mt-1 flex flex-wrap items-center gap-3 text-xs">
+                      <Link href={`/ki-team/marketing/starten?nr=${x.nr}`} className="inline-flex items-center gap-1 font-medium text-brand hover:underline">
+                        <Play className="h-3.5 w-3.5" aria-hidden /> {route.start}
+                      </Link>
+                      {stats?.get(x.nr)?.approved ? (
+                        <span className="text-neutral-500">
+                          {route.rate
+                            .replace("{pct}", String(Math.round((100 * stats.get(x.nr)!.first_pass) / stats.get(x.nr)!.approved)))
+                            .replace("{n}", String(stats.get(x.nr)!.approved))}
+                        </span>
+                      ) : null}
+                    </p>
+                  )}
                 </td>
                 {showAssistant && (
                   <td className="whitespace-nowrap px-3 py-2">

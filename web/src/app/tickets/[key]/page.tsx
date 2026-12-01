@@ -22,6 +22,7 @@ import { CommentBox } from "@/components/tickets/CommentBox";
 import { DiffText } from "@/components/tickets/DiffText";
 import { Alert } from "@/components/ui/Alert";
 import { LAST_LIST_COOKIE } from "@/lib/shell/lastList";
+import { RouteBox } from "@/components/ki-team/RouteBox";
 import { ArrowLeft, ArrowRight, Bug, Check, ChevronRight, Eye, FileText, Wrench, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X } from "lucide-react";
 
 type Comment = { id: string; body: string; created_at: string; author: Person | Person[]; acted: Person | Person[] };
@@ -116,7 +117,9 @@ export default async function TicketPage({
     finish: boolean; // may set "Erledigt" (with a supervisor: only the supervisor)
     review: boolean; // is the supervisor of this ticket
   };
-  const reviewing = rights.review && ticket.status === "pruefung";
+  // Marketing-Aufgabe auf dem Weg (WICH-7.3): Status, Prüfung und Freigabe laufen über den Kasten „Weg der Aufgabe“
+  const isRoute = Boolean(ticket.route_step);
+  const reviewing = rights.review && ticket.status === "pruefung" && !isRoute;
   // Ideas: own steps; the creator decides. Links idea ↔ ticket made from it.
   const isIdea = ticket.series === "IDEE";
   const idea = isIdea ? ideaState(ticket) : null;
@@ -290,6 +293,7 @@ export default async function TicketPage({
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {/* ---------- left: content, sub-tickets, history ---------- */}
         <div className="min-w-0 space-y-5">
+          {isRoute && <RouteBox ticketId={ticket.id} viewer={viewer} />}
           {/* Lösung (WICH-6.4): für alle sichtbar, die das Ticket sehen – so sieht auch die meldende Person, was geholfen hat */}
           {isSupport(ticket.series) && ticket.solution && (
             <section className="card space-y-2 border-green-200 bg-green-50/40 p-4 md:p-5">
@@ -397,7 +401,7 @@ export default async function TicketPage({
               </div>
               {openSubs > 0 && rights.manage && <p className="text-xs text-neutral-500">{tt.subsRule}</p>}
               {/* Alle Unteraufgaben erledigt → Hauptticket zur Prüfung geben (ein Klick) */}
-              {rights.manage && subtickets.length > 0 && openSubs === 0 && ["neu", "in_arbeit", "wartet"].includes(ticket.status) && (
+              {rights.manage && !isRoute && subtickets.length > 0 && openSubs === 0 && ["neu", "in_arbeit", "wartet"].includes(ticket.status) && (
                 <form action={updateTicketForm} className="flex flex-wrap items-center gap-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm">
                   <input type="hidden" name="id" value={ticket.id} />
                   <input type="hidden" name="key" value={ticket.key} />
@@ -658,7 +662,13 @@ export default async function TicketPage({
                 >
                   <input type="hidden" name="id" value={ticket.id} />
                   <input type="hidden" name="key" value={ticket.key} />
-                  {!isIdea && (
+                  {!isIdea && isRoute && (
+                    <Row label={tt.status}>
+                      <input type="hidden" name="status" value={ticket.status} />
+                      <span className="py-1.5 text-sm font-medium">{statusLabel(ticket.status)}</span>
+                    </Row>
+                  )}
+                  {!isIdea && !isRoute && (
                     <Row label={tt.status}>
                       <select name="status" defaultValue={ticket.status} className="field w-full py-1.5 font-medium">
                         {STATUSES.map((st) => (

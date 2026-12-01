@@ -7,6 +7,7 @@ import { getMessages } from "@/i18n/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { agentLabel } from "@/lib/ai/agents";
 import { TeamTaskTable } from "@/components/agents/TeamTaskTable";
+import { routeStats } from "@/lib/ki-team/routeStats";
 import { MARKETING_TASKS, MARKETING_TEAM } from "@/lib/ki-team/marketing";
 import { blockLabel, localTasks, localTeam } from "@/lib/ki-team/local";
 
@@ -93,7 +94,7 @@ export default async function MarketingTasksPage({ searchParams }: { searchParam
       </form>
 
       <p className="text-xs text-neutral-500">{tc.count.replace("{n}", String(list.length)).replace("{total}", String(MARKETING_TASKS.length))}</p>
-      <TeamTaskTable tasks={list} t={tc} locale={locale} />
+      <TeamTaskTable tasks={list} t={tc} locale={locale} route={t.route} stats={await routeStats()} />
     </div>
   );
 }

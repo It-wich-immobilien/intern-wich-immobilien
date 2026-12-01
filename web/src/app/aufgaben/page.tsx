@@ -38,7 +38,8 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   if (tab === "fuer-mich") query = query.eq("assignee", viewer.id).not("series", "in", "(IT,IDEE)");
   if (tab === "von-mir") query = query.eq("reporter", viewer.id).neq("assignee", viewer.id).not("series", "in", "(IT,IDEE)");
   if (tab === "ideen") query = query.eq("series", "IDEE").order("created_at", { ascending: false });
-  if (tab === "pruefen") query = query.eq("reviewer", viewer.id);
+  // Prüfen: als Prüfer:in – und Marketing-Aufgaben, die ich freigebe (WICH-7.3)
+  if (tab === "pruefen") query = query.or(`reviewer.eq.${viewer.id},route_approver.eq.${viewer.id}`);
   if (tab === "beteiligt") {
     const { data: mine } = await supabase.from("it_ticket_participants").select("ticket_id").eq("user_id", viewer.id);
     const list = ((mine ?? []) as { ticket_id: string }[]).map((m) => m.ticket_id);

@@ -7,7 +7,7 @@
 //  - Tickets: WICH und IDEE unverändert (unsere Entwicklungsarbeit). IT, AUF und BUG: Aufbau, Status, Personen, Daten,
 //    Verlauf bleiben; Titel, Beschreibung, Antworten, Kommentare und Freitext im Verlauf werden ersetzt.
 //    Vertrauliche Tickets: alles Text ersetzt. Commits am Ticket: unverändert.
-//  - NICHT kopiert: Ticket-Dateien, Meine Notizen, KI-Chats, Benachrichtigungen, Protokoll, onOffice-Kopie
+//  - NICHT kopiert: Ticket-Dateien, Fassungen der KI-Aufgaben (it_ticket_versions), Meine Notizen, KI-Chats, Benachrichtigungen, Protokoll, onOffice-Kopie
 //    (wich-dev holt sich die selbst), Konten/Rollen (wich-dev behält seine eigenen).
 //  - Personen über die E-Mail übersetzt; wer in wich-dev fehlt, wird auf ERSATZ_EMAIL umgeschrieben.
 //  - Was in wich-dev in diesen Tabellen stand (auch Test-Tickets), wird ersetzt.
@@ -129,6 +129,9 @@ for (const t of tickets) {
   // Lösungsgedächtnis (0041): Ursache/Lösung können Namen oder Details enthalten
   if ("cause" in t && t.cause) t.cause = "Text entfernt (anonymisierte Kopie aus wich-prod).";
   if ("solution" in t && t.solution) t.solution = "Lösung entfernt (anonymisierte Kopie aus wich-prod).";
+  // KI-Team (0049): Angaben und Rückfragen einer Marketing-Aufgabe können Kundendaten enthalten; Fassungen werden nicht kopiert
+  if ("route_details" in t && t.route_details) t.route_details = {};
+  if ("route_question" in t && t.route_question) t.route_question = "Text entfernt (anonymisierte Kopie aus wich-prod).";
 }
 for (const c of data.it_ticket_comments?.rows ?? []) {
   if (keepTicket.get(c.ticket_id)) continue;

@@ -348,7 +348,11 @@
       "idea_decided": "Idee entschieden",
       "note_reminder": "Erinnerung",
       "news": "Neuigkeit",
-      "mention": "Erwähnt dich"
+      "mention": "Erwähnt dich",
+      "route_approve": "Bitte freigeben",
+      "route_question": "Rückfrage vom KI-Team",
+      "route_implement": "Freigegeben – bitte umsetzen",
+      "route_knowledge": "Wissen fehlt – bitte ergänzen"
     }
   },
   "chat": {
@@ -1055,7 +1059,8 @@
       "creatorDecides": "Annehmen und ablehnen entscheidet die Person, die die Idee angelegt hat.",
       "ideaNotAccepted": "Nur angenommene Ideen können ein Ticket werden.",
       "solutionRequired": "IT-Tickets brauchen beim Schließen eine Lösung – bitte unter „Lösung“ kurz eintragen, was geholfen hat.",
-      "missingFields": "Bitte alle Pflichtfelder ausfüllen."
+      "missingFields": "Bitte alle Pflichtfelder ausfüllen.",
+      "notYourTurn": "Gerade ist jemand anderes auf dem Weg dran."
     },
     "responsible": "verantwortlich:",
     "dueOn": "fällig",
@@ -1664,5 +1669,86 @@
       "laterHint": "Aus der erweiterten Liste von Niclas (Nr. 56–111). Sie werden ausgearbeitet und bekommen ihr Fachwissen zugeordnet, bevor ein KI-Assistent sie übernimmt – bis dahin nur der Name.",
       "tasksPaused": " · {n} ruht"
     }
+  },
+  "route": {
+    "title": "Weg der Aufgabe",
+    "taskNr": "Aufgabe Nr. {nr}",
+    "and": "und",
+    "preparedBy": "Vorbereitet von {names}",
+    "approves": "{name} gibt frei",
+    "implements": "{name} setzt um",
+    "steps": {
+      "ki": "KI arbeitet",
+      "pruefung": "Prüfung",
+      "freigabe": "Freigabe",
+      "umsetzen": "Umsetzen",
+      "erledigt": "Erledigt"
+    },
+    "waiting": {
+      "angabe": "Eine Angabe fehlt",
+      "wissen": "Wissen fehlt – die Aufgabe wartet",
+      "zuordnung": "Nicht die Aufgabe dieses KI-Assistenten"
+    },
+    "waitingFor": "Wartet auf {name}.",
+    "answerPh": "Deine Antwort",
+    "answer": "Antworten",
+    "answerLabel": "Antwort",
+    "knowledgeHint": "Ist die Antwort im Wissen abgelegt? Kurz notieren, was ergänzt wurde (optional).",
+    "continue": "Antwort ist da – weiter",
+    "submitVersion": "Neue Fassung senden",
+    "yourApproval": "Bitte prüfen und freigeben. Erst danach geht etwas nach außen.",
+    "approvalBy": "Wartet auf die Freigabe durch {name}.",
+    "decideDespite": "Paula (KI) hat diese Fassung nicht freigegeben. Bitte selbst entscheiden: freigeben oder ändern lassen.",
+    "approve": "Freigeben",
+    "change": "Ändern lassen",
+    "quick": [
+      "Kürzer",
+      "Andere Überschrift",
+      "Persönlicher"
+    ],
+    "changePh": "In einem Satz: was soll anders sein?",
+    "sendBack": "Zurückgeben",
+    "implementNow": "Freigegeben. {name} setzt jetzt um.",
+    "noAgentSends": "Kein KI-Assistent sendet, veröffentlicht oder schaltet etwas – das macht immer ein Mensch.",
+    "done": "Umgesetzt – erledigt",
+    "firstPassYes": "Beim ersten Mal freigegeben.",
+    "firstPassNo": "Mit Änderungswunsch freigegeben.",
+    "details": "Angaben",
+    "versions": "Fassungen ({n})",
+    "version": "Fassung {nr}",
+    "onRequest": "Auf Wunsch: {text}",
+    "check": "Prüfung",
+    "free": "frei",
+    "notFree": "nicht frei",
+    "otherApprover": "Freigabe an jemand anderen geben (Vertretung)",
+    "save": "Speichern",
+    "messages": {
+      "fertig": "fertig",
+      "angabe_fehlt": "Angabe fehlt",
+      "wissen_fehlt": "Wissen fehlt",
+      "nicht_meine": "nicht meine Aufgabe"
+    },
+    "test": {
+      "title": "Test: Meldung von {name} auslösen",
+      "hint": "Nur zum Testen, bis die KI-Assistenten mit WICH-7.4 wirklich arbeiten. Nur Admins sehen das.",
+      "bodyPh": "Ergebnis (Text der Fassung)",
+      "notePh": "Fundstelle, Frage oder was fehlt",
+      "send": "Meldung senden"
+    },
+    "start": "Starten",
+    "rate": "Beim ersten Mal freigegeben: {pct} % von {n}",
+    "back": "Zurück",
+    "optional": "optional",
+    "yourText": "Dein Text",
+    "responsible": "Verantwortlich",
+    "responsibleHint": "Bekommt Rückfragen und setzt nach der Freigabe um.",
+    "approver": "Gibt frei",
+    "approverHint": "Prüft das Ergebnis und gibt es frei.",
+    "startButton": "So starten",
+    "wayWriter": "{name} schreibt",
+    "wayYouWrite": "Du lieferst den Text",
+    "wayChecker": "{name} prüft",
+    "wayApprove": "ein Mensch gibt frei",
+    "wayImplement": "ein Mensch setzt um"
   }
 }

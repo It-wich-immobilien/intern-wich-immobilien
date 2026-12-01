@@ -9,6 +9,7 @@ import { getViewer } from "@/lib/shell/viewer";
 import { agentLabel } from "@/lib/ai/agents";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { TeamTaskTable } from "@/components/agents/TeamTaskTable";
+import { routeStats } from "@/lib/ki-team/routeStats";
 import { MARKETING_SOURCE } from "@/lib/ki-team/marketing";
 import { localAssistant, localTasks, pausedNote, readyLater } from "@/lib/ki-team/local";
 
@@ -119,7 +120,7 @@ export default async function TeamAssistantPage({ params }: { params: Promise<{ 
             {tm.allTasks}
           </Link>
         </div>
-        {ready.length > 0 && <TeamTaskTable tasks={ready} t={tm.catalog} locale={locale} showAssistant={false} />}
+        {ready.length > 0 && <TeamTaskTable tasks={ready} t={tm.catalog} locale={locale} showAssistant={false} route={t.route} stats={await routeStats()} />}
         {later.length > 0 && (
           <details className="card group p-4 text-sm">
             <summary className="flex cursor-pointer list-none items-center gap-2 font-medium text-neutral-700">
