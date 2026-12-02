@@ -6,6 +6,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { serviceClient } from "@/lib/supabase/service";
 import { getViewer } from "@/lib/shell/viewer";
 import { emailTicketNotifications } from "@/lib/notify/email";
 import { CATEGORIES, PRIORITIES, SEVERITIES, SEVERITY_PRIORITY, STATUSES } from "./types";
@@ -444,7 +445,7 @@ export async function ideaToTicketForm(formData: FormData) {
   redirect(`/tickets/${(data as { key: string }).key}?neu=1`);
 }
 
-// ---------- Delete (everyone who may edit, 0047). 30 days in Admin → Papierkorb; the deleter can undo ----------
+// ---------- Delete (admins only, 0052). 30 days in Admin → Papierkorb; undo right after ----------
 export async function deleteTicketForm(formData: FormData) {
   const key = String(formData.get("key") ?? "");
   const supabase = await createClient();
@@ -452,6 +453,25 @@ export async function deleteTicketForm(formData: FormData) {
   revalidatePath("/", "layout");
   if (error) redirect(`/tickets/${key}?fehler=${code(error.message)}`);
   redirect(`/aufgaben?geloescht=${encodeURIComponent(key)}&id=${encodeURIComponent(String(formData.get("id") ?? ""))}`);
+}
+
+// ---------- Delete a comment (everyone who may edit the ticket, 0052) ----------
+// Text and files are gone for good; "Kommentar gelöscht" stays in its place. The database checks the right and
+// returns the comment's file paths; only then are the files removed from storage (with the secret key).
+export async function deleteCommentForm(formData: FormData) {
+  const key = String(formData.get("key") ?? "");
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(`/tickets/${key}?fehler=previewOnly`);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("it_comment_delete", { p_comment: String(formData.get("comment") ?? ""), p_as: as });
+  if (error) redirect(`/tickets/${key}?fehler=${code(error.message)}`);
+  const paths = ((data ?? []) as string[]).filter(Boolean);
+  if (paths.length) {
+    const { error: removeError } = await serviceClient().storage.from("ticket-files").remove(paths);
+    if (removeError) console.error("[Kommentar löschen] Dateien:", removeError.message);
+  }
+  revalidatePath("/", "layout");
+  redirect(`/tickets/${key}`);
 }
 
 export async function restoreTicketForm(formData: FormData) {

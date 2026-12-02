@@ -9,7 +9,7 @@ import type { Messages } from "@/i18n/config";
 import { SubtaskBulk } from "@/components/tickets/SubtaskBulk";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
-import { addPeople, createSubticketResult, deleteTicketForm, ideaStatusForm, ideaToTicketForm, moveToBugForm, removePerson, setConfidential, updateTicketForm } from "@/lib/tickets/actions";
+import { addPeople, createSubticketResult, deleteTicketForm, ideaStatusForm, ideaToTicketForm, moveToBugForm, removePerson, setConfidential, updateTicketForm, deleteCommentForm } from "@/lib/tickets/actions";
 import { ideaState } from "@/lib/tickets/types";
 import { isSupport } from "@/lib/tickets/types";
 import { FilesForm, FormFiles } from "@/components/tickets/FilesForm";
@@ -28,7 +28,7 @@ import { agentLabel } from "@/lib/ai/agents";
 import { ArrowLeft, ArrowRight, Bug, Check, ChevronRight, Eye, FileText, Wrench, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X, Languages } from "lucide-react";
 
 import { GermanHint } from "@/components/ui/GermanHint";
-type Comment = { id: string; body: string; created_at: string; author: Person | Person[]; acted: Person | Person[] };
+type Comment = { id: string; body: string; created_at: string; author: Person | Person[]; acted: Person | Person[]; deleted_at: string | null; deleted: Person | Person[] };
 type Event = { id: number; kind: string; old_value: string | null; new_value: string | null; at: string; actor: Person | Person[]; as_user: Person | Person[] };
 type FileRow = { id: string; path: string; name: string; mime: string | null; created_at: string; comment_id: string | null };
 type Participant = { user_id: string; person: Person | Person[] };
@@ -74,7 +74,7 @@ export default async function TicketPage({
   const [{ data: c }, { data: e }, { data: f }, { data: pp }, { data: rightsRow }, { data: subData }, { data: cm }] = await Promise.all([
     supabase
       .from("it_ticket_comments")
-      .select("id, body, created_at, author:profiles!it_ticket_comments_author_fkey(id, full_name, email), acted:profiles!it_ticket_comments_acted_by_fkey(id, full_name, email)")
+      .select("id, body, created_at, deleted_at, author:profiles!it_ticket_comments_author_fkey(id, full_name, email), acted:profiles!it_ticket_comments_acted_by_fkey(id, full_name, email), deleted:profiles!it_ticket_comments_deleted_by_fkey(id, full_name, email)")
       .eq("ticket_id", ticket.id)
       .order("created_at"),
     supabase
@@ -241,6 +241,8 @@ export default async function TicketPage({
       }
       case "route_answer":
         return tt.ev.routeAnswer.replace("{text}", ev.new_value ?? "");
+      case "comment_deleted":
+        return tt.ev.commentDeleted;
       case "route_approver":
         return tt.ev.routeApprover.replace("{person}", personName(ev.new_value));
       default:
@@ -579,11 +581,36 @@ export default async function TicketPage({
                         </b>{" "}
                         · {fmt(item.at)}
                       </p>
-                      {item.comment.body && <p className="mt-1 whitespace-pre-wrap text-sm">{withMentions(item.comment.body, mentionPeople)}</p>}
-                      {filesOf(item.comment.id).length > 0 && (
-                        <div className="mt-2">
-                          <FileList files={filesOf(item.comment.id)} small />
-                        </div>
+                      {item.comment.deleted_at ? (
+                        <p className="mt-1 flex items-center gap-1.5 text-sm italic text-neutral-500">
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                          {tt.commentDeleted.replace("{name}", nameOf(one(item.comment.deleted))).replace("{at}", fmt(item.comment.deleted_at))}
+                        </p>
+                      ) : (
+                        <>
+                          {item.comment.body && <p className="mt-1 whitespace-pre-wrap text-sm">{withMentions(item.comment.body, mentionPeople)}</p>}
+                          {filesOf(item.comment.id).length > 0 && (
+                            <div className="mt-2">
+                              <FileList files={filesOf(item.comment.id)} small />
+                            </div>
+                          )}
+                          {/* Löschen: wer das Ticket bearbeiten darf (0052); zweiter Klick zur Bestätigung, kein Browser-Dialog */}
+                          {(viewer.isAdmin || rights.manage) && (
+                            <details className="mt-2 text-xs">
+                              <summary className="inline-flex cursor-pointer items-center gap-1 text-neutral-400 hover:text-red-700">
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden /> {tt.deleteComment}
+                              </summary>
+                              <form action={deleteCommentForm} className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-red-50 p-2 text-red-900">
+                                <input type="hidden" name="comment" value={item.comment.id} />
+                                <input type="hidden" name="key" value={ticket.key} />
+                                <span>{tt.deleteCommentConfirm}</span>
+                                <button type="submit" className="rounded-md bg-red-700 px-2 py-1 font-medium text-white hover:bg-red-800">
+                                  {tt.deleteCommentYes}
+                                </button>
+                              </form>
+                            </details>
+                          )}
+                        </>
                       )}
                     </div>
                   </li>
@@ -864,8 +891,8 @@ export default async function TicketPage({
               </form>
             </details>
           )}
-          {/* delete – everyone who may edit the ticket (0047); 30 days in Admin → Papierkorb, undo right after */}
-          {(viewer.isAdmin || rights.manage) && (
+          {/* delete – admins only (0052); 30 days in Admin → Papierkorb, undo right after */}
+          {viewer.isAdmin && (
             <details className="card p-4 text-sm">
               <summary className="inline-flex cursor-pointer items-center gap-2 font-medium text-red-700">
                 <Trash2 className="h-4 w-4" aria-hidden /> {t.ideas.del.button}

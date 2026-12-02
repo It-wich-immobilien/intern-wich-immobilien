@@ -1040,7 +1040,8 @@
       "routeChange": "wünscht eine Änderung: „{text}“",
       "routeMessage": "meldet: {text}",
       "routeAnswer": "hat geantwortet: „{text}“",
-      "routeApprover": "Freigabe geht an {person}"
+      "routeApprover": "Freigabe geht an {person}",
+      "commentDeleted": "hat einen Kommentar gelöscht"
     },
     "board": "IT-Board",
     "boardIntro": "Alle Tickets. Karten in eine andere Spalte ziehen, um den Status zu ändern. „Erledigt“ zeigt die letzten 30 Tage.",
@@ -1207,7 +1208,11 @@
       "moved": "Verschoben: {old} heißt jetzt {key}. Die alte Nummer führt weiter hierher."
     },
     "solutionHintBug": "Was wurde behoben? Bei Fehler-Tickets freiwillig, aber hilfreich – kurz in eigenen Worten, z. B. „Karte lädt Kolleg:innen jetzt separat“.",
-    "solutionRemindBug": "Dieses Fehler-Ticket ist erledigt, aber es steht noch nicht drin, was behoben wurde. Ein Satz hilft später beim Nachvollziehen."
+    "solutionRemindBug": "Dieses Fehler-Ticket ist erledigt, aber es steht noch nicht drin, was behoben wurde. Ein Satz hilft später beim Nachvollziehen.",
+    "commentDeleted": "Kommentar gelöscht von {name} · {at}",
+    "deleteComment": "Kommentar löschen",
+    "deleteCommentConfirm": "Text und Dateien dieses Kommentars endgültig löschen?",
+    "deleteCommentYes": "Ja, löschen"
   },
   "tasks": {
     "title": "Aufgaben & Tickets",

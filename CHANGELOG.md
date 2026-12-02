@@ -1,5 +1,10 @@
 # Changelog
 
+## Kommentare löschen; Tickets löschen wieder nur Admins (02.12.2026, Branch `dev`)
+- Migration **0052**: `it_delete` wieder nur Admins; `it_ticket_comments.deleted_at` / `deleted_by`; `it_comment_delete` (wer das Ticket bearbeiten darf) leert Text, Verlaufsauszug und Datei-Einträge und gibt die Dateipfade zurück; Verlaufsart `comment_deleted`.
+- `deleteCommentForm` löscht danach die Dateien im Speicher (geheimer Schlüssel, erst nach der Rechteprüfung der Datenbank). Ticket-Seite: „Kommentar löschen“ mit zweitem Klick zur Bestätigung, Platzhalter „Kommentar gelöscht von … · Datum“; „Ticket löschen“ wieder nur für Admins. Texte de/en.
+- Doku (`doku-updates/2026-12-02c.json`): Aufgaben und Tickets, Neu in Wich Intern, Entscheidungslog, Ticketsystem (technisch).
+
 ## Wich Intern auf Englisch mit Wiki (02.12.2026, Branch `dev`)
 - Migration **0051**: `page_translations`, `page_source_hash`, `wiki_translation_todo` / `wiki_translation_save` (nur `service_role`; nie vertrauliche Bereiche, nur Veröffentlichtes; veraltete Übersetzung bei geänderter Seite).
 - **Python:** `deploy/wiki_uebersetzen.py` (nur Standardbibliothek) übersetzt über OpenRouter EU, alle 15 Minuten per crontab (prod und dev). `--probe` zeigt nur, was dran wäre.

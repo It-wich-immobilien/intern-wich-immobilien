@@ -1040,7 +1040,8 @@
       "routeChange": "requests a change: “{text}”",
       "routeMessage": "reports: {text}",
       "routeAnswer": "answered: “{text}”",
-      "routeApprover": "Approval goes to {person}"
+      "routeApprover": "Approval goes to {person}",
+      "commentDeleted": "deleted a comment"
     },
     "board": "IT board",
     "boardIntro": "All tickets. Drag cards to another column to change the status. “Done” shows the last 30 days.",
@@ -1207,7 +1208,11 @@
       "moved": "Moved: {old} is now {key}. The old number still leads here."
     },
     "solutionHintBug": "What was fixed? Optional for bug tickets, but helpful – briefly in your own words.",
-    "solutionRemindBug": "This bug ticket is done, but it does not say yet what was fixed. One sentence helps later."
+    "solutionRemindBug": "This bug ticket is done, but it does not say yet what was fixed. One sentence helps later.",
+    "commentDeleted": "Comment deleted by {name} · {at}",
+    "deleteComment": "Delete comment",
+    "deleteCommentConfirm": "Delete the text and files of this comment for good?",
+    "deleteCommentYes": "Yes, delete"
   },
   "tasks": {
     "title": "Tasks & tickets",
