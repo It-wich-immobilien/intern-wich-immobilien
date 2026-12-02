@@ -1757,5 +1757,21 @@
     "wayChecker": "{name} checks",
     "wayApprove": "a person approves",
     "wayImplement": "a person carries it out"
+  },
+  "agentLog": {
+    "title": "Log of all AI assistants",
+    "intro": "What Felix (AI), Lena (AI) and the marketing AI team have done – newest first. Actions only, no conversation content. Only admins see this.",
+    "assistant": "Assistant",
+    "all": "All",
+    "period": "Period",
+    "days": "Last {n} days",
+    "show": "Show",
+    "count": "{n} entries",
+    "empty": "Nothing logged yet.",
+    "reports": "reports: {text}",
+    "atStep": "Step: {step}",
+    "triggeredBy": "triggered by {name}",
+    "ofAssistant": "Log of {name}",
+    "allLink": "All logs"
   }
 }

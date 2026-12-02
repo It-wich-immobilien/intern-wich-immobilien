@@ -3,7 +3,9 @@
 // Für alle sichtbar. Inhalte von Niclas (Deutsch; Englisch als Übersetzung in lib/ki-team/marketing.en.ts). Noch kein Gespräch und kein Protokoll – der Assistent ist nicht gestartet.
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, Check, ChevronRight, Clock, ListChecks, ShieldCheck, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Clock, ListChecks, ScrollText, ShieldCheck, X } from "lucide-react";
+import { AgentLog, type LogRow } from "@/components/agents/AgentLog";
+import { createClient } from "@/lib/supabase/server";
 import { getMessages } from "@/i18n/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { agentLabel } from "@/lib/ai/agents";
@@ -145,6 +147,21 @@ export default async function TeamAssistantPage({ params }: { params: Promise<{ 
         )}
       </section>
 
+      {/* Protokoll: was dieser Assistent getan hat (nur Admins) */}
+      {viewer.isAdmin && viewer.viewAdmin && (
+        <section className="card p-4 md:p-5">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 font-semibold">
+              <ScrollText className="h-4 w-4 text-brand" aria-hidden /> {t.agentLog.ofAssistant.replace("{name}", agentLabel(a))}
+            </h2>
+            <Link href={`/ki-team/protokoll?ki=${a.id}`} className="text-sm text-brand hover:underline">
+              {t.agentLog.allLink}
+            </Link>
+          </div>
+          <AgentLog rows={await assistantLog(a.id)} t={t} locale={locale} showAgent={false} />
+        </section>
+      )}
+
       <section className="card p-4 text-sm md:p-5">
         <h2 className="flex items-center gap-2 font-semibold">
           <ShieldCheck className="h-4 w-4 text-brand" aria-hidden /> {tm.common}
@@ -158,4 +175,12 @@ export default async function TeamAssistantPage({ params }: { params: Promise<{ 
       </section>
     </div>
   );
+}
+
+// Letzte 50 Taten dieses Assistenten (ai_agent_actions_list, 0039 – prüft Admin mit Authenticator)
+async function assistantLog(agent: string): Promise<LogRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("ai_agent_actions_list", { p_agent: agent, p_limit: 50 });
+  if (error) console.error("[ki-protokoll]", error.message);
+  return (data ?? []) as LogRow[];
 }

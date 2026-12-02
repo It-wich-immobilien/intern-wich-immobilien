@@ -1757,5 +1757,21 @@
     "wayChecker": "{name} prüft",
     "wayApprove": "ein Mensch gibt frei",
     "wayImplement": "ein Mensch setzt um"
+  },
+  "agentLog": {
+    "title": "Protokoll aller KI-Assistenten",
+    "intro": "Was Felix (KI), Lena (KI) und das KI-Team Marketing getan haben – neueste zuerst. Nur Taten, keine Gesprächsinhalte. Nur Admins sehen das.",
+    "assistant": "Assistent",
+    "all": "Alle",
+    "period": "Zeitraum",
+    "days": "Letzte {n} Tage",
+    "show": "Anzeigen",
+    "count": "{n} Einträge",
+    "empty": "Noch nichts protokolliert.",
+    "reports": "meldet: {text}",
+    "atStep": "Schritt: {step}",
+    "triggeredBy": "ausgelöst von {name}",
+    "ofAssistant": "Protokoll von {name}",
+    "allLink": "Alle Protokolle"
   }
 }

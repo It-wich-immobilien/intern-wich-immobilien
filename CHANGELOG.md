@@ -1,5 +1,10 @@
 # Changelog
 
+## Protokoll aller KI-Assistenten (02.12.2026, Branch `dev`)
+- Migration **0050**: `ai_agent_actions_all(p_agent, p_days, p_limit)` – nur Admins mit Authenticator, nur Taten.
+- Seite `/ki-team/protokoll` (Filter Assistent, 7/30/90 Tage), Link auf `/ki-team`; Protokoll auf jeder Marketing-Karte; gemeinsame Liste `components/agents/AgentLog.tsx` (Meldungen auf dem Weg als „Theo (KI) meldet: fertig“ mit Schritt). Texte de/en.
+- Doku (`doku-updates/2026-12-02.json`): KI-Team, Neu in Wich Intern, Ticketsystem (technisch).
+
 ## WICH-7.3 Der Weg einer Aufgabe (01.12.2026, Branch `dev`, vor Freigabe des Konzepts durch Niclas)
 - Migration **0049**: Weg-Spalten an `it_tickets`, `it_ticket_versions`, Status-Wächter, `ki_task_start`, `ki_route_report` (vier Meldungen), `ki_route_answer` / `submit` / `approve` / `change` / `done` / `set_approver`, `ki_route_stats`; neue Arten in Verlauf und Benachrichtigungen.
 - App: `lib/ki-team/route.ts` (startbare Aufgaben 1, 4, 5 und ihre Angaben), `routeActions.ts`, `routeStats.ts`; Startseite `/ki-team/marketing/starten`; `RouteBox` auf der Ticket-Seite (Weg mit Namen, Rückfragen, Fassungen mit Paulas Urteil, Freigeben / Ändern lassen, Umsetzen, Vertretung, Test-Meldungen für Admins); „Starten“ und Erstfreigabe-Quote in den Aufgabenlisten; Tab „Prüfen“ mit Freigaben; Texte de/en.
