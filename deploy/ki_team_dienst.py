@@ -184,6 +184,7 @@ def build_messages(role: str, agent: dict, task: dict, ticket: dict, versions: l
         "Fehlt eine Regel oder Information im Wissen, melde \"wissen_fehlt\".",
         "Gehört der Auftrag nicht zu deinen Aufgaben, melde \"nicht_meine\".",
         "Schreibe auf Deutsch. Keine Emojis.",
+        "Fasse dich kurz: nur das Ergebnis, keine Erklärungen, keine Vorbemerkungen, keine Zusammenfassung.",
     ]
     if role == "writer":
         rules.append("Liefere das Ergebnis so, wie die Aufgabe es beschreibt (z. B. drei Varianten), mit \"fertig\".")
@@ -220,11 +221,15 @@ def ask_ai(messages: list[dict], key: str, model: str, temperature: float) -> tu
     data = http(
         "POST", OPENROUTER_URL,
         {"Authorization": f"Bearer {key}", "HTTP-Referer": "https://intern.wich-immobilien.de", "X-Title": "Wich Intern KI-Team"},
-        {"model": model, "messages": messages, "max_tokens": 4000,
+        {"model": model, "messages": messages, "max_tokens": 8000,
          "temperature": temperature, "usage": {"include": True}},  # OpenRouter liefert dann die echten Kosten mit
         timeout=180,
     )
-    return (data["choices"][0]["message"].get("content") or "").strip(), data.get("usage") or {}
+    choice = data["choices"][0]
+    if choice.get("finish_reason") == "length":
+        # die Antwort hat die Grenze erreicht und ist unvollständig – nicht als Ergebnis verwenden
+        raise RuntimeError("Antwort abgeschnitten (zu lang)")
+    return (choice["message"].get("content") or "").strip(), data.get("usage") or {}
 
 
 class FormatError(ValueError):
@@ -330,6 +335,40 @@ def work(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str
     })
 
 
+def why_not(db: Supabase, key: str) -> str:
+    """Erklärt, warum eine Aufgabe gerade nicht dran ist (für --ticket)."""
+    found = db.select("it_tickets", {"key": f"eq.{key}", "select": "id,route_step,route_writer,route_checker,route_waiting,route_claimed_at,deleted_at"})
+    if not found:
+        return "Ticket nicht gefunden"
+    t = found[0]
+    if t["deleted_at"]:
+        return "Ticket ist gelöscht"
+    if t["route_step"] not in ("ki", "pruefung"):
+        return f"steht nicht bei „KI arbeitet“ oder „Prüfung“ (Schritt: {t['route_step'] or 'kein Weg'})"
+    if t["route_waiting"]:
+        return f"wartet auf einen Menschen ({t['route_waiting']})"
+    agent = t["route_writer"] if t["route_step"] == "ki" else t["route_checker"]
+    team = (db.select("ki_team_settings", {"id": "eq.1", "select": "enabled"}) or [{}])[0]
+    if not team.get("enabled"):
+        return "das ganze KI-Team ist ausgeschaltet"
+    a = db.select("ki_assistant_settings", {"agent": f"eq.{agent}", "select": "enabled"})
+    if not a or not a[0]["enabled"]:
+        return f"{agent} ist ausgeschaltet"
+    if agent not in ACTIVE:
+        return f"{agent} wird von diesem Dienst noch nicht bearbeitet"
+    budget = (db.rpc("ki_budget_state", {}) or [{}])[0]
+    if budget.get("exceeded"):
+        return "Monatsbudget erreicht"
+    hour_ago = datetime.fromtimestamp(time.time() - 3600).astimezone().isoformat()
+    errors = db.select("ki_runs", {"ticket_id": f"eq.{t['id']}", "outcome": "eq.fehler", "created_at": f"gt.{hour_ago}",
+                                   "select": "created_at", "order": "created_at.desc", "limit": "3"})
+    if len(errors) >= 3:
+        return f"ruht nach 3 Fehlern – eine Stunde nach dem ersten der drei ({errors[-1]['created_at'][:16].replace('T', ' ')} UTC)"
+    if t["route_claimed_at"]:
+        return f"wird gerade bearbeitet (seit {t['route_claimed_at'][:16].replace('T', ' ')} UTC)"
+    return "unbekannt – bitte melden"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="WICH-7.4 Ausführungsdienst für das KI-Team Marketing.")
     parser.add_argument("--env", required=True, help="Pfad zur .env-Datei mit den Schlüsseln")
@@ -359,9 +398,12 @@ def main() -> int:
             print(f"===== {m['role']} ({len(m['content'])} Zeichen) =====\n{m['content']}\n")
         return 0
 
-    todo = [x for x in (db.rpc("ki_work_todo", {"p_limit": 5}) or []) if x["agent"] in ACTIVE]
+    todo = [x for x in (db.rpc("ki_work_todo", {"p_limit": 20 if args.ticket else 5}) or []) if x["agent"] in ACTIVE]
     if args.ticket:
         todo = [x for x in todo if x["ticket_key"] == args.ticket]
+        if not todo:
+            log(f"{args.ticket}: wird nicht bearbeitet – {why_not(db, args.ticket)}")
+            return 0
     if not todo:
         return 0  # nichts zu tun (oder alles ausgeschaltet / Budget erreicht) – kein Eintrag, damit das Protokoll klein bleibt
     if args.probe:
