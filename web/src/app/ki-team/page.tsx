@@ -4,7 +4,7 @@
 // Darunter das KI-Team Marketing (WICH-7.2): die sieben Karten von Niclas, noch nicht gestartet.
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bot, ListChecks, ScrollText } from "lucide-react";
+import { Bot, ListChecks, Power, ScrollText } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { AGENT_IDS, AGENTS, agentLabel } from "@/lib/ai/agents";
@@ -29,6 +29,11 @@ export default async function AgentsPage() {
         {viewer.isAdmin && viewer.viewAdmin && (
           <Link href="/ki-team/protokoll" className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
             <ScrollText className="h-4 w-4" aria-hidden /> {t.agentLog.title}
+          </Link>
+        )}
+        {viewer.isAdmin && viewer.viewAdmin && (
+          <Link href="/ki-team/steuerung" className="ml-4 mt-2 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
+            <Power className="h-4 w-4" aria-hidden /> {t.kiControl.title}
           </Link>
         )}
       </div>

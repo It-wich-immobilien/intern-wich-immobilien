@@ -1742,7 +1742,7 @@
     },
     "test": {
       "title": "Test: Meldung von {name} auslösen",
-      "hint": "Nur zum Testen, bis die KI-Assistenten mit WICH-7.4 wirklich arbeiten. Nur Admins sehen das.",
+      "hint": "Zum Testen von Hand (nur Admins). Ist das KI-Team unter „KI-Team steuern“ eingeschaltet, meldet sich der Assistent selbst.",
       "bodyPh": "Ergebnis (Text der Fassung)",
       "notePh": "Fundstelle, Frage oder was fehlt",
       "send": "Meldung senden"
@@ -1788,5 +1788,37 @@
     "pending": "Die Übersetzung wird gerade erstellt oder aktualisiert – bis dahin steht hier die deutsche Fassung.",
     "confidential": "Vertrauliche Seiten werden nicht übersetzt – ihr Inhalt geht nie an einen KI-Anbieter.",
     "ticketsGerman": "Tickets und Kommentare bleiben auf Deutsch."
+  },
+  "kiControl": {
+    "title": "KI-Team steuern",
+    "intro": "Hier wird das KI-Team ein- und ausgeschaltet. Theo (KI) und Paula (KI) arbeiten nur, wenn das Team UND der Assistent eingeschaltet sind und das Monatsbudget nicht erreicht ist. Kein KI-Assistent sendet oder veröffentlicht etwas – Ergebnisse landen nur im Ticket.",
+    "loadError": "Die Steuerung konnte nicht geladen werden.",
+    "saveError": "Das konnte nicht gespeichert werden.",
+    "team": "Ganzes KI-Team",
+    "teamOn": "Eingeschaltet – Aufgaben werden etwa jede Minute bearbeitet.",
+    "teamOff": "Ausgeschaltet – niemand arbeitet.",
+    "switchOn": "Einschalten",
+    "switchOff": "Ausschalten",
+    "budget": "Monatsbudget",
+    "spent": "Diesen Monat: {spent} von {budget}",
+    "exceeded": "Budget erreicht – das KI-Team arbeitet erst im nächsten Monat oder nach Erhöhung weiter.",
+    "budgetLabel": "Budget im Monat (€)",
+    "save": "Speichern",
+    "budgetHint": "OpenRouter rechnet in US-Dollar ab; umgerechnet mit {rate} € pro Dollar. Das Budget ist mit Niclas abzustimmen.",
+    "assistants": "Assistenten",
+    "on": "eingeschaltet",
+    "off": "ausgeschaltet",
+    "month": "Diesen Monat: {runs} Läufe · {cost} · {errors} Fehler",
+    "runs": "Letzte Läufe",
+    "noRuns": "Noch keine Läufe.",
+    "error": "Fehler",
+    "col": {
+      "time": "Zeit",
+      "assistant": "Assistent",
+      "ticket": "Ticket",
+      "result": "Ergebnis",
+      "tokens": "Tokens rein / raus",
+      "cost": "Kosten"
+    }
   }
 }

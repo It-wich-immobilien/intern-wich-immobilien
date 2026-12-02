@@ -1742,7 +1742,7 @@
     },
     "test": {
       "title": "Test: send a message from {name}",
-      "hint": "Only for testing until the AI assistants really work with WICH-7.4. Only admins see this.",
+      "hint": "For testing by hand (admins only). When the AI team is switched on under “Control the AI team”, the assistant reports by itself.",
       "bodyPh": "Result (text of the version)",
       "notePh": "Reference, question or what is missing",
       "send": "Send message"
@@ -1788,5 +1788,37 @@
     "pending": "The translation is being created or updated – until then the German original is shown.",
     "confidential": "Confidential pages are not translated – their content never goes to an AI provider.",
     "ticketsGerman": "Tickets and comments stay in German."
+  },
+  "kiControl": {
+    "title": "Control the AI team",
+    "intro": "Switch the AI team on and off here. Theo (AI) and Paula (AI) only work when the team AND the assistant are switched on and the monthly budget is not reached. No AI assistant sends or publishes anything – results only land in the ticket.",
+    "loadError": "The control page could not be loaded.",
+    "saveError": "That could not be saved.",
+    "team": "Whole AI team",
+    "teamOn": "Switched on – tasks are handled about every minute.",
+    "teamOff": "Switched off – nobody is working.",
+    "switchOn": "Switch on",
+    "switchOff": "Switch off",
+    "budget": "Monthly budget",
+    "spent": "This month: {spent} of {budget}",
+    "exceeded": "Budget reached – the AI team only continues next month or after an increase.",
+    "budgetLabel": "Budget per month (€)",
+    "save": "Save",
+    "budgetHint": "OpenRouter bills in US dollars; converted at {rate} € per dollar. Agree the budget with Niclas.",
+    "assistants": "Assistants",
+    "on": "switched on",
+    "off": "switched off",
+    "month": "This month: {runs} runs · {cost} · {errors} errors",
+    "runs": "Latest runs",
+    "noRuns": "No runs yet.",
+    "error": "Error",
+    "col": {
+      "time": "Time",
+      "assistant": "Assistant",
+      "ticket": "Ticket",
+      "result": "Result",
+      "tokens": "Tokens in / out",
+      "cost": "Cost"
+    }
   }
 }

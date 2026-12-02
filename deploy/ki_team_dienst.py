@@ -1,0 +1,359 @@
+#!/usr/bin/env python3
+"""
+WICH-7.4 – Ausführungsdienst für das KI-Team Marketing (Theo schreibt, Paula prüft).
+
+Läuft auf dem Server jede Minute (crontab von "wich"; flock verhindert, dass zwei Läufe gleichzeitig arbeiten):
+    * * * * * flock -n /tmp/ki-team-dev.lock /usr/bin/python3 /opt/wich-intern-dev/current/deploy/ki_team_dienst.py --env /opt/wich-intern-dev/shared/.env >> /opt/wich-intern-dev/shared/ki-team-dienst.log 2>&1
+
+Ablauf je Aufgabe (der Weg selbst steht in der Datenbank, Migration 0049):
+  1. ki_work_todo      – welche Aufgaben stehen bei "KI arbeitet" oder "Prüfung"? Nur wenn Team und Assistent
+                          eingeschaltet sind und das Monatsbudget nicht erreicht ist (Migration 0053).
+  2. ki_work_claim     – Aufgabe beanspruchen, damit kein zweiter Lauf sie auch bearbeitet.
+  3. Auftrag bauen     – Karte des Assistenten + Aufgabe aus dem Katalog + Angaben und Antworten im Ticket
+                          + bisherige Fassungen + das Wissen aus dem Wiki (Firmenwissen und das Fachwissen der Aufgabe).
+  4. KI fragen         – OpenRouter, nur EU-Weg, Anbieter ohne Speicherung. Die KI antwortet mit genau einer der
+                          vier Meldungen als JSON: fertig · angabe_fehlt · wissen_fehlt · nicht_meine.
+  5. ki_route_report   – Meldung an den Weg (wie der Test-Knopf, nur echt). Der Weg schiebt die Aufgabe weiter.
+  6. ki_run_log        – Lauf mit echten Kosten protokollieren (für Budget und Admin-Seite /ki-team/steuerung).
+
+Kein KI-Assistent sendet, veröffentlicht oder schaltet etwas: das Ergebnis landet nur im Ticket.
+Nur Python-Standardbibliothek. Schlüssel aus der .env (nie im Code, nie im Git):
+  NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, OPENROUTER_API_KEY, OPENROUTER_MODEL (optional)
+
+Von Hand (zum Verstehen und Prüfen):
+  python3 deploy/ki_team_dienst.py --env … --probe              # zeigt nur, welche Aufgaben dran wären
+  python3 deploy/ki_team_dienst.py --env … --zeigen AUF-5       # zeigt den Auftrag an die KI für AUF-5, ohne KI-Aufruf
+  python3 deploy/ki_team_dienst.py --env … --ticket AUF-5       # bearbeitet nur AUF-5 (wenn es dran ist)
+"""
+import argparse
+import json
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+OPENROUTER_URL = "https://eu.openrouter.ai/api/v1/chat/completions"  # nur EU, wie die App
+DEFAULT_MODEL = "anthropic/claude-haiku-5.5"
+USER_AGENT = "WichIntern-KI-Team/1.0 (+https://intern.wich-immobilien.de)"  # Cloudflare sperrt "Python-urllib" (1010)
+ACTIVE = {"theo", "paula"}  # erste Ausbaustufe (Entscheidung Caleb 02.12.2026)
+CHECK_TASK = {"paula": 4}  # Paula prüft Texte immer auch mit dem Wissen von Aufgabe 4 „Text prüfen“
+MAX_PAGE_CHARS = 12000  # je Wiki-Seite höchstens so viel Text
+MAX_KNOWLEDGE_CHARS = 60000  # Wissen insgesamt (≈ 15.000 Tokens)
+
+# Der Katalog (Karten und Aufgaben) liegt als erzeugte Datei in der App; wir lesen dieselben Daten.
+CATALOG = Path(__file__).resolve().parent.parent / "web" / "src" / "lib" / "ki-team" / "marketing.ts"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Kleine Helfer
+# ---------------------------------------------------------------------------------------------------------
+def log(msg: str) -> None:
+    print(f"{datetime.now():%Y-%m-%d %H:%M:%S} {msg}", flush=True)
+
+
+def read_env(path: str) -> dict:
+    env = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, value = line.split("=", 1)
+                env[key.strip()] = value.strip().strip('"').strip("'")
+    return env
+
+
+def http(method: str, url: str, headers: dict, body=None, timeout: int = 60):
+    """Eine HTTP-Anfrage mit JSON hin und zurück."""
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    req = urllib.request.Request(
+        url, data=data, method=method,
+        headers={"Content-Type": "application/json", "User-Agent": USER_AGENT, **headers},
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as res:
+        text = res.read().decode("utf-8")
+        return json.loads(text) if text else None
+
+
+class Supabase:
+    """Datenbank mit dem geheimen Schlüssel: Funktionen aufrufen (rpc) und Tabellen lesen (select)."""
+
+    def __init__(self, url: str, secret_key: str):
+        self.url = url.rstrip("/")
+        self.headers = {"apikey": secret_key}
+
+    def rpc(self, name: str, args: dict):
+        return http("POST", f"{self.url}/rest/v1/rpc/{name}", self.headers, args)
+
+    def select(self, table: str, query: dict):
+        return http("GET", f"{self.url}/rest/v1/{table}?{urllib.parse.urlencode(query)}", self.headers) or []
+
+
+def load_catalog() -> tuple[dict, dict]:
+    """Liest MARKETING_TEAM und MARKETING_TASKS aus marketing.ts (dort als JSON erzeugt)."""
+    src = CATALOG.read_text(encoding="utf-8")
+
+    def block(name: str):
+        m = re.search(rf"export const {name}: \w+\[\] = (\[.*?\n\]);", src, re.S)
+        if not m:
+            raise RuntimeError(f"{name} nicht gefunden in {CATALOG}")
+        return json.loads(m.group(1))
+
+    team = {a["id"]: a for a in block("MARKETING_TEAM")}
+    tasks = {t["nr"]: t for t in block("MARKETING_TASKS")}
+    return team, tasks
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Wissen aus dem Wiki
+# ---------------------------------------------------------------------------------------------------------
+def wiki_pages(db: Supabase, path: str, with_children: bool = True) -> list[dict]:
+    """Eine veröffentlichte Wiki-Seite (und ihre Unterseiten, z. B. die Festlegungen von Niclas)."""
+    cols = {"select": "path,title,content_md,confidential", "status": "eq.published", "order": "path"}
+    pages = db.select("pages", {**cols, "path": f"eq.{path}"})
+    if with_children:
+        pages += db.select("pages", {**cols, "path": f"like.{path}/*"})
+    # Sicherheitsnetz: vertrauliche Seiten gehen nie an einen KI-Anbieter
+    return [p for p in pages if not p.get("confidential")]
+
+
+def knowledge_text(db: Supabase, task_paths: list[str]) -> str:
+    parts, total = [], 0
+    sections = [("Firmenwissen (geht immer vor)", wiki_pages(db, "ki-wissen/firmenwissen"))]
+    for path in task_paths:
+        sections.append(("Fachwissen", wiki_pages(db, path)))
+    seen = set()
+    for heading, pages in sections:
+        for p in pages:
+            if p["path"] in seen:
+                continue
+            seen.add(p["path"])
+            text = (p["content_md"] or "")[:MAX_PAGE_CHARS]
+            if total + len(text) > MAX_KNOWLEDGE_CHARS:
+                parts.append(f"(Weiteres Wissen gekürzt: {p['title']})")
+                continue
+            total += len(text)
+            parts.append(f"## {heading}: {p['title']}\n{text}")
+    return "\n\n".join(parts) if parts else "(kein Wissen gefunden)"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Der Auftrag an die KI
+# ---------------------------------------------------------------------------------------------------------
+ANSWER_WRITER = """Antworte NUR mit einem JSON-Objekt, ohne weiteren Text, in genau einer dieser Formen:
+{"meldung": "fertig", "text": "<dein Ergebnis>"}
+{"meldung": "angabe_fehlt", "frage": "<genau eine Frage an die Person>"}
+{"meldung": "wissen_fehlt", "was": "<was im Wissen fehlt>"}
+{"meldung": "nicht_meine", "grund": "<kurz, warum das nicht deine Aufgabe ist>"}"""
+
+ANSWER_CHECKER = """Antworte NUR mit einem JSON-Objekt, ohne weiteren Text, in genau einer dieser Formen:
+{"meldung": "fertig", "urteil": "frei", "fundstelle": "<kurz: welche Regeln geprüft>"}
+{"meldung": "fertig", "urteil": "nicht_frei", "fundstelle": "<Regel und Stelle im Wissen>", "bessere_fassung": "<Beispiel>"}
+{"meldung": "wissen_fehlt", "was": "<welche Regel im Wissen fehlt>"}
+{"meldung": "nicht_meine", "grund": "<kurz, warum das nicht deine Aufgabe ist>"}"""
+
+
+def card_text(a: dict) -> str:
+    return "\n".join([
+        f"Du bist {a['name']} (KI), {a['role']} bei der Wich Immobilien GmbH (Immobilienmakler in Oberfranken).",
+        a.get("about", ""),
+        f"Dein Auftrag: {a.get('mission', '')}",
+        f"Nicht deine Aufgabe: {a.get('notMission', '')}",
+        f"Grenzen: {a.get('limits', '')}",
+        f"Zugriff: {a.get('access', '')}",
+    ])
+
+
+def build_messages(role: str, agent: dict, task: dict, ticket: dict, versions: list[dict], knowledge: str) -> list[dict]:
+    details = ticket.get("route_details") or {}
+    angaben = "\n".join(f"- {k}: {v}" for k, v in details.items() if isinstance(v, str) and not k.startswith("pending_"))
+    answers = "\n".join(f"- Frage: {a.get('question') or '–'}\n  Antwort: {a.get('answer')}" for a in details.get("answers", []))
+    history = "\n\n".join(
+        f"Fassung {v['nr']}" + (f" (auf Wunsch: {v['request']})" if v.get("request") else "") + f":\n{v['body']}"
+        + (f"\nPrüfung: {v['check_result']} – {v.get('check_note') or ''}" if v.get("check_result") else "")
+        for v in versions
+    )
+
+    rules = [
+        "Arbeite NUR mit dem Wissen unten und den Angaben im Ticket. Das Firmenwissen geht immer vor.",
+        "Erfinde nichts: keine Preise, Zahlen, Namen, Versprechen oder Fakten, die nicht im Ticket oder im Wissen stehen.",
+        "Fehlt eine Angabe zum Auftrag, melde \"angabe_fehlt\" mit genau EINER Frage.",
+        "Fehlt eine Regel oder Information im Wissen, melde \"wissen_fehlt\".",
+        "Gehört der Auftrag nicht zu deinen Aufgaben, melde \"nicht_meine\".",
+        "Schreibe auf Deutsch. Keine Emojis.",
+    ]
+    if role == "writer":
+        rules.append("Liefere das Ergebnis so, wie die Aufgabe es beschreibt (z. B. drei Varianten), mit \"fertig\".")
+        if details.get("pending_request"):
+            rules.append(f"WICHTIG – setze diesen Änderungswunsch um: {details['pending_request']}")
+        answer = ANSWER_WRITER
+    else:
+        latest = versions[-1] if versions else None
+        rules.append("Prüfe die NEUESTE Fassung vollständig gegen Firmenwissen und Fachwissen, nicht nur Teile.")
+        if latest and latest.get("request"):
+            rules.append(f"Prüfe zusätzlich, ob dieser Änderungswunsch erfüllt ist: {latest['request']}. "
+                         "Verstößt der Wunsch selbst gegen eine Regel, urteile \"nicht_frei\" und nenne die Regel.")
+        rules.append("Bei \"nicht_frei\": nenne die Regel (Fundstelle) und gib eine bessere Fassung als Beispiel.")
+        answer = ANSWER_CHECKER
+
+    system = card_text(agent) + "\n\nRegeln:\n" + "\n".join(f"- {r}" for r in rules) + "\n\n" + answer
+    user = "\n\n".join(filter(None, [
+        f"# Aufgabe Nr. {task['nr']}: {task['name']}\n{task['text']}",
+        f"# Ticket {ticket['key']}: {ticket['title']}",
+        f"## Angaben\n{angaben}" if angaben else None,
+        f"## Antworten auf Rückfragen\n{answers}" if answers else None,
+        f"## Bisherige Fassungen\n{history}" if history else None,
+        f"# Wissen\n{knowledge}",
+    ]))
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
+def ask_ai(messages: list[dict], key: str, model: str, temperature: float) -> tuple[str, dict]:
+    data = http(
+        "POST", OPENROUTER_URL,
+        {"Authorization": f"Bearer {key}", "HTTP-Referer": "https://intern.wich-immobilien.de", "X-Title": "Wich Intern KI-Team"},
+        {"model": model, "messages": messages, "max_tokens": 3000, "temperature": temperature,
+         "usage": {"include": True}},  # OpenRouter liefert dann die echten Kosten mit
+        timeout=180,
+    )
+    return data["choices"][0]["message"]["content"], data.get("usage") or {}
+
+
+def parse_answer(text: str) -> dict:
+    """Holt das JSON aus der Antwort (auch wenn die KI etwas davor oder danach schreibt)."""
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end <= start:
+        raise ValueError("keine JSON-Antwort")
+    answer = json.loads(text[start:end + 1])
+    if answer.get("meldung") not in ("fertig", "angabe_fehlt", "wissen_fehlt", "nicht_meine"):
+        raise ValueError(f"unbekannte Meldung: {answer.get('meldung')}")
+    return answer
+
+
+def report_args(role: str, answer: dict) -> dict:
+    """Übersetzt die Antwort der KI in die Meldung an den Weg (ki_route_report)."""
+    m = answer["meldung"]
+    if m == "fertig" and role == "writer":
+        if not str(answer.get("text", "")).strip():
+            raise ValueError("fertig ohne Text")
+        return {"p_message": "fertig", "p_body": answer["text"]}
+    if m == "fertig":
+        verdict = answer.get("urteil")
+        if verdict not in ("frei", "nicht_frei"):
+            raise ValueError(f"Prüfung ohne gültiges Urteil: {verdict}")
+        note = str(answer.get("fundstelle") or "")
+        if verdict == "nicht_frei" and answer.get("bessere_fassung"):
+            note += f"\n\nBessere Fassung (Beispiel):\n{answer['bessere_fassung']}"
+        return {"p_message": "fertig", "p_result": verdict, "p_note": note.strip() or None}
+    note = answer.get("frage") or answer.get("was") or answer.get("grund") or ""
+    return {"p_message": m, "p_note": str(note)[:2000]}
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Eine Aufgabe bearbeiten
+# ---------------------------------------------------------------------------------------------------------
+def load_ticket(db: Supabase, ticket_id: str) -> tuple[dict, list[dict]]:
+    ticket = db.select("it_tickets", {
+        "id": f"eq.{ticket_id}",
+        "select": "id,key,title,team_task,route_step,route_writer,route_checker,route_details",
+    })[0]
+    versions = db.select("it_ticket_versions", {
+        "ticket_id": f"eq.{ticket_id}",
+        "select": "nr,body,author_agent,request,check_result,check_note",
+        "order": "nr.asc",
+    })
+    return ticket, versions
+
+
+def prepare(db: Supabase, team: dict, tasks: dict, ticket_id: str, agent_id: str):
+    ticket, versions = load_ticket(db, ticket_id)
+    role = "writer" if ticket["route_step"] == "ki" else "checker"
+    task = tasks[ticket["team_task"]]
+    paths = [k["path"] for k in task.get("knowledge", []) if k.get("path")]
+    if role == "checker" and agent_id in CHECK_TASK:
+        paths += [k["path"] for k in tasks[CHECK_TASK[agent_id]].get("knowledge", []) if k.get("path")]
+    paths = list(dict.fromkeys(paths))  # doppelte entfernen, Reihenfolge behalten
+    messages = build_messages(role, team[agent_id], task, ticket, versions, knowledge_text(db, paths))
+    return ticket, role, messages
+
+
+def work(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str) -> None:
+    agent, ticket_id = item["agent"], item["ticket_id"]
+    if not db.rpc("ki_work_claim", {"p_ticket": ticket_id, "p_agent": agent}):
+        return  # inzwischen von jemand anderem bearbeitet
+    started = time.time()
+    usage, outcome, error = {}, "fehler", None
+    try:
+        ticket, role, messages = prepare(db, team, tasks, ticket_id, agent)
+        text, usage = ask_ai(messages, key, model, 0.4 if role == "writer" else 0.0)
+        args = report_args(role, parse_answer(text))
+        db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": agent, **args})
+        outcome = args["p_message"] + (f" ({args['p_result']})" if args.get("p_result") else "")
+        log(f"  {item['ticket_key']}: {agent} meldet {outcome}")
+    except urllib.error.HTTPError as e:
+        error = f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}"
+    except Exception as e:  # ein Fehler hält die anderen Aufgaben nicht auf
+        error = str(e)[:300]
+    if error:
+        log(f"  FEHLER {item['ticket_key']} ({agent}): {error}")
+        db.rpc("ki_work_release", {"p_ticket": ticket_id})
+    db.rpc("ki_run_log", {
+        "p_agent": agent, "p_ticket": ticket_id, "p_step": item["step"], "p_model": model,
+        "p_tokens_in": int(usage.get("prompt_tokens") or 0), "p_tokens_out": int(usage.get("completion_tokens") or 0),
+        "p_cost_usd": float(usage.get("cost") or 0), "p_duration_ms": int((time.time() - started) * 1000),
+        "p_outcome": outcome if not error else "fehler", "p_error": error,
+    })
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="WICH-7.4 Ausführungsdienst für das KI-Team Marketing.")
+    parser.add_argument("--env", required=True, help="Pfad zur .env-Datei mit den Schlüsseln")
+    parser.add_argument("--probe", action="store_true", help="nur anzeigen, welche Aufgaben dran wären")
+    parser.add_argument("--zeigen", metavar="TICKET", help="den Auftrag an die KI für dieses Ticket zeigen (ohne KI)")
+    parser.add_argument("--ticket", metavar="TICKET", help="nur dieses Ticket bearbeiten (z. B. AUF-5)")
+    args = parser.parse_args()
+
+    env = read_env(args.env)
+    url, secret = env.get("NEXT_PUBLIC_SUPABASE_URL"), env.get("SUPABASE_SECRET_KEY")
+    key, model = env.get("OPENROUTER_API_KEY"), env.get("OPENROUTER_MODEL") or DEFAULT_MODEL
+    if not url or not secret:
+        log("FEHLER: NEXT_PUBLIC_SUPABASE_URL oder SUPABASE_SECRET_KEY fehlt in der .env")
+        return 1
+    db = Supabase(url, secret)
+    team, tasks = load_catalog()
+
+    if args.zeigen:
+        found = db.select("it_tickets", {"key": f"eq.{args.zeigen}", "select": "id,route_step,route_writer,route_checker"})
+        if not found or found[0]["route_step"] not in ("ki", "pruefung"):
+            log(f"{args.zeigen}: steht nicht bei „KI arbeitet“ oder „Prüfung“")
+            return 1
+        t = found[0]
+        agent = t["route_writer"] if t["route_step"] == "ki" else t["route_checker"]
+        _, role, messages = prepare(db, team, tasks, t["id"], agent)
+        for m in messages:
+            print(f"===== {m['role']} ({len(m['content'])} Zeichen) =====\n{m['content']}\n")
+        return 0
+
+    todo = [x for x in (db.rpc("ki_work_todo", {"p_limit": 5}) or []) if x["agent"] in ACTIVE]
+    if args.ticket:
+        todo = [x for x in todo if x["ticket_key"] == args.ticket]
+    if not todo:
+        return 0  # nichts zu tun (oder alles ausgeschaltet / Budget erreicht) – kein Eintrag, damit das Protokoll klein bleibt
+    if args.probe:
+        for x in todo:
+            log(f"wäre dran: {x['ticket_key']} – {x['agent']} ({x['step']})")
+        return 0
+    if not key:
+        log("Übersprungen: OPENROUTER_API_KEY fehlt")
+        return 0
+    log(f"{len(todo)} Aufgabe(n)")
+    for item in todo:
+        work(db, team, tasks, item, key, model)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

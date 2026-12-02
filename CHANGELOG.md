@@ -1,5 +1,12 @@
 # Changelog
 
+## WICH-7.4 KI-Team-Dienst in Python (02.12.2026, Branch `dev`)
+- Migration **0053**: Schalter für Team und Assistenten (alles aus), Monatsbudget 20 €, `ki_runs` mit echten Kosten, Beanspruchen von Aufgaben, Fehlerpause, Admin-Funktionen.
+- **Python:** `deploy/ki_team_dienst.py` (nur Standardbibliothek) – Theo schreibt, Paula prüft; Wissen aus dem Wiki; Antwort als eine der vier Meldungen; `--probe`, `--zeigen`, `--ticket`.
+- Seite `/ki-team/steuerung` (Ein/Aus, Budget, Kosten, letzte Läufe), Link auf `/ki-team`; Hinweis im Test-Kasten angepasst. Texte de/en.
+- `SERVER-SETUP.md`: crontab-Zeile (jede Minute, mit `flock`).
+- Doku (`doku-updates/2026-12-02d.json`): KI-Team, Server und Domain, Neu in Wich Intern, Entscheidungslog, Ticketsystem (technisch).
+
 ## Kommentare löschen; Tickets löschen wieder nur Admins (02.12.2026, Branch `dev`)
 - Migration **0052**: `it_delete` wieder nur Admins; `it_ticket_comments.deleted_at` / `deleted_by`; `it_comment_delete` (wer das Ticket bearbeiten darf) leert Text, Verlaufsauszug und Datei-Einträge und gibt die Dateipfade zurück; Verlaufsart `comment_deleted`.
 - `deleteCommentForm` löscht danach die Dateien im Speicher (geheimer Schlüssel, erst nach der Rechteprüfung der Datenbank). Ticket-Seite: „Kommentar löschen“ mit zweitem Klick zur Bestätigung, Platzhalter „Kommentar gelöscht von … · Datum“; „Ticket löschen“ wieder nur für Admins. Texte de/en.
