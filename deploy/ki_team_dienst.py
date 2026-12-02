@@ -41,8 +41,8 @@ DEFAULT_MODEL = "anthropic/claude-haiku-5.5"
 USER_AGENT = "WichIntern-KI-Team/1.0 (+https://intern.wich-immobilien.de)"  # Cloudflare sperrt "Python-urllib" (1010)
 ACTIVE = {"theo", "paula"}  # erste Ausbaustufe (Entscheidung Caleb 02.12.2026)
 CHECK_TASK = {"paula": 4}  # Paula prüft Texte immer auch mit dem Wissen von Aufgabe 4 „Text prüfen“
-MAX_PAGE_CHARS = 12000  # je Wiki-Seite höchstens so viel Text
-MAX_KNOWLEDGE_CHARS = 60000  # Wissen insgesamt (≈ 15.000 Tokens)
+MAX_PAGE_CHARS = 30000  # je Wiki-Seite höchstens so viel Text
+MAX_KNOWLEDGE_CHARS = 160000  # Wissen insgesamt (≈ 40.000 Tokens, wenige Cent je Lauf)
 
 # Der Katalog (Karten und Aufgaben) liegt als erzeugte Datei in der App; wir lesen dieselben Daten.
 CATALOG = Path(__file__).resolve().parent.parent / "web" / "src" / "lib" / "ki-team" / "marketing.ts"
@@ -121,10 +121,12 @@ def wiki_pages(db: Supabase, path: str, with_children: bool = True) -> list[dict
 
 
 def knowledge_text(db: Supabase, task_paths: list[str]) -> str:
+    # Reihenfolge beim Laden: zuerst das Fachwissen der Aufgabe (vollständig, mit den Festlegungen von Niclas),
+    # dann das Firmenwissen. So wird nie das Wissen gekürzt, das die Aufgabe am dringendsten braucht.
+    # (Inhaltlich gilt trotzdem: Firmenwissen geht vor – das steht in den Regeln und in der Überschrift.)
     parts, total = [], 0
-    sections = [("Firmenwissen (geht immer vor)", wiki_pages(db, "ki-wissen/firmenwissen"))]
-    for path in task_paths:
-        sections.append(("Fachwissen", wiki_pages(db, path)))
+    sections = [("Fachwissen dieser Aufgabe", wiki_pages(db, path)) for path in task_paths]
+    sections.append(("Firmenwissen (geht immer vor)", wiki_pages(db, "ki-wissen/firmenwissen")))
     seen = set()
     for heading, pages in sections:
         for p in pages:
@@ -363,9 +365,10 @@ def why_not(db: Supabase, key: str) -> str:
     errors = db.select("ki_runs", {"ticket_id": f"eq.{t['id']}", "outcome": "eq.fehler", "created_at": f"gt.{hour_ago}",
                                    "select": "created_at", "order": "created_at.desc", "limit": "3"})
     if len(errors) >= 3:
-        return f"ruht nach 3 Fehlern – eine Stunde nach dem ersten der drei ({errors[-1]['created_at'][:16].replace('T', ' ')} UTC)"
+        until = datetime.fromisoformat(errors[-1]["created_at"]).timestamp() + 3600
+        return f"ruht nach 3 Fehlern bis etwa {datetime.fromtimestamp(until):%H:%M} Uhr"
     if t["route_claimed_at"]:
-        return f"wird gerade bearbeitet (seit {t['route_claimed_at'][:16].replace('T', ' ')} UTC)"
+        return f"wird gerade bearbeitet (seit {datetime.fromisoformat(t['route_claimed_at']).astimezone():%H:%M} Uhr)"
     return "unbekannt – bitte melden"
 
 
