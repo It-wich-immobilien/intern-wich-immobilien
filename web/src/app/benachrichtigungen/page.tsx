@@ -35,7 +35,8 @@ export default async function NotificationsPage() {
   const linkFor = (r: Row) => {
     const page = Array.isArray(r.page) ? r.page[0] : r.page;
     const ticket = Array.isArray(r.ticket) ? r.ticket[0] : r.ticket;
-    if (r.kind.startsWith("ticket_") || r.kind.startsWith("idea_") || r.kind === "task_new" || r.kind === "reviewer_removed" || r.kind === "mention") return ticket ? `/tickets/${ticket.key}` : "/tickets";
+    // KI-Team (route_*, WICH-7.3/7.4) öffnet ebenfalls das Ticket
+    if (r.kind.startsWith("ticket_") || r.kind.startsWith("idea_") || r.kind.startsWith("route_") || r.kind === "task_new" || r.kind === "reviewer_removed" || r.kind === "mention") return ticket ? `/tickets/${ticket.key}` : "/tickets";
     if (r.kind === "note_reminder") return "/#notizen";
     if (r.kind === "news") return page ? `/wiki/${page.path}` : "/wiki";
     if (r.kind === "request_new" || r.kind === "docsync_conflict") return "/wiki/freigaben";

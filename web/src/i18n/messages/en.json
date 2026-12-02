@@ -1761,7 +1761,8 @@
     "wayYouWrite": "You provide the text",
     "wayChecker": "{name} checks",
     "wayApprove": "a person approves",
-    "wayImplement": "a person carries it out"
+    "wayImplement": "a person carries it out",
+    "working": "{name} is working … this page updates by itself."
   },
   "agentLog": {
     "title": "Log of all AI assistants",

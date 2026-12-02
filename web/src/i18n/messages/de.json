@@ -1761,7 +1761,8 @@
     "wayYouWrite": "Du lieferst den Text",
     "wayChecker": "{name} prüft",
     "wayApprove": "ein Mensch gibt frei",
-    "wayImplement": "ein Mensch setzt um"
+    "wayImplement": "ein Mensch setzt um",
+    "working": "{name} arbeitet gerade … die Seite aktualisiert sich von selbst."
   },
   "agentLog": {
     "title": "Protokoll aller KI-Assistenten",

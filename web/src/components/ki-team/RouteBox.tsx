@@ -10,6 +10,7 @@ import { getPeople } from "@/lib/tickets/people";
 import { agentLabel } from "@/lib/ai/agents";
 import { agentName, ROUTE_STEPS, routeTask, type RouteStep } from "@/lib/ki-team/route";
 import { TASKS_EN } from "@/lib/ki-team/marketing.en";
+import { RouteAutoRefresh } from "@/components/ki-team/RouteAutoRefresh";
 import { routeAnswer, routeApprove, routeChange, routeDone, routeSetApprover, routeSubmit, routeTestReport } from "@/lib/ki-team/routeActions";
 
 import { GermanHint } from "@/components/ui/GermanHint";
@@ -138,6 +139,11 @@ export async function RouteBox({ ticketId, viewer }: { ticketId: string; viewer:
           );
         })}
       </ol>
+
+      {/* Ein KI-Assistent ist dran: Seite aktualisiert sich selbst (WICH-7.4) */}
+      {(r.route_step === "ki" || r.route_step === "pruefung") && !r.route_waiting && (r.route_step === "pruefung" || r.route_writer) && (
+        <RouteAutoRefresh label={tr.working.replace("{name}", (r.route_step === "ki" ? writer : checker) ?? "")} />
+      )}
 
       {/* Wartet auf einen Menschen */}
       {r.route_waiting && (

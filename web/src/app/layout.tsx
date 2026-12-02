@@ -7,6 +7,7 @@ import { cookies } from "next/headers";
 import "./globals.css";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
+import { LiveRefresh } from "@/components/shell/LiveRefresh";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { voiceLanguages } from "@/lib/ai/openrouter";
@@ -80,6 +81,7 @@ export default async function RootLayout({
 
   const bar = (
     <div className="flex shrink-0 items-center gap-1 md:gap-3">
+      {viewer && !offline && <LiveRefresh unread={unread} />}
       {viewer && (
         <Link
           href="/benachrichtigungen"

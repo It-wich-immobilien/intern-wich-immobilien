@@ -1,5 +1,11 @@
 # Changelog
 
+## Live-Ansicht und Links der KI-Team-Benachrichtigungen (02.12.2026, Branch `dev`)
+- Benachrichtigungen `route_*` (Bitte freigeben, Rückfrage, Wissen fehlt, Bitte umsetzen) öffnen das Ticket statt `/wiki/vorschlaege`.
+- `RouteAutoRefresh`: Solange Theo oder Paula dran ist, zeigt der Weg „… arbeitet gerade“ und die Ticket-Seite aktualisiert sich alle 5 Sekunden (höchstens 15 Minuten, nur sichtbarer Tab).
+- `LiveRefresh` + `GET /api/notifications/unread`: Glocke fragt alle 30 Sekunden; neue Benachrichtigung → Seite wird neu aufgebaut.
+- Python-Dienst: Antwortgrenze 8000, abgeschnittene Antworten erkannt, Formvorgabe am Ende, Theos reiner Text als Entwurf, Fachwissen zuerst und vollständig, `--ticket` erklärt den Grund.
+
 ## WICH-7.4 KI-Team-Dienst in Python (02.12.2026, Branch `dev`)
 - Migration **0053**: Schalter für Team und Assistenten (alles aus), Monatsbudget 20 €, `ki_runs` mit echten Kosten, Beanspruchen von Aufgaben, Fehlerpause, Admin-Funktionen.
 - **Python:** `deploy/ki_team_dienst.py` (nur Standardbibliothek) – Theo schreibt, Paula prüft; Wissen aus dem Wiki; Antwort als eine der vier Meldungen; `--probe`, `--zeigen`, `--ticket`.
