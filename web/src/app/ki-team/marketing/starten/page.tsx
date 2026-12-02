@@ -72,9 +72,9 @@ export default async function StartTaskPage({ searchParams }: { searchParams: Pr
             ) : (
               <input name={`f_${f.id}`} required={f.required} placeholder={en ? f.hintEn : f.hint} className="field block w-full" />
             )}
-            <GermanHint />
           </label>
         ))}
+        <GermanHint />
         {!route.writer && (
           <label className="block space-y-1 text-sm">
             <span className="font-medium">{tr.yourText}</span>
