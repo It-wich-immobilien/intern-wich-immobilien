@@ -32,6 +32,7 @@ from datetime import datetime
 
 OPENROUTER_URL = "https://eu.openrouter.ai/api/v1/chat/completions"  # nur EU, wie die App
 DEFAULT_MODEL = "anthropic/claude-haiku-5.5"
+USER_AGENT = "WichIntern-Wiki-Uebersetzung/1.0 (+https://intern.wich-immobilien.de)"
 CHUNK_CHARS = 6000  # lange Seiten in Stücken übersetzen (an Absätzen getrennt)
 
 PROMPT = """You translate pages of the internal wiki of Wich Immobilien GmbH (a German real estate company) from German into English.
@@ -69,7 +70,8 @@ def post_json(url: str, headers: dict, body: dict, timeout: int = 120):
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json", **headers},
+        # Eigener User-Agent: Cloudflare (vor OpenRouter) sperrt den Standard "Python-urllib" mit Fehler 1010
+        headers={"Content-Type": "application/json", "User-Agent": USER_AGENT, **headers},
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=timeout) as res:
@@ -109,7 +111,7 @@ def translate(text: str, key: str, model: str) -> tuple[str, int]:
         return text, 0
     data = post_json(
         OPENROUTER_URL,
-        {"Authorization": f"Bearer {key}", "X-Title": "Wich Intern Wiki-Übersetzung"},
+        {"Authorization": f"Bearer {key}", "HTTP-Referer": "https://intern.wich-immobilien.de", "X-Title": "Wich Intern Wiki-Uebersetzung"},
         {
             "model": model,
             "max_tokens": 8000,
