@@ -26,6 +26,7 @@ import { detectLang } from "@/lib/voice/lang";
 import { isNetworkError, sleep } from "@/lib/net";
 import { AppWindow, AudioLines, Bug, LifeBuoy, Paperclip, Maximize2, Menu, Minimize2, MessageCircle, Mic, PanelRight, Pencil, Plus, RotateCw, SendHorizontal, Trash2, Volume2, WifiOff, X } from "lucide-react";
 
+import { GermanHint } from "@/components/ui/GermanHint";
 type Source = { n: number; title: string; path: string };
 type Turn = {
   role: "user" | "assistant";
@@ -1043,6 +1044,7 @@ export function ChatWidget({
             (dictation === "recording" ? "border-red-400" : "border-neutral-300")
           }
         />
+        <GermanHint />
         {/* Screenshots/Dateien: klicken, in das Chatfenster ziehen oder mit Strg + V einfügen – sie kommen an das Ticket */}
         <FilePicker
           files={files}

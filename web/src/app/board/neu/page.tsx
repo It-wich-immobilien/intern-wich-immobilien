@@ -14,6 +14,7 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
 import { FilesForm, FormFiles } from "@/components/tickets/FilesForm";
 
+import { GermanHint } from "@/components/ui/GermanHint";
 const field = "field mt-1 block w-full";
 
 export default async function NewOwnTicket({ searchParams }: { searchParams: Promise<{ fehler?: string }> }) {
@@ -47,6 +48,7 @@ export default async function NewOwnTicket({ searchParams }: { searchParams: Pro
         <label className="block text-sm font-medium">
           {tt.fields.description}
           <textarea name="description" rows={8} className={field} />
+          <GermanHint />
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-medium">

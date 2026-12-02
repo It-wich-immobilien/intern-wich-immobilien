@@ -56,6 +56,7 @@ sudo journalctl -u wich-intern -n 50 --no-pager   # last messages of the app
 sudo systemctl restart wich-intern                # restart the app
 readlink /opt/wich-intern/current                 # which commit is live
 tail -20 /opt/wich-intern/shared/dev-auffrischen.log   # last nightly copy to wich-dev
+tail -20 /opt/wich-intern/shared/wiki-uebersetzen.log  # wiki translation to English (Python, every 15 minutes, 0051)
 ```
 Administrator tasks (rare): Hostinger hPanel → VPS → Manage → **Web Console** → user `root`, password from the password manager.
 
@@ -75,6 +76,8 @@ Administrator tasks (rare): Hostinger hPanel → VPS → Manage → **Web Consol
 - crontab of `wich` (`crontab -l`):
   ```
   15 3 * * * cd /home/wich/umzug && /usr/bin/node dev-auffrischen.mjs --ja >> /opt/wich-intern/shared/dev-auffrischen.log 2>&1
+  */15 * * * * /usr/bin/python3 /opt/wich-intern/current/deploy/wiki_uebersetzen.py --env /opt/wich-intern/shared/.env >> /opt/wich-intern/shared/wiki-uebersetzen.log 2>&1
+  7-59/15 * * * * /usr/bin/python3 /opt/wich-intern-dev/current/deploy/wiki_uebersetzen.py --env /opt/wich-intern-dev/shared/.env >> /opt/wich-intern-dev/shared/wiki-uebersetzen.log 2>&1
   ```
 - Copied as is: wiki, WICH/IDEE tickets, commits. Anonymised: IT/AUF tickets, confidential tickets.
   Not copied: ticket files, notes, AI chats, notifications, onOffice copy, accounts/roles.

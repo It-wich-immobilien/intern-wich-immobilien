@@ -388,8 +388,8 @@
     "placeholder": "Type a question … (Enter = send, Shift + Enter = new line)",
     "send": "Send",
     "thinking": "One moment …",
-    "readingPage": "Reading a wiki page …",
-    "readingPages": "Reading {n} wiki pages …",
+    "readingPage": "Processing …",
+    "readingPages": "Processing …",
     "writing": "Writing …",
     "sources": "Sources",
     "newChat": "New chat",
@@ -1773,5 +1773,15 @@
     "triggeredBy": "triggered by {name}",
     "ofAssistant": "Log of {name}",
     "allLink": "All logs"
+  },
+  "translation": {
+    "auto": "This page was translated automatically from German.",
+    "binding": "The German version is legally binding.",
+    "showGerman": "Show German original",
+    "showEnglish": "Show English translation",
+    "showingGerman": "You are viewing the German original.",
+    "pending": "The translation is being created or updated – until then the German original is shown.",
+    "confidential": "Confidential pages are not translated – their content never goes to an AI provider.",
+    "ticketsGerman": "Tickets and comments stay in German."
   }
 }

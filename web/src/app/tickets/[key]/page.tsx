@@ -25,8 +25,9 @@ import { LAST_LIST_COOKIE } from "@/lib/shell/lastList";
 import { RouteBox } from "@/components/ki-team/RouteBox";
 import { agentName } from "@/lib/ki-team/route";
 import { agentLabel } from "@/lib/ai/agents";
-import { ArrowLeft, ArrowRight, Bug, Check, ChevronRight, Eye, FileText, Wrench, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bug, Check, ChevronRight, Eye, FileText, Wrench, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X, Languages } from "lucide-react";
 
+import { GermanHint } from "@/components/ui/GermanHint";
 type Comment = { id: string; body: string; created_at: string; author: Person | Person[]; acted: Person | Person[] };
 type Event = { id: number; kind: string; old_value: string | null; new_value: string | null; at: string; actor: Person | Person[]; as_user: Person | Person[] };
 type FileRow = { id: string; path: string; name: string; mime: string | null; created_at: string; comment_id: string | null };
@@ -313,6 +314,11 @@ export default async function TicketPage({
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {/* ---------- left: content, sub-tickets, history ---------- */}
         <div className="min-w-0 space-y-5">
+          {locale !== "de" && (
+            <p className="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <Languages className="h-4 w-4 shrink-0" aria-hidden /> {t.translation.ticketsGerman} <b>{t.translation.binding}</b>
+            </p>
+          )}
           {isRoute && <RouteBox ticketId={ticket.id} viewer={viewer} />}
           {/* Lösung (WICH-6.4): für alle sichtbar, die das Ticket sehen – so sieht auch die meldende Person, was geholfen hat */}
           {isSupport(ticket.series) && ticket.solution && (
@@ -351,6 +357,7 @@ export default async function TicketPage({
                   <input type="hidden" name="key" value={ticket.key} />
                   <input type="hidden" name="status" value="in_arbeit" />
                   <textarea name="comment" required rows={2} placeholder={tt.returnPh} className="field block w-full" />
+                  <GermanHint />
                   <button type="submit" className="btn btn-secondary">
                     <Undo2 className="h-4 w-4" aria-hidden /> {tt.returnTo.replace("{person}", nameOf(ticket.assignee))}
                   </button>
@@ -396,6 +403,7 @@ export default async function TicketPage({
                   <input type="hidden" name="key" value={ticket.key} />
                   <input name="title" defaultValue={ticket.title} maxLength={200} className="field block w-full" />
                   <textarea name="description" defaultValue={ticket.description} rows={6} className="field block w-full" />
+                  <GermanHint />
                   <button type="submit" className="btn btn-primary">
                     {tt.save}
                   </button>
@@ -473,6 +481,7 @@ export default async function TicketPage({
                     <input type="hidden" name="parent_key" value={ticket.key} />
                     <input name="title" required maxLength={200} placeholder={tt.fields.title} className="field md:col-span-2" />
                     <textarea name="description" rows={3} placeholder={tt.fields.description} className="field md:col-span-2" />
+                    <GermanHint className="md:col-span-2" />
                     <label className="text-sm">
                       {t.tasks.forWhom}
                       <select name="assignee" defaultValue={isSupport(ticket.series) ? "" : viewer.id} className="field mt-1 block w-full">
@@ -655,6 +664,7 @@ export default async function TicketPage({
                     <input type="hidden" name="key" value={ticket.key} />
                     <input type="hidden" name="state" value="zurueck" />
                     <textarea name="comment" required rows={2} placeholder={t.ideas.returnPh} className="field block w-full" />
+                    <GermanHint />
                     <button type="submit" className="btn btn-secondary w-full">
                       <Undo2 className="h-4 w-4" aria-hidden /> {t.ideas.actions.zurueck.replace("{person}", nameOf(ticket.reporter))}
                     </button>
@@ -929,10 +939,12 @@ function SolutionFields({ ticket, tt }: { ticket: Ticket; tt: Messages["tickets"
       <label className="block text-xs font-medium text-neutral-700">
         {tt.causeLabel} <span className="font-normal text-neutral-500">({tt.optional})</span>
         <textarea name="cause" rows={2} maxLength={4000} defaultValue={ticket.cause ?? ""} placeholder={tt.causePh} className="field mt-1 block w-full py-1.5 text-sm" />
+        <GermanHint />
       </label>
       <label className="block text-xs font-medium text-neutral-700">
         {tt.solutionLabel}
         <textarea name="solution" rows={3} maxLength={4000} defaultValue={ticket.solution ?? ""} placeholder={tt.solutionPh} className="field mt-1 block w-full py-1.5 text-sm" />
+        <GermanHint />
       </label>
     </div>
   );

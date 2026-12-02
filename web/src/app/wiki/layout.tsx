@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { getMessages } from "@/i18n/server";
 import { listPages } from "@/lib/wiki/queries";
 import { buildTree } from "@/lib/wiki/tree";
+import { withEnglishTitles } from "@/lib/wiki/translation";
 import Link from "next/link";
 import { PageTree } from "@/components/wiki/PageTree";
 import { createClient } from "@/lib/supabase/server";
@@ -10,8 +11,8 @@ import { getWikiRights } from "@/lib/wiki/permissions";
 import { Search } from "lucide-react";
 
 export default async function WikiLayout({ children }: { children: ReactNode }) {
-  const { t } = await getMessages();
-  const tree = buildTree(await listPages());
+  const { t, locale } = await getMessages();
+  const tree = buildTree(await withEnglishTitles(await listPages(), locale)); // Englisch: übersetzte Titel (0051)
   const { isAdmin } = await getWikiRights();
   let pendingCount = 0;
   if (isAdmin) {

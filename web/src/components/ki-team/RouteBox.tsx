@@ -12,6 +12,7 @@ import { agentName, ROUTE_STEPS, routeTask, type RouteStep } from "@/lib/ki-team
 import { TASKS_EN } from "@/lib/ki-team/marketing.en";
 import { routeAnswer, routeApprove, routeChange, routeDone, routeSetApprover, routeSubmit, routeTestReport } from "@/lib/ki-team/routeActions";
 
+import { GermanHint } from "@/components/ui/GermanHint";
 type Person = { id: string; full_name: string | null; email: string } | null;
 type RouteRow = {
   id: string;
@@ -149,6 +150,7 @@ export async function RouteBox({ ticketId, viewer }: { ticketId: string; viewer:
             <form action={routeSubmit} className="space-y-2">
               {hidden}
               <textarea name="text" rows={6} required defaultValue={versions[0]?.body ?? ""} className="field block w-full" />
+              <GermanHint />
               <button type="submit" className="btn btn-primary">
                 <Send className="h-4 w-4" aria-hidden /> {tr.submitVersion}
               </button>
@@ -157,6 +159,7 @@ export async function RouteBox({ ticketId, viewer }: { ticketId: string; viewer:
             <form action={routeAnswer} className="flex flex-wrap items-end gap-2">
               {hidden}
               <textarea name="answer" rows={2} required={r.route_waiting === "angabe"} placeholder={r.route_waiting === "wissen" ? tr.knowledgeHint : tr.answerPh} className="field min-w-0 flex-1" />
+              <GermanHint />
               <button type="submit" className="btn btn-primary">
                 <Send className="h-4 w-4" aria-hidden /> {r.route_waiting === "wissen" ? tr.continue : tr.answer}
               </button>
@@ -199,6 +202,7 @@ export async function RouteBox({ ticketId, viewer }: { ticketId: string; viewer:
                   <form action={routeChange} className="flex flex-wrap items-end gap-2">
                     {hidden}
                     <textarea name="request" rows={2} required placeholder={tr.changePh} className="field min-w-0 flex-1" />
+                    <GermanHint />
                     <button type="submit" className="btn btn-secondary">
                       <Send className="h-4 w-4" aria-hidden /> {tr.sendBack}
                     </button>

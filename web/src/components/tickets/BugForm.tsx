@@ -11,6 +11,7 @@ import { FilePicker } from "./FilePicker";
 import { Alert } from "@/components/ui/Alert";
 import { Info, ShieldAlert } from "lucide-react";
 
+import { GermanHint } from "@/components/ui/GermanHint";
 const field = "field mt-1 block w-full";
 
 // Only a path inside Wich Intern is taken over (no other addresses, no query values with possible data)
@@ -91,6 +92,7 @@ export function BugForm({ t, page, locale }: { t: Messages["tickets"]; page: str
       <label className="block text-sm font-medium">
         {tb.steps} <span className="font-normal text-neutral-500">({t.optional})</span>
         <textarea name="steps" rows={3} placeholder={tb.stepsPh} className={field} />
+        <GermanHint />
       </label>
 
       <fieldset className="text-sm">

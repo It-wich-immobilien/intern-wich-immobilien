@@ -11,6 +11,7 @@ import { FilePicker } from "./FilePicker";
 import { Alert } from "@/components/ui/Alert";
 import { AtSign } from "lucide-react";
 
+import { GermanHint } from "@/components/ui/GermanHint";
 export type MentionPerson = { id: string; name: string };
 
 // Text vor dem Cursor endet mit "@…" (höchstens zwei Wörter, z. B. "@Niclas W")
@@ -148,6 +149,7 @@ export function CommentBox({
           aria-expanded={open}
           className="block w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm"
         />
+        <GermanHint />
         {open && (
           <ul
             role="listbox"

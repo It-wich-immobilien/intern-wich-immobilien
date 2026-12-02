@@ -388,8 +388,8 @@
     "placeholder": "Frage eingeben … (Enter = senden, Umschalt + Enter = neue Zeile)",
     "send": "Senden",
     "thinking": "Einen Moment …",
-    "readingPage": "Liest eine Wiki-Seite …",
-    "readingPages": "Liest {n} Wiki-Seiten …",
+    "readingPage": "Wird verarbeitet …",
+    "readingPages": "Wird verarbeitet …",
     "writing": "Schreibt …",
     "sources": "Quellen",
     "newChat": "Neuer Chat",
@@ -1773,5 +1773,15 @@
     "triggeredBy": "ausgelöst von {name}",
     "ofAssistant": "Protokoll von {name}",
     "allLink": "Alle Protokolle"
+  },
+  "translation": {
+    "auto": "Diese Seite wurde automatisch aus dem Deutschen übersetzt.",
+    "binding": "Verbindlich ist die deutsche Fassung.",
+    "showGerman": "Deutsche Fassung zeigen",
+    "showEnglish": "Englische Übersetzung zeigen",
+    "showingGerman": "Du siehst die deutsche Fassung.",
+    "pending": "Die Übersetzung wird gerade erstellt oder aktualisiert – bis dahin steht hier die deutsche Fassung.",
+    "confidential": "Vertrauliche Seiten werden nicht übersetzt – ihr Inhalt geht nie an einen KI-Anbieter.",
+    "ticketsGerman": "Tickets und Kommentare bleiben auf Deutsch."
   }
 }

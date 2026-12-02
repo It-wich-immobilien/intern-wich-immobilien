@@ -10,6 +10,7 @@ import { startRecording, transcribeBlob, speakText, type Recorder } from "@/lib/
 import { agentLabel, type Agent } from "@/lib/ai/agents";
 import type { Messages } from "@/i18n/config";
 
+import { GermanHint } from "@/components/ui/GermanHint";
 type Turn = { role: "user" | "assistant"; content: string };
 
 export function AgentChat({ agent, t, badge, locale }: { agent: Agent; t: Messages["agents"]["chat"]; badge: string; locale: "de" | "en" }) {
@@ -147,6 +148,7 @@ export function AgentChat({ agent, t, badge, locale }: { agent: Agent; t: Messag
           placeholder={rec === "recording" ? t.listening : rec === "transcribing" ? t.transcribing : fill(t.placeholder)}
           className="field min-h-[2.5rem] flex-1 resize-y py-2 text-sm"
         />
+        <GermanHint />
         <button
           type="button"
           onClick={toggleMic}

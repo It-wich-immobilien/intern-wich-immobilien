@@ -10,6 +10,7 @@ import { FilePicker } from "./FilePicker";
 import { Alert } from "@/components/ui/Alert";
 import { Lock, ShieldAlert } from "lucide-react";
 
+import { GermanHint } from "@/components/ui/GermanHint";
 const SUGGEST: Record<string, Priority> = { ja: "normal", eingeschraenkt: "hoch", nein: "dringend" };
 const field = "field mt-1 block w-full";
 
@@ -84,6 +85,7 @@ export function ReportForm({ t }: { t: Messages["tickets"] }) {
       <label className="block text-sm font-medium">
         {t.q.happened}
         <textarea name="happened" rows={3} placeholder={t.q.happenedPh} className={field} />
+        <GermanHint />
       </label>
       <label className="block text-sm font-medium">
         {t.q.since}
@@ -134,6 +136,7 @@ export function ReportForm({ t }: { t: Messages["tickets"] }) {
       <label className="block text-sm font-medium">
         {t.q.more}
         <textarea name="description" rows={3} className={field} />
+        <GermanHint />
       </label>
 
       <div className="text-sm">

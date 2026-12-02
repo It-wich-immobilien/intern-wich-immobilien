@@ -38,7 +38,7 @@ const KEEP_SERIES = new Set(["WICH", "IDEE"]); // diese Tickets bleiben unverän
 const KEEP_EVENT_KINDS = new Set(["created", "status", "priority", "deleted", "restored", "converted"]);
 
 const TABLES = [
-  "pages", "page_versions", "page_access", "page_editors", "page_redirects", "page_change_requests",
+  "pages", "page_translations", "page_versions", "page_access", "page_editors", "page_redirects", "page_change_requests",
   "it_tickets", "it_ticket_participants", "it_ticket_comments", "it_ticket_events", "it_ticket_commits",
 ];
 const CLEAR_ONLY = ["it_ticket_files", "notifications"]; // in wich-dev leeren (Dateien nicht kopiert; Benachrichtigungen zeigten sonst auf alte Test-Tickets)

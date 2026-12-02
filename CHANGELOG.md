@@ -1,5 +1,13 @@
 # Changelog
 
+## Wich Intern auf Englisch mit Wiki (02.12.2026, Branch `dev`)
+- Migration **0051**: `page_translations`, `page_source_hash`, `wiki_translation_todo` / `wiki_translation_save` (nur `service_role`; nie vertrauliche Bereiche, nur Veröffentlichtes; veraltete Übersetzung bei geänderter Seite).
+- **Python:** `deploy/wiki_uebersetzen.py` (nur Standardbibliothek) übersetzt über OpenRouter EU, alle 15 Minuten per crontab (prod und dev). `--probe` zeigt nur, was dran wäre.
+- Wiki-Seite auf Englisch: Übersetzung mit Hinweis „Verbindlich ist die deutsche Fassung“ und Link zur deutschen Fassung (`?original=1`); englische Titel im Menü und in den Brotkrumen (`lib/wiki/translation.ts`).
+- Ticket-Seite auf Englisch: Hinweis „Tickets und Kommentare bleiben auf Deutsch“. `GermanHint` unter allen Schreibfeldern, wenn die App nicht auf Deutsch läuft.
+- `dev-auffrischen.mjs` kopiert `page_translations` mit (sonst würde wich-dev jede Nacht alles neu übersetzen). `SERVER-SETUP.md`: crontab-Zeilen.
+- Doku (`doku-updates/2026-12-02b.json`): Server und Domain, Neu in Wich Intern, Entscheidungslog, Ticketsystem (technisch).
+
 ## Protokoll aller KI-Assistenten (02.12.2026, Branch `dev`)
 - Migration **0050**: `ai_agent_actions_all(p_agent, p_days, p_limit)` – nur Admins mit Authenticator, nur Taten.
 - Seite `/ki-team/protokoll` (Filter Assistent, 7/30/90 Tage), Link auf `/ki-team`; Protokoll auf jeder Marketing-Karte; gemeinsame Liste `components/agents/AgentLog.tsx` (Meldungen auf dem Weg als „Theo (KI) meldet: fertig“ mit Schritt). Texte de/en.

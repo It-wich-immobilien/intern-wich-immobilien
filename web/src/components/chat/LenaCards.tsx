@@ -11,6 +11,7 @@ import { isNoneName, type EditDraft, type TaskDraft, type WichDraft } from "@/li
 import type { PersonOption } from "@/lib/tickets/people";
 import type { Messages } from "@/i18n/config";
 
+import { GermanHint } from "@/components/ui/GermanHint";
 type T = Messages["chat"]["lena"];
 type Prio = (typeof PRIORITIES)[number];
 const field = "field mt-1 block w-full py-1.5 text-sm";
@@ -256,6 +257,7 @@ export function TaskDraftCard({
       <label className="block text-xs font-medium text-neutral-700">
         {t.description}
         <textarea value={description} rows={3} maxLength={10000} onChange={(e) => setDescription(e.target.value)} className={field} />
+        <GermanHint />
       </label>
       <label className="block text-xs font-medium text-neutral-700">
         {t.for}
@@ -346,6 +348,7 @@ export function WichDraftCard({
       <label className="block text-xs font-medium text-neutral-700">
         {t.description}
         <textarea value={description} rows={4} maxLength={10000} onChange={(e) => setDescription(e.target.value)} className={field} />
+        <GermanHint />
       </label>
       <PrioDue priority={priority} due={due} onPriority={setPriority} onDue={setDue} t={t} priorities={priorities} />
       <div className="space-y-1">
@@ -530,6 +533,7 @@ export function EditDraftCard({
         <label className="block text-xs font-medium text-neutral-700">
           {t.description}
           <textarea value={description} rows={4} maxLength={10000} onChange={(e) => setDescription(e.target.value)} className={field} />
+          <GermanHint />
         </label>
       )}
       {draft.assignee !== undefined && (

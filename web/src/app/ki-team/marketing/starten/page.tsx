@@ -14,6 +14,7 @@ import { DEFAULT_APPROVER_NAME, ROUTES, agentName, routeTask } from "@/lib/ki-te
 import { TASKS_EN } from "@/lib/ki-team/marketing.en";
 import { startTeamTask } from "@/lib/ki-team/routeActions";
 
+import { GermanHint } from "@/components/ui/GermanHint";
 export default async function StartTaskPage({ searchParams }: { searchParams: Promise<{ nr?: string; fehler?: string }> }) {
   const { t, locale } = await getMessages();
   const tr = t.route;
@@ -71,12 +72,14 @@ export default async function StartTaskPage({ searchParams }: { searchParams: Pr
             ) : (
               <input name={`f_${f.id}`} required={f.required} placeholder={en ? f.hintEn : f.hint} className="field block w-full" />
             )}
+            <GermanHint />
           </label>
         ))}
         {!route.writer && (
           <label className="block space-y-1 text-sm">
             <span className="font-medium">{tr.yourText}</span>
             <textarea name="text" rows={8} required className="field block w-full" />
+            <GermanHint />
           </label>
         )}
         <div className="grid gap-4 sm:grid-cols-2">
