@@ -212,24 +212,37 @@ def build_messages(role: str, agent: dict, task: dict, ticket: dict, versions: l
 
 
 def ask_ai(messages: list[dict], key: str, model: str, temperature: float) -> tuple[str, dict]:
+    # Die Antwort wird mit "{" vorbegonnen: so muss die KI als JSON weiterschreiben (sonst schreibt sie manchmal
+    # einfach den Text, ohne die vereinbarte Form).
     data = http(
         "POST", OPENROUTER_URL,
         {"Authorization": f"Bearer {key}", "HTTP-Referer": "https://intern.wich-immobilien.de", "X-Title": "Wich Intern KI-Team"},
-        {"model": model, "messages": messages, "max_tokens": 3000, "temperature": temperature,
-         "usage": {"include": True}},  # OpenRouter liefert dann die echten Kosten mit
+        {"model": model, "messages": messages + [{"role": "assistant", "content": "{"}], "max_tokens": 4000,
+         "temperature": temperature, "usage": {"include": True}},  # OpenRouter liefert dann die echten Kosten mit
         timeout=180,
     )
-    return data["choices"][0]["message"]["content"], data.get("usage") or {}
+    text = (data["choices"][0]["message"].get("content") or "").strip()
+    if not text.startswith("{"):
+        text = "{" + text
+    return text, data.get("usage") or {}
+
+
+class FormatError(ValueError):
+    """Die KI hat nicht in der vereinbarten Form geantwortet."""
 
 
 def parse_answer(text: str) -> dict:
     """Holt das JSON aus der Antwort (auch wenn die KI etwas davor oder danach schreibt)."""
     start, end = text.find("{"), text.rfind("}")
     if start < 0 or end <= start:
-        raise ValueError("keine JSON-Antwort")
-    answer = json.loads(text[start:end + 1])
+        raise FormatError("keine JSON-Antwort")
+    try:
+        # strict=False: Zeilenumbrüche direkt im Text sind erlaubt (die KI schreibt mehrzeilige Varianten)
+        answer = json.loads(text[start:end + 1], strict=False)
+    except json.JSONDecodeError as e:
+        raise FormatError(f"JSON fehlerhaft: {e.msg}") from e
     if answer.get("meldung") not in ("fertig", "angabe_fehlt", "wissen_fehlt", "nicht_meine"):
-        raise ValueError(f"unbekannte Meldung: {answer.get('meldung')}")
+        raise FormatError(f"unbekannte Meldung: {answer.get('meldung')}")
     return answer
 
 
@@ -285,11 +298,16 @@ def work(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str
     if not db.rpc("ki_work_claim", {"p_ticket": ticket_id, "p_agent": agent}):
         return  # inzwischen von jemand anderem bearbeitet
     started = time.time()
-    usage, outcome, error = {}, "fehler", None
+    usage, outcome, error, text = {}, "fehler", None, ""
     try:
         ticket, role, messages = prepare(db, team, tasks, ticket_id, agent)
         text, usage = ask_ai(messages, key, model, 0.4 if role == "writer" else 0.0)
-        args = report_args(role, parse_answer(text))
+        try:
+            args = report_args(role, parse_answer(text))
+        except FormatError:
+            # nur ins Server-Protokoll (nicht in die Datenbank): die ersten Zeilen der Antwort, zur Fehlersuche
+            log(f"  Antwort der KI (Anfang): {text[:400]!r}")
+            raise
         db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": agent, **args})
         outcome = args["p_message"] + (f" ({args['p_result']})" if args.get("p_result") else "")
         log(f"  {item['ticket_key']}: {agent} meldet {outcome}")
