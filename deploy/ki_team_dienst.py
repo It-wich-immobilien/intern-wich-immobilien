@@ -207,24 +207,24 @@ def build_messages(role: str, agent: dict, task: dict, ticket: dict, versions: l
         f"## Antworten auf Rückfragen\n{answers}" if answers else None,
         f"## Bisherige Fassungen\n{history}" if history else None,
         f"# Wissen\n{knowledge}",
+        # ganz am Ende wiederholt – Vorgaben direkt vor der Antwort werden am zuverlässigsten befolgt
+        "---\nAntworte jetzt NUR mit dem JSON-Objekt in der oben beschriebenen Form. "
+        "Beginne mit { und ende mit }. Kein Text davor oder danach.",
     ]))
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
 def ask_ai(messages: list[dict], key: str, model: str, temperature: float) -> tuple[str, dict]:
-    # Die Antwort wird mit "{" vorbegonnen: so muss die KI als JSON weiterschreiben (sonst schreibt sie manchmal
-    # einfach den Text, ohne die vereinbarte Form).
+    # Hinweis: Die Antwort mit "{" vorzubeginnen geht hier nicht (Amazon Bedrock erlaubt das nicht). Deshalb steht
+    # die Formvorgabe zusätzlich ganz am Ende des Auftrags (build_messages).
     data = http(
         "POST", OPENROUTER_URL,
         {"Authorization": f"Bearer {key}", "HTTP-Referer": "https://intern.wich-immobilien.de", "X-Title": "Wich Intern KI-Team"},
-        {"model": model, "messages": messages + [{"role": "assistant", "content": "{"}], "max_tokens": 4000,
+        {"model": model, "messages": messages, "max_tokens": 4000,
          "temperature": temperature, "usage": {"include": True}},  # OpenRouter liefert dann die echten Kosten mit
         timeout=180,
     )
-    text = (data["choices"][0]["message"].get("content") or "").strip()
-    if not text.startswith("{"):
-        text = "{" + text
-    return text, data.get("usage") or {}
+    return (data["choices"][0]["message"].get("content") or "").strip(), data.get("usage") or {}
 
 
 class FormatError(ValueError):
@@ -307,7 +307,11 @@ def work(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str
         except FormatError:
             # nur ins Server-Protokoll (nicht in die Datenbank): die ersten Zeilen der Antwort, zur Fehlersuche
             log(f"  Antwort der KI (Anfang): {text[:400]!r}")
-            raise
+            if role != "writer" or len(text) < 40:
+                raise
+            # Sicherheitsnetz für den Schreiber: reiner Text ist sein Entwurf. Paula prüft ihn, ein Mensch gibt frei.
+            args = {"p_message": "fertig", "p_body": text}
+            log("  → als Entwurf übernommen (ohne JSON-Form)")
         db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": agent, **args})
         outcome = args["p_message"] + (f" ({args['p_result']})" if args.get("p_result") else "")
         log(f"  {item['ticket_key']}: {agent} meldet {outcome}")
