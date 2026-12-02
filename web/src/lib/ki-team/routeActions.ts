@@ -68,13 +68,16 @@ export async function startTeamTask(formData: FormData) {
 // ---------- Menschen auf dem Weg ----------
 async function run(formData: FormData, fn: string, args: Record<string, unknown>) {
   const key = String(formData.get("key") ?? "");
+  // zurück zum Marketing-Dashboard, wenn dort geklickt wurde – sonst zum Ticket
+  const back = formData.get("back") === "marketing" ? "/marketing" : `/tickets/${key}`;
+  const sep = back.includes("?") ? "&" : "?";
   const { as, blocked } = await actingFor();
-  if (blocked) redirect(`/tickets/${key}?fehler=previewOnly`);
+  if (blocked) redirect(`${back}${sep}fehler=previewOnly`);
   const supabase = await createClient();
   const { error } = await supabase.rpc(fn, { p_ticket: String(formData.get("id") ?? ""), ...args, p_as: as });
   revalidatePath("/", "layout");
-  if (error) redirect(`/tickets/${key}?fehler=${code(error.message)}`);
-  redirect(`/tickets/${key}`);
+  if (error) redirect(`${back}${sep}fehler=${code(error.message)}`);
+  redirect(back === "/marketing" ? `/marketing?ok=${encodeURIComponent(key)}#freigaben` : back);
 }
 
 export async function routeApprove(formData: FormData) {

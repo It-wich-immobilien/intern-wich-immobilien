@@ -1,0 +1,290 @@
+// /marketing – Marketing-Dashboard (erste Fassung, Wunsch Niclas 01.12.2026 / WICH-7.8):
+// alle offenen Freigaben auf einen Blick, mit Ergebnis und Paulas Urteil, ein Klick „Freigeben“ oder „Ändern lassen“
+// – auch vom Handy. Darunter: was ich umsetzen muss, wo eine Antwort von mir fehlt, woran das KI-Team gerade
+// arbeitet, zuletzt erledigt und die Erstfreigabe-Quote (letzte 20). Freigeben geht auch im Ticket.
+// Daten: it_tickets / it_ticket_versions mit dem Login der Person (Zeilenschutz), Aktionen: lib/ki-team/routeActions.ts.
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Bot, Check, CircleHelp, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, Wrench } from "lucide-react";
+import { getMessages } from "@/i18n/server";
+import { createClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/shell/viewer";
+import { agentLabel } from "@/lib/ai/agents";
+import { agentName, routeTask } from "@/lib/ki-team/route";
+import { TASKS_EN } from "@/lib/ki-team/marketing.en";
+import { routeStats } from "@/lib/ki-team/routeStats";
+import { routeApprove, routeChange, routeDone } from "@/lib/ki-team/routeActions";
+import { RouteAutoRefresh } from "@/components/ki-team/RouteAutoRefresh";
+import { GermanHint } from "@/components/ui/GermanHint";
+import { Alert } from "@/components/ui/Alert";
+
+type Task = {
+  id: string;
+  key: string;
+  title: string;
+  team_task: number;
+  route_step: "ki" | "pruefung" | "freigabe" | "umsetzen" | "erledigt";
+  route_writer: string | null;
+  route_checker: string | null;
+  route_details: Record<string, unknown>;
+  route_waiting: string | null;
+  route_question: string | null;
+  route_first_pass: boolean | null;
+  updated_at: string;
+};
+type Version = { ticket_id: string; nr: number; body: string; author_agent: string | null; check_result: "frei" | "nicht_frei" | null; check_note: string | null; request: string | null };
+
+const COLS = "id, key, title, team_task, route_step, route_writer, route_checker, route_details, route_waiting, route_question, route_first_pass, updated_at";
+
+export default async function MarketingDashboard({ searchParams }: { searchParams: Promise<{ ok?: string; fehler?: string; alle?: string }> }) {
+  const { t, locale } = await getMessages();
+  const tm = t.marketing_dash;
+  const tr = t.route;
+  const viewer = await getViewer();
+  if (!viewer) redirect("/anmelden");
+  const { ok, fehler, alle } = await searchParams;
+  const all = viewer.isAdmin && alle === "1"; // Admins: auch Freigaben anderer sehen
+  const supabase = await createClient();
+  const base = () => supabase.from("it_tickets").select(COLS).not("team_task", "is", null).is("deleted_at", null).is("parent_id", null);
+
+  let approvalsQ = base().eq("route_step", "freigabe").is("route_waiting", null).order("updated_at");
+  if (!all) approvalsQ = approvalsQ.eq("route_approver", viewer.id);
+  const [{ data: a }, { data: impl }, { data: wait }, { data: work }, { data: done }, stats] = await Promise.all([
+    approvalsQ,
+    base().eq("route_step", "umsetzen").eq("assignee", viewer.id).order("updated_at"),
+    base().not("route_waiting", "is", null).eq("assignee", viewer.id).order("updated_at"),
+    base().in("route_step", ["ki", "pruefung"]).is("route_waiting", null).order("updated_at").limit(20),
+    base().eq("route_step", "erledigt").order("updated_at", { ascending: false }).limit(5),
+    routeStats(),
+  ]);
+  const approvals = (a ?? []) as Task[];
+  const { data: vs } = approvals.length
+    ? await supabase.from("it_ticket_versions").select("ticket_id, nr, body, author_agent, check_result, check_note, request").in("ticket_id", approvals.map((x) => x.id)).order("nr", { ascending: false })
+    : { data: [] };
+  const latest = new Map<string, Version>();
+  for (const v of (vs ?? []) as Version[]) if (!latest.has(v.ticket_id)) latest.set(v.ticket_id, v);
+
+  const en = locale === "en";
+  const taskName = (nr: number) => (en ? TASKS_EN[nr]?.[0] : null) ?? routeTask(nr)?.name ?? `#${nr}`;
+  const ai = (id: string | null) => (id ? agentLabel({ name: agentName(id) ?? id }) : "");
+  const details = (x: Task) =>
+    Object.entries(x.route_details ?? {})
+      .filter(([k, v]) => typeof v === "string" && !k.startsWith("pending_"))
+      .map(([, v]) => v as string)
+      .join(" · ");
+  const fmt = (s: string) => new Date(s).toLocaleString(en ? "en-GB" : "de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" });
+  const hidden = (x: Task) => (
+    <>
+      <input type="hidden" name="id" value={x.id} />
+      <input type="hidden" name="key" value={x.key} />
+      <input type="hidden" name="back" value="marketing" />
+    </>
+  );
+  const working = (work ?? []) as Task[];
+  const statRows = [...stats.entries()].filter(([, s]) => s.approved > 0 || s.open > 0);
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <header>
+        <h1 className="flex items-center gap-2 text-2xl font-bold">
+          <Megaphone className="h-6 w-6 text-brand" aria-hidden /> {tm.title}
+        </h1>
+        <p className="text-sm text-neutral-600">{tm.intro}</p>
+      </header>
+      {ok && <Alert kind="success">{tm.saved.replace("{key}", ok)}</Alert>}
+      {fehler && <Alert kind="error">{t.tickets.errors[fehler as keyof typeof t.tickets.errors] ?? t.tickets.errors.generic}</Alert>}
+
+      {/* Freigaben */}
+      <section id="freigaben" className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-semibold">
+            {tm.approvals} <span className="ml-1 rounded-full bg-brand px-2 py-0.5 text-sm text-white">{approvals.length}</span>
+          </h2>
+          {viewer.isAdmin && (
+            <Link href={all ? "/marketing" : "/marketing?alle=1"} className="text-sm text-brand hover:underline">
+              {all ? tm.onlyMine : tm.showAll}
+            </Link>
+          )}
+        </div>
+        {approvals.length === 0 && <p className="card p-4 text-sm text-neutral-600">{tm.noApprovals}</p>}
+        {approvals.map((x) => {
+          const v = latest.get(x.id);
+          return (
+            <article key={x.id} className="card space-y-3 p-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-semibold">{taskName(x.team_task)}</p>
+                  <p className="text-sm text-neutral-600">{details(x)}</p>
+                </div>
+                <Link href={`/tickets/${x.key}`} className="font-mono text-xs text-neutral-500 hover:underline">
+                  {x.key}
+                </Link>
+              </div>
+              {v?.check_result && (
+                <details className={`rounded-lg px-3 py-2 text-sm ${v.check_result === "frei" ? "bg-green-50 text-green-900" : "bg-amber-50 text-amber-900"}`}>
+                  <summary className="flex cursor-pointer items-center gap-1.5 font-medium">
+                    {v.check_result === "frei" ? <ShieldCheck className="h-4 w-4" aria-hidden /> : <ShieldAlert className="h-4 w-4" aria-hidden />}
+                    {ai(x.route_checker)}: {v.check_result === "frei" ? tr.free : tr.notFree}
+                  </summary>
+                  {v.check_note && <p className="mt-1 whitespace-pre-wrap text-xs">{v.check_note}</p>}
+                </details>
+              )}
+              {v && (
+                <div className="rounded-lg border border-neutral-200 p-3">
+                  <p className="mb-1 text-xs text-neutral-500">
+                    {tr.version.replace("{nr}", String(v.nr))} · {v.author_agent ? ai(v.author_agent) : tm.byPerson}
+                  </p>
+                  <p className="whitespace-pre-wrap text-sm">{v.body}</p>
+                </div>
+              )}
+              <div className="flex flex-wrap items-start gap-2">
+                <form action={routeApprove}>
+                  {hidden(x)}
+                  <button type="submit" className="btn btn-primary px-5 py-2.5 text-base">
+                    <Check className="h-5 w-5" aria-hidden /> {tr.approve}
+                  </button>
+                </form>
+                <details className="min-w-0 flex-1">
+                  <summary className="btn btn-secondary inline-flex cursor-pointer py-2.5">
+                    <Pencil className="h-4 w-4" aria-hidden /> {tr.change}
+                  </summary>
+                  <div className="mt-2 space-y-2">
+                    <div className="flex flex-wrap gap-2">
+                      {tr.quick.map((q: string) => (
+                        <form key={q} action={routeChange}>
+                          {hidden(x)}
+                          <input type="hidden" name="quick" value={q} />
+                          <button type="submit" className="rounded-full border border-neutral-300 px-3 py-1.5 text-sm hover:border-brand">
+                            {q}
+                          </button>
+                        </form>
+                      ))}
+                    </div>
+                    <form action={routeChange} className="space-y-2">
+                      {hidden(x)}
+                      <textarea name="request" rows={2} required placeholder={tr.changePh} className="field block w-full" />
+                      <GermanHint />
+                      <button type="submit" className="btn btn-secondary">
+                        <Send className="h-4 w-4" aria-hidden /> {tr.sendBack}
+                      </button>
+                    </form>
+                  </div>
+                </details>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+
+      {/* Bei mir umzusetzen */}
+      {(impl ?? []).length > 0 && (
+        <section className="card p-4">
+          <h2 className="mb-2 flex items-center gap-2 font-semibold">
+            <Wrench className="h-4 w-4 text-brand" aria-hidden /> {tm.implement}
+          </h2>
+          <ul className="divide-y divide-neutral-100">
+            {(impl as Task[]).map((x) => (
+              <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                <Link href={`/tickets/${x.key}`} className="min-w-0 hover:underline">
+                  <b>{taskName(x.team_task)}</b> <span className="text-neutral-600">{details(x)}</span>
+                </Link>
+                <form action={routeDone}>
+                  {hidden(x)}
+                  <button type="submit" className="btn btn-primary py-1.5 text-sm">
+                    <Check className="h-4 w-4" aria-hidden /> {tr.done}
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Wartet auf meine Antwort */}
+      {(wait ?? []).length > 0 && (
+        <section className="card border-amber-300 p-4">
+          <h2 className="mb-2 flex items-center gap-2 font-semibold">
+            <CircleHelp className="h-4 w-4 text-amber-700" aria-hidden /> {tm.waiting}
+          </h2>
+          <ul className="divide-y divide-neutral-100">
+            {(wait as Task[]).map((x) => (
+              <li key={x.id} className="py-2 text-sm">
+                <Link href={`/tickets/${x.key}`} className="hover:underline">
+                  <b>{taskName(x.team_task)}</b> <span className="text-neutral-600">{details(x)}</span>
+                </Link>
+                {x.route_question && <p className="line-clamp-2 text-xs text-amber-900">{x.route_question}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* KI-Team arbeitet */}
+      <section className="card p-4">
+        <h2 className="mb-2 flex items-center gap-2 font-semibold">
+          <Bot className="h-4 w-4 text-violet-700" aria-hidden /> {tm.working}
+        </h2>
+        {working.length === 0 ? (
+          <p className="text-sm text-neutral-500">{tm.nothingRunning}</p>
+        ) : (
+          <>
+            <RouteAutoRefresh label={tm.workingLive.replace("{n}", String(working.length))} />
+            <ul className="mt-2 divide-y divide-neutral-100">
+              {working.map((x) => (
+                <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                  <Link href={`/tickets/${x.key}`} className="hover:underline">
+                    <b>{taskName(x.team_task)}</b> <span className="text-neutral-600">{details(x)}</span>
+                  </Link>
+                  <span className="text-xs text-violet-800">
+                    {tr.steps[x.route_step]} · {ai(x.route_step === "ki" ? x.route_writer : x.route_checker)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+
+      {/* Zuletzt erledigt + Quote */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <section className="card p-4">
+          <h2 className="mb-2 font-semibold">{tm.recentlyDone}</h2>
+          {(done ?? []).length === 0 ? (
+            <p className="text-sm text-neutral-500">{tm.nothingDone}</p>
+          ) : (
+            <ul className="space-y-1 text-sm">
+              {(done as Task[]).map((x) => (
+                <li key={x.id}>
+                  <Link href={`/tickets/${x.key}`} className="hover:underline">
+                    {taskName(x.team_task)} <span className="text-neutral-500">{details(x)}</span>
+                  </Link>
+                  <span className="block text-xs text-neutral-500">
+                    {fmt(x.updated_at)} · {x.route_first_pass ? tr.firstPassYes : tr.firstPassNo}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="card p-4">
+          <h2 className="mb-1 font-semibold">{tm.rate}</h2>
+          <p className="mb-2 text-xs text-neutral-500">{tm.rateHint}</p>
+          {statRows.length === 0 ? (
+            <p className="text-sm text-neutral-500">{tm.noRate}</p>
+          ) : (
+            <ul className="space-y-1 text-sm">
+              {statRows.map(([nr, s]) => (
+                <li key={nr} className="flex justify-between gap-2">
+                  <span>{taskName(nr)}</span>
+                  <span className="tabular-nums text-neutral-700">
+                    {s.approved ? `${Math.round((100 * s.first_pass) / s.approved)} % (${s.first_pass}/${s.approved})` : "–"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

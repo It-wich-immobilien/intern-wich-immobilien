@@ -1,10 +1,10 @@
 // The side menu: one shared layout for everyone, entries grouped, different entries per role.
-//   Arbeit:     Mein Dashboard · Aufgaben & Tickets · Kalender · Objekte · IT-Hilfe
+//   Arbeit:     Mein Dashboard · Marketing · Aufgaben & Tickets · Kalender · Objekte · IT-Hilfe
 //   Wissen:     Wiki · KI-Assistent · KI-Agenten · Team
 //   Verwaltung: IT-Board · Admin   (admins only)
 // roles: shown if the person has at least one of these roles (empty = everyone).
 // match: other addresses that also belong to this entry (e.g. ticket pages → "Aufgaben & Tickets").
-export type NavKey = "today" | "tasks" | "calendar" | "estates" | "tickets" | "board" | "wiki" | "chat" | "agents" | "team" | "admin";
+export type NavKey = "today" | "marketing" | "tasks" | "calendar" | "estates" | "tickets" | "board" | "wiki" | "chat" | "agents" | "team" | "admin";
 export type NavGroup = "work" | "knowledge" | "manage";
 
 export type NavItem = {
@@ -22,6 +22,7 @@ export type NavItem = {
 
 export const NAV: NavItem[] = [
   { key: "today", group: "work", href: "/", icon: "dashboard", ready: true },
+  { key: "marketing", group: "work", href: "/marketing", icon: "marketing", ready: true }, // Marketing-Dashboard: Freigaben (Wunsch Niclas 01.12.2026)
   { key: "tasks", group: "work", href: "/aufgaben", icon: "tasks", match: ["/tickets/"], ready: true }, // incl. "Alle" + ticket pages
   { key: "calendar", group: "work", href: "/kalender", icon: "calendar", ready: true }, // onOffice appointments (team)
   { key: "estates", group: "work", href: "/objekte", icon: "estates", ready: true }, // onOffice properties

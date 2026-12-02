@@ -353,7 +353,8 @@
       "route_question": "Question from the AI team",
       "route_implement": "Approved – please carry out",
       "route_knowledge": "Knowledge missing – please add"
-    }
+    },
+    "close": "Close"
   },
   "chat": {
     "title": "AI assistant",
@@ -759,7 +760,8 @@
       "group_work": "Work",
       "group_knowledge": "Knowledge",
       "group_manage": "Management",
-      "reportBug": "Report a bug"
+      "reportBug": "Report a bug",
+      "marketing": "Marketing"
     },
     "viewAs": {
       "viewingAs": "You are viewing Wich Immobilien Intern as",
@@ -1722,7 +1724,7 @@
     "sendBack": "Send back",
     "implementNow": "Approved. {name} now carries it out.",
     "noAgentSends": "No AI assistant sends, publishes or switches anything on – a person always does that.",
-    "done": "Carried out – done",
+    "done": "Carried out",
     "firstPassYes": "Approved the first time.",
     "firstPassNo": "Approved after a change request.",
     "details": "Details",
@@ -1821,5 +1823,25 @@
       "tokens": "Tokens in / out",
       "cost": "Cost"
     }
+  },
+  "marketing_dash": {
+    "title": "Marketing",
+    "intro": "All approvals at a glance: read the result, see Paula's verdict, approve or request changes in one click. Below: what you need to carry out and what the AI team is working on.",
+    "saved": "Saved: {key}.",
+    "approvals": "For approval",
+    "showAll": "Show all approvals",
+    "onlyMine": "Only mine",
+    "noApprovals": "Nothing is waiting for your approval right now.",
+    "byPerson": "by a person",
+    "implement": "For you to carry out",
+    "waiting": "Waiting for your answer",
+    "working": "The AI team is working",
+    "nothingRunning": "Nobody is working on a task right now.",
+    "workingLive": "{n} task(s) in progress – this page updates by itself.",
+    "recentlyDone": "Recently done",
+    "nothingDone": "Nothing done yet.",
+    "rate": "First-pass approval rate",
+    "rateHint": "Approved the first time without a change request, over the last 20 tickets per task. Target: 80 %.",
+    "noRate": "No approvals yet."
   }
 }

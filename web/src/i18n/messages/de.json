@@ -353,7 +353,8 @@
       "route_question": "Rückfrage vom KI-Team",
       "route_implement": "Freigegeben – bitte umsetzen",
       "route_knowledge": "Wissen fehlt – bitte ergänzen"
-    }
+    },
+    "close": "Schließen"
   },
   "chat": {
     "title": "KI-Assistent",
@@ -759,7 +760,8 @@
       "group_work": "Arbeit",
       "group_knowledge": "Wissen",
       "group_manage": "Verwaltung",
-      "reportBug": "Fehler melden"
+      "reportBug": "Fehler melden",
+      "marketing": "Marketing"
     },
     "viewAs": {
       "viewingAs": "Du siehst Wich Immobilien Intern als",
@@ -1722,7 +1724,7 @@
     "sendBack": "Zurückgeben",
     "implementNow": "Freigegeben. {name} setzt jetzt um.",
     "noAgentSends": "Kein KI-Assistent sendet, veröffentlicht oder schaltet etwas – das macht immer ein Mensch.",
-    "done": "Umgesetzt – erledigt",
+    "done": "Umgesetzt",
     "firstPassYes": "Beim ersten Mal freigegeben.",
     "firstPassNo": "Mit Änderungswunsch freigegeben.",
     "details": "Angaben",
@@ -1821,5 +1823,25 @@
       "tokens": "Tokens rein / raus",
       "cost": "Kosten"
     }
+  },
+  "marketing_dash": {
+    "title": "Marketing",
+    "intro": "Alle Freigaben auf einen Blick: Ergebnis lesen, Paulas Urteil ansehen, mit einem Klick freigeben oder ändern lassen. Darunter, was bei dir umzusetzen ist und woran das KI-Team gerade arbeitet.",
+    "saved": "Gespeichert: {key}.",
+    "approvals": "Zur Freigabe",
+    "showAll": "Alle Freigaben zeigen",
+    "onlyMine": "Nur meine",
+    "noApprovals": "Gerade wartet nichts auf deine Freigabe.",
+    "byPerson": "von einem Menschen",
+    "implement": "Bei dir umzusetzen",
+    "waiting": "Wartet auf deine Antwort",
+    "working": "Das KI-Team arbeitet",
+    "nothingRunning": "Gerade arbeitet niemand an einer Aufgabe.",
+    "workingLive": "{n} Aufgabe(n) in Arbeit – die Seite aktualisiert sich von selbst.",
+    "recentlyDone": "Zuletzt erledigt",
+    "nothingDone": "Noch nichts erledigt.",
+    "rate": "Erstfreigabe-Quote",
+    "rateHint": "Beim ersten Mal ohne Änderungswunsch freigegeben, über die letzten 20 Tickets je Aufgabe. Ziel: 80 %.",
+    "noRate": "Noch keine Freigaben."
   }
 }

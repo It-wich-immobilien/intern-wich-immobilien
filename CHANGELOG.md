@@ -1,5 +1,11 @@
 # Changelog
 
+## Marketing-Dashboard und Pop-up-Benachrichtigungen (02.12.2026, Branch `dev`)
+- Migration **0054**: `notifications_mark_one`; `ki_route_stats` über die letzten 20 freigegebenen Tickets je Aufgabe.
+- `/marketing` (Menü „Marketing“): Freigaben mit Ergebnis, Paulas Urteil, Freigeben / Ändern lassen (auch Handy); umzusetzen (Knopf „Umgesetzt“), wartet auf Antwort, KI-Team arbeitet (live), zuletzt erledigt, Quote. Admins: „Alle Freigaben zeigen“. Aktionen kehren mit `back=marketing` zurück.
+- Pop-ups `components/shell/NotificationToasts.tsx` (alle 15 Sekunden, Klick öffnet Ziel und markiert gelesen) ersetzen `LiveRefresh.tsx`; `lib/notify/link.ts` gemeinsam für Seite und Pop-ups; „Bitte freigeben“ → `/marketing#freigaben`.
+- Doku (`doku-updates/2026-12-02e.json`): KI-Team, Neu in Wich Intern, Entscheidungslog (Freigabe Konzept 7.3 durch Niclas).
+
 ## Live-Ansicht und Links der KI-Team-Benachrichtigungen (02.12.2026, Branch `dev`)
 - Benachrichtigungen `route_*` (Bitte freigeben, Rückfrage, Wissen fehlt, Bitte umsetzen) öffnen das Ticket statt `/wiki/vorschlaege`.
 - `RouteAutoRefresh`: Solange Theo oder Paula dran ist, zeigt der Weg „… arbeitet gerade“ und die Ticket-Seite aktualisiert sich alle 5 Sekunden (höchstens 15 Minuten, nur sichtbarer Tab).

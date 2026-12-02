@@ -4,6 +4,7 @@ import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { MarkNotificationsRead } from "@/components/MarkNotificationsRead";
 import { Bell } from "lucide-react";
+import { notificationHref } from "@/lib/notify/link";
 
 type Row = {
   id: string;
@@ -35,13 +36,7 @@ export default async function NotificationsPage() {
   const linkFor = (r: Row) => {
     const page = Array.isArray(r.page) ? r.page[0] : r.page;
     const ticket = Array.isArray(r.ticket) ? r.ticket[0] : r.ticket;
-    // KI-Team (route_*, WICH-7.3/7.4) öffnet ebenfalls das Ticket
-    if (r.kind.startsWith("ticket_") || r.kind.startsWith("idea_") || r.kind.startsWith("route_") || r.kind === "task_new" || r.kind === "reviewer_removed" || r.kind === "mention") return ticket ? `/tickets/${ticket.key}` : "/tickets";
-    if (r.kind === "note_reminder") return "/#notizen";
-    if (r.kind === "news") return page ? `/wiki/${page.path}` : "/wiki";
-    if (r.kind === "request_new" || r.kind === "docsync_conflict") return "/wiki/freigaben";
-    if (r.kind === "request_approved" && page) return `/wiki/${page.path}`;
-    return "/wiki/vorschlaege";
+    return notificationHref(r.kind, ticket?.key ?? null, page?.path ?? null);
   };
 
   return (
