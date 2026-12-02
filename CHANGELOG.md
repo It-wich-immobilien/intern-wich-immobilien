@@ -1,5 +1,11 @@
 # Changelog
 
+## Marketing-Dashboard: Antworten als Karten, größere Pop-ups (02.12.2026, Branch `dev`)
+- `/marketing`: „Wartet auf deine Antwort“ als eigene Karten (Frage, letzte Fassung, Antwortfeld bzw. neue Fassung) – Antwort direkt im Dashboard, Rücksprung `#antworten`. Ticketnummer als lesbarer Knopf „AUF-x“ zum Ticket.
+- `NotificationToasts`: breite Leiste unten über die Seitenbreite, größere Schrift, Knopf „Öffnen“ (`notifications.open`).
+- `routeActions.run()`: Feld `anchor` (`freigaben` / `antworten`). Keine Migration.
+- Doku (`doku-updates/2026-12-02f.json`): KI-Team, Neu in Wich Intern, Entscheidungslog.
+
 ## Marketing-Dashboard und Pop-up-Benachrichtigungen (02.12.2026, Branch `dev`)
 - Migration **0054**: `notifications_mark_one`; `ki_route_stats` über die letzten 20 freigegebenen Tickets je Aufgabe.
 - `/marketing` (Menü „Marketing“): Freigaben mit Ergebnis, Paulas Urteil, Freigeben / Ändern lassen (auch Handy); umzusetzen (Knopf „Umgesetzt“), wartet auf Antwort, KI-Team arbeitet (live), zuletzt erledigt, Quote. Admins: „Alle Freigaben zeigen“. Aktionen kehren mit `back=marketing` zurück.

@@ -354,7 +354,8 @@
       "route_implement": "Approved – please carry out",
       "route_knowledge": "Knowledge missing – please add"
     },
-    "close": "Close"
+    "close": "Close",
+    "open": "Open"
   },
   "chat": {
     "title": "AI assistant",
@@ -1842,6 +1843,9 @@
     "nothingDone": "Nothing done yet.",
     "rate": "First-pass approval rate",
     "rateHint": "Approved the first time without a change request, over the last 20 tickets per task. Target: 80 %.",
-    "noRate": "No approvals yet."
+    "noRate": "No approvals yet.",
+    "openTicket": "Open ticket",
+    "noWaiting": "No question is waiting for you right now.",
+    "lastVersion": "Latest version"
   }
 }

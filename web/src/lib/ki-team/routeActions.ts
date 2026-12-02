@@ -77,7 +77,9 @@ async function run(formData: FormData, fn: string, args: Record<string, unknown>
   const { error } = await supabase.rpc(fn, { p_ticket: String(formData.get("id") ?? ""), ...args, p_as: as });
   revalidatePath("/", "layout");
   if (error) redirect(`${back}${sep}fehler=${code(error.message)}`);
-  redirect(back === "/marketing" ? `/marketing?ok=${encodeURIComponent(key)}#freigaben` : back);
+  // Sprungmarke auf dem Dashboard: zurück zu den Freigaben oder zu „Wartet auf deine Antwort“
+  const anchor = formData.get("anchor") === "antworten" ? "antworten" : "freigaben";
+  redirect(back === "/marketing" ? `/marketing?ok=${encodeURIComponent(key)}#${anchor}` : back);
 }
 
 export async function routeApprove(formData: FormData) {

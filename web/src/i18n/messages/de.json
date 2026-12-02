@@ -354,7 +354,8 @@
       "route_implement": "Freigegeben – bitte umsetzen",
       "route_knowledge": "Wissen fehlt – bitte ergänzen"
     },
-    "close": "Schließen"
+    "close": "Schließen",
+    "open": "Öffnen"
   },
   "chat": {
     "title": "KI-Assistent",
@@ -1842,6 +1843,9 @@
     "nothingDone": "Noch nichts erledigt.",
     "rate": "Erstfreigabe-Quote",
     "rateHint": "Beim ersten Mal ohne Änderungswunsch freigegeben, über die letzten 20 Tickets je Aufgabe. Ziel: 80 %.",
-    "noRate": "Noch keine Freigaben."
+    "noRate": "Noch keine Freigaben.",
+    "openTicket": "Ticket öffnen",
+    "noWaiting": "Gerade wartet keine Frage auf dich.",
+    "lastVersion": "Letzte Fassung"
   }
 }

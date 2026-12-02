@@ -2,10 +2,12 @@
 // alle offenen Freigaben auf einen Blick, mit Ergebnis und Paulas Urteil, ein Klick „Freigeben“ oder „Ändern lassen“
 // – auch vom Handy. Darunter: was ich umsetzen muss, wo eine Antwort von mir fehlt, woran das KI-Team gerade
 // arbeitet, zuletzt erledigt und die Erstfreigabe-Quote (letzte 20). Freigeben geht auch im Ticket.
+// 02.12.2026 (Caleb): „Wartet auf deine Antwort“ als eigene Karten mit Antwortfeld wie bei den Freigaben;
+// Ticketnummer als gut lesbarer Knopf „Ticket öffnen“.
 // Daten: it_tickets / it_ticket_versions mit dem Login der Person (Zeilenschutz), Aktionen: lib/ki-team/routeActions.ts.
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bot, Check, CircleHelp, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, Wrench } from "lucide-react";
+import { Bot, Check, CircleHelp, ExternalLink, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, Wrench } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
@@ -13,7 +15,7 @@ import { agentLabel } from "@/lib/ai/agents";
 import { agentName, routeTask } from "@/lib/ki-team/route";
 import { TASKS_EN } from "@/lib/ki-team/marketing.en";
 import { routeStats } from "@/lib/ki-team/routeStats";
-import { routeApprove, routeChange, routeDone } from "@/lib/ki-team/routeActions";
+import { routeAnswer, routeApprove, routeChange, routeDone, routeSubmit } from "@/lib/ki-team/routeActions";
 import { RouteAutoRefresh } from "@/components/ki-team/RouteAutoRefresh";
 import { GermanHint } from "@/components/ui/GermanHint";
 import { Alert } from "@/components/ui/Alert";
@@ -27,7 +29,7 @@ type Task = {
   route_writer: string | null;
   route_checker: string | null;
   route_details: Record<string, unknown>;
-  route_waiting: string | null;
+  route_waiting: "angabe" | "wissen" | "zuordnung" | null;
   route_question: string | null;
   route_first_pass: boolean | null;
   updated_at: string;
@@ -58,8 +60,10 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
     routeStats(),
   ]);
   const approvals = (a ?? []) as Task[];
-  const { data: vs } = approvals.length
-    ? await supabase.from("it_ticket_versions").select("ticket_id, nr, body, author_agent, check_result, check_note, request").in("ticket_id", approvals.map((x) => x.id)).order("nr", { ascending: false })
+  const waits = (wait ?? []) as Task[];
+  const withVersions = [...approvals, ...waits];
+  const { data: vs } = withVersions.length
+    ? await supabase.from("it_ticket_versions").select("ticket_id, nr, body, author_agent, check_result, check_note, request").in("ticket_id", withVersions.map((x) => x.id)).order("nr", { ascending: false })
     : { data: [] };
   const latest = new Map<string, Version>();
   for (const v of (vs ?? []) as Version[]) if (!latest.has(v.ticket_id)) latest.set(v.ticket_id, v);
@@ -73,12 +77,23 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
       .map(([, v]) => v as string)
       .join(" · ");
   const fmt = (s: string) => new Date(s).toLocaleString(en ? "en-GB" : "de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" });
-  const hidden = (x: Task) => (
+  const hidden = (x: Task, anchor = "freigaben") => (
     <>
       <input type="hidden" name="id" value={x.id} />
       <input type="hidden" name="key" value={x.key} />
       <input type="hidden" name="back" value="marketing" />
+      <input type="hidden" name="anchor" value={anchor} />
     </>
+  );
+  // gut lesbarer Knopf zum Ticket (vorher kleine graue Nummer)
+  const ticketLink = (x: Task) => (
+    <Link
+      href={`/tickets/${x.key}`}
+      title={tm.openTicket}
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-brand hover:border-brand hover:bg-brand/5 dark:bg-neutral-900"
+    >
+      <ExternalLink className="h-4 w-4" aria-hidden /> {x.key}
+    </Link>
   );
   const working = (work ?? []) as Task[];
   const statRows = [...stats.entries()].filter(([, s]) => s.approved > 0 || s.open > 0);
@@ -116,9 +131,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
                   <p className="font-semibold">{taskName(x.team_task)}</p>
                   <p className="text-sm text-neutral-600">{details(x)}</p>
                 </div>
-                <Link href={`/tickets/${x.key}`} className="font-mono text-xs text-neutral-500 hover:underline">
-                  {x.key}
-                </Link>
+                {ticketLink(x)}
               </div>
               {v?.check_result && (
                 <details className={`rounded-lg px-3 py-2 text-sm ${v.check_result === "frei" ? "bg-green-50 text-green-900" : "bg-amber-50 text-amber-900"}`}>
@@ -200,24 +213,68 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
         </section>
       )}
 
-      {/* Wartet auf meine Antwort */}
-      {(wait ?? []).length > 0 && (
-        <section className="card border-amber-300 p-4">
-          <h2 className="mb-2 flex items-center gap-2 font-semibold">
-            <CircleHelp className="h-4 w-4 text-amber-700" aria-hidden /> {tm.waiting}
-          </h2>
-          <ul className="divide-y divide-neutral-100">
-            {(wait as Task[]).map((x) => (
-              <li key={x.id} className="py-2 text-sm">
-                <Link href={`/tickets/${x.key}`} className="hover:underline">
-                  <b>{taskName(x.team_task)}</b> <span className="text-neutral-600">{details(x)}</span>
-                </Link>
-                {x.route_question && <p className="line-clamp-2 text-xs text-amber-900">{x.route_question}</p>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {/* Wartet auf meine Antwort – Karten wie bei den Freigaben, Antwort direkt hier */}
+      <section id="antworten" className="space-y-3">
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <CircleHelp className="h-5 w-5 text-amber-700" aria-hidden /> {tm.waiting}
+          <span className="rounded-full bg-amber-500 px-2 py-0.5 text-sm text-white">{waits.length}</span>
+        </h2>
+        {waits.length === 0 && <p className="card p-4 text-sm text-neutral-600">{tm.noWaiting}</p>}
+        {waits.map((x) => {
+          const v = latest.get(x.id);
+          const writeSelf = !x.route_writer && x.route_step === "ki"; // Aufgabe ohne KI-Schreiber: Mensch schreibt die neue Fassung
+          return (
+            <article key={x.id} className="card space-y-3 border-amber-300 p-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-semibold">{taskName(x.team_task)}</p>
+                  <p className="text-sm text-neutral-600">{details(x)}</p>
+                </div>
+                {ticketLink(x)}
+              </div>
+              <div className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
+                <p className="flex items-center gap-1.5 font-medium">
+                  <CircleHelp className="h-4 w-4" aria-hidden /> {x.route_waiting ? tr.waiting[x.route_waiting] : tm.waiting}
+                </p>
+                {x.route_question && <p className="mt-1 whitespace-pre-wrap">{x.route_question}</p>}
+              </div>
+              {v && (
+                <details className="rounded-lg border border-neutral-200 p-3" open={writeSelf}>
+                  <summary className="cursor-pointer text-xs text-neutral-500">
+                    {tm.lastVersion}: {tr.version.replace("{nr}", String(v.nr))} · {v.author_agent ? ai(v.author_agent) : tm.byPerson}
+                  </summary>
+                  {!writeSelf && <p className="mt-2 whitespace-pre-wrap text-sm">{v.body}</p>}
+                </details>
+              )}
+              {writeSelf ? (
+                <form action={routeSubmit} className="space-y-2">
+                  {hidden(x, "antworten")}
+                  <textarea name="text" rows={6} required defaultValue={v?.body ?? ""} className="field block w-full" />
+                  <GermanHint />
+                  <button type="submit" className="btn btn-primary px-5 py-2.5 text-base">
+                    <Send className="h-5 w-5" aria-hidden /> {tr.submitVersion}
+                  </button>
+                </form>
+              ) : (
+                <form action={routeAnswer} className="space-y-2">
+                  {hidden(x, "antworten")}
+                  <textarea
+                    name="answer"
+                    rows={3}
+                    required={x.route_waiting === "angabe"}
+                    placeholder={x.route_waiting === "wissen" ? tr.knowledgeHint : tr.answerPh}
+                    className="field block w-full"
+                  />
+                  <GermanHint />
+                  <button type="submit" className="btn btn-primary px-5 py-2.5 text-base">
+                    <Send className="h-5 w-5" aria-hidden /> {x.route_waiting === "wissen" ? tr.continue : tr.answer}
+                  </button>
+                </form>
+              )}
+            </article>
+          );
+        })}
+      </section>
 
       {/* KI-Team arbeitet */}
       <section className="card p-4">
