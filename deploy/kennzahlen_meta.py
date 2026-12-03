@@ -38,8 +38,8 @@ USER_AGENT = "WichIntern-Kennzahlen/1.0 (+https://intern.wich-immobilien.de)"
 CHUNK_DAYS = 30         # history is fetched month by month (big ranges at ad level time out at Meta)
 NIGHTLY_DAYS = 28       # nightly refresh window
 RATE_LIMIT_CODES = {4, 17, 32, 613, 80004}  # Meta's "too many calls" codes → wait and retry
-ALL_STATUSES = ["ACTIVE", "PAUSED", "ARCHIVED", "DELETED", "CAMPAIGN_PAUSED", "ADSET_PAUSED", "IN_PROCESS",
-                "WITH_ISSUES", "DISAPPROVED", "PENDING_REVIEW", "PREAPPROVED", "PENDING_BILLING_INFO"]
+ALL_STATUSES = ["ACTIVE", "PAUSED", "ARCHIVED", "CAMPAIGN_PAUSED", "ADSET_PAUSED", "IN_PROCESS",
+                "WITH_ISSUES", "DISAPPROVED", "PENDING_REVIEW"]
 
 
 def log(msg: str) -> None:
@@ -58,6 +58,17 @@ def read_env(path: str) -> dict:
             key, value = line.split("=", 1)
             env[key.strip()] = value.strip().strip('"').strip("'")
     return env
+
+
+class MetaError(Exception):
+    """An error answer from Meta, with its code and the readable explanation."""
+
+    def __init__(self, http: int, err: dict):
+        self.code = err.get("code")
+        detail = " – ".join(x for x in (err.get("error_user_title"), err.get("error_user_msg")) if x)
+        super().__init__(f"HTTP {http}: {err.get('message')} [Code {err.get('code')}"
+                         f"{', Subcode ' + str(err.get('error_subcode')) if err.get('error_subcode') else ''}]"
+                         f"{' ' + detail if detail else ''}")
 
 
 class Meta:
@@ -81,12 +92,12 @@ class Meta:
                 try:
                     err = json.loads(body).get("error", {})
                 except json.JSONDecodeError:
-                    raise SystemExit(f"FEHLER von Meta (HTTP {e.code}): {body[:300]}")
+                    err = {"message": body[:300]}
                 if err.get("code") in RATE_LIMIT_CODES and attempt < tries - 1:
                     log(f"Meta bremst (Code {err.get('code')}), warte {60 * (attempt + 1)} s …")
                     time.sleep(60 * (attempt + 1))
                     continue
-                raise SystemExit(f"FEHLER von Meta (HTTP {e.code}): {err.get('message')} [Code {err.get('code')}]")
+                raise MetaError(e.code, err)
         raise SystemExit("FEHLER: Meta antwortet nicht")
 
     def all_pages(self, path: str, params: dict) -> list[dict]:
@@ -177,12 +188,21 @@ def ad_texts(creative: dict) -> tuple[str | None, str | None, str | None]:
 
 def fetch_ads(meta: Meta, db: Supabase, account: str) -> int:
     """All ads (also paused and archived) with names and texts → meta_ads."""
-    ads = meta.all_pages(f"{account}/ads", {
+    params = {
         "fields": "id,name,status,created_time,adset_id,adset{name},campaign_id,campaign{name},"
                   "creative{title,body,object_story_spec,asset_feed_spec}",
         "effective_status": json.dumps(ALL_STATUSES),
         "limit": 200,
-    })
+    }
+    try:
+        ads = meta.all_pages(f"{account}/ads", params)
+    except MetaError as e:
+        if e.code != 100:
+            raise
+        # Meta rejected a parameter (e.g. a status it no longer knows) → ask without the status filter
+        log(f"  Hinweis: Anzeigen ohne Statusfilter abgerufen ({e})")
+        params.pop("effective_status")
+        ads = meta.all_pages(f"{account}/ads", params)
     rows = []
     for a in ads:
         title, body, link = ad_texts(a.get("creative"))
@@ -249,7 +269,11 @@ def main() -> int:
         account = "act_" + account  # Meta wants the prefix; Ads Manager sometimes shows the bare number
     meta = Meta(token, env.get("META_API_VERSION") or DEFAULT_API_VERSION)
     if args.probe:
-        probe(meta, account, args.days)
+        try:
+            probe(meta, account, args.days)
+        except MetaError as e:
+            log(f"FEHLER von Meta: {e}")
+            return 1
         return 0
 
     url, secret = env.get("NEXT_PUBLIC_SUPABASE_URL"), env.get("SUPABASE_SECRET_KEY")
@@ -260,9 +284,16 @@ def main() -> int:
     until = date.today() - timedelta(days=1)  # today is not finished yet
     since = date.fromisoformat(args.seit) if args.seit else until - timedelta(days=NIGHTLY_DAYS - 1)
     log(f"Meta-Kennzahlen {since} bis {until}")
-    ads = fetch_ads(meta, db, account)
-    log(f"  Anzeigen mit Texten: {ads}")
-    rows, spend, leads = fetch_days(meta, db, account, since, until)
+    try:
+        ads = fetch_ads(meta, db, account)
+        log(f"  Anzeigen mit Texten: {ads}")
+    except MetaError as e:  # the figures matter more than the texts – carry on without them
+        log(f"  FEHLER bei den Anzeigentexten, weiter mit den Zahlen: {e}")
+    try:
+        rows, spend, leads = fetch_days(meta, db, account, since, until)
+    except MetaError as e:
+        log(f"FEHLER bei den Tageszahlen: {e}")
+        return 1
     log(f"fertig: {rows} Tageszeilen, Ausgaben {spend:.2f} EUR, Leads {leads}")
     return 0
 
