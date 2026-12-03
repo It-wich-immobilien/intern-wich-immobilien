@@ -1,5 +1,9 @@
 # Changelog
 
+## Kennzahlen für Anton – Schritt 1: Verbindungstest Meta (03.12.2026, Branch `dev`)
+- `deploy/kennzahlen_meta.py --probe`: prüft Token und Werbekonto, zeigt nur Summen (Ausgaben, Klicks, Aktionen je Typ, Kosten je Lead), Anzahl Kampagnen. Nur Standardbibliothek, Token im Header statt in der URL. Keine Migration.
+- Doku (`doku-updates/2026-12-03d.json`): Entscheidungslog (WICH-7.5, kein fester Livegang-Termin).
+
 ## Ton bei Benachrichtigungen – WICH-16.4 vorgezogen (03.12.2026, Branch `dev`)
 - `lib/notify/sound.ts`: kurzer Zwei-Ton (Web Audio, keine Datei), an/aus je Browser (`localStorage` „wich-sound“, Standard an), Freischalten nach dem ersten Klick (Browser-Regel).
 - `NotificationToasts`: Ton bei neuen Benachrichtigungen (einmal je Abfrage), Lautsprecher-Knopf im Pop-up; `SoundToggle` auch auf `/benachrichtigungen` mit Hinweis. Texte `notifications.soundOn/soundOff/soundHint`. Kommentare auf Englisch. Keine Migration.
