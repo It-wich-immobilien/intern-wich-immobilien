@@ -95,7 +95,8 @@ def items_of(data: object) -> list:
     if isinstance(data, list):
         return data
     if isinstance(data, dict):
-        for key in ("data", "items", "results", "conversions", "projects", "triggers"):
+        for key in ("data", "items", "results", "conversions", "projects", "triggers", "conversionTriggers",
+                    "offlineTriggers", "offlineConversions"):
             if isinstance(data.get(key), list):
                 return data[key]
     return []
@@ -156,6 +157,48 @@ def probe(key: str) -> int:
                 print("    Weitere Angaben der Antwort (z. B. Seiten):\n" + shape(others, 2))
         if rows:
             print("    Felder eines Eintrags (ohne Werte):\n" + shape(rows[0], 2))
+
+    # 4. per event: how many leads in total (summary.total with triggerId, limit 1)
+    if project_id:
+        status, data = call("/api/v1/conversion-triggers", headers, {"projectId": project_id})
+        print("\nLeads je Ereignis (gesamt):")
+        for t in items_of(data):
+            st, d = call("/api/v1/conversions", headers, {"projectId": project_id, "triggerId": t.get("id"), "limit": 1})
+            total = (d.get("summary") or {}).get("total") if isinstance(d, dict) else None
+            first = items_of(d)[0].get("timestamp", "")[:10] if items_of(d) else ""
+            print(f"    {t.get('name')}: {total} (aktiv {t.get('active')}, Kategorie {t.get('category')}, neuester {first})")
+
+        # 5. attribution: which fields are filled, and the most common sources/campaigns (no personal data)
+        rows, offset = [], 0
+        while offset < 500:
+            st, d = call("/api/v1/conversions", headers, {"projectId": project_id, "limit": 100, "offset": offset})
+            page = items_of(d)
+            rows += page
+            if not page or not (d.get("summary") or {}).get("hasMore"):
+                break
+            offset += len(page)
+        print(f"\nZuordnung (Attribution), ausgewertet: {len(rows)} neueste Leads")
+        filled: dict[str, int] = {}
+        counts: dict[str, dict[str, int]] = {}
+        for r in rows:
+            att = r.get("attribution") or {}
+            for group in ("utm", "vt", "firstTouch", "lastTouch"):
+                for k, v in (att.get(group) or {}).items():
+                    if v not in (None, "", {}, []):
+                        filled[f"{group}.{k}"] = filled.get(f"{group}.{k}", 0) + 1
+                        # values of source/medium/campaign-like fields are our own campaign setup → count them
+                        if isinstance(v, str) and any(w in k.lower() for w in ("source", "medium", "campaign", "channel", "platform")):
+                            c = counts.setdefault(f"{group}.{k}", {})
+                            c[v[:60]] = c.get(v[:60], 0) + 1
+            for k in ("fbc", "fbp", "gclid"):
+                if att.get(k):
+                    filled[k] = filled.get(k, 0) + 1
+        print("    Gefüllte Felder (Anzahl Leads):")
+        for k, n in sorted(filled.items(), key=lambda x: -x[1]):
+            print(f"        {k:40} {n}")
+        for k, c in counts.items():
+            top = sorted(c.items(), key=lambda x: -x[1])[:8]
+            print(f"    Häufigste Werte {k}: " + "; ".join(f"{v} ({n})" for v, n in top))
     return 0
 
 
