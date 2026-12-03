@@ -135,8 +135,8 @@ def probe(key: str) -> int:
     for path, title in (("/api/v1/conversion-triggers", "Online-Ereignisse (Trigger)"),
                         ("/api/v1/offline-triggers", "Offline-Ereignisse (Trigger)")):
         status, data = call(path, headers)
-        if status >= 400 and project_id:  # some APIs need the project → try again with it
-            status, data = call(path, headers, {"project_id": project_id})
+        if status >= 400 and project_id:  # VibeTrack needs the project as "projectId" (answer of the first test, 03.12.2026)
+            status, data = call(path, headers, {"projectId": project_id})
         print(f"\n{title} (HTTP {status}): " + ("; ".join(names(items_of(data))) or str(data)[:200]))
 
     # 3. conversions: count + field names of one entry (values hidden)
@@ -144,7 +144,7 @@ def probe(key: str) -> int:
                         ("/api/v1/offline-conversions", "Offline-Conversions (was danach passierte)")):
         status, data = call(path, headers)
         if status >= 400 and project_id:
-            status, data = call(path, headers, {"project_id": project_id})
+            status, data = call(path, headers, {"projectId": project_id})
         rows = items_of(data)
         print(f"\n{title} (HTTP {status}): {len(rows)} Einträge auf der ersten Seite")
         if status >= 400:
