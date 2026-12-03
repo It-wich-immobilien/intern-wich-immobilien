@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 """
-Meta Ads figures for Anton (KI) – WICH-7.5, step 1: connection test.
+Meta Ads figures for Anton (KI) – WICH-7.5 (decision Caleb + Niclas, 03.12.2026).
+
+Meta = which ads: spend, reach, clicks and the events Meta counts, per day and per ad (tables from 0056).
+Leads and what happens after them come from VibeTrack. The real lead in Meta is the action type "lead".
 
 Read only: the token has only the "ads_read" permission, so this script cannot change ads, budgets or anything else.
-It prints TOTALS only (spend, impressions, clicks, leads per action type) – no names, no personal data.
-Later steps of WICH-7.5 build on this: daily fetch into the database, KPI page, Anton's analysis.
+Meta only reports totals per ad – no personal data.
+
+Every night (crontab of user "wich", dev):
+  20 4 * * * flock -n /tmp/kennzahlen-meta-dev.lock /usr/bin/python3 /opt/wich-intern-dev/current/deploy/kennzahlen_meta.py --env /opt/wich-intern-dev/shared/.env >> /opt/wich-intern-dev/shared/kennzahlen-meta.log 2>&1
+  → refreshes the last 28 days (Meta still corrects recent days, e.g. late-counted leads) and all ads with their texts.
+
+By hand:
+  ... kennzahlen_meta.py --env <.env> --probe                 # connection test, totals only, saves nothing
+  ... kennzahlen_meta.py --env <.env> --seit 2025-12-14       # fetch the whole history once (month by month)
 
 Keys come from the .env file (never in code, never in Git, never in the chat):
-  META_ACCESS_TOKEN    system user token (Business Manager, "Wich Intern Anton", ads_read)
-  META_AD_ACCOUNT_ID   e.g. act_123456789
-  META_API_VERSION     optional, default below
-
-Run on the server:
-  python3 deploy/kennzahlen_meta.py --env /opt/wich-intern-dev/shared/.env --probe
-  python3 deploy/kennzahlen_meta.py --env /opt/wich-intern-dev/shared/.env --probe --days 90
+  META_ACCESS_TOKEN, META_AD_ACCOUNT_ID (e.g. act_123456789), META_API_VERSION (optional)
+  NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY (to save)
 
 Python standard library only – nothing to install.
 """
@@ -22,13 +27,24 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 DEFAULT_API_VERSION = "v26.0"
-USER_AGENT = "WichIntern-Kennzahlen/0.1 (+https://intern.wich-immobilien.de)"
+USER_AGENT = "WichIntern-Kennzahlen/1.0 (+https://intern.wich-immobilien.de)"
+CHUNK_DAYS = 30         # history is fetched month by month (big ranges at ad level time out at Meta)
+NIGHTLY_DAYS = 28       # nightly refresh window
+RATE_LIMIT_CODES = {4, 17, 32, 613, 80004}  # Meta's "too many calls" codes → wait and retry
+ALL_STATUSES = ["ACTIVE", "PAUSED", "ARCHIVED", "DELETED", "CAMPAIGN_PAUSED", "ADSET_PAUSED", "IN_PROCESS",
+                "WITH_ISSUES", "DISAPPROVED", "PENDING_REVIEW", "PREAPPROVED", "PENDING_BILLING_INFO"]
+
+
+def log(msg: str) -> None:
+    """One line in the log, with time."""
+    print(f"{datetime.now():%Y-%m-%d %H:%M:%S} {msg}", flush=True)
 
 
 def read_env(path: str) -> dict:
@@ -52,20 +68,37 @@ class Meta:
         self.base = f"https://graph.facebook.com/{version}/"
         self.token = token
 
-    def get(self, path: str, params: dict | None = None) -> dict:
+    def get(self, path: str, params: dict | None = None, tries: int = 4) -> dict:
         url = self.base + path + ("?" + urllib.parse.urlencode(params) if params else "")
         req = urllib.request.Request(url, headers={"Authorization": f"Bearer {self.token}", "User-Agent": USER_AGENT})
-        try:
-            with urllib.request.urlopen(req, timeout=60) as res:
-                return json.loads(res.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            # Meta explains errors in the body (e.g. expired token, missing permission) – show that, not the token
-            body = e.read().decode("utf-8", "replace")
+        for attempt in range(tries):
             try:
-                err = json.loads(body).get("error", {})
+                with urllib.request.urlopen(req, timeout=120) as res:
+                    return json.loads(res.read().decode("utf-8"))
+            except urllib.error.HTTPError as e:
+                # Meta explains errors in the body (e.g. expired token, missing permission) – show that, not the token
+                body = e.read().decode("utf-8", "replace")
+                try:
+                    err = json.loads(body).get("error", {})
+                except json.JSONDecodeError:
+                    raise SystemExit(f"FEHLER von Meta (HTTP {e.code}): {body[:300]}")
+                if err.get("code") in RATE_LIMIT_CODES and attempt < tries - 1:
+                    log(f"Meta bremst (Code {err.get('code')}), warte {60 * (attempt + 1)} s …")
+                    time.sleep(60 * (attempt + 1))
+                    continue
                 raise SystemExit(f"FEHLER von Meta (HTTP {e.code}): {err.get('message')} [Code {err.get('code')}]")
-            except json.JSONDecodeError:
-                raise SystemExit(f"FEHLER von Meta (HTTP {e.code}): {body[:300]}")
+        raise SystemExit("FEHLER: Meta antwortet nicht")
+
+    def all_pages(self, path: str, params: dict) -> list[dict]:
+        """All rows of a list, page by page (cursor "after"; the "next" URL would carry the token)."""
+        rows, after = [], None
+        while True:
+            page = self.get(path, {**params, **({"after": after} if after else {})})
+            rows += page.get("data") or []
+            after = (page.get("paging") or {}).get("cursors", {}).get("after")
+            if not (page.get("paging") or {}).get("next") or not after:
+                return rows
+            time.sleep(0.5)
 
 
 def probe(meta: Meta, account: str, days: int) -> None:
@@ -107,11 +140,104 @@ def probe(meta: Meta, account: str, days: int) -> None:
           f"{' – es gibt mehr' if camps.get('paging', {}).get('next') else ''}")
 
 
+class Supabase:
+    """Writes to the database through PostgREST with the secret key (service_role)."""
+
+    def __init__(self, url: str, secret_key: str):
+        self.rest = url.rstrip("/") + "/rest/v1/"
+        self.headers = {"apikey": secret_key, "Content-Type": "application/json", "User-Agent": USER_AGENT,
+                        "Prefer": "resolution=merge-duplicates,return=minimal"}
+
+    def upsert(self, table: str, conflict: str, rows: list[dict]) -> None:
+        """Insert or update (like dict.update per primary key), 500 rows per request."""
+        for i in range(0, len(rows), 500):
+            req = urllib.request.Request(f"{self.rest}{table}?on_conflict={conflict}",
+                                         data=json.dumps(rows[i:i + 500]).encode("utf-8"),
+                                         headers=self.headers, method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=120):
+                    pass
+            except urllib.error.HTTPError as e:
+                raise SystemExit(f"FEHLER beim Speichern in {table}: HTTP {e.code} {e.read().decode('utf-8', 'replace')[:300]}")
+
+
+def ad_texts(creative: dict) -> tuple[str | None, str | None, str | None]:
+    """Headline, body and landing page from a creative – Meta keeps them in different places per ad type."""
+    c = creative or {}
+    spec = c.get("object_story_spec") or {}
+    data = spec.get("link_data") or spec.get("video_data") or {}
+    feed = c.get("asset_feed_spec") or {}
+    first = lambda items: (items or [{}])[0].get("text")  # noqa: E731 – first text of a list of variants
+    title = c.get("title") or data.get("name") or data.get("title") or first(feed.get("titles"))
+    body = c.get("body") or data.get("message") or first(feed.get("bodies"))
+    link = data.get("link") or ((data.get("call_to_action") or {}).get("value") or {}).get("link") \
+        or ((feed.get("link_urls") or [{}])[0].get("website_url"))
+    return title, body, link
+
+
+def fetch_ads(meta: Meta, db: Supabase, account: str) -> int:
+    """All ads (also paused and archived) with names and texts → meta_ads."""
+    ads = meta.all_pages(f"{account}/ads", {
+        "fields": "id,name,status,created_time,adset_id,adset{name},campaign_id,campaign{name},"
+                  "creative{title,body,object_story_spec,asset_feed_spec}",
+        "effective_status": json.dumps(ALL_STATUSES),
+        "limit": 200,
+    })
+    rows = []
+    for a in ads:
+        title, body, link = ad_texts(a.get("creative"))
+        rows.append({
+            "ad_id": a["id"], "ad_name": a.get("name"), "status": a.get("status"), "created_time": a.get("created_time"),
+            "adset_id": a.get("adset_id"), "adset_name": (a.get("adset") or {}).get("name"),
+            "campaign_id": a.get("campaign_id"), "campaign_name": (a.get("campaign") or {}).get("name"),
+            "title": title, "body": body, "link_url": link, "updated_at": datetime.now(timezone.utc).isoformat(),
+        })
+    db.upsert("meta_ads", "ad_id", rows)
+    return len(rows)
+
+
+def fetch_days(meta: Meta, db: Supabase, account: str, since: date, until: date) -> tuple[int, float, int]:
+    """Figures per day and ad from since to until (inclusive) → meta_ads_daily. Returns (rows, spend, leads)."""
+    count, spend, leads = 0, 0.0, 0
+    start = since
+    while start <= until:
+        end = min(start + timedelta(days=CHUNK_DAYS - 1), until)
+        data = meta.all_pages(f"{account}/insights", {
+            "level": "ad",
+            "time_increment": 1,
+            "time_range": json.dumps({"since": start.isoformat(), "until": end.isoformat()}),
+            "fields": "ad_id,adset_id,campaign_id,spend,impressions,reach,clicks,actions",
+            "limit": 500,
+        })
+        rows = []
+        for r in data:
+            acts = {a["action_type"]: int(float(a.get("value", 0))) for a in r.get("actions") or []}
+            row = {
+                "day": r["date_start"], "ad_id": r["ad_id"], "adset_id": r.get("adset_id"),
+                "campaign_id": r.get("campaign_id"),
+                "spend": float(r.get("spend") or 0), "impressions": int(r.get("impressions") or 0),
+                "reach": int(r.get("reach") or 0), "clicks": int(r.get("clicks") or 0),
+                "link_clicks": acts.get("link_click", 0), "landing_page_views": acts.get("landing_page_view", 0),
+                "leads": acts.get("lead", 0), "actions": acts,
+                "fetched_at": datetime.now(timezone.utc).isoformat(),
+            }
+            rows.append(row)
+            spend += row["spend"]
+            leads += row["leads"]
+        db.upsert("meta_ads_daily", "day,ad_id", rows)
+        count += len(rows)
+        log(f"  {start} bis {end}: {len(rows)} Zeilen")
+        start = end + timedelta(days=1)
+        time.sleep(1)  # be gentle with Meta's rate limits
+    return count, spend, leads
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Meta Ads figures for Anton (WICH-7.5) – connection test.")
+    parser = argparse.ArgumentParser(description="Meta Ads figures for Anton (WICH-7.5).")
     parser.add_argument("--env", required=True, help="path to the .env file with the keys")
-    parser.add_argument("--probe", action="store_true", help="test the connection and print totals (default)")
-    parser.add_argument("--days", type=int, default=30, help="period for the totals (default 30 days)")
+    parser.add_argument("--probe", action="store_true", help="only test the connection and print totals, save nothing")
+    parser.add_argument("--days", type=int, default=30, help="--probe: period for the totals (default 30 days)")
+    parser.add_argument("--seit", help="fetch from this date (YYYY-MM-DD), e.g. once for the whole history")
     args = parser.parse_args()
 
     env = read_env(args.env)
@@ -121,7 +247,23 @@ def main() -> int:
         return 1
     if not account.startswith("act_"):
         account = "act_" + account  # Meta wants the prefix; Ads Manager sometimes shows the bare number
-    probe(Meta(token, env.get("META_API_VERSION") or DEFAULT_API_VERSION), account, args.days)
+    meta = Meta(token, env.get("META_API_VERSION") or DEFAULT_API_VERSION)
+    if args.probe:
+        probe(meta, account, args.days)
+        return 0
+
+    url, secret = env.get("NEXT_PUBLIC_SUPABASE_URL"), env.get("SUPABASE_SECRET_KEY")
+    if not url or not secret:
+        print("FEHLER: NEXT_PUBLIC_SUPABASE_URL oder SUPABASE_SECRET_KEY fehlt in der .env")
+        return 1
+    db = Supabase(url, secret)
+    until = date.today() - timedelta(days=1)  # today is not finished yet
+    since = date.fromisoformat(args.seit) if args.seit else until - timedelta(days=NIGHTLY_DAYS - 1)
+    log(f"Meta-Kennzahlen {since} bis {until}")
+    ads = fetch_ads(meta, db, account)
+    log(f"  Anzeigen mit Texten: {ads}")
+    rows, spend, leads = fetch_days(meta, db, account, since, until)
+    log(f"fertig: {rows} Tageszeilen, Ausgaben {spend:.2f} EUR, Leads {leads}")
     return 0
 
 

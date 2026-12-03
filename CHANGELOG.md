@@ -1,5 +1,10 @@
 # Changelog
 
+## Kennzahlen für Anton – Schritt 2: Meta-Abruf täglich (03.12.2026, Branch `dev`)
+- Migration **0056**: `meta_ads` (Anzeige mit Namen, Kampagne, Status, Überschrift, Text, Zielseite) und `meta_ads_daily` (je Tag und Anzeige: Ausgaben, Impressionen, Reichweite, Klicks, Link-Klicks, Zielseitenaufrufe, Leads, alle Aktionen als JSON); lesen nur Admins, schreiben nur der Server-Job.
+- `deploy/kennzahlen_meta.py`: ohne Schalter = letzte 28 Tage + alle Anzeigen (nachts); `--seit JJJJ-MM-TT` = Historie Monat für Monat; `--probe` wie bisher. Wartet bei Meta-Drosselung. Neue crontab-Zeile dev 04:20 (SERVER-SETUP).
+- Doku (`doku-updates/2026-12-03e.json`): Entscheidungslog (Meta für Anzeigen, VibeTrack für Leads).
+
 ## Kennzahlen für Anton – Schritt 1: Verbindungstest Meta (03.12.2026, Branch `dev`)
 - `deploy/kennzahlen_meta.py --probe`: prüft Token und Werbekonto, zeigt nur Summen (Ausgaben, Klicks, Aktionen je Typ, Kosten je Lead), Anzahl Kampagnen. Nur Standardbibliothek, Token im Header statt in der URL. Keine Migration.
 - Doku (`doku-updates/2026-12-03d.json`): Entscheidungslog (WICH-7.5, kein fester Livegang-Termin).

@@ -58,6 +58,7 @@ readlink /opt/wich-intern/current                 # which commit is live
 tail -20 /opt/wich-intern/shared/dev-auffrischen.log   # last nightly copy to wich-dev
 tail -20 /opt/wich-intern/shared/wiki-uebersetzen.log  # wiki translation to English (Python, every 15 minutes, 0051)
 python3 /opt/wich-intern/current/deploy/wiki_uebersetzen.py --env /opt/wich-intern/shared/.env --alle --limit 500  # redo all English wiki pages once (after a prompt change)
+20 4 * * * flock -n /tmp/kennzahlen-meta-dev.lock /usr/bin/python3 /opt/wich-intern-dev/current/deploy/kennzahlen_meta.py --env /opt/wich-intern-dev/shared/.env >> /opt/wich-intern-dev/shared/kennzahlen-meta.log 2>&1  # Meta figures for Anton (WICH-7.5), every night, last 28 days
 tail -20 /opt/wich-intern/shared/ki-team-dienst.log    # AI team run service (Python, every minute, WICH-7.4 / 0053)
 ```
 Administrator tasks (rare): Hostinger hPanel → VPS → Manage → **Web Console** → user `root`, password from the password manager.
