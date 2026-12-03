@@ -1,5 +1,9 @@
 # Changelog
 
+## Ticketnummern nie doppelt (03.12.2026, Branch `dev`)
+- Migration **0055**: `it_ticket_counters` (je Serie) und `it_ticket_sub_counters` (je Haupt-Ticket), nur steigend; `it_next_number()`; `it_tickets_number()` und `it_move_to_bug()` nutzen die Zähler. Vorher kam die Nummer des neuesten Tickets nach dem endgültigen Löschen (0047) wieder. Keine Änderung an den Seiten.
+- Doku (`doku-updates/2026-12-03b.json`): Neu in Wich Intern, Entscheidungslog (inkl. Nachtkopie pausiert bis 18.12.).
+
 ## Wiki-Übersetzung: Links, Überschriften, Vorlagen (03.12.2026, Branch `dev`)
 - `deploy/wiki_uebersetzen.py` 1.1: Prompt übersetzt Linktexte (Ziel bleibt), Überschriften, Tabellen und Vorlagen; Glossar der englischen Seitentitel (`page_translations` + `pages`) im Prompt; `--alle` markiert alle englischen Seiten als veraltet und übersetzt neu; Sperrdatei in `/tmp`, damit Cron und Handlauf nicht gleichzeitig laufen. Kommentare auf Englisch. Keine Migration.
 - `deploy/dev-auffrischen.mjs`: leert in wich-dev nur Tabellen, die aus wich-prod ersetzt werden; Tabellen, die es in prod noch nicht gibt (z. B. `page_translations`), bleiben erhalten. Kommentare auf Englisch.
