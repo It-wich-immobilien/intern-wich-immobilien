@@ -1,5 +1,10 @@
 # Changelog
 
+## Ton bei Benachrichtigungen – WICH-16.4 vorgezogen (03.12.2026, Branch `dev`)
+- `lib/notify/sound.ts`: kurzer Zwei-Ton (Web Audio, keine Datei), an/aus je Browser (`localStorage` „wich-sound“, Standard an), Freischalten nach dem ersten Klick (Browser-Regel).
+- `NotificationToasts`: Ton bei neuen Benachrichtigungen (einmal je Abfrage), Lautsprecher-Knopf im Pop-up; `SoundToggle` auch auf `/benachrichtigungen` mit Hinweis. Texte `notifications.soundOn/soundOff/soundHint`. Kommentare auf Englisch. Keine Migration.
+- Doku (`doku-updates/2026-12-03c.json`): Neu in Wich Intern, Entscheidungslog.
+
 ## Ticketnummern nie doppelt (03.12.2026, Branch `dev`)
 - Migration **0055**: `it_ticket_counters` (je Serie) und `it_ticket_sub_counters` (je Haupt-Ticket), nur steigend; `it_next_number()`; `it_tickets_number()` und `it_move_to_bug()` nutzen die Zähler. Vorher kam die Nummer des neuesten Tickets nach dem endgültigen Löschen (0047) wieder. Keine Änderung an den Seiten.
 - Doku (`doku-updates/2026-12-03b.json`): Neu in Wich Intern, Entscheidungslog (inkl. Nachtkopie pausiert bis 18.12.).

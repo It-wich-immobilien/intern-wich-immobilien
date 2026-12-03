@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { MarkNotificationsRead } from "@/components/MarkNotificationsRead";
 import { Bell } from "lucide-react";
 import { notificationHref } from "@/lib/notify/link";
+import { SoundToggle } from "@/components/shell/SoundToggle";
 
 type Row = {
   id: string;
@@ -42,7 +43,12 @@ export default async function NotificationsPage() {
   return (
     <div className="mx-auto max-w-3xl card p-6 md:p-8">
       <MarkNotificationsRead hasUnread={rows.some((r) => !r.read_at)} />
-      <h1 className="flex items-center gap-2 text-2xl font-bold"><Bell className="h-6 w-6 text-brand" aria-hidden /> {tn.title}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="flex items-center gap-2 text-2xl font-bold"><Bell className="h-6 w-6 text-brand" aria-hidden /> {tn.title}</h1>
+        {/* sound for new notifications, per browser (WICH-16.4) */}
+        <SoundToggle onLabel={tn.soundOn} offLabel={tn.soundOff} withText />
+      </div>
+      <p className="mt-1 text-xs text-neutral-500">{tn.soundHint}</p>
       {rows.length === 0 ? (
         <p className="mt-6 text-neutral-600">{tn.empty}</p>
       ) : (

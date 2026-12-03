@@ -355,7 +355,10 @@
       "route_knowledge": "Wissen fehlt – bitte ergänzen"
     },
     "close": "Schließen",
-    "open": "Öffnen"
+    "open": "Öffnen",
+    "soundOn": "Ton an",
+    "soundOff": "Ton aus",
+    "soundHint": "Bei neuen Benachrichtigungen ertönt ein kurzer Ton. Die Einstellung gilt für diesen Browser. Der Browser spielt Töne erst ab, wenn du einmal auf die Seite geklickt hast."
   },
   "chat": {
     "title": "KI-Assistent",

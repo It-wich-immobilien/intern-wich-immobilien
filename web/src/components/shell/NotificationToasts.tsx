@@ -1,11 +1,15 @@
 "use client";
-// Pop-up-Benachrichtigungen (Wunsch Caleb, 02.12.2026): Kommt etwas Neues (z. B. „Bitte freigeben“), erscheint
-// unten eine breite Leiste über die ganze Seitenbreite (Wunsch Caleb 02.12.2026: rechts war sie zu klein) – auf jeder Seite. Klick öffnet das Ziel und markiert die Benachrichtigung als gelesen.
-// Fragt alle 15 Sekunden nach (nur solange der Tab sichtbar ist); Glocke und Seite werden dabei aktualisiert.
-// Karten verschwinden nach 20 Sekunden von selbst oder mit dem X.
+// Pop-up notifications (Caleb, 02.12.2026): when something new arrives (e.g. "Bitte freigeben"), a wide bar
+// appears at the bottom of every page (it was too small on the right). Clicking opens the target and marks the
+// notification as read. Checks every 15 seconds (only while the tab is visible); bell and page are refreshed too.
+// Bars disappear after 20 seconds or with the X.
+// Since 03.12.2026 (WICH-16.4): a short chime plays for new notifications; on/off with the speaker button
+// (here and on the notifications page), stored per browser.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Bell, X } from "lucide-react";
+import { playChime, unlockAudio } from "@/lib/notify/sound";
+import { SoundToggle } from "@/components/shell/SoundToggle";
 
 type Item = { id: string; kind: string; title: string; created_at: string; href: string };
 
@@ -14,19 +18,25 @@ export function NotificationToasts({
   kinds,
   closeLabel,
   openLabel = "Öffnen",
+  soundOnLabel = "Ton an",
+  soundOffLabel = "Ton aus",
 }: {
   unread: number;
   kinds: Record<string, string>;
   closeLabel: string;
   openLabel?: string;
+  soundOnLabel?: string;
+  soundOffLabel?: string;
 }) {
   const router = useRouter();
   const [toasts, setToasts] = useState<Item[]>([]);
-  const since = useRef(new Date().toISOString()); // nur was nach dem Öffnen der App neu kommt
+  const since = useRef(new Date().toISOString()); // only what is new since the app was opened
   const lastUnread = useRef(unread);
   lastUnread.current = unread;
 
   const dismiss = useCallback((id: string) => setToasts((all) => all.filter((x) => x.id !== id)), []);
+
+  useEffect(() => unlockAudio(), []); // browsers allow sound only after a first click or key press
 
   useEffect(() => {
     const check = async () => {
@@ -38,14 +48,15 @@ export function NotificationToasts({
         if (data.items.length) {
           since.current = data.items[0].created_at;
           setToasts((all) => [...data.items.filter((n) => !all.some((x) => x.id === n.id)).reverse(), ...all].slice(0, 4));
+          playChime(); // once per check, even if several notifications came at the same time
           data.items.forEach((n) => window.setTimeout(() => dismiss(n.id), 20_000));
         }
         if (data.unread !== lastUnread.current) {
           lastUnread.current = data.unread;
-          router.refresh(); // Glocke und aktuelle Seite neu aufbauen
+          router.refresh(); // rebuild bell and current page
         }
       } catch {
-        /* offline – nächster Versuch in 15 Sekunden */
+        /* offline – next try in 15 seconds */
       }
     };
     const id = window.setInterval(check, 15_000);
@@ -80,6 +91,7 @@ export function NotificationToasts({
           <button type="button" onClick={() => open(n)} className="btn btn-primary shrink-0 px-4 py-2">
             {openLabel} <ArrowRight className="h-4 w-4" aria-hidden />
           </button>
+          <SoundToggle onLabel={soundOnLabel} offLabel={soundOffLabel} />
           <button type="button" onClick={() => dismiss(n.id)} aria-label={closeLabel} className="shrink-0 rounded p-1.5 text-neutral-400 hover:text-neutral-700">
             <X className="h-5 w-5" aria-hidden />
           </button>

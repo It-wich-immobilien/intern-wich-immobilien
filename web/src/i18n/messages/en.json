@@ -355,7 +355,10 @@
       "route_knowledge": "Knowledge missing – please add"
     },
     "close": "Close",
-    "open": "Open"
+    "open": "Open",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "soundHint": "A short sound plays for new notifications. The setting applies to this browser. The browser only plays sounds after you have clicked on the page once."
   },
   "chat": {
     "title": "AI assistant",

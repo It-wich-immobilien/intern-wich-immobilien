@@ -81,7 +81,7 @@ export default async function RootLayout({
 
   const bar = (
     <div className="flex shrink-0 items-center gap-1 md:gap-3">
-      {viewer && !offline && <NotificationToasts unread={unread} kinds={t.notifications.kinds} closeLabel={t.notifications.close} openLabel={t.notifications.open} />}
+      {viewer && !offline && <NotificationToasts unread={unread} kinds={t.notifications.kinds} closeLabel={t.notifications.close} openLabel={t.notifications.open} soundOnLabel={t.notifications.soundOn} soundOffLabel={t.notifications.soundOff} />}
       {viewer && (
         <Link
           href="/benachrichtigungen"
