@@ -1,36 +1,41 @@
 #!/usr/bin/env python3
 """
-VibeTrack figures for Anton (KI) – WICH-7.5, step 1: connection test (decision Caleb + Niclas, 03.12.2026).
+VibeTrack leads for Anton (KI) – WICH-7.5 (decision Caleb + Niclas, 03.12.2026).
 
-VibeTrack = leads and what happens after them (appointment, mandate, sale). Meta = which ads (kennzahlen_meta.py).
+VibeTrack = leads (first contact). Meta = which ads (kennzahlen_meta.py). Acquiza = what happens after (later).
+Each lead carries the Meta campaign / ad set / ad ID (VibeTrack fields vt.*), so it links to the ad and its text.
 
-This test only READS (GET requests, plus one read-only "aggregate" query) and prints STRUCTURE only:
-field names, value types and counts. It never prints names, e-mails, phone numbers or other values of a lead.
-From the output we design the database table and the daily fetch.
+Read only towards VibeTrack (GET requests). Stored (tables from 0057), never contact data: no name, e-mail or phone,
+only an e-mail fingerprint (SHA-256 with VIBETRACK_HASH_SALT) for matching with Acquiza later.
 
-Endpoints used (from the public API overview at api.vibetrack.com, screenshots Caleb 03.12.2026):
-  GET  /api/v1/auth                  validate the key
-  GET  /api/v1/projects              projects (name only)
-  GET  /api/v1/conversion-triggers   which conversion events exist (names, e.g. "Lead")
-  GET  /api/v1/offline-triggers      which later events exist (e.g. appointment, sale)
-  GET  /api/v1/conversions           online conversions (leads)
-  GET  /api/v1/offline-conversions   offline conversions (what happened later)
+Every night (crontab of user "wich", dev):
+  35 4 * * * flock -n /tmp/kennzahlen-vibetrack-dev.lock /usr/bin/python3 /opt/wich-intern-dev/current/deploy/kennzahlen_vibetrack.py --env /opt/wich-intern-dev/shared/.env >> /opt/wich-intern-dev/shared/kennzahlen-vibetrack.log 2>&1
+  → newest leads back to 7 days ago (newest first, stops at older ones), plus the event list.
 
-Key from the .env file (never in code, never in Git, never in the chat):  VIBETRACK_API_KEY
+By hand:
+  ... kennzahlen_vibetrack.py --env <.env> --probe   # connection test, structure only, saves nothing
+  ... kennzahlen_vibetrack.py --env <.env> --alle    # the whole history once
 
-Run on the server:
-  python3 deploy/kennzahlen_vibetrack.py --env /opt/wich-intern-dev/shared/.env --probe
+Endpoints (api.vibetrack.com, screenshots Caleb 03.12.2026; "projectId" is required):
+  GET /api/v1/auth, /projects, /conversion-triggers, /offline-triggers, /conversions, /offline-conversions
+
+Keys from the .env file (never in code, never in Git, never in the chat):
+  VIBETRACK_API_KEY, VIBETRACK_HASH_SALT (random, for the e-mail fingerprint),
+  NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY (to save)
 
 Python standard library only – nothing to install.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime, timedelta, timezone
 
 BASE = "https://api.vibetrack.com"
 USER_AGENT = "WichIntern-Kennzahlen/1.0 (+https://intern.wich-immobilien.de)"
@@ -202,16 +207,153 @@ def probe(key: str) -> int:
     return 0
 
 
+PAGE = 100          # conversions per request
+NIGHTLY_DAYS = 7    # nightly window (VibeTrack returns newest first)
+
+
+def log(msg: str) -> None:
+    """One line in the log, with time."""
+    print(f"{datetime.now():%Y-%m-%d %H:%M:%S} {msg}", flush=True)
+
+
+class Supabase:
+    """Writes to the database through PostgREST with the secret key (service_role)."""
+
+    def __init__(self, url: str, secret_key: str):
+        self.rest = url.rstrip("/") + "/rest/v1/"
+        self.headers = {"apikey": secret_key, "Content-Type": "application/json", "User-Agent": USER_AGENT,
+                        "Prefer": "resolution=merge-duplicates,return=minimal"}
+
+    def upsert(self, table: str, conflict: str, rows: list[dict]) -> None:
+        """Insert or update per primary key – only the columns sent are changed (so groups set by hand stay)."""
+        if not rows:
+            return
+        req = urllib.request.Request(f"{self.rest}{table}?on_conflict={conflict}", data=json.dumps(rows).encode("utf-8"),
+                                     headers=self.headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=120):
+                pass
+        except urllib.error.HTTPError as e:
+            raise SystemExit(f"FEHLER beim Speichern in {table}: HTTP {e.code} {e.read().decode('utf-8', 'replace')[:300]}")
+
+
+def clean(v: object) -> str | None:
+    """Empty values and unfilled placeholders like "{{campaign.id}}" become None."""
+    if v in (None, "", {}, []):
+        return None
+    s = str(v).strip()
+    return None if not s or s.startswith("{{") else s
+
+
+def page_path(url: object) -> str | None:
+    """Page address without query string and #fragment (forms sometimes put personal data there)."""
+    u = clean(url)
+    if not u:
+        return None
+    parts = urllib.parse.urlsplit(u)
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
+
+
+def email_hash(email: object, salt: str | None) -> str | None:
+    """SHA-256 of salt + e-mail (lower case) – the same e-mail always gives the same fingerprint, but it
+    cannot be turned back into the e-mail. Without a salt nothing is stored."""
+    e = clean(email)
+    if not e or not salt:
+        return None
+    return hashlib.sha256((salt + e.lower()).encode("utf-8")).hexdigest()
+
+
+def to_row(c: dict, salt: str | None) -> dict:
+    """One VibeTrack conversion → one database row (only the fields we keep)."""
+    att = c.get("attribution") or {}
+    utm, vt = att.get("utm") or {}, att.get("vt") or {}
+    first = att.get("firstTouch") or {}
+    pages = c.get("pages") or {}
+    trig = c.get("trigger") or {}
+    value = c.get("value")
+    return {
+        "id": c["id"],
+        "ts": c.get("timestamp") or c.get("createdAt"),
+        "trigger_id": trig.get("id"),
+        "event_name": trig.get("name") or ((c.get("eventNames") or [None])[0]),
+        "value": float(value) if isinstance(value, (int, float)) else None,
+        "currency": clean(c.get("currency")),
+        "utm_source": clean(utm.get("source")), "utm_medium": clean(utm.get("medium")),
+        "utm_campaign": clean(utm.get("campaign")), "utm_term": clean(utm.get("term")),
+        "utm_content": clean(utm.get("content")),
+        "meta_campaign_id": clean(vt.get("campaign")), "meta_adset_id": clean(vt.get("adset")),
+        "meta_ad_id": clean(vt.get("ad")),
+        "first_utm_source": clean(first.get("utmSource")), "first_utm_campaign": clean(first.get("utmCampaign")),
+        "first_meta_campaign_id": clean(first.get("vtCampaign")), "first_meta_ad_id": clean(first.get("vtAd")),
+        "source_page": page_path(pages.get("sourcePage")), "trigger_page": page_path(pages.get("triggerPage")),
+        "email_hash": email_hash((c.get("contact") or {}).get("email"), salt),
+        "fetched_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def fetch(headers: dict, db: Supabase, project_id: str, salt: str | None, since: datetime | None) -> int:
+    """Conversions newest first, page by page; stops at entries older than `since` (None = whole history)."""
+    # event list first, so new events appear (group "sonstiges" until someone sorts them)
+    st, data = call("/api/v1/conversion-triggers", headers, {"projectId": project_id})
+    db.upsert("vibetrack_triggers", "id", [
+        {"id": t["id"], "name": t.get("name") or t["id"], "active": bool(t.get("active", True)),
+         "updated_at": datetime.now(timezone.utc).isoformat()}
+        for t in items_of(data) if isinstance(t, dict) and t.get("id")])
+
+    saved, offset = 0, 0
+    while True:
+        st, data = call("/api/v1/conversions", headers, {"projectId": project_id, "limit": PAGE, "offset": offset})
+        if st != 200:
+            raise SystemExit(f"FEHLER von VibeTrack (HTTP {st}): {str(data)[:300]}")
+        page = items_of(data)
+        rows = [to_row(c, salt) for c in page if isinstance(c, dict) and c.get("id")]
+        if since:
+            rows = [r for r in rows if r["ts"] and datetime.fromisoformat(r["ts"].replace("Z", "+00:00")) >= since]
+        db.upsert("vibetrack_conversions", "id", rows)
+        saved += len(rows)
+        if offset % 2000 == 0:
+            log(f"  {offset + len(page)} gelesen, {saved} gespeichert")
+        more = (data.get("summary") or {}).get("hasMore") if isinstance(data, dict) else False
+        if not page or not more or (since and len(rows) < len(page)):  # reached older entries → done
+            return saved
+        offset += len(page)
+        time.sleep(0.3)  # be gentle with VibeTrack
+
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="VibeTrack figures for Anton (WICH-7.5) – connection test.")
+    parser = argparse.ArgumentParser(description="VibeTrack leads for Anton (WICH-7.5).")
     parser.add_argument("--env", required=True, help="path to the .env file with the key")
-    parser.add_argument("--probe", action="store_true", help="test the connection, print structure only (default)")
+    parser.add_argument("--probe", action="store_true", help="only test the connection, print structure, save nothing")
+    parser.add_argument("--alle", action="store_true", help="fetch the whole history once")
     args = parser.parse_args()
-    key = read_env(args.env).get("VIBETRACK_API_KEY")
+    env = read_env(args.env)
+    key = env.get("VIBETRACK_API_KEY")
     if not key:
         print("FEHLER: VIBETRACK_API_KEY fehlt in der .env")
         return 1
-    return probe(key)
+    if args.probe:
+        return probe(key)
+
+    url, secret = env.get("NEXT_PUBLIC_SUPABASE_URL"), env.get("SUPABASE_SECRET_KEY")
+    if not url or not secret:
+        print("FEHLER: NEXT_PUBLIC_SUPABASE_URL oder SUPABASE_SECRET_KEY fehlt in der .env")
+        return 1
+    salt = env.get("VIBETRACK_HASH_SALT")
+    if not salt:
+        log("Hinweis: VIBETRACK_HASH_SALT fehlt – E-Mail-Fingerabdruck wird nicht gespeichert")
+    headers = {"Authorization": f"Bearer {key}"}  # found by --probe on 03.12.2026
+    st, data = call("/api/v1/projects", headers)
+    projects = items_of(data)
+    if st != 200 or not projects:
+        print(f"FEHLER: kein Projekt gefunden (HTTP {st}): {str(data)[:200]}")
+        return 1
+    project_id = projects[0]["id"]
+    since = None if args.alle else datetime.now(timezone.utc) - timedelta(days=NIGHTLY_DAYS)
+    log(f"VibeTrack-Leads {'gesamte Historie' if since is None else 'seit ' + since.date().isoformat()}")
+    saved = fetch(headers, Supabase(url, secret), project_id, salt, since)
+    log(f"fertig: {saved} Conversions gespeichert")
+    return 0
 
 
 if __name__ == "__main__":

@@ -1,5 +1,10 @@
 # Changelog
 
+## Kennzahlen für Anton – Schritt 3: VibeTrack-Leads täglich (03.12.2026, Branch `dev`)
+- Migration **0057**: `vibetrack_triggers` (14 Ereignisse mit Gruppe verkaeufer/kaeufer/recruiting/seitenbesuch/sonstiges und `ist_ziel`; der Abruf überschreibt Gruppen nie) und `vibetrack_conversions` (Zeit, Ereignis, UTM, Meta-Kampagne/-Anzeigengruppe/-Anzeige aus `vt.*`, First Touch, Seiten ohne Parameter, E-Mail-Fingerabdruck; keine Kontaktdaten). Lesen nur Admins.
+- `deploy/kennzahlen_vibetrack.py`: ohne Schalter = neueste 7 Tage (nachts), `--alle` = gesamte Historie, `--probe` wie bisher. Neue `.env`-Zeile `VIBETRACK_HASH_SALT`, crontab dev 04:35 (SERVER-SETUP).
+- Doku (`doku-updates/2026-12-03f.json`): Entscheidungslog (Gruppen, keine Kontaktdaten).
+
 ## Kennzahlen für Anton – VibeTrack Verbindungstest (03.12.2026, Branch `dev`)
 - `deploy/kennzahlen_vibetrack.py --probe`: prüft den Schlüssel (findet die Anmeldeart selbst), zeigt Projekte und Ereignisnamen, Anzahl und Feldnamen der Online- und Offline-Conversions – nie Werte wie Namen oder E-Mails. Keine Migration.
 - Meta-Abruf (`kennzahlen_meta.py`): genauere Fehlermeldungen, Anzeigen ohne Statusfilter als Rückfall. Erster Lauf: 757 Anzeigen, 19.456 Tageszeilen, 106.309 € Ausgaben, 468 Leads seit 14.12.2025.
