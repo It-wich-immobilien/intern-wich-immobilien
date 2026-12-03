@@ -1,5 +1,9 @@
 # Changelog
 
+## Kennzahlen für Anton – VibeTrack Verbindungstest (03.12.2026, Branch `dev`)
+- `deploy/kennzahlen_vibetrack.py --probe`: prüft den Schlüssel (findet die Anmeldeart selbst), zeigt Projekte und Ereignisnamen, Anzahl und Feldnamen der Online- und Offline-Conversions – nie Werte wie Namen oder E-Mails. Keine Migration.
+- Meta-Abruf (`kennzahlen_meta.py`): genauere Fehlermeldungen, Anzeigen ohne Statusfilter als Rückfall. Erster Lauf: 757 Anzeigen, 19.456 Tageszeilen, 106.309 € Ausgaben, 468 Leads seit 14.12.2025.
+
 ## Kennzahlen für Anton – Schritt 2: Meta-Abruf täglich (03.12.2026, Branch `dev`)
 - Migration **0056**: `meta_ads` (Anzeige mit Namen, Kampagne, Status, Überschrift, Text, Zielseite) und `meta_ads_daily` (je Tag und Anzeige: Ausgaben, Impressionen, Reichweite, Klicks, Link-Klicks, Zielseitenaufrufe, Leads, alle Aktionen als JSON); lesen nur Admins, schreiben nur der Server-Job.
 - `deploy/kennzahlen_meta.py`: ohne Schalter = letzte 28 Tage + alle Anzeigen (nachts); `--seit JJJJ-MM-TT` = Historie Monat für Monat; `--probe` wie bisher. Wartet bei Meta-Drosselung. Neue crontab-Zeile dev 04:20 (SERVER-SETUP).
