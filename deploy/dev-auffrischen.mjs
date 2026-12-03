@@ -1,47 +1,49 @@
-// wich-dev auffrischen: Kopie von wich-prod → wich-dev, ANONYMISIERT (jede Nacht, siehe unten).
-// Richtung ist fest: Quelle = wich-prod (wird nur gelesen), Ziel = wich-dev (wird überschrieben).
+// Refresh wich-dev: copy of wich-prod → wich-dev, ANONYMISED (every night, see below).
+// The direction is fixed: source = wich-prod (only read), target = wich-dev (overwritten).
 //
-// Was kopiert wird (Entscheidung Caleb, 25.11.2026):
-//  - Wiki: Seiten, Versionen, Zugriff, Bearbeiter, Weiterleitungen, Vorschläge + Dateien "wiki-files" – unverändert
-//    (Firmendoku, keine Personendaten).
-//  - Tickets: WICH und IDEE unverändert (unsere Entwicklungsarbeit). IT, AUF und BUG: Aufbau, Status, Personen, Daten,
-//    Verlauf bleiben; Titel, Beschreibung, Antworten, Kommentare und Freitext im Verlauf werden ersetzt.
-//    Vertrauliche Tickets: alles Text ersetzt. Commits am Ticket: unverändert.
-//  - NICHT kopiert: Ticket-Dateien, Fassungen der KI-Aufgaben (it_ticket_versions), Meine Notizen, KI-Chats, Benachrichtigungen, Protokoll, onOffice-Kopie
-//    (wich-dev holt sich die selbst), Konten/Rollen (wich-dev behält seine eigenen).
-//  - Personen über die E-Mail übersetzt; wer in wich-dev fehlt, wird auf ERSATZ_EMAIL umgeschrieben.
-//  - Was in wich-dev in diesen Tabellen stand (auch Test-Tickets), wird ersetzt.
+// What is copied (decision Caleb, 25.11.2026):
+//  - Wiki: pages, versions, access, editors, redirects, suggestions + files "wiki-files" – unchanged
+//    (company docs, no personal data).
+//  - Tickets: WICH and IDEE unchanged (our development work). IT, AUF and BUG: structure, status, people, dates,
+//    history stay; title, description, answers, comments and free text in the history are replaced.
+//    Confidential tickets: all text replaced. Commits on the ticket: unchanged.
+//  - NOT copied: ticket files, versions of AI tasks (it_ticket_versions), My notes, AI chats, notifications, log,
+//    onOffice copy (wich-dev fetches that itself), accounts/roles (wich-dev keeps its own).
+//  - People are matched by e-mail; anyone missing in wich-dev is rewritten to ERSATZ_EMAIL.
+//  - What was in wich-dev in these tables (including test tickets) is replaced.
+//  - Since 03.12.2026: a table that does not exist on wich-prod yet (e.g. page_translations before the go-live of
+//    0051) is left alone in wich-dev. Before, it was emptied every night – the English wiki was gone each morning.
 //
-// Sicherheit: prüft beide Projekt-IDs; eine Transaktion in wich-dev (bei Fehler unverändert); keine Trigger während
-// des Kopierens; wich-prod wird nur gelesen. Ohne --ja nur Vorschau.
+// Safety: checks both project IDs; one transaction in wich-dev (unchanged on error); no triggers while copying;
+// wich-prod is only read. Without --ja only a preview.
 //
-// Geheimnisse: /opt/wich-intern/shared/dev-auffrischen.env (chmod 600) mit
-//   DEV_DB_PW=…   PROD_DB_PW=…   DEV_SECRET_KEY=sb_secret_… (wich-dev, für die Wiki-Dateien)
-// Der geheime Schlüssel von wich-prod kommt aus /opt/wich-intern/shared/.env.
+// Secrets: /opt/wich-intern/shared/dev-auffrischen.env (chmod 600) with
+//   DEV_DB_PW=…   PROD_DB_PW=…   DEV_SECRET_KEY=sb_secret_… (wich-dev, for the wiki files)
+// The secret key of wich-prod comes from /opt/wich-intern/shared/.env.
 //
-// Aufruf (als wich):  cd ~/umzug && node dev-auffrischen.mjs        → Vorschau
-//                     cd ~/umzug && node dev-auffrischen.mjs --ja   → ausführen
-// Jede Nacht (crontab von wich):
+// Run (as wich):  cd ~/umzug && node dev-auffrischen.mjs        → preview
+//                 cd ~/umzug && node dev-auffrischen.mjs --ja   → run
+// Every night (crontab of wich):
 //   15 3 * * * cd /home/wich/umzug && /usr/bin/node dev-auffrischen.mjs --ja >> /opt/wich-intern/shared/dev-auffrischen.log 2>&1
 import fs from "node:fs";
 import pg from "pg";
 import { createClient } from "@supabase/supabase-js";
 
-pg.types.setTypeParser(1082, (v) => v); // Datumsfelder als Text (keine Zeitzonen-Verschiebung)
+pg.types.setTypeParser(1082, (v) => v); // date fields as text (no time zone shift)
 
 const DEV_REF = "znfbintkkbzwzcsaqcit";
 const PROD_REF = "vjambrgvikpsfcamxnrc";
 const POOLER = "aws-0-eu-central-1.pooler.supabase.com:5432/postgres";
 const ERSATZ_EMAIL = "james@wich-immobilien.de";
 const RUN = process.argv.includes("--ja");
-const KEEP_SERIES = new Set(["WICH", "IDEE"]); // diese Tickets bleiben unverändert
+const KEEP_SERIES = new Set(["WICH", "IDEE"]); // these tickets stay unchanged
 const KEEP_EVENT_KINDS = new Set(["created", "status", "priority", "deleted", "restored", "converted"]);
 
 const TABLES = [
   "pages", "page_translations", "page_versions", "page_access", "page_editors", "page_redirects", "page_change_requests",
   "it_tickets", "it_ticket_participants", "it_ticket_comments", "it_ticket_events", "it_ticket_commits",
 ];
-const CLEAR_ONLY = ["it_ticket_files", "notifications"]; // in wich-dev leeren (Dateien nicht kopiert; Benachrichtigungen zeigten sonst auf alte Test-Tickets)
+const CLEAR_ONLY = ["it_ticket_files", "notifications"]; // empty in wich-dev (files are not copied; notifications would otherwise point to old test tickets)
 const BUCKET = "wiki-files";
 
 const log = (m) => console.log(`[${new Date().toLocaleString("de-DE", { timeZone: "Europe/Berlin" })}] ${m}`);
@@ -56,7 +58,7 @@ function readEnv(file) {
   return out;
 }
 
-// ---------- Einstellungen ----------
+// ---------- Settings ----------
 const appEnv = readEnv("/opt/wich-intern/shared/.env");
 const secrets = { ...readEnv("/opt/wich-intern/shared/dev-auffrischen.env"), ...process.env };
 const prodUrl = appEnv.NEXT_PUBLIC_SUPABASE_URL;
@@ -67,15 +69,15 @@ if (missing.length) fail(`Es fehlt in /opt/wich-intern/shared/dev-auffrischen.en
 
 const uri = (ref, pw) => `postgresql://postgres.${ref}:${encodeURIComponent(pw)}@${POOLER}`;
 const ssl = { rejectUnauthorized: false };
-const prod = new pg.Client({ connectionString: uri(PROD_REF, secrets.PROD_DB_PW), ssl }); // Quelle (nur lesen)
-const dev = new pg.Client({ connectionString: uri(DEV_REF, secrets.DEV_DB_PW), ssl });    // Ziel
+const prod = new pg.Client({ connectionString: uri(PROD_REF, secrets.PROD_DB_PW), ssl }); // source (read only)
+const dev = new pg.Client({ connectionString: uri(DEV_REF, secrets.DEV_DB_PW), ssl });    // target
 
 log(RUN ? "wich-dev auffrischen (prod → dev, anonymisiert) – AUSFÜHREN" : "wich-dev auffrischen – VORSCHAU (nichts wird geändert, ausführen mit --ja)");
 try { await prod.connect(); } catch (e) { fail(`wich-prod: Verbindung fehlgeschlagen – ${e.message}`); }
 try { await dev.connect(); } catch (e) { fail(`wich-dev: Verbindung fehlgeschlagen – ${e.message}`); }
-await prod.query("set default_transaction_read_only = on"); // Quelle wird garantiert nicht verändert
+await prod.query("set default_transaction_read_only = on"); // the source is guaranteed not to change
 
-// ---------- Personen übersetzen (prod-ID → dev-ID über E-Mail) ----------
+// ---------- Map people (prod ID → dev ID via e-mail) ----------
 const prodPeople = (await prod.query("select id::text, lower(email) as email from public.profiles")).rows;
 const devPeople = (await dev.query("select id::text, lower(email) as email from public.profiles")).rows;
 const devByEmail = new Map(devPeople.map((p) => [p.email, p.id]));
@@ -96,7 +98,7 @@ const mapIds = (v) => {
   return v;
 };
 
-// ---------- Lesen ----------
+// ---------- Read ----------
 async function columnsOf(client, table) {
   const r = await client.query(
     `select a.attname as name, format_type(a.atttypid, a.atttypmod) as type, a.attgenerated <> '' as generated
@@ -115,7 +117,7 @@ for (const t of TABLES) {
   data[t] = { rows, cols: devCols };
 }
 
-// ---------- Anonymisieren ----------
+// ---------- Anonymise ----------
 const tickets = data.it_tickets?.rows ?? [];
 const keepTicket = new Map(tickets.map((t) => [t.id, KEEP_SERIES.has(t.series) && !t.confidential]));
 const label = (t) => `${t.key ?? t.series} (anonymisiert)`;
@@ -126,10 +128,10 @@ for (const t of tickets) {
   t.title = label(t);
   if ("description" in t) t.description = t.description ? "Text entfernt (anonymisierte Kopie aus wich-prod)." : t.description;
   if ("answers" in t && t.answers) t.answers = Array.isArray(t.answers) ? [] : {};
-  // Lösungsgedächtnis (0041): Ursache/Lösung können Namen oder Details enthalten
+  // solution memory (0041): cause/solution can contain names or details
   if ("cause" in t && t.cause) t.cause = "Text entfernt (anonymisierte Kopie aus wich-prod).";
   if ("solution" in t && t.solution) t.solution = "Lösung entfernt (anonymisierte Kopie aus wich-prod).";
-  // KI-Team (0049): Angaben und Rückfragen einer Marketing-Aufgabe können Kundendaten enthalten; Fassungen werden nicht kopiert
+  // AI team (0049): details and questions of a marketing task can contain customer data; versions are not copied
   if ("route_details" in t && t.route_details) t.route_details = {};
   if ("route_question" in t && t.route_question) t.route_question = "Text entfernt (anonymisierte Kopie aus wich-prod).";
 }
@@ -140,24 +142,26 @@ for (const c of data.it_ticket_comments?.rows ?? []) {
 }
 for (const e of data.it_ticket_events?.rows ?? []) {
   if (keepTicket.get(e.ticket_id) || KEEP_EVENT_KINDS.has(e.kind)) continue;
-  // Wer/Prüfer-Änderungen enthalten Personen-IDs – die werden übersetzt; sonstiger Freitext wird entfernt
+  // assignee/reviewer changes contain person IDs – those are mapped; other free text is removed
   const isId = (v) => typeof v === "string" && /^[0-9a-f-]{36}$/.test(v);
   if (e.old_value && !isId(e.old_value)) { e.old_value = "–"; anonEvents++; }
   if (e.new_value && !isId(e.new_value)) { e.new_value = "–"; anonEvents++; }
 }
 
-// ---------- Übersicht ----------
+// ---------- Overview ----------
 const prodFiles = (await prod.query("select name, metadata->>'mimetype' as mime, (metadata->>'size')::bigint as size from storage.objects where bucket_id = $1", [BUCKET])).rows;
-for (const t of TABLES) log(`${t.padEnd(24)} ${data[t] ? String(data[t].rows.length).padStart(6) : "  fehlt"}`);
+for (const t of TABLES) log(`${t.padEnd(24)} ${data[t] ? String(data[t].rows.length).padStart(6) : "  fehlt in prod – bleibt in dev"}`);
 log(`Wiki-Dateien: ${prodFiles.length} · anonymisiert: ${anonTickets} Tickets, ${anonComments} Kommentare, ${anonEvents} Verlaufs-Texte`);
 if (notInDev.length) log(`In wich-dev ohne Konto (→ ${ERSATZ_EMAIL}): ${notInDev.join(", ")}`);
 if (!RUN) { await prod.end(); await dev.end(); log("Vorschau fertig."); process.exit(0); }
 
-// ---------- Schreiben in wich-dev (eine Transaktion) ----------
+// ---------- Write to wich-dev (one transaction) ----------
 try {
   await dev.query("begin");
   await dev.query("set local session_replication_role = replica");
-  for (const t of [...TABLES, ...CLEAR_ONLY].reverse()) if (await exists(dev, t)) await dev.query(`delete from public.${t}`);
+  // Only empty what gets replaced: tables missing on wich-prod (data[t] === null) keep their wich-dev rows
+  const replaced = TABLES.filter((t) => data[t] !== null);
+  for (const t of [...replaced, ...CLEAR_ONLY].reverse()) if (await exists(dev, t)) await dev.query(`delete from public.${t}`);
   for (const t of TABLES) {
     const d = data[t];
     if (!d || !d.rows.length) continue;
@@ -188,7 +192,7 @@ try {
   fail(`Fehler – wich-dev ist UNVERÄNDERT. (${e.message})`);
 }
 
-// ---------- Wiki-Dateien (nur neue oder geänderte) ----------
+// ---------- Wiki files (only new or changed) ----------
 const devFiles = new Map((await dev.query("select name, (metadata->>'size')::bigint as size from storage.objects where bucket_id = $1", [BUCKET])).rows.map((f) => [f.name, Number(f.size)]));
 const prodStore = createClient(prodUrl, prodSecret, { auth: { persistSession: false } });
 const devStore = createClient(`https://${DEV_REF}.supabase.co`, secrets.DEV_SECRET_KEY, { auth: { persistSession: false } });
