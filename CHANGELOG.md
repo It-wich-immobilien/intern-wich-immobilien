@@ -1,5 +1,9 @@
 # Changelog
 
+## Wiki-Übersetzung: Links, Überschriften, Vorlagen (03.12.2026, Branch `dev`)
+- `deploy/wiki_uebersetzen.py` 1.1: Prompt übersetzt Linktexte (Ziel bleibt), Überschriften, Tabellen und Vorlagen; Glossar der englischen Seitentitel (`page_translations` + `pages`) im Prompt; `--alle` markiert alle englischen Seiten als veraltet und übersetzt neu; Sperrdatei in `/tmp`, damit Cron und Handlauf nicht gleichzeitig laufen. Kommentare auf Englisch. Keine Migration.
+- Doku (`doku-updates/2026-12-03a.json`): Neu in Wich Intern, Entscheidungslog (Code-Kommentare auf Englisch; Übersetzung der Links).
+
 ## Marketing-Dashboard: Antworten als Karten, größere Pop-ups (02.12.2026, Branch `dev`)
 - `/marketing`: „Wartet auf deine Antwort“ als eigene Karten (Frage, letzte Fassung, Antwortfeld bzw. neue Fassung) – Antwort direkt im Dashboard, Rücksprung `#antworten`. Ticketnummer als lesbarer Knopf „AUF-x“ zum Ticket.
 - `NotificationToasts`: breite Leiste unten über die Seitenbreite, größere Schrift, Knopf „Öffnen“ (`notifications.open`).
