@@ -5,7 +5,9 @@
 // Shows what the server jobs store every night: Meta ads (kennzahlen_meta.py, 0056) and VibeTrack leads
 // (kennzahlen_vibetrack.py, 0057), joined in the views of 0058:
 //   kennzahlen_monat (per month), kennzahlen_kampagnen (per Meta campaign), kennzahlen_anzeigen (per ad, with its text).
-// Admins only: the views use the reader's rights (security_invoker) and the tables allow admins only.
+// Admins only: kennzahlen_get checks "admin?" once; the views and tables are not readable directly (0059).
+// Job applications (recruiting) are not shown here (Caleb 04.12.2026: not marketing); the data stays in the database
+// (VibeTrack group "recruiting") for a later recruiting view.
 // No personal data anywhere: totals per month, campaign and ad.
 import Link from "next/link";
 import { ArrowDownUp, Info } from "lucide-react";
@@ -122,7 +124,6 @@ export async function KennzahlenSection({ sort }: { sort: KpiSort }) {
     { label: tk.tiles.sellerLeads, now: num(sum(jetzt, "verkaeufer_leads")), before: num(sum(vorher, "verkaeufer_leads")) },
     { label: tk.tiles.costPerSeller, now: eur(kpl(jetzt)), before: eur(kpl(vorher)) },
     { label: tk.tiles.buyerLeads, now: num(sum(jetzt, "kaeufer_leads")), before: num(sum(vorher, "kaeufer_leads")) },
-    { label: tk.tiles.applications, now: num(sum(jetzt, "bewerbungen")), before: num(sum(vorher, "bewerbungen")) },
   ];
 
   const th = "px-3 py-2 text-left font-medium";
@@ -152,7 +153,7 @@ export async function KennzahlenSection({ sort }: { sort: KpiSort }) {
       {/* tiles */}
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">{tk.tiles.heading}</h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {tiles.map((x) => (
             <div key={x.label} className="card p-4">
               <p className="text-xs text-neutral-500">{x.label}</p>
@@ -176,7 +177,6 @@ export async function KennzahlenSection({ sort }: { sort: KpiSort }) {
                 <th className={thr}>{tk.cols.sellerLeads}</th>
                 <th className={thr}>{tk.cols.sellerLeadsMeta}</th>
                 <th className={thr}>{tk.cols.buyerLeads}</th>
-                <th className={thr}>{tk.cols.applications}</th>
                 <th className={thr}>{tk.cols.costPerSellerMeta}</th>
               </tr>
             </thead>
@@ -189,7 +189,6 @@ export async function KennzahlenSection({ sort }: { sort: KpiSort }) {
                   <td className={tdr}>{num(m.verkaeufer_leads)}</td>
                   <td className={tdr}>{num(m.verkaeufer_leads_meta)}</td>
                   <td className={tdr}>{num(m.kaeufer_leads)}</td>
-                  <td className={tdr}>{num(m.bewerbungen)}</td>
                   <td className={`${tdr} font-medium`}>{eur(m.kosten_je_verkaeufer_lead_meta)}</td>
                 </tr>
               ))}
@@ -223,7 +222,6 @@ export async function KennzahlenSection({ sort }: { sort: KpiSort }) {
                 <th className={thr}>{tk.cols.costPerSeller}</th>
                 <th className={thr}>{tk.cols.buyerLeads}</th>
                 <th className={thr}>{tk.cols.costPerBuyer}</th>
-                <th className={thr}>{tk.cols.applications}</th>
               </tr>
             </thead>
             <tbody>
@@ -236,7 +234,6 @@ export async function KennzahlenSection({ sort }: { sort: KpiSort }) {
                   <td className={`${tdr} font-medium`}>{eur(c.kosten_je_verkaeufer_lead)}</td>
                   <td className={tdr}>{num(c.kaeufer_leads)}</td>
                   <td className={tdr}>{eur(c.kosten_je_kaeufer_lead)}</td>
-                  <td className={tdr}>{num(c.bewerbungen)}</td>
                 </tr>
               ))}
             </tbody>

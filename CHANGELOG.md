@@ -1,5 +1,9 @@
 # Changelog
 
+## Kennzahlen ohne Bewerbungen (04.12.2026, Branch `dev`)
+- Kennzahlen-Reiter: Kachel, Monats- und Kampagnenspalte „Bewerbungen“ entfernt (Recruiting ist kein Marketing); Daten bleiben in der Datenbank. Kacheln jetzt 4. Keine Migration.
+- Doku (`doku-updates/2026-12-04d.json`): Entscheidungslog.
+
 ## Acquiza: von der Anfrage zum Verkauf, Rendite je Kampagne (04.12.2026, Branch `dev`)
 - Migration **0061**: Tabellen `acq_kontakte`, `acq_objekte`, `acq_termine`, `acq_verkaeufe`, `acq_herkunft`, `acq_kampagne_quelle`, `acq_importe` (keine Personendaten; E-Mail nur als Fingerabdruck wie VibeTrack; PLZ nur 3 Ziffern); Ansichten `kennzahlen_acq_quellen` (Trichter je Quelle) und `kennzahlen_acq_kampagnen` (Abgleich über Fingerabdruck → Meta-Kampagne, Kosten je Auftrag, Rendite); `kennzahlen_get` liefert zusätzlich `acq_quellen`, `acq_kampagnen`, `acq_abgleich`.
 - `deploy/acquiza_import.py --datei <export.json.gz> [--probe]`: liest Acquiza-Export, ersetzt den letzten Stand. Lokal mit dem echten Export geprüft (444 Kontakte, 422 mit E-Mail, 32 verknüpfte Verkäufe).
