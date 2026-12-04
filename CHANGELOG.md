@@ -1,5 +1,12 @@
 # Changelog
 
+## Anton bewertet Anzeigen und lernt aus Rückmeldungen (04.12.2026, Branch `dev`)
+- Migration **0064**: `ki_ergebnis_punkte` (Bewertung je Anzeige), `ki_feedback` (richtig/teilweise/falsch, Grund, Korrektur), `ki_lehren` (Vorschlag → aktiv/aus durch Admin); Funktionen `ki_feedback_set`, `ki_lehre_set`, `ki_lehre_neu`, `ki_punkte_get`, `ki_lernen_get`, `anton_anzeigen_start` (Knopf oder Montag, eine offene Bewertung zur Zeit); Anton in `ki_assistant_settings` (aus).
+- `deploy/anton_anzeigen.py` (neu): Auswahl (6 mit den meisten Verkäufer-Leads + 4 mit den höchsten Ausgaben ohne Verkäufer-Lead, letzte 90 Tage), Datenblock mit fertigen Vergleichen, Bilder aus `meta-anzeigen`, aktive Lehren + bestätigte Beispiele, Zahlenprüfung (eine Rückgabe an Anton, danach Hinweis für die Freigabe).
+- `deploy/ki_team_dienst.py`: Anton aktiv für Aufgabe 9; `--anton-woche` für den Montagslauf; `--zeigen` zeigt Antons Auftrag ohne Bilddaten.
+- App: Knopf „Anton: Anzeigen bewerten“ (Kennzahlen), Rückmeldung je Anzeige im Ticket (`AntonPunkte`), Reiter „Anton lernt“ (`AntonTraining`).
+- Doku (`doku-updates/2026-12-04g.json`): Neu in Wich Intern, Entscheidungslog; SERVER-SETUP: Cron-Zeile Montag.
+
 ## Anzeigenbilder in den Kennzahlen (04.12.2026, Branch `dev`)
 - Migration **0063**: `meta_ads` + `format`, `bilder_anzahl`, `cta`, `bild_pfad`, `bild_quelle`, `bild_geladen_am`; privater Speicher `meta-anzeigen` (nur Bilder, 5 MB, lesen nur Admins mit Authenticator-Code); `kennzahlen_anzeigen` und `kennzahlen_get` liefern Bildfelder, Link und Knopf.
 - `kennzahlen_meta.py`: Bild je Anzeige (Bild, Video-Titelbild, erste Karussellkarte, erstes Bild dynamischer Anzeigen) wird einmal geladen und im Speicher abgelegt; nur neue oder geänderte Bilder. Neue Schalter `--nur-bilder`, `--ohne-bilder`. Fehler bei Bildern stoppen die Zahlen nie.

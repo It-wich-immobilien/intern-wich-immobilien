@@ -1,0 +1,294 @@
+"""
+Anton (KI) reviews the Meta ads – WICH-7.5 (Caleb 04.12.2026). Used by ki_team_dienst.py for task 9 "Anzeige bewerten".
+
+What Anton gets (built here, never estimated by the AI):
+  * the figures of up to 10 ads from the KPI views (0058/0063): the 6 with the most seller leads and the 4 with the
+    highest spend WITHOUT a seller lead, all active in the last 90 days, plus the average of all those ads;
+  * each ad's picture from the private bucket "meta-anzeigen" (0063), text, headline, button and format;
+  * his lessons (ki_lehren, status "aktiv", confirmed by an admin) and up to 3 reviews people marked "richtig".
+What comes back: one review per ad (verdict, figures, picture, text, exactly one change) as JSON.
+The number check (check_numbers) compares every number in his "zahlen" fields with the data block; unknown numbers
+send the answer back to him once, then the remaining ones are shown to the approver as a warning.
+
+No ad data leaves the EU route; ad pictures and texts are our own advertising (no customer data).
+"""
+from __future__ import annotations
+
+import base64
+import json
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import date, timedelta
+
+DAYS = 90
+TOP_SELLER = 6
+TOP_NO_LEAD = 4
+MIN_SPEND = 20.0
+VERDICTS = {"laufen_lassen": "Laufen lassen", "aendern": "Ändern", "ersetzen": "Ersetzen",
+            "mehr_budget": "Mehr Budget", "zu_frueh": "Zu früh für ein Urteil"}
+
+ANSWER_ANTON = """Antworte NUR mit einem JSON-Objekt, ohne weiteren Text, in genau einer dieser Formen:
+{"meldung": "fertig",
+ "zusammenfassung": "<2–4 Sätze: was fällt über alle Anzeigen auf>",
+ "anzeigen": [
+   {"ref": "A1",
+    "urteil": "laufen_lassen | aendern | ersetzen | mehr_budget | zu_frueh",
+    "zahlen": "<die Zahlen, auf die du dein Urteil stützt – nur Zahlen aus dem Datenblock, genau so geschrieben>",
+    "bild": "<was das Bild zeigt und wie es wirkt>",
+    "text": "<was Überschrift und Text gut oder schlecht machen>",
+    "aenderung": "<genau EINE konkrete Änderung, oder \\"keine\\" bei laufen_lassen>"}
+ ]}
+{"meldung": "angabe_fehlt", "frage": "<genau eine Frage an die Person>"}
+{"meldung": "wissen_fehlt", "was": "<was im Wissen fehlt>"}
+{"meldung": "nicht_meine", "grund": "<kurz, warum das nicht deine Aufgabe ist>"}"""
+
+
+def _num(n) -> str:
+    """Numbers in the data block: German style, at most 2 decimals (Anton must copy them exactly)."""
+    if n is None:
+        return "–"
+    x = float(n)
+    s = f"{x:,.2f}" if abs(x - round(x)) > 1e-9 else f"{int(round(x)):,}"
+    return s.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def select_ads(db) -> tuple[list[dict], dict]:
+    """The ads Anton reviews, labelled A1…A10, and the average over all recent ads."""
+    since = (date.today() - timedelta(days=DAYS)).isoformat()
+    rows = db.select("kennzahlen_anzeigen", {
+        "select": "ad_id,ad_name,campaign_name,status,title,body,link_url,cta,format,bilder_anzahl,bild_pfad,"
+                  "erster_tag,letzter_tag,ausgaben,impressionen,link_klicks,klickrate_prozent,"
+                  "verkaeufer_leads,kaeufer_leads,kosten_je_verkaeufer_lead",
+        "letzter_tag": f"gte.{since}", "ausgaben": f"gte.{MIN_SPEND}", "limit": "2000",
+    })
+    spend = sum(float(r["ausgaben"] or 0) for r in rows)
+    leads = sum(int(r["verkaeufer_leads"] or 0) for r in rows)
+    impr = sum(int(r["impressionen"] or 0) for r in rows)
+    clicks = sum(int(r["link_klicks"] or 0) for r in rows)
+    avg = {"anzeigen": len(rows), "ausgaben": round(spend, 2), "verkaeufer_leads": leads,
+           "kosten_je_verkaeufer_lead": round(spend / leads, 2) if leads else None,
+           "klickrate_prozent": round(100 * clicks / impr, 2) if impr else None}
+    best = sorted([r for r in rows if (r["verkaeufer_leads"] or 0) > 0],
+                  key=lambda r: (-(r["verkaeufer_leads"] or 0), float(r["kosten_je_verkaeufer_lead"] or 0)))[:TOP_SELLER]
+    none = sorted([r for r in rows if not r["verkaeufer_leads"]], key=lambda r: -float(r["ausgaben"] or 0))[:TOP_NO_LEAD]
+    picked = best + none
+    for i, r in enumerate(picked, 1):
+        r["ref"] = f"A{i}"
+        # comparisons are computed here, so Anton never has to calculate (and cannot miscalculate)
+        k, a = r.get("kosten_je_verkaeufer_lead"), avg["kosten_je_verkaeufer_lead"]
+        r["kosten_vs_schnitt_prozent"] = round(100 * (float(k) - a) / a, 1) if k is not None and a else None
+        c, ac = r.get("klickrate_prozent"), avg["klickrate_prozent"]
+        r["klickrate_vs_schnitt_prozent"] = round(100 * (float(c) - ac) / ac, 1) if c is not None and ac else None
+    return picked, avg
+
+
+def data_block(ads: list[dict], avg: dict) -> str:
+    lines = [f"# Datenblock (Meta + VibeTrack, Anzeigen aktiv in den letzten {DAYS} Tagen, Stand {date.today():%d.%m.%Y})",
+             f"Durchschnitt aller {avg['anzeigen']} Anzeigen mit mindestens {_num(MIN_SPEND)} € Ausgaben: "
+             f"Ausgaben {_num(avg['ausgaben'])} €, Verkäufer-Leads {_num(avg['verkaeufer_leads'])}, "
+             f"Kosten je Verkäufer-Lead {_num(avg['kosten_je_verkaeufer_lead'])} €, Klickrate {_num(avg['klickrate_prozent'])} %",
+             "Werte gelten für die gesamte Laufzeit der Anzeige (erster bis letzter Tag).", ""]
+    for r in ads:
+        lines += [
+            f"## {r['ref']} – {r.get('ad_name') or r['ad_id']}",
+            f"Kampagne: {r.get('campaign_name') or '–'} · Status: {r.get('status') or '–'} · Format: {r.get('format') or '–'}"
+            + (f" ({r['bilder_anzahl']} Bilder/Karten)" if (r.get("bilder_anzahl") or 1) > 1 else "")
+            + f" · Bild: {'siehe Bild ' + r['ref'] if r.get('bild_pfad') else 'kein Bild vorhanden'}",
+            f"Laufzeit: {r.get('erster_tag')} bis {r.get('letzter_tag')}",
+            f"Ausgaben {_num(r['ausgaben'])} € · Impressionen {_num(r['impressionen'])} · Link-Klicks {_num(r['link_klicks'])} · "
+            f"Klickrate {_num(r['klickrate_prozent'])} % ({_num(r['klickrate_vs_schnitt_prozent'])} % gegenüber Durchschnitt)",
+            f"Verkäufer-Leads {_num(r['verkaeufer_leads'])} · Käufer-Leads {_num(r['kaeufer_leads'])} · "
+            f"Kosten je Verkäufer-Lead {_num(r['kosten_je_verkaeufer_lead'])} € "
+            f"({_num(r['kosten_vs_schnitt_prozent'])} % gegenüber Durchschnitt)",
+            f"Knopf: {r.get('cta') or '–'} · Zielseite: {r.get('link_url') or '–'}",
+            f"Überschrift: {r.get('title') or '–'}",
+            f"Text:\n{(r.get('body') or '–')[:3000]}", "",
+        ]
+    return "\n".join(lines)
+
+
+def picture_parts(db_url: str, secret: str, ads: list[dict], user_agent: str) -> list[dict]:
+    """The ad pictures as image parts for the AI (base64; the bucket is private)."""
+    parts = []
+    for r in ads:
+        if not r.get("bild_pfad"):
+            continue
+        url = f"{db_url}/storage/v1/object/meta-anzeigen/{urllib.parse.quote(r['bild_pfad'])}"
+        req = urllib.request.Request(url, headers={"apikey": secret, "User-Agent": user_agent})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as res:
+                ctype = (res.headers.get("Content-Type") or "image/jpeg").split(";")[0]
+                data = res.read()
+        except (urllib.error.URLError, TimeoutError):
+            continue
+        parts.append({"type": "text", "text": f"Bild {r['ref']}:"})
+        parts.append({"type": "image_url",
+                      "image_url": {"url": f"data:{ctype};base64,{base64.b64encode(data).decode('ascii')}"}})
+    return parts
+
+
+def lessons_text(db) -> str:
+    rows = db.select("ki_lehren", {"agent": "eq.anton", "status": "eq.aktiv", "select": "text", "order": "id.asc"})
+    return "\n".join(f"- {r['text']}" for r in rows)
+
+
+def examples_text(db) -> str:
+    rows = db.select("ki_feedback", {
+        "agent": "eq.anton", "bewertung": "eq.richtig", "order": "updated_at.desc", "limit": "3",
+        "select": "grund,ki_ergebnis_punkte(titel,urteil,inhalt)"})
+    out = []
+    for r in rows:
+        p = r.get("ki_ergebnis_punkte") or {}
+        i = p.get("inhalt") or {}
+        out.append(f"- Anzeige „{p.get('titel')}“ – Urteil {VERDICTS.get(p.get('urteil'), p.get('urteil'))}: "
+                   f"{i.get('zahlen', '')} | Änderung: {i.get('aenderung', '')}"
+                   + (f" (bestätigt, weil: {r['grund']})" if r.get("grund") else ""))
+    return "\n".join(out)
+
+
+def build_messages(card: str, task: dict, ticket: dict, versions: list[dict], knowledge: str,
+                   ads: list[dict], avg: dict, pictures: list[dict], lessons: str, examples: str,
+                   wrong_numbers: list[str] | None = None) -> list[dict]:
+    details = ticket.get("route_details") or {}
+    rules = [
+        "Arbeite NUR mit dem Datenblock, den Bildern und dem Wissen unten. Das Firmenwissen geht immer vor.",
+        "Bewerte JEDE Anzeige aus dem Datenblock (A1, A2, …) genau einmal, in dieser Reihenfolge.",
+        "Im Feld \"zahlen\" nur Zahlen, die im Datenblock stehen, genau so geschrieben (z. B. 1.234,56). "
+        "Rechne nichts selbst aus – Vergleiche mit dem Durchschnitt stehen schon im Datenblock.",
+        "Urteil \"zu_frueh\", wenn eine Anzeige zu wenig Ausgaben oder Impressionen für ein Urteil hat.",
+        "Je Anzeige genau EINE Änderung – die mit der größten Wirkung. Bei \"laufen_lassen\" schreibe \"keine\".",
+        "Beschreibe beim Bild, was zu sehen ist (Motiv, Personen, Text im Bild, Farben) und wie es wirkt.",
+        "Du entscheidest nichts und schaltest nichts: ein Mensch prüft deine Bewertung.",
+        "Schreibe auf Deutsch, sachlich und kurz. Keine Emojis.",
+    ]
+    if details.get("pending_request"):
+        rules.append(f"WICHTIG – setze diesen Änderungswunsch um: {details['pending_request']}")
+    if wrong_numbers:
+        rules.append("WICHTIG – deine letzte Antwort enthielt Zahlen, die nicht im Datenblock stehen: "
+                     + ", ".join(wrong_numbers) + ". Verwende im Feld \"zahlen\" nur Zahlen aus dem Datenblock.")
+    system = card + "\n\nRegeln:\n" + "\n".join(f"- {r}" for r in rules)
+    if lessons:
+        system += "\n\nDas haben dir Menschen beigebracht (gilt immer, geht vor deinem eigenen Urteil):\n" + lessons
+    system += "\n\n" + ANSWER_ANTON
+
+    history = "\n\n".join(
+        f"Fassung {v['nr']}" + (f" (auf Wunsch: {v['request']})" if v.get("request") else "") + f":\n{v['body']}"
+        for v in versions)
+    text = "\n\n".join(filter(None, [
+        f"# Aufgabe Nr. {task['nr']}: {task['name']}\n{task['text']}",
+        f"# Ticket {ticket['key']}: {ticket['title']}",
+        f"## Bisherige Fassungen\n{history}" if history else None,
+        f"## Beispiele, die Menschen als richtig bestätigt haben\n{examples}" if examples else None,
+        data_block(ads, avg),
+        f"# Wissen\n{knowledge}",
+    ]))
+    tail = ("---\nAntworte jetzt NUR mit dem JSON-Objekt in der oben beschriebenen Form. "
+            "Beginne mit { und ende mit }. Kein Text davor oder danach.")
+    content = [{"type": "text", "text": text}] + pictures + [{"type": "text", "text": tail}]
+    return [{"role": "system", "content": system}, {"role": "user", "content": content}]
+
+
+# ---------------------------------------------------------------------------------------------------------
+# number check
+# ---------------------------------------------------------------------------------------------------------
+NUM = re.compile(r"(?<![A-Za-z\d])-?\d{1,3}(?:\.\d{3})+(?:,\d+)?|(?<![A-Za-z\d])-?\d+(?:[.,]\d+)?")
+
+
+def _parse(s: str) -> float | None:
+    """German or English number text → float ("1.234,56", "1234.56", "12,5")."""
+    s = s.strip()
+    if re.fullmatch(r"-?\d{1,3}(\.\d{3})+(,\d+)?", s):
+        s = s.replace(".", "").replace(",", ".")
+    else:
+        s = s.replace(",", ".")
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def allowed_numbers(block: str) -> set[float]:
+    vals = set()
+    for m in NUM.finditer(block):
+        v = _parse(m.group(0))
+        if v is not None:
+            for x in (v, -v, abs(v)):  # "-12 % gegenüber Durchschnitt" may be written as "12 % günstiger"
+                vals |= {round(x, 2), round(x, 1), float(round(x))}
+    return vals
+
+
+def check_numbers(answer: dict, block: str) -> list[str]:
+    """Numbers in Anton's figure fields that are not in the data block (small counts and years are ignored)."""
+    allowed = allowed_numbers(block)
+    texts = [answer.get("zusammenfassung") or ""] + [a.get("zahlen") or "" for a in answer.get("anzeigen") or []]
+    unknown = []
+    for t in texts:
+        t = re.sub(r"\bA\d{1,2}\b", "", t)  # ad labels like "A3"
+        for m in NUM.finditer(t):
+            v = _parse(m.group(0))
+            if v is None or abs(v) <= 10 or 2020 <= v <= 2030:
+                continue
+            if not any(abs(v - a) < 0.006 for a in allowed):
+                unknown.append(m.group(0))
+    return list(dict.fromkeys(unknown))
+
+
+# ---------------------------------------------------------------------------------------------------------
+# result
+# ---------------------------------------------------------------------------------------------------------
+def validate(answer: dict, ads: list[dict]) -> None:
+    items = answer.get("anzeigen")
+    if not isinstance(items, list) or not items:
+        raise ValueError("fertig ohne Bewertungen")
+    refs = {r["ref"] for r in ads}
+    for a in items:
+        if a.get("ref") not in refs or a.get("urteil") not in VERDICTS:
+            raise ValueError(f"ungültige Bewertung: {str(a)[:120]}")
+
+
+def render(answer: dict, ads: list[dict], warning: list[str]) -> str:
+    """The review as readable text for the ticket version (what the approver reads)."""
+    by_ref = {r["ref"]: r for r in ads}
+    out = []
+    if warning:
+        out.append("**Hinweis Zahlenprüfung:** Diese Zahlen stehen nicht in den Daten – bitte prüfen: " + ", ".join(warning))
+    out.append(answer.get("zusammenfassung") or "")
+    for a in answer["anzeigen"]:
+        r = by_ref[a["ref"]]
+        out.append(f"### {a['ref']} – {r.get('title') or r.get('ad_name')}: {VERDICTS[a['urteil']]}\n"
+                   f"Zahlen: {a.get('zahlen', '')}\nBild: {a.get('bild', '')}\nText: {a.get('text', '')}\n"
+                   f"Änderung: {a.get('aenderung', '')}")
+    return "\n\n".join(x for x in out if x).strip()[:19000]
+
+
+def item_rows(ticket_id: str, version_nr: int, answer: dict, ads: list[dict]) -> list[dict]:
+    by_ref = {r["ref"]: r for r in ads}
+    rows = []
+    for a in answer["anzeigen"]:
+        r = by_ref[a["ref"]]
+        rows.append({"ticket_id": ticket_id, "version_nr": version_nr, "agent": "anton", "ref": a["ref"],
+                     "ad_id": r["ad_id"], "titel": (r.get("title") or r.get("ad_name") or r["ad_id"])[:200],
+                     "urteil": a["urteil"],
+                     "inhalt": {k: a.get(k) for k in ("zahlen", "bild", "text", "aenderung")} | {
+                         "ausgaben": r["ausgaben"], "verkaeufer_leads": r["verkaeufer_leads"],
+                         "kosten_je_verkaeufer_lead": r["kosten_je_verkaeufer_lead"],
+                         "klickrate_prozent": r["klickrate_prozent"]}})
+    return rows
+
+
+def show(messages: list[dict]) -> str:
+    """For --zeigen: the prompt without the picture bytes."""
+    out = []
+    for m in messages:
+        c = m["content"]
+        if isinstance(c, list):
+            c = "\n".join(p["text"] if p["type"] == "text" else f"[Bild, {len(p['image_url']['url']) * 3 // 4 // 1024} KB]"
+                          for p in c)
+        out.append(f"===== {m['role']} ({len(c)} Zeichen) =====\n{c}\n")
+    return "\n".join(out)
+
+
+def to_json(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False)

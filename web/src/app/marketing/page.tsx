@@ -6,11 +6,13 @@
 // Ticketnummer als gut lesbarer Knopf „Ticket öffnen“.
 // 04.12.2026 (Caleb): two tabs for admins – "KI-Team" (everything above) and "Kennzahlen" (marketing KPIs from
 // Meta + VibeTrack, components/marketing/KennzahlenSection.tsx). Others see only the AI team view, without tabs.
+// 04.12.2026 (Caleb): third tab "Anton lernt" (components/marketing/AntonTraining.tsx, 0064).
 // Daten: it_tickets / it_ticket_versions mit dem Login der Person (Zeilenschutz), Aktionen: lib/ki-team/routeActions.ts.
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bot, Check, CircleHelp, ExternalLink, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, TrendingUp, Wrench } from "lucide-react";
+import { Bot, Check, CircleHelp, GraduationCap, ExternalLink, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, TrendingUp, Wrench } from "lucide-react";
 import { KennzahlenSection, KPI_SORTS, type KpiSort } from "@/components/marketing/KennzahlenSection";
+import { AntonTraining } from "@/components/marketing/AntonTraining";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
@@ -52,12 +54,13 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
   const isAdmin = viewer.isAdmin && viewer.viewAdmin;
 
   // tabs (admins only): link styled as active/inactive
-  const tabs = (active: "team" | "kennzahlen") =>
+  const tabs = (active: "team" | "kennzahlen" | "training") =>
     isAdmin ? (
       <nav className="flex gap-2 border-b border-neutral-200 dark:border-neutral-800" aria-label={tm.title}>
         {([
           ["team", "/marketing", Bot, tm.tabTeam],
           ["kennzahlen", "/marketing?tab=kennzahlen", TrendingUp, tm.tabKpi],
+          ["training", "/marketing?tab=training", GraduationCap, tm.tabTraining],
         ] as const).map(([key, href, Icon, label]) => (
           <Link
             key={key}
@@ -83,7 +86,23 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
           </h1>
         </header>
         {tabs("kennzahlen")}
+        {fehler && <Alert kind="error">{t.tickets.errors[fehler as keyof typeof t.tickets.errors] ?? t.tickets.errors.generic}</Alert>}
         <KennzahlenSection sort={kpiSort} />
+      </div>
+    );
+  }
+  // 04.12.2026 (Caleb): "Anton lernt" – feedback statistics and lessons (0064)
+  if (isAdmin && tab === "training") {
+    return (
+      <div className="mx-auto max-w-5xl space-y-6">
+        <header>
+          <h1 className="flex items-center gap-2 text-2xl font-bold">
+            <Megaphone className="h-6 w-6 text-brand" aria-hidden /> {tm.title}
+          </h1>
+        </header>
+        {tabs("training")}
+        {fehler && <Alert kind="error">{t.tickets.errors[fehler as keyof typeof t.tickets.errors] ?? t.tickets.errors.generic}</Alert>}
+        <AntonTraining />
       </div>
     );
   }

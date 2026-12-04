@@ -1,0 +1,63 @@
+"use server";
+// Anton (KI) – start the ad review, feedback per ad, lessons (WICH-7.5, migration 0064).
+// Admins only; every function checks again in the database (require_admin_aal2).
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+const text = (f: FormData, name: string, max = 2000) => String(f.get(name) ?? "").trim().slice(0, max);
+const isId = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
+// only relative paths inside the app as "back" target
+const backTo = (f: FormData, fallback: string) => {
+  const b = text(f, "back", 300);
+  return b.startsWith("/") && !b.startsWith("//") ? b : fallback;
+};
+
+// button "Anton: Anzeigen bewerten" (KPIs tab) → opens the ticket (or the one already open)
+export async function startAntonReview() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("anton_anzeigen_start");
+  if (error || !data?.key) redirect(`/marketing?tab=kennzahlen&fehler=generic#anzeigen`);
+  redirect(`/tickets/${data.key}`);
+}
+
+// feedback on one reviewed ad: richtig · teilweise · falsch (+ reason, correction → lesson proposal)
+export async function setFeedback(formData: FormData) {
+  const punkt = text(formData, "punkt", 40);
+  const bewertung = text(formData, "bewertung", 20);
+  const back = backTo(formData, "/marketing?tab=training");
+  if (!isId(punkt) || !["richtig", "teilweise", "falsch"].includes(bewertung)) redirect(`${back}?fehler=missingFields`);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("ki_feedback_set", {
+    p_punkt: punkt,
+    p_bewertung: bewertung,
+    p_grund: text(formData, "grund") || null,
+    p_korrektur: text(formData, "korrektur") || null,
+  });
+  if (error) redirect(`${back}${back.includes("?") ? "&" : "?"}fehler=generic`);
+  revalidatePath(back.split("?")[0].split("#")[0]);
+  redirect(`${back}#p-${punkt}`);
+}
+
+// confirm / switch off / edit a lesson (training tab)
+export async function setLesson(formData: FormData) {
+  const id = Number(formData.get("id"));
+  const status = text(formData, "status", 20);
+  if (!Number.isInteger(id) || !["aktiv", "aus", "vorschlag"].includes(status)) redirect("/marketing?tab=training&fehler=missingFields");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("ki_lehre_set", { p_id: id, p_status: status, p_text: text(formData, "text", 1000) || null });
+  if (error) redirect("/marketing?tab=training&fehler=generic");
+  revalidatePath("/marketing");
+  redirect("/marketing?tab=training#lehren");
+}
+
+// an admin writes a lesson himself → active at once
+export async function addLesson(formData: FormData) {
+  const lesson = text(formData, "text", 1000);
+  if (lesson.length < 5) redirect("/marketing?tab=training&fehler=missingFields");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("ki_lehre_neu", { p_agent: "anton", p_text: lesson });
+  if (error) redirect("/marketing?tab=training&fehler=generic");
+  revalidatePath("/marketing");
+  redirect("/marketing?tab=training#lehren");
+}

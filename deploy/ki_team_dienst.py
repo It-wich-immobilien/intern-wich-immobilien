@@ -24,6 +24,11 @@ Von Hand (zum Verstehen und Prüfen):
   python3 deploy/ki_team_dienst.py --env … --probe              # zeigt nur, welche Aufgaben dran wären
   python3 deploy/ki_team_dienst.py --env … --zeigen AUF-5       # zeigt den Auftrag an die KI für AUF-5, ohne KI-Aufruf
   python3 deploy/ki_team_dienst.py --env … --ticket AUF-5       # bearbeitet nur AUF-5 (wenn es dran ist)
+  python3 deploy/ki_team_dienst.py --env … --anton-woche         # starts Anton's weekly ad review (cron, Mondays)
+
+Anton (task 9 "Anzeige bewerten", 0064): see anton_anzeigen.py. He gets figures + pictures of the ads, his confirmed
+lessons and examples people marked "richtig"; every number he cites is checked against the data; each ad review is
+stored in ki_ergebnis_punkte, so admins can give feedback per ad (training page).
 """
 import argparse
 import json
@@ -36,10 +41,14 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import anton_anzeigen as anton  # noqa: E402 – lives next to this file
+
 OPENROUTER_URL = "https://eu.openrouter.ai/api/v1/chat/completions"  # nur EU, wie die App
 DEFAULT_MODEL = "anthropic/claude-haiku-5.5"
 USER_AGENT = "WichIntern-KI-Team/1.0 (+https://intern.wich-immobilien.de)"  # Cloudflare sperrt "Python-urllib" (1010)
-ACTIVE = {"theo", "paula"}  # erste Ausbaustufe (Entscheidung Caleb 02.12.2026)
+ACTIVE = {"theo", "paula", "anton"}  # Theo + Paula since 02.12.2026; Anton (task 9, ad review) since 04.12.2026
+ANTON_TASK = 9  # "Anzeige bewerten" – built by anton_anzeigen.py (data block, pictures, lessons, number check)
 CHECK_TASK = {"paula": 4}  # Paula prüft Texte immer auch mit dem Wissen von Aufgabe 4 „Text prüfen“
 MAX_PAGE_CHARS = 30000  # je Wiki-Seite höchstens so viel Text
 MAX_KNOWLEDGE_CHARS = 160000  # Wissen insgesamt (≈ 40.000 Tokens, wenige Cent je Lauf)
@@ -300,6 +309,58 @@ def prepare(db: Supabase, team: dict, tasks: dict, ticket_id: str, agent_id: str
     return ticket, role, messages
 
 
+class _Done(Exception):
+    """Anton's branch finished normally (keeps one shared logging path in work())."""
+
+
+def prepare_anton(db: Supabase, team: dict, tasks: dict, ticket_id: str, wrong_numbers: list[str] | None = None):
+    ticket, versions = load_ticket(db, ticket_id)
+    if ticket["team_task"] != ANTON_TASK:
+        raise RuntimeError(f"Anton bearbeitet hier nur Aufgabe {ANTON_TASK}")
+    task = tasks[ANTON_TASK]
+    ads, avg = anton.select_ads(db)
+    if not ads:
+        raise RuntimeError("keine Anzeigen mit Ausgaben in den letzten 90 Tagen")
+    paths = [k["path"] for k in task.get("knowledge", []) if k.get("path")]
+    pictures = anton.picture_parts(db.url, db.headers["apikey"], ads, USER_AGENT)
+    messages = anton.build_messages(card_text(team["anton"]), task, ticket, versions, knowledge_text(db, paths),
+                                    ads, avg, pictures, anton.lessons_text(db), anton.examples_text(db), wrong_numbers)
+    return ticket, ads, avg, messages
+
+
+def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str, total: dict) -> str:
+    """One run of Anton: ask, check the numbers (one retry), report, store one row per ad.
+    Adds the AI usage to `total` as it goes, so the cost is logged even if a later step fails."""
+    ticket_id = item["ticket_id"]
+    ticket, ads, avg, messages = prepare_anton(db, team, tasks, ticket_id)
+    block = anton.data_block(ads, avg)
+    wrong: list[str] = []
+    for attempt in (1, 2):
+        text, usage = ask_ai(messages, key, model, 0.2)
+        for k in ("prompt_tokens", "completion_tokens", "cost"):
+            total[k] = (total.get(k) or 0) + (usage.get(k) or 0)
+        answer = parse_answer(text)
+        if answer["meldung"] != "fertig":
+            args = report_args("writer", answer)
+            db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": "anton", **args})
+            log(f"  {item['ticket_key']}: anton meldet {args['p_message']}")
+            return args["p_message"]
+        anton.validate(answer, ads)
+        wrong = anton.check_numbers(answer, block)
+        if not wrong or attempt == 2:
+            break
+        log(f"  Zahlenprüfung: {len(wrong)} Zahl(en) nicht in den Daten – Anton bekommt die Antwort zurück")
+        _, _, _, messages = prepare_anton(db, team, tasks, ticket_id, wrong)
+    body = anton.render(answer, ads, wrong)
+    db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": "anton", "p_message": "fertig", "p_body": body})
+    nr = db.select("it_ticket_versions", {"ticket_id": f"eq.{ticket_id}", "select": "nr", "order": "nr.desc", "limit": "1"})[0]["nr"]
+    http("POST", f"{db.url}/rest/v1/ki_ergebnis_punkte", {**db.headers, "Prefer": "return=minimal"},
+         anton.item_rows(ticket_id, nr, answer, ads))
+    outcome = "fertig" + (f" (Zahlenprüfung: {len(wrong)} offen)" if wrong else "")
+    log(f"  {item['ticket_key']}: anton meldet {outcome}, {len(answer['anzeigen'])} Anzeigen bewertet")
+    return outcome
+
+
 def work(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str) -> None:
     agent, ticket_id = item["agent"], item["ticket_id"]
     if not db.rpc("ki_work_claim", {"p_ticket": ticket_id, "p_agent": agent}):
@@ -307,6 +368,9 @@ def work(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str
     started = time.time()
     usage, outcome, error, text = {}, "fehler", None, ""
     try:
+        if agent == "anton":
+            outcome = work_anton(db, team, tasks, item, key, model, usage)
+            raise _Done()
         ticket, role, messages = prepare(db, team, tasks, ticket_id, agent)
         text, usage = ask_ai(messages, key, model, 0.4 if role == "writer" else 0.0)
         try:
@@ -322,6 +386,8 @@ def work(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str
         db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": agent, **args})
         outcome = args["p_message"] + (f" ({args['p_result']})" if args.get("p_result") else "")
         log(f"  {item['ticket_key']}: {agent} meldet {outcome}")
+    except _Done:
+        pass
     except urllib.error.HTTPError as e:
         error = f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}"
     except Exception as e:  # ein Fehler hält die anderen Aufgaben nicht auf
@@ -378,6 +444,7 @@ def main() -> int:
     parser.add_argument("--probe", action="store_true", help="nur anzeigen, welche Aufgaben dran wären")
     parser.add_argument("--zeigen", metavar="TICKET", help="den Auftrag an die KI für dieses Ticket zeigen (ohne KI)")
     parser.add_argument("--ticket", metavar="TICKET", help="nur dieses Ticket bearbeiten (z. B. AUF-5)")
+    parser.add_argument("--anton-woche", action="store_true", help="start Anton's weekly ad review (cron, Mondays)")
     args = parser.parse_args()
 
     env = read_env(args.env)
@@ -389,6 +456,15 @@ def main() -> int:
     db = Supabase(url, secret)
     team, tasks = load_catalog()
 
+    if args.anton_woche:
+        try:
+            res = db.rpc("anton_anzeigen_start", {})
+        except urllib.error.HTTPError as e:
+            log(f"Anton Wochenlauf nicht gestartet: {e.read().decode('utf-8', 'replace')[:300]}")
+            return 1
+        log(f"Anton Wochenlauf: {res['key']} {'(war schon offen)' if res.get('schon_offen') else 'angelegt'}")
+        return 0
+
     if args.zeigen:
         found = db.select("it_tickets", {"key": f"eq.{args.zeigen}", "select": "id,route_step,route_writer,route_checker"})
         if not found or found[0]["route_step"] not in ("ki", "pruefung"):
@@ -396,6 +472,9 @@ def main() -> int:
             return 1
         t = found[0]
         agent = t["route_writer"] if t["route_step"] == "ki" else t["route_checker"]
+        if agent == "anton":
+            print(anton.show(prepare_anton(db, team, tasks, t["id"])[3]))
+            return 0
         _, role, messages = prepare(db, team, tasks, t["id"], agent)
         for m in messages:
             print(f"===== {m['role']} ({len(m['content'])} Zeichen) =====\n{m['content']}\n")

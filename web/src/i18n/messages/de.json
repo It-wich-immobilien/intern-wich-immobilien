@@ -1851,7 +1851,8 @@
     "noWaiting": "Gerade wartet keine Frage auf dich.",
     "lastVersion": "Letzte Fassung",
     "tabTeam": "KI bei der Arbeit",
-    "tabKpi": "Kennzahlen"
+    "tabKpi": "Kennzahlen",
+    "tabTraining": "Anton lernt"
   },
   "kennzahlen": {
     "title": "Kennzahlen",
@@ -1909,7 +1910,9 @@
         "WHATSAPP_MESSAGE": "WhatsApp-Nachricht senden",
         "GET_OFFER": "Angebot sichern",
         "SEE_MORE": "Mehr ansehen"
-      }
+      },
+      "antonStart": "Anton: Anzeigen bewerten",
+      "antonHint": "Anton bewertet die Anzeigen der letzten 90 Tage (Zahlen, Bild, Text) und schlägt je Anzeige eine Änderung vor – automatisch jeden Montag oder per Knopf. Du gibst ihm im Ticket Rückmeldung."
     },
     "cols": {
       "spend": "Ausgaben",
@@ -1945,5 +1948,61 @@
       "roi": "Rendite",
       "roiNote": "Rendite = Provision ÷ Werbeausgaben der Kampagne (z. B. 5 × = 5 € Provision je 1 € Werbung). Zählt nur Kontakte, die zugeordnet werden konnten; die echte Rendite ist eher höher. Kosten wie Arbeitszeit, Fotos oder Portale sind noch nicht abgezogen."
     }
+  },
+  "anton": {
+    "feedbackTitle": "Antons Bewertung je Anzeige – deine Rückmeldung",
+    "feedbackIntro": "Sag Anton zu jeder Anzeige, ob seine Bewertung stimmt. Mit einer Korrektur entsteht ein Lehrvorschlag; bestätigst du ihn unter Marketing → Anton lernt, beachtet Anton ihn bei jedem weiteren Lauf.",
+    "feedbackProgress": "{done} von {all} Anzeigen bewertet (Fassung {nr})",
+    "question": "Stimmt Antons Bewertung?",
+    "ratings": {
+      "richtig": "Richtig",
+      "teilweise": "Teilweise",
+      "falsch": "Falsch"
+    },
+    "reason": "Warum? (optional)",
+    "correction": "Korrektur – was Anton künftig anders machen soll (optional)",
+    "correctionHint": "z. B. „Karussell-Anzeigen unter 500 Impressionen nicht bewerten“",
+    "save": "Rückmeldung speichern",
+    "saveAgain": "Rückmeldung ändern",
+    "lessonState": {
+      "vorschlag": "Lehrvorschlag wartet auf Bestätigung",
+      "aktiv": "Lehre ist aktiv",
+      "aus": "Lehrvorschlag verworfen"
+    },
+    "fields": {
+      "zahlen": "Zahlen",
+      "bild": "Bild",
+      "text": "Text",
+      "aenderung": "Änderung"
+    },
+    "verdicts": {
+      "laufen_lassen": "Laufen lassen",
+      "aendern": "Ändern",
+      "ersetzen": "Ersetzen",
+      "mehr_budget": "Mehr Budget",
+      "zu_frueh": "Zu früh für ein Urteil"
+    },
+    "verdictCol": "Antons Urteil",
+    "trainingIntro": "So lernt Anton: aus euren Rückmeldungen je Anzeige und den Lehren, die ihr bestätigt. Aktive Lehren bekommt er bei jedem Lauf mit, ebenso Bewertungen, die ihr als richtig markiert habt. Das KI-Modell selbst wird nicht neu trainiert.",
+    "statsHeading": "Wie oft liegt Anton richtig?",
+    "statReviewed": "Bewertet",
+    "proposalsHeading": "Lehrvorschläge",
+    "proposalsIntro": "Aus euren Korrekturen. Erst nach „Bestätigen“ beachtet Anton sie. Du kannst den Text vorher anpassen.",
+    "noProposals": "Keine offenen Vorschläge.",
+    "fromFeedback": "Aus der Rückmeldung zu „{ad}“",
+    "lessonText": "Text der Lehre",
+    "confirm": "Bestätigen",
+    "discard": "Verwerfen",
+    "activeHeading": "Aktive Lehren",
+    "activeIntro": "Diese Regeln bekommt Anton bei jedem Lauf. Sie gehen seinem eigenen Urteil vor.",
+    "noActive": "Noch keine aktiven Lehren.",
+    "switchOff": "Ausschalten",
+    "switchOn": "Wieder einschalten",
+    "newLesson": "Neue Lehre direkt eintragen (sofort aktiv)",
+    "newLessonHint": "z. B. „Anzeigen für Erbschaft nie nach Kosten je Lead allein beurteilen“",
+    "addLesson": "Lehre hinzufügen",
+    "offHeading": "Ausgeschaltete und verworfene Lehren ({n})",
+    "latestHeading": "Letzte Rückmeldungen",
+    "noFeedback": "Noch keine Rückmeldung. Starte Anton im Reiter Kennzahlen (Abschnitt Anzeigen)."
   }
 }

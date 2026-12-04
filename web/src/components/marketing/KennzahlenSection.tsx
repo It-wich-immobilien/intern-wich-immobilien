@@ -10,10 +10,11 @@
 // (VibeTrack group "recruiting") for a later recruiting view.
 // No personal data anywhere: totals per month, campaign and ad.
 import Link from "next/link";
-import { ArrowDownUp, GalleryHorizontal, ImageIcon, ImageOff, Info, Video } from "lucide-react";
+import { ArrowDownUp, Bot, GalleryHorizontal, ImageIcon, ImageOff, Info, Video } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { Alert } from "@/components/ui/Alert";
+import { startAntonReview } from "@/lib/ki-team/antonActions";
 
 type Monat = {
   monat: string;
@@ -352,9 +353,18 @@ export async function KennzahlenSection({ sort }: { sort: KpiSort }) {
       </section>
 
       {/* per ad, with its text */}
-      <section className="space-y-2">
-        <h2 className="text-lg font-semibold">{tk.ads.heading}</h2>
+      <section id="anzeigen" className="scroll-mt-20 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">{tk.ads.heading}</h2>
+          {/* Anton reviews the ads (task 9) – opens his ticket; also runs automatically every Monday (0064) */}
+          <form action={startAntonReview}>
+            <button className="inline-flex items-center gap-2 rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-700">
+              <Bot className="h-4 w-4" aria-hidden /> {tk.ads.antonStart}
+            </button>
+          </form>
+        </div>
         <p className="text-sm text-neutral-600">{tk.ads.intro}</p>
+        <p className="text-xs text-neutral-500">{tk.ads.antonHint}</p>
         <div className="space-y-3">
           {anzeigen.map((a) => (
             <article key={a.ad_id} className="card grid gap-4 p-4 md:grid-cols-[220px_1fr]">

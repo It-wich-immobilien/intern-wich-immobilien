@@ -1851,7 +1851,8 @@
     "noWaiting": "No question is waiting for you right now.",
     "lastVersion": "Latest version",
     "tabTeam": "AI at work",
-    "tabKpi": "KPIs"
+    "tabKpi": "KPIs",
+    "tabTraining": "Anton learns"
   },
   "kennzahlen": {
     "title": "KPIs",
@@ -1909,7 +1910,9 @@
         "WHATSAPP_MESSAGE": "Send WhatsApp message",
         "GET_OFFER": "Get offer",
         "SEE_MORE": "See more"
-      }
+      },
+      "antonStart": "Anton: review ads",
+      "antonHint": "Anton reviews the ads of the last 90 days (figures, picture, text) and suggests one change per ad – automatically every Monday or by button. You give him feedback in the ticket."
     },
     "cols": {
       "spend": "Spend",
@@ -1945,5 +1948,61 @@
       "roi": "Return",
       "roiNote": "Return = commission ÷ the campaign's ad spend (e.g. 5 × = €5 commission per €1 of advertising). Only counts contacts that could be linked; the real return is likely higher. Costs such as working time, photos or portals are not deducted yet."
     }
+  },
+  "anton": {
+    "feedbackTitle": "Anton's review per ad – your feedback",
+    "feedbackIntro": "Tell Anton for each ad whether his review is right. A correction creates a lesson proposal; once you confirm it under Marketing → Anton learns, Anton follows it in every later run.",
+    "feedbackProgress": "{done} of {all} ads rated (version {nr})",
+    "question": "Is Anton's review right?",
+    "ratings": {
+      "richtig": "Right",
+      "teilweise": "Partly",
+      "falsch": "Wrong"
+    },
+    "reason": "Why? (optional)",
+    "correction": "Correction – what Anton should do differently (optional)",
+    "correctionHint": "e.g. \"Do not rate carousel ads under 500 impressions\"",
+    "save": "Save feedback",
+    "saveAgain": "Change feedback",
+    "lessonState": {
+      "vorschlag": "Lesson proposal waiting for confirmation",
+      "aktiv": "Lesson is active",
+      "aus": "Lesson proposal discarded"
+    },
+    "fields": {
+      "zahlen": "Figures",
+      "bild": "Picture",
+      "text": "Text",
+      "aenderung": "Change"
+    },
+    "verdicts": {
+      "laufen_lassen": "Keep running",
+      "aendern": "Change",
+      "ersetzen": "Replace",
+      "mehr_budget": "More budget",
+      "zu_frueh": "Too early to judge"
+    },
+    "verdictCol": "Anton's verdict",
+    "trainingIntro": "How Anton learns: from your feedback per ad and the lessons you confirm. He gets the active lessons with every run, as well as reviews you marked as right. The AI model itself is not retrained.",
+    "statsHeading": "How often is Anton right?",
+    "statReviewed": "Rated",
+    "proposalsHeading": "Lesson proposals",
+    "proposalsIntro": "From your corrections. Anton only follows them after \"Confirm\". You can edit the text first.",
+    "noProposals": "No open proposals.",
+    "fromFeedback": "From the feedback on \"{ad}\"",
+    "lessonText": "Lesson text",
+    "confirm": "Confirm",
+    "discard": "Discard",
+    "activeHeading": "Active lessons",
+    "activeIntro": "Anton gets these rules with every run. They come before his own judgement.",
+    "noActive": "No active lessons yet.",
+    "switchOff": "Switch off",
+    "switchOn": "Switch on again",
+    "newLesson": "Add a lesson directly (active at once)",
+    "newLessonHint": "e.g. \"Never judge inheritance ads by cost per lead alone\"",
+    "addLesson": "Add lesson",
+    "offHeading": "Switched-off and discarded lessons ({n})",
+    "latestHeading": "Latest feedback",
+    "noFeedback": "No feedback yet. Start Anton in the KPIs tab (section ads)."
   }
 }
