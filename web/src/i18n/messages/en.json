@@ -1974,10 +1974,8 @@
         "makler": "Broker"
       },
       "role": "Role",
-      "ofPrev": "of previous step",
-      "each": "each",
-      "totals": "Sold: {houses} houses · Commission (net): {commission}",
-      "spend": "Meta spend in the period: {spend}",
+      "totals": "Result: {houses} houses sold, {commission} commission (net).",
+      "spend": "Meta spend for this: {spend}.",
       "rejections": "Most common reasons without a mandate",
       "metaCol": "Why Meta",
       "metaArt": {
@@ -1999,7 +1997,19 @@
       "costPerHouse": "Cost per house sold",
       "empty": "No leads in this period.",
       "noteAll": "Steps build on each other: whoever reached a later step also counts for the earlier ones. Sales come months after the lead, so recent periods look weaker.",
-      "noteMeta": "Meta spend = everything spent on Meta in the period (without OFI); the leads are only those that arrived in Akquise. \"Cost per lead\" is therefore higher here than above with the VibeTrack leads. Erstgespräch and calls only count with a match – Meta is counted too low rather than too high."
+      "noteMeta": "Meta spend = everything spent on Meta in the period (without OFI); the leads are only those that arrived in Akquise. \"Cost per lead\" is therefore higher here than above with the VibeTrack leads. Erstgespräch and calls only count with a match – Meta is counted too low rather than too high.",
+      "moveOn": "{p} move on",
+      "dropOut": "{n} drop out",
+      "costPer": {
+        "leads": "Meta cost per lead: {eur}",
+        "termin": "Meta cost per appointment: {eur}",
+        "angenommen": "Meta cost per accepted appointment: {eur}",
+        "auftrag": "Meta cost per mandate: {eur}",
+        "verkauft": "Meta cost per house sold: {eur}"
+      },
+      "story": "How to read the chain: of {leads} leads, {termin} got an appointment ({p1}). Of those, {angenommen} appointments were accepted ({p2}). That led to {auftrag} mandates ({p3}) and {verkauft} houses sold ({p4}). Overall, {pAll} of the leads end in a sale.",
+      "worst": "This is where most are lost: between \"{from}\" and \"{to}\", {p} drop out ({n} people). Responsible for this step: {role}.",
+      "planTeaser": "How many leads and how much budget for my goal? Click to open."
     }
   },
   "anton": {

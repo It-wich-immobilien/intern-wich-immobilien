@@ -4,12 +4,12 @@
 // The goal planner works backwards: houses wanted × (leads, appointments, … , spend per house sold in the period).
 // No names – the import holds none. Nothing here goes to an AI.
 import Link from "next/link";
-import { Calculator, Info, Megaphone, Users } from "lucide-react";
+import { ArrowDown, ArrowRight, CalendarCheck, Calculator, ChevronDown, FileSignature, Home, Info, Megaphone, PhoneCall, TriangleAlert, Users } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { Alert } from "@/components/ui/Alert";
 
-export type TrichterParams = { q?: string; zr?: string; von?: string; bis?: string; ziel?: string };
+export type TrichterParams = { q?: string; zr?: string; von?: string; bis?: string; ziel?: string; plan?: string };
 
 type Schritte = { leads: number; termin: number; angenommen: number; auftrag: number; verkauft: number; kontakte_verkauft: number; provision: number };
 type Quelle = { quelle: string; meta_art: "sicher" | "abgleich" | null; leads: number; termin: number; angenommen: number; auftrag: number; verkauft: number; provision: number };
@@ -53,6 +53,7 @@ export async function TrichterSection({ params }: { params: TrichterParams }) {
   const nurMeta = params.q === "meta";
   const zr: Period = PERIODS.includes(params.zr as Period) ? (params.zr as Period) : "12m";
   const [von, bis] = range(zr, params.von, params.bis);
+  const planOpen = params.plan === "1"; // open only right after "Berechnen"
   const ziel = Math.min(Math.max(Math.round(Number(params.ziel) || 20), 1), 500);
 
   const supabase = await createClient();
@@ -80,12 +81,34 @@ export async function TrichterSection({ params }: { params: TrichterParams }) {
     `rounded-md border px-3 py-1 text-sm ${active ? "border-brand bg-brand/10 font-medium text-brand" : "border-neutral-300 hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-900"}`;
 
   const steps = [
-    { key: "leads", label: tf.steps.leads, role: null, n: s.leads },
-    { key: "termin", label: tf.steps.termin, role: tf.roles.termin, n: s.termin },
-    { key: "angenommen", label: tf.steps.angenommen, role: tf.roles.makler, n: s.angenommen },
-    { key: "auftrag", label: tf.steps.auftrag, role: tf.roles.makler, n: s.auftrag },
-    { key: "verkauft", label: tf.steps.verkauft, role: tf.roles.makler, n: s.kontakte_verkauft },
+    { key: "leads", label: tf.steps.leads, role: null as string | null, n: s.leads, icon: Users },
+    { key: "termin", label: tf.steps.termin, role: tf.roles.termin, n: s.termin, icon: PhoneCall },
+    { key: "angenommen", label: tf.steps.angenommen, role: tf.roles.makler, n: s.angenommen, icon: CalendarCheck },
+    { key: "auftrag", label: tf.steps.auftrag, role: tf.roles.makler, n: s.auftrag, icon: FileSignature },
+    { key: "verkauft", label: tf.steps.verkauft, role: tf.roles.makler, n: s.kontakte_verkauft, icon: Home },
   ];
+  // plain-language story: "Of 200 leads, 52 got an appointment (26 %); of those, 27 …"
+  const story = tf.story
+    .replace("{leads}", num(steps[0].n))
+    .replace("{termin}", num(steps[1].n)).replace("{p1}", pct(steps[1].n, steps[0].n))
+    .replace("{angenommen}", num(steps[2].n)).replace("{p2}", pct(steps[2].n, steps[1].n))
+    .replace("{auftrag}", num(steps[3].n)).replace("{p3}", pct(steps[3].n, steps[2].n))
+    .replace("{verkauft}", num(steps[4].n)).replace("{p4}", pct(steps[4].n, steps[3].n))
+    .replace("{pAll}", pct(steps[4].n, steps[0].n));
+  // the step where the biggest share drops out (only from steps with at least 5 people, so "1 of 2" is no "drop")
+  let worst: { from: string; fromLabel: string; toLabel: string; lossPct: string; lost: number; role: string } | null = null;
+  let worstShare = 0;
+  for (let i = 0; i < steps.length - 1; i++) {
+    const from = steps[i];
+    const to = steps[i + 1];
+    if (from.n < 5) continue;
+    const share = (from.n - to.n) / from.n;
+    if (share > worstShare) {
+      worstShare = share;
+      worst = { from: from.key, fromLabel: from.label, toLabel: to.label, lossPct: `${Math.round(100 * share)} %`, lost: from.n - to.n, role: to.role ?? "" };
+    }
+  }
+
 
   // goal planner (Meta): per house sold in the period, ×ziel; range = one sale more / one sale less
   const sold = s.verkauft;
@@ -139,31 +162,57 @@ export async function TrichterSection({ params }: { params: TrichterParams }) {
         </p>
       )}
 
-      {/* funnel */}
-      <div className="card space-y-3 p-4">
-        {steps.map((st, i) => {
-          const prev = i > 0 ? steps[i - 1].n : null;
-          return (
-            <div key={st.key} className="grid items-center gap-2 text-sm md:grid-cols-[14rem_1fr_auto]">
-              <div>
-                <p className="font-medium">{st.label}</p>
-                {st.role && <p className="text-xs text-neutral-500">{tf.role}: {st.role}</p>}
-              </div>
-              <div className="h-6 rounded bg-neutral-100 dark:bg-neutral-900" aria-hidden>
-                <div className="h-6 rounded bg-brand/70" style={{ width: `${s.leads > 0 ? Math.max((100 * st.n) / s.leads, st.n > 0 ? 1 : 0) : 0}%` }} />
-              </div>
-              <div className="flex gap-4 tabular-nums md:justify-end">
-                <span className="w-12 text-right font-semibold">{num(st.n)}</span>
-                <span className="w-28 text-right text-neutral-600">{prev == null ? "" : `${pct(st.n, prev)} ${tf.ofPrev}`}</span>
-                {nurMeta && <span className="w-28 text-right text-neutral-600">{st.n > 0 ? `${eur(a.ausgaben / st.n)} ${tf.each}` : "–"}</span>}
-              </div>
-            </div>
-          );
-        })}
-        <p className="border-t border-neutral-100 pt-2 text-sm dark:border-neutral-800">
-          {tf.totals.replace("{houses}", num(s.verkauft)).replace("{commission}", eur(s.provision))}
-          {nurMeta && ` · ${tf.spend.replace("{spend}", eur(a.ausgaben))}`}
-        </p>
+      {/* funnel as a chain of boxes (Caleb 04.12.2026): number + role (+ Meta cost) in each box; the arrow between two
+          boxes says how many move on and how many drop out; below a plain-language explanation and the biggest drop */}
+      <div className="card space-y-5 p-4 md:p-5">
+        <ol className="flex flex-col items-stretch gap-1 md:flex-row">
+          {steps.map((st, i) => {
+            const Icon = st.icon;
+            const next = steps[i + 1];
+            const isWorst = !!worst && !!next && worst.from === st.key;
+            return (
+              <li key={st.key} className="flex flex-col items-stretch md:flex-1 md:flex-row">
+                <div className={`flex flex-1 flex-col items-center justify-center rounded-xl border-2 p-3 text-center ${st.key === "verkauft" ? "border-green-600 bg-green-50 dark:bg-green-950/30" : "border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"}`}>
+                  <Icon className="h-5 w-5 text-brand" aria-hidden />
+                  <p className="mt-1 text-xs font-medium uppercase tracking-wide text-neutral-500">{st.label}</p>
+                  <p className="text-3xl font-bold tabular-nums">{num(st.n)}</p>
+                  {st.role && <p className="text-xs text-neutral-500">{st.role}</p>}
+                  {nurMeta && st.n > 0 && (
+                    <p className="mt-1 text-xs text-neutral-600">{tf.costPer[st.key as keyof typeof tf.costPer].replace("{eur}", eur(a.ausgaben / st.n))}</p>
+                  )}
+                </div>
+                {next && (
+                  <div className={`flex shrink-0 flex-row items-center justify-center gap-2 py-1 text-center md:w-24 md:flex-col md:gap-0 md:py-0 ${isWorst ? "text-red-700 dark:text-red-400" : "text-neutral-600"}`}>
+                    <ArrowDown className="h-5 w-5 md:hidden" aria-hidden />
+                    <ArrowRight className="hidden h-5 w-5 md:block" aria-hidden />
+                    <p className="text-sm font-semibold">{tf.moveOn.replace("{p}", pct(next.n, st.n))}</p>
+                    <p className="text-xs">{tf.dropOut.replace("{n}", num(Math.max(st.n - next.n, 0)))}</p>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+
+        {s.leads > 0 && (
+          <div className="space-y-2 text-sm">
+            <p>{story}</p>
+            {worst && (
+              <p className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                <span>
+                  {tf.worst
+                    .replace("{from}", worst.fromLabel).replace("{to}", worst.toLabel)
+                    .replace("{p}", worst.lossPct).replace("{n}", num(worst.lost)).replace("{role}", worst.role)}
+                </span>
+              </p>
+            )}
+            <p className="text-neutral-600">
+              {tf.totals.replace("{houses}", num(s.verkauft)).replace("{commission}", eur(s.provision))}
+              {nurMeta && ` ${tf.spend.replace("{spend}", eur(a.ausgaben))}`}
+            </p>
+          </div>
+        )}
       </div>
       {a.absagen.length > 0 && (
         <p className="text-xs text-neutral-500">
@@ -173,14 +222,18 @@ export async function TrichterSection({ params }: { params: TrichterParams }) {
 
       {/* goal planner (Meta) */}
       {nurMeta && (
-        <div className="card space-y-3 p-4">
-          <h3 className="flex items-center gap-2 font-semibold">
+        <details className="card group p-4" open={planOpen}>
+          <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold">
             <Calculator className="h-5 w-5 text-brand" aria-hidden /> {tf.planHeading}
-          </h3>
+            <span className="text-sm font-normal text-neutral-500">– {tf.planTeaser}</span>
+            <ChevronDown className="ml-auto h-4 w-4 transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <div className="mt-3 space-y-3">
           <form action="/marketing" className="flex flex-wrap items-center gap-2 text-sm">
             <input type="hidden" name="tab" value="kennzahlen" />
             <input type="hidden" name="q" value="meta" />
             <input type="hidden" name="zr" value={zr} />
+            <input type="hidden" name="plan" value="1" />
             {zr === "frei" && <><input type="hidden" name="von" value={von} /><input type="hidden" name="bis" value={bis} /></>}
             <label htmlFor="ziel">{tf.planQuestion}</label>
             <input id="ziel" type="number" name="ziel" min={1} max={500} defaultValue={ziel} className="w-20 rounded-md border border-neutral-300 px-2 py-1 dark:border-neutral-700 dark:bg-neutral-950" />
@@ -210,7 +263,8 @@ export async function TrichterSection({ params }: { params: TrichterParams }) {
               </p>
             </>
           )}
-        </div>
+          </div>
+        </details>
       )}
 
       {/* per source */}

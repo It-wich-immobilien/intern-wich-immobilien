@@ -1,5 +1,9 @@
 # Changelog
 
+## Trichter als Kette, Zielrechner eingeklappt (04.12.2026, Branch `dev`)
+- `TrichterSection`: Kästen mit Pfeilen („kommen weiter“ / „steigen aus“), Meta-Kosten klar benannt („pro Termin“ usw.), Erklärung in Sätzen, größter Verlust mit Rolle; Zielrechner als aufklappbarer Bereich.
+- Doku `doku-updates/2026-12-04k.json`.
+
 ## Anton: Antwort nicht mehr abgeschnitten (04.12.2026, Branch `dev`)
 - `ki_team_dienst.py`: Anton bis 16.000 Tokens; bei Abbruch neuer Versuch mit 5 Anzeigen; Kosten abgeschnittener Antworten werden protokolliert (vorher 0 €).
 - `anton_anzeigen.py`: Felder kurz halten (je höchstens 2 Sätze).

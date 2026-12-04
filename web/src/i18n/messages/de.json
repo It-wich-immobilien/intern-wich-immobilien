@@ -1974,10 +1974,8 @@
         "makler": "Makler"
       },
       "role": "Rolle",
-      "ofPrev": "vom Schritt davor",
-      "each": "je Stück",
-      "totals": "Verkauft: {houses} Häuser · Provision (netto): {commission}",
-      "spend": "Meta-Ausgaben im Zeitraum: {spend}",
+      "totals": "Ergebnis: {houses} verkaufte Häuser, {commission} Provision (netto).",
+      "spend": "Dafür wurden {spend} bei Meta ausgegeben.",
       "rejections": "Häufigste Gründe ohne Auftrag",
       "metaCol": "Warum Meta",
       "metaArt": {
@@ -1999,7 +1997,19 @@
       "costPerHouse": "Kosten je verkauftem Haus",
       "empty": "Keine Leads in diesem Zeitraum.",
       "noteAll": "Die Schritte zählen aufeinander auf: Wer einen späteren Schritt erreicht hat, zählt auch bei den früheren mit. Verkäufe kommen Monate nach dem Lead – jüngere Zeiträume wirken deshalb schwächer.",
-      "noteMeta": "Meta-Ausgaben = alles, was im Zeitraum bei Meta ausgegeben wurde (ohne OFI); die Leads sind nur die, die in Akquise ankamen. „Kosten je Lead“ ist hier deshalb höher als oben bei den VibeTrack-Leads. Erstgespräch und Anruf zählen nur mit Abgleich – Meta ist hier eher zu niedrig als zu hoch gezählt."
+      "noteMeta": "Meta-Ausgaben = alles, was im Zeitraum bei Meta ausgegeben wurde (ohne OFI); die Leads sind nur die, die in Akquise ankamen. „Kosten je Lead“ ist hier deshalb höher als oben bei den VibeTrack-Leads. Erstgespräch und Anruf zählen nur mit Abgleich – Meta ist hier eher zu niedrig als zu hoch gezählt.",
+      "moveOn": "{p} kommen weiter",
+      "dropOut": "{n} steigen aus",
+      "costPer": {
+        "leads": "Meta-Kosten pro Lead: {eur}",
+        "termin": "Meta-Kosten pro Termin: {eur}",
+        "angenommen": "Meta-Kosten pro angenommenem Termin: {eur}",
+        "auftrag": "Meta-Kosten pro Auftrag: {eur}",
+        "verkauft": "Meta-Kosten pro verkauftem Haus: {eur}"
+      },
+      "story": "So liest du die Kette: Von {leads} Leads bekamen {termin} einen Termin ({p1}). Davon wurden {angenommen} Termine angenommen ({p2}). Daraus wurden {auftrag} Aufträge ({p3}) und {verkauft} verkaufte Häuser ({p4}). Unterm Strich wird aus {pAll} der Leads ein Verkauf.",
+      "worst": "Hier gehen die meisten verloren: zwischen „{from}“ und „{to}“ steigen {p} aus ({n} Personen). Zuständig für diesen Schritt: {role}.",
+      "planTeaser": "Wie viele Leads und wie viel Budget für mein Ziel? Zum Öffnen klicken."
     }
   },
   "anton": {
