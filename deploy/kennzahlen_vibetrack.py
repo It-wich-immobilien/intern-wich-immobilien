@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -263,6 +264,16 @@ def email_hash(email: object, salt: str | None) -> str | None:
     return hashlib.sha256((salt + e.lower()).encode("utf-8")).hexdigest()
 
 
+# OFI is a different company (Caleb 04.12.2026): its leads are never stored.
+# Same rule as public.ist_ofi() in migration 0062: the word "OFI" on its own, any case.
+OFI = re.compile(r"\bofi\b", re.IGNORECASE)
+
+
+def is_ofi_row(r: dict) -> bool:
+    return any(isinstance(r.get(k), str) and OFI.search(r[k])
+               for k in ("event_name", "utm_campaign", "first_utm_campaign", "source_page", "trigger_page"))
+
+
 def to_row(c: dict, salt: str | None) -> dict:
     """One VibeTrack conversion → one database row (only the fields we keep)."""
     att = c.get("attribution") or {}
@@ -309,8 +320,9 @@ def fetch(headers: dict, db: Supabase, project_id: str, salt: str | None, since:
         rows = [to_row(c, salt) for c in page if isinstance(c, dict) and c.get("id")]
         if since:
             rows = [r for r in rows if r["ts"] and datetime.fromisoformat(r["ts"].replace("Z", "+00:00")) >= since]
-        db.upsert("vibetrack_conversions", "id", rows)
-        saved += len(rows)
+        kept = [r for r in rows if not is_ofi_row(r)]  # filter after the date check: the stop rule below needs `rows`
+        db.upsert("vibetrack_conversions", "id", kept)
+        saved += len(kept)
         if offset % 2000 == 0:
             log(f"  {offset + len(page)} gelesen, {saved} gespeichert")
         more = (data.get("summary") or {}).get("hasMore") if isinstance(data, dict) else False

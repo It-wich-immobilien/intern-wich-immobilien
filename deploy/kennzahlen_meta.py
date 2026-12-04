@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -186,6 +187,15 @@ def ad_texts(creative: dict) -> tuple[str | None, str | None, str | None]:
     return title, body, link
 
 
+# OFI is a different company (Caleb 04.12.2026): its ads are never stored.
+# Same rule as public.ist_ofi() in migration 0062: the word "OFI" on its own, any case.
+OFI = re.compile(r"\bofi\b", re.IGNORECASE)
+
+
+def is_ofi(*texts: object) -> bool:
+    return any(isinstance(t, str) and OFI.search(t) for t in texts)
+
+
 def fetch_ads(meta: Meta, db: Supabase, account: str) -> int:
     """All ads (also paused and archived) with names and texts → meta_ads."""
     params = {
@@ -205,6 +215,8 @@ def fetch_ads(meta: Meta, db: Supabase, account: str) -> int:
         ads = meta.all_pages(f"{account}/ads", params)
     rows = []
     for a in ads:
+        if is_ofi(a.get("name"), (a.get("adset") or {}).get("name"), (a.get("campaign") or {}).get("name")):
+            continue
         title, body, link = ad_texts(a.get("creative"))
         rows.append({
             "ad_id": a["id"], "ad_name": a.get("name"), "status": a.get("status"), "created_time": a.get("created_time"),
@@ -226,11 +238,13 @@ def fetch_days(meta: Meta, db: Supabase, account: str, since: date, until: date)
             "level": "ad",
             "time_increment": 1,
             "time_range": json.dumps({"since": start.isoformat(), "until": end.isoformat()}),
-            "fields": "ad_id,adset_id,campaign_id,spend,impressions,reach,clicks,actions",
+            "fields": "ad_id,ad_name,adset_id,adset_name,campaign_id,campaign_name,spend,impressions,reach,clicks,actions",
             "limit": 500,
         })
         rows = []
         for r in data:
+            if is_ofi(r.get("ad_name"), r.get("adset_name"), r.get("campaign_name")):
+                continue
             acts = {a["action_type"]: int(float(a.get("value", 0))) for a in r.get("actions") or []}
             row = {
                 "day": r["date_start"], "ad_id": r["ad_id"], "adset_id": r.get("adset_id"),

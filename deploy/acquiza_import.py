@@ -30,6 +30,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -107,6 +108,14 @@ def email_hash(email: object, salt: str) -> str | None:
     return hashlib.sha256((salt + e.lower()).encode("utf-8")).hexdigest() if e else None
 
 
+# Same rule as public.ist_ofi() in migration 0062: the word "OFI" on its own, any case.
+OFI = re.compile(r"\bofi\b", re.IGNORECASE)
+
+
+def is_ofi(*texts: object) -> bool:
+    return any(isinstance(t, str) and OFI.search(t) for t in texts)
+
+
 def build(t: dict, salt: str) -> dict[str, list[dict]]:
     """Export tables → our tables, keeping only the allowed fields."""
     kontakte = [{
@@ -139,6 +148,18 @@ def build(t: dict, salt: str) -> dict[str, list[dict]]:
     } for h in t.get("lead_herkunft", [])]
     kampagne_quelle = [{"kampagne_id": k["kampagne_id"], "quelle": blank(k.get("quelle"))}
                        for k in t.get("kampagne_quelle", []) if blank(k.get("kampagne_id"))]
+    # OFI is a different company (Caleb 04.12.2026): drop its contacts and everything that hangs on them.
+    ofi = {k["id"] for k in kontakte if is_ofi(k["quelle"])}
+    ofi |= {h["kontakt_id"] for h in herkunft
+            if is_ofi(h["quelle"], h["kampagne"], h["anzeigengruppe"], h["anzeige"])}
+    ofi |= {a["kontakt_id"] for a in termine if is_ofi(a["leadquelle"]) and a["kontakt_id"] is not None}
+    objekte = [p for p in objekte if p["kontakt_id"] not in ofi]
+    objekt_ids = {p["id"] for p in objekte}
+    kontakte = [k for k in kontakte if k["id"] not in ofi]
+    termine = [a for a in termine if a["kontakt_id"] not in ofi and not is_ofi(a["leadquelle"])]
+    verkaeufe = [v for v in verkaeufe if v["objekt_id"] is None or v["objekt_id"] in objekt_ids]
+    herkunft = [h for h in herkunft if h["kontakt_id"] not in ofi]
+    kampagne_quelle = [k for k in kampagne_quelle if not is_ofi(k["quelle"])]
     return {"acq_kontakte": kontakte, "acq_objekte": objekte, "acq_termine": termine, "acq_verkaeufe": verkaeufe,
             "acq_herkunft": herkunft, "acq_kampagne_quelle": kampagne_quelle}
 

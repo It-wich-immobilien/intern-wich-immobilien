@@ -1,5 +1,10 @@
 # Changelog
 
+## OFI aus den Kennzahlen entfernt (04.12.2026, Branch `dev`)
+- Migration **0062**: Funktion `ist_ofi(text)` (Wort „OFI“ allein, Groß/klein egal); neue VibeTrack-Gruppe `fremd` (zählt nirgends), „OFI Ankaufsanfrage“ dorthin; vorhandene OFI-Zeilen gelöscht (VibeTrack-Conversions, Meta-Anzeigen und Tageszeilen, Acquiza-Kontakte mit allem, was daran hängt). Meldet die Anzahl als NOTICE.
+- `kennzahlen_meta.py`, `kennzahlen_vibetrack.py`, `acquiza_import.py`: gleiche Regel, OFI wird nicht mehr gespeichert.
+- Doku (`doku-updates/2026-12-04e.json`): Neu in Wich Intern, Entscheidungslog (OFI; Acquiza ohne Live-Zugang vorerst).
+
 ## Kennzahlen ohne Bewerbungen (04.12.2026, Branch `dev`)
 - Kennzahlen-Reiter: Kachel, Monats- und Kampagnenspalte „Bewerbungen“ entfernt (Recruiting ist kein Marketing); Daten bleiben in der Datenbank. Kacheln jetzt 4. Keine Migration.
 - Doku (`doku-updates/2026-12-04d.json`): Entscheidungslog.
