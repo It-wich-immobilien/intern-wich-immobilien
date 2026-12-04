@@ -80,10 +80,13 @@ export async function KennzahlenSection({ sort }: { sort: KpiSort }) {
   const month = (d: string) => new Date(d).toLocaleDateString(loc, { month: "short", year: "numeric", timeZone: "UTC" });
   const day = (d: string) => new Date(d).toLocaleDateString(loc, { dateStyle: "medium", timeZone: "Europe/Berlin" });
 
-  // tiles: last 3 months (incl. the current one) compared with the 3 months before
+  // tiles: last 3 FULL months compared with the 3 months before. The running month is left out
+  // (on 4 December it holds only 3 days and would make the recent figures look worse than they are).
   const sum = (rows: Monat[], k: keyof Monat) => rows.reduce((a, r) => a + Number(r[k] ?? 0), 0);
-  const jetzt = monate.slice(0, 3);
-  const vorher = monate.slice(3, 6);
+  const thisMonth = new Date().toISOString().slice(0, 7); // "2026-12"
+  const full = monate.filter((m) => !m.monat.startsWith(thisMonth));
+  const jetzt = full.slice(0, 3);
+  const vorher = full.slice(3, 6);
   const kpl = (rows: Monat[]) => {
     const l = sum(rows, "verkaeufer_leads_meta");
     return l > 0 ? sum(rows, "ausgaben") / l : null;

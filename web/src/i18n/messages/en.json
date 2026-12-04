@@ -1850,7 +1850,7 @@
     "openTicket": "Open ticket",
     "noWaiting": "No question is waiting for you right now.",
     "lastVersion": "Latest version",
-    "tabTeam": "AI team",
+    "tabTeam": "AI at work",
     "tabKpi": "KPIs"
   },
   "kennzahlen": {
@@ -1860,44 +1860,44 @@
     "intro": "What our advertising brings: Meta spend and ads, linked to the real inquiries from VibeTrack. The basis for Anton's analyses. No personal data, totals only.",
     "dataState": "Data as of: Meta until {meta}, VibeTrack until {vt}. Updated every night.",
     "tiles": {
-      "heading": "Last 3 months",
+      "heading": "Last 3 full months",
       "spend": "Ad spend",
-      "sellerLeads": "Seller inquiries",
-      "costPerSeller": "Cost per seller inquiry (Meta)",
-      "buyerLeads": "Buyer inquiries",
+      "sellerLeads": "Seller leads",
+      "costPerSeller": "Cost per seller lead (Meta)",
+      "buyerLeads": "Buyer leads",
       "applications": "Job applications",
       "before": "3 months before: {value}"
     },
     "months": {
       "heading": "Per month",
       "month": "Month",
-      "note": "Here, cost per seller inquiry divides all spend (including buyer, recruiting and awareness campaigns) by the seller inquiries with a Meta ad. The per-campaign table is more precise."
+      "note": "Here, cost per seller lead divides all spend (including buyer, recruiting and awareness campaigns) by the seller leads with a Meta ad. The per-campaign table is more precise."
     },
     "campaigns": {
       "heading": "Per campaign",
       "campaign": "Campaign",
       "period": "Period",
       "sortSpend": "Highest spend",
-      "sortSellers": "Most sellers",
-      "sortCost": "Cheapest seller inquiry"
+      "sortSellers": "Most seller leads",
+      "sortCost": "Cheapest seller lead"
     },
     "ads": {
-      "heading": "Ads that bring sellers",
-      "intro": "The 15 ads with the most seller inquiries, with their text. Anton learns from this which texts work.",
+      "heading": "Ads that bring seller leads",
+      "intro": "The 15 ads with the most seller leads, with their text. Anton learns from this which texts work.",
       "lastDay": "last active {day}",
       "showText": "Show ad text",
-      "none": "No ad with a seller inquiry yet."
+      "none": "No ad with a seller lead yet."
     },
     "cols": {
       "spend": "Spend",
       "metaLeads": "Meta leads",
-      "sellerLeads": "Sellers",
+      "sellerLeads": "Seller leads",
       "sellerLeadsMeta": "of which via Meta",
-      "buyerLeads": "Buyers",
+      "buyerLeads": "Buyer leads",
       "applications": "Applications",
-      "costPerSellerMeta": "per seller (Meta)",
-      "costPerSeller": "per seller",
-      "costPerBuyer": "per buyer",
+      "costPerSellerMeta": "Cost per seller lead (Meta)",
+      "costPerSeller": "Cost per seller lead",
+      "costPerBuyer": "Cost per buyer lead",
       "ctr": "Click rate"
     }
   }

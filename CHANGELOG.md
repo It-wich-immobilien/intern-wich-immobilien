@@ -1,5 +1,12 @@
 # Changelog
 
+## VibeTrack-Gruppen korrigiert (04.12.2026, Branch `dev`)
+- Migration **0060**: „Lead - Suchauftrag“ und „Lead - Investor“ in Gruppe `verkaeufer` (Acquiza-Export zeigt: Eigentümer). Kennzahlen-Reiter rechnet sofort neu.
+- Doku (`doku-updates/2026-12-04b.json`): Entscheidungslog.
+
+## Marketing-Dashboard: Reiter „KI bei der Arbeit“, Kacheln über volle Monate (04.12.2026, Branch `dev`)
+- Reiter „KI-Team“ heißt jetzt „KI bei der Arbeit“ / „AI at work“ (Verwechslung mit dem Menüpunkt KI-Team). Kacheln der Kennzahlen: letzte 3 **volle** Monate, laufender Monat ausgelassen. Spalten heißen jetzt „Kosten je Verkäufer-Lead“, „Kosten je Käufer-Lead“, „Verkäufer-Leads“, „Käufer-Leads“ (Wunsch Caleb). Keine Migration.
+
 ## Kennzahlen als Reiter im Marketing-Dashboard (04.12.2026, Branch `dev`)
 - Migration **0059**: `kennzahlen_get(p_sort)` (security definer, prüft Admin einmal, liefert Monat/Kampagnen/Anzeigen/Datenstand als JSON); Ansichten wieder mit Rechten des Eigentümers und nicht mehr direkt für angemeldete Nutzer lesbar; Tabellen-Regeln mit `(select is_admin())` statt Prüfung je Zeile. Ursache des Fehlers „konnten nicht geladen werden“: Admin-Prüfung je Zeile (~56.000) über das Zeitlimit.
 - `/marketing`: Reiter „KI-Team“ und „Kennzahlen“ (nur Admins, `?tab=kennzahlen&sort=…`); Inhalt in `components/marketing/KennzahlenSection.tsx`, Fehlermeldung zeigt den Grund. `/kennzahlen` leitet dorthin weiter; eigener Menüpunkt entfernt.
