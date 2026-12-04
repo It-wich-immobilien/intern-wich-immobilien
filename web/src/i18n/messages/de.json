@@ -765,7 +765,8 @@
       "group_knowledge": "Wissen",
       "group_manage": "Verwaltung",
       "reportBug": "Fehler melden",
-      "marketing": "Marketing"
+      "marketing": "Marketing",
+      "kennzahlen": "Kennzahlen"
     },
     "viewAs": {
       "viewingAs": "Du siehst Wich Immobilien Intern als",
@@ -1850,5 +1851,53 @@
     "openTicket": "Ticket öffnen",
     "noWaiting": "Gerade wartet keine Frage auf dich.",
     "lastVersion": "Letzte Fassung"
+  },
+  "kennzahlen": {
+    "title": "Kennzahlen",
+    "adminOnly": "Diese Seite sehen nur Admins.",
+    "loadError": "Kennzahlen konnten nicht geladen werden.",
+    "intro": "Was unsere Werbung bringt: Meta-Ausgaben und -Anzeigen, verknüpft mit den echten Anfragen aus VibeTrack. Grundlage für Antons Auswertungen. Keine Personendaten, nur Summen.",
+    "dataState": "Datenstand: Meta bis {meta}, VibeTrack bis {vt}. Wird jede Nacht aktualisiert.",
+    "tiles": {
+      "heading": "Letzte 3 Monate",
+      "spend": "Werbeausgaben",
+      "sellerLeads": "Verkäufer-Anfragen",
+      "costPerSeller": "Kosten je Verkäufer-Anfrage (Meta)",
+      "buyerLeads": "Käufer-Anfragen",
+      "applications": "Bewerbungen",
+      "before": "3 Monate davor: {value}"
+    },
+    "months": {
+      "heading": "Je Monat",
+      "month": "Monat",
+      "note": "Die Kosten je Verkäufer-Anfrage teilen hier alle Ausgaben (auch Käufer-, Recruiting- und Bekanntheits-Kampagnen) durch die Verkäufer-Anfragen mit Meta-Anzeige. Genauer ist die Tabelle je Kampagne."
+    },
+    "campaigns": {
+      "heading": "Je Kampagne",
+      "campaign": "Kampagne",
+      "period": "Zeitraum",
+      "sortSpend": "Höchste Ausgaben",
+      "sortSellers": "Meiste Verkäufer",
+      "sortCost": "Günstigste Verkäufer-Anfrage"
+    },
+    "ads": {
+      "heading": "Anzeigen, die Verkäufer bringen",
+      "intro": "Die 15 Anzeigen mit den meisten Verkäufer-Anfragen, mit ihrem Text. Daraus lernt Anton, welche Texte wirken.",
+      "lastDay": "zuletzt aktiv {day}",
+      "showText": "Anzeigentext anzeigen",
+      "none": "Noch keine Anzeige mit Verkäufer-Anfrage."
+    },
+    "cols": {
+      "spend": "Ausgaben",
+      "metaLeads": "Meta-Leads",
+      "sellerLeads": "Verkäufer",
+      "sellerLeadsMeta": "davon über Meta",
+      "buyerLeads": "Käufer",
+      "applications": "Bewerbungen",
+      "costPerSellerMeta": "je Verkäufer (Meta)",
+      "costPerSeller": "je Verkäufer",
+      "costPerBuyer": "je Käufer",
+      "ctr": "Klickrate"
+    }
   }
 }

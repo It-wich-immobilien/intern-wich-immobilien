@@ -1,5 +1,10 @@
 # Changelog
 
+## Kennzahlen-Seite (04.12.2026, Branch `dev`)
+- Neue Seite `/kennzahlen` (nur Admins, Menüpunkt „Kennzahlen“ mit Symbol TrendingUp): Kacheln letzte 3 Monate vs. 3 Monate davor, Tabelle je Monat (mit Hinweis zur groben Rechnung), je Kampagne (Top 20, sortierbar `?sort=ausgaben|verkaeufer|kosten`), Top 15 Anzeigen mit Verkäufer-Anfragen samt Anzeigentext; Datenstand Meta/VibeTrack. Daten aus den Ansichten von 0058. Keine Migration.
+- Texte `kennzahlen.*` und `shell.nav.kennzahlen` (de/en). Kommentare auf Englisch.
+- Doku (`doku-updates/2026-12-04a.json`): Neu in Wich Intern, Entscheidungslog.
+
 ## Kennzahlen für Anton – Schritt 4: Kosten je Lead (03.12.2026, Branch `dev`)
 - Migration **0058**: Ansichten `kennzahlen_monat`, `kennzahlen_kampagnen`, `kennzahlen_anzeigen` (+ Hilfsansicht `kennzahlen_vt_ziele`): Meta-Ausgaben mit VibeTrack-Zielereignissen je Gruppe verknüpft über die Meta-IDs aus VibeTrack; Kosten je Verkäufer-Lead, Käufer-Lead, Bewerbung; je Anzeige mit Überschrift und Text. `security_invoker` = nur Admins. Keine Doku-Änderung für Nutzer (noch keine Seite).
 
