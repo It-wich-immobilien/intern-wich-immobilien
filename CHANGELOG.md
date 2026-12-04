@@ -1,5 +1,10 @@
 # Changelog
 
+## Anton: Antwort nicht mehr abgeschnitten (04.12.2026, Branch `dev`)
+- `ki_team_dienst.py`: Anton bis 16.000 Tokens; bei Abbruch neuer Versuch mit 5 Anzeigen; Kosten abgeschnittener Antworten werden protokolliert (vorher 0 €).
+- `anton_anzeigen.py`: Felder kurz halten (je höchstens 2 Sätze).
+- Doku `doku-updates/2026-12-04j.json`.
+
 ## Trichter „Alle Quellen / Nur Meta“ mit Zielrechner (04.12.2026, Branch `dev`)
 - Migration **0065**: `acq_meta_art(kontakt)` (Suchauftrag = sicher; Erstgespräch/Anruf nur mit E-Mail-Abgleich oder Herkunft Facebook/Instagram), `kennzahlen_trichter(von, bis, nur_meta)` (Schritte aufeinander aufbauend, Quellen, Gründe ohne Auftrag, Meta-Ausgaben, Quartale); Indizes für den Abgleich.
 - App: `TrichterSection` im Kennzahlen-Reiter (Umschalter, Zeiträume, Balken je Schritt mit Rolle und Quote, Kosten je Schritt, Zielrechner, Meta je Quartal).

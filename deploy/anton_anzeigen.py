@@ -161,7 +161,8 @@ def build_messages(card: str, task: dict, ticket: dict, versions: list[dict], kn
         "Je Anzeige genau EINE Änderung – die mit der größten Wirkung. Bei \"laufen_lassen\" schreibe \"keine\".",
         "Beschreibe beim Bild, was zu sehen ist (Motiv, Personen, Text im Bild, Farben) und wie es wirkt.",
         "Du entscheidest nichts und schaltest nichts: ein Mensch prüft deine Bewertung.",
-        "Schreibe auf Deutsch, sachlich und kurz. Keine Emojis.",
+        "Schreibe auf Deutsch, sachlich und KURZ: \"zahlen\" höchstens eine Zeile, \"bild\", \"text\" und "
+        "\"aenderung\" je höchstens 2 Sätze, die Zusammenfassung höchstens 4 Sätze. Keine Emojis.",
     ]
     if details.get("pending_request"):
         rules.append(f"WICHTIG – setze diesen Änderungswunsch um: {details['pending_request']}")
