@@ -1,5 +1,9 @@
 # Changelog
 
+## Kennzahlen als Reiter im Marketing-Dashboard (04.12.2026, Branch `dev`)
+- Migration **0059**: `kennzahlen_get(p_sort)` (security definer, prüft Admin einmal, liefert Monat/Kampagnen/Anzeigen/Datenstand als JSON); Ansichten wieder mit Rechten des Eigentümers und nicht mehr direkt für angemeldete Nutzer lesbar; Tabellen-Regeln mit `(select is_admin())` statt Prüfung je Zeile. Ursache des Fehlers „konnten nicht geladen werden“: Admin-Prüfung je Zeile (~56.000) über das Zeitlimit.
+- `/marketing`: Reiter „KI-Team“ und „Kennzahlen“ (nur Admins, `?tab=kennzahlen&sort=…`); Inhalt in `components/marketing/KennzahlenSection.tsx`, Fehlermeldung zeigt den Grund. `/kennzahlen` leitet dorthin weiter; eigener Menüpunkt entfernt.
+
 ## Kennzahlen-Seite (04.12.2026, Branch `dev`)
 - Neue Seite `/kennzahlen` (nur Admins, Menüpunkt „Kennzahlen“ mit Symbol TrendingUp): Kacheln letzte 3 Monate vs. 3 Monate davor, Tabelle je Monat (mit Hinweis zur groben Rechnung), je Kampagne (Top 20, sortierbar `?sort=ausgaben|verkaeufer|kosten`), Top 15 Anzeigen mit Verkäufer-Anfragen samt Anzeigentext; Datenstand Meta/VibeTrack. Daten aus den Ansichten von 0058. Keine Migration.
 - Texte `kennzahlen.*` und `shell.nav.kennzahlen` (de/en). Kommentare auf Englisch.

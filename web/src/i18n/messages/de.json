@@ -765,8 +765,7 @@
       "group_knowledge": "Wissen",
       "group_manage": "Verwaltung",
       "reportBug": "Fehler melden",
-      "marketing": "Marketing",
-      "kennzahlen": "Kennzahlen"
+      "marketing": "Marketing"
     },
     "viewAs": {
       "viewingAs": "Du siehst Wich Immobilien Intern als",
@@ -1850,7 +1849,9 @@
     "noRate": "Noch keine Freigaben.",
     "openTicket": "Ticket öffnen",
     "noWaiting": "Gerade wartet keine Frage auf dich.",
-    "lastVersion": "Letzte Fassung"
+    "lastVersion": "Letzte Fassung",
+    "tabTeam": "KI-Team",
+    "tabKpi": "Kennzahlen"
   },
   "kennzahlen": {
     "title": "Kennzahlen",

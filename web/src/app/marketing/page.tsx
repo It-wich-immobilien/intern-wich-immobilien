@@ -4,10 +4,13 @@
 // arbeitet, zuletzt erledigt und die Erstfreigabe-Quote (letzte 20). Freigeben geht auch im Ticket.
 // 02.12.2026 (Caleb): „Wartet auf deine Antwort“ als eigene Karten mit Antwortfeld wie bei den Freigaben;
 // Ticketnummer als gut lesbarer Knopf „Ticket öffnen“.
+// 04.12.2026 (Caleb): two tabs for admins – "KI-Team" (everything above) and "Kennzahlen" (marketing KPIs from
+// Meta + VibeTrack, components/marketing/KennzahlenSection.tsx). Others see only the AI team view, without tabs.
 // Daten: it_tickets / it_ticket_versions mit dem Login der Person (Zeilenschutz), Aktionen: lib/ki-team/routeActions.ts.
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bot, Check, CircleHelp, ExternalLink, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, Wrench } from "lucide-react";
+import { Bot, Check, CircleHelp, ExternalLink, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, TrendingUp, Wrench } from "lucide-react";
+import { KennzahlenSection, KPI_SORTS, type KpiSort } from "@/components/marketing/KennzahlenSection";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
@@ -38,14 +41,52 @@ type Version = { ticket_id: string; nr: number; body: string; author_agent: stri
 
 const COLS = "id, key, title, team_task, route_step, route_writer, route_checker, route_details, route_waiting, route_question, route_first_pass, updated_at";
 
-export default async function MarketingDashboard({ searchParams }: { searchParams: Promise<{ ok?: string; fehler?: string; alle?: string }> }) {
+export default async function MarketingDashboard({ searchParams }: { searchParams: Promise<{ ok?: string; fehler?: string; alle?: string; tab?: string; sort?: string }> }) {
   const { t, locale } = await getMessages();
   const tm = t.marketing_dash;
   const tr = t.route;
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
-  const { ok, fehler, alle } = await searchParams;
+  const { ok, fehler, alle, tab, sort } = await searchParams;
   const all = viewer.isAdmin && alle === "1"; // Admins: auch Freigaben anderer sehen
+  const isAdmin = viewer.isAdmin && viewer.viewAdmin;
+
+  // tabs (admins only): link styled as active/inactive
+  const tabs = (active: "team" | "kennzahlen") =>
+    isAdmin ? (
+      <nav className="flex gap-2 border-b border-neutral-200 dark:border-neutral-800" aria-label={tm.title}>
+        {([
+          ["team", "/marketing", Bot, tm.tabTeam],
+          ["kennzahlen", "/marketing?tab=kennzahlen", TrendingUp, tm.tabKpi],
+        ] as const).map(([key, href, Icon, label]) => (
+          <Link
+            key={key}
+            href={href}
+            aria-current={active === key ? "page" : undefined}
+            className={`-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium ${
+              active === key ? "border-brand text-brand" : "border-transparent text-neutral-600 hover:text-neutral-900 dark:hover:text-neutral-200"
+            }`}
+          >
+            <Icon className="h-4 w-4" aria-hidden /> {label}
+          </Link>
+        ))}
+      </nav>
+    ) : null;
+
+  if (isAdmin && tab === "kennzahlen") {
+    const kpiSort: KpiSort = KPI_SORTS.includes(sort as KpiSort) ? (sort as KpiSort) : "ausgaben";
+    return (
+      <div className="mx-auto max-w-6xl space-y-6">
+        <header>
+          <h1 className="flex items-center gap-2 text-2xl font-bold">
+            <Megaphone className="h-6 w-6 text-brand" aria-hidden /> {tm.title}
+          </h1>
+        </header>
+        {tabs("kennzahlen")}
+        <KennzahlenSection sort={kpiSort} />
+      </div>
+    );
+  }
   const supabase = await createClient();
   const base = () => supabase.from("it_tickets").select(COLS).not("team_task", "is", null).is("deleted_at", null).is("parent_id", null);
 
@@ -106,6 +147,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
         </h1>
         <p className="text-sm text-neutral-600">{tm.intro}</p>
       </header>
+      {tabs("team")}
       {ok && <Alert kind="success">{tm.saved.replace("{key}", ok)}</Alert>}
       {fehler && <Alert kind="error">{t.tickets.errors[fehler as keyof typeof t.tickets.errors] ?? t.tickets.errors.generic}</Alert>}
 

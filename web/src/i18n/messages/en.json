@@ -765,8 +765,7 @@
       "group_knowledge": "Knowledge",
       "group_manage": "Management",
       "reportBug": "Report a bug",
-      "marketing": "Marketing",
-      "kennzahlen": "KPIs"
+      "marketing": "Marketing"
     },
     "viewAs": {
       "viewingAs": "You are viewing Wich Immobilien Intern as",
@@ -1850,7 +1849,9 @@
     "noRate": "No approvals yet.",
     "openTicket": "Open ticket",
     "noWaiting": "No question is waiting for you right now.",
-    "lastVersion": "Latest version"
+    "lastVersion": "Latest version",
+    "tabTeam": "AI team",
+    "tabKpi": "KPIs"
   },
   "kennzahlen": {
     "title": "KPIs",
