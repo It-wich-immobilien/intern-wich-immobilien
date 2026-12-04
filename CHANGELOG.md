@@ -1,5 +1,12 @@
 # Changelog
 
+## Anzeigenbilder in den Kennzahlen (04.12.2026, Branch `dev`)
+- Migration **0063**: `meta_ads` + `format`, `bilder_anzahl`, `cta`, `bild_pfad`, `bild_quelle`, `bild_geladen_am`; privater Speicher `meta-anzeigen` (nur Bilder, 5 MB, lesen nur Admins mit Authenticator-Code); `kennzahlen_anzeigen` und `kennzahlen_get` liefern Bildfelder, Link und Knopf.
+- `kennzahlen_meta.py`: Bild je Anzeige (Bild, Video-Titelbild, erste Karussellkarte, erstes Bild dynamischer Anzeigen) wird einmal geladen und im Speicher abgelegt; nur neue oder geänderte Bilder. Neue Schalter `--nur-bilder`, `--ohne-bilder`. Fehler bei Bildern stoppen die Zahlen nie.
+- Neue Route `/marketing/anzeigenbild/<datei>` (liest mit dem Login des Besuchers).
+- Kennzahlen-Reiter: Anzeigen als Karte mit Bild, Überschrift, vollem Text, Knopf und Zielseite.
+- Doku (`doku-updates/2026-12-04f.json`): Neu in Wich Intern, Entscheidungslog.
+
 ## OFI aus den Kennzahlen entfernt (04.12.2026, Branch `dev`)
 - Migration **0062**: Funktion `ist_ofi(text)` (Wort „OFI“ allein, Groß/klein egal); neue VibeTrack-Gruppe `fremd` (zählt nirgends), „OFI Ankaufsanfrage“ dorthin; vorhandene OFI-Zeilen gelöscht (VibeTrack-Conversions, Meta-Anzeigen und Tageszeilen, Acquiza-Kontakte mit allem, was daran hängt). Meldet die Anzahl als NOTICE.
 - `kennzahlen_meta.py`, `kennzahlen_vibetrack.py`, `acquiza_import.py`: gleiche Regel, OFI wird nicht mehr gespeichert.

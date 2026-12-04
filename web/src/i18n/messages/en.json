@@ -1883,10 +1883,33 @@
     },
     "ads": {
       "heading": "Ads that bring seller leads",
-      "intro": "The 15 ads with the most seller leads, with their text. Anton learns from this which texts work.",
+      "intro": "The 15 ads with the most seller leads – as people saw them: picture, headline, text and button. Anton learns from them which pictures and texts work.",
       "lastDay": "last active {day}",
-      "showText": "Show ad text",
-      "none": "No ad with a seller lead yet."
+      "none": "No ad with a seller lead yet.",
+      "picture": "Ad picture",
+      "noPicture": "No picture loaded",
+      "formats": {
+        "bild": "Image",
+        "video": "Video (cover)",
+        "karussell": "Carousel, {n} cards (first card)",
+        "dynamisch": "Dynamic, {n} variants (first)"
+      },
+      "cta": {
+        "LEARN_MORE": "Learn more",
+        "SIGN_UP": "Sign up",
+        "CONTACT_US": "Contact us",
+        "APPLY_NOW": "Apply now",
+        "GET_QUOTE": "Get quote",
+        "BOOK_NOW": "Book now",
+        "BOOK_TRAVEL": "Book now",
+        "DOWNLOAD": "Download",
+        "SUBSCRIBE": "Subscribe",
+        "CALL_NOW": "Call now",
+        "SEND_MESSAGE": "Send message",
+        "WHATSAPP_MESSAGE": "Send WhatsApp message",
+        "GET_OFFER": "Get offer",
+        "SEE_MORE": "See more"
+      }
     },
     "cols": {
       "spend": "Spend",

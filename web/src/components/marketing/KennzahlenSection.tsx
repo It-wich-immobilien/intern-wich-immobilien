@@ -10,7 +10,7 @@
 // (VibeTrack group "recruiting") for a later recruiting view.
 // No personal data anywhere: totals per month, campaign and ad.
 import Link from "next/link";
-import { ArrowDownUp, Info } from "lucide-react";
+import { ArrowDownUp, GalleryHorizontal, ImageIcon, ImageOff, Info, Video } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { Alert } from "@/components/ui/Alert";
@@ -46,6 +46,11 @@ type Anzeige = {
   status: string | null;
   title: string | null;
   body: string | null;
+  link_url?: string | null;
+  format?: "bild" | "video" | "karussell" | "dynamisch" | null;
+  bilder_anzahl?: number | null;
+  cta?: string | null;
+  bild_pfad?: string | null;
   ausgaben: number;
   klickrate_prozent: number | null;
   verkaeufer_leads: number;
@@ -81,6 +86,19 @@ type Answer = {
   acq_abgleich?: AcqAbgleich;
   stand: { meta: string | null; vibetrack: string | null };
 };
+
+// Meta button type (e.g. "LEARN_MORE") → readable label; unknown types as plain words
+function ctaLabel(cta: string, labels: Record<string, string>) {
+  return labels[cta] ?? cta.toLowerCase().replace(/_/g, " ");
+}
+
+function host(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
 
 // Only render for admins (the marketing page checks; the database function checks again).
 export async function KennzahlenSection({ sort }: { sort: KpiSort }) {
@@ -339,27 +357,56 @@ export async function KennzahlenSection({ sort }: { sort: KpiSort }) {
         <p className="text-sm text-neutral-600">{tk.ads.intro}</p>
         <div className="space-y-3">
           {anzeigen.map((a) => (
-            <article key={a.ad_id} className="card space-y-2 p-4">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="font-semibold">{a.title || a.ad_name || a.ad_id}</p>
-                  <p className="text-xs text-neutral-500">
-                    {a.campaign_name} · {a.ad_name} · {tk.ads.lastDay.replace("{day}", day(a.letzter_tag))}
-                  </p>
+            <article key={a.ad_id} className="card grid gap-4 p-4 md:grid-cols-[220px_1fr]">
+              {/* the ad as people saw it: picture, headline, text, button (picture from our bucket, 0063) */}
+              <figure className="space-y-1">
+                {a.bild_pfad ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- private picture via our own route, no image optimizer
+                  <img
+                    src={`/marketing/anzeigenbild/${a.bild_pfad}`}
+                    alt={a.title || a.ad_name || tk.ads.picture}
+                    loading="lazy"
+                    className="w-full rounded-lg border border-neutral-200 object-cover dark:border-neutral-800"
+                  />
+                ) : (
+                  <div className="flex aspect-square w-full items-center justify-center rounded-lg border border-dashed border-neutral-300 text-neutral-400 dark:border-neutral-700">
+                    <ImageOff className="h-6 w-6" aria-label={tk.ads.noPicture} />
+                  </div>
+                )}
+                {a.format && (
+                  <figcaption className="flex items-center gap-1 text-xs text-neutral-500">
+                    {a.format === "video" ? <Video className="h-3.5 w-3.5" aria-hidden /> : a.format === "bild" ? <ImageIcon className="h-3.5 w-3.5" aria-hidden /> : <GalleryHorizontal className="h-3.5 w-3.5" aria-hidden />}
+                    {tk.ads.formats[a.format].replace("{n}", String(a.bilder_anzahl ?? ""))}
+                  </figcaption>
+                )}
+              </figure>
+              <div className="min-w-0 space-y-2">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold">{a.title || a.ad_name || a.ad_id}</p>
+                    <p className="text-xs text-neutral-500">
+                      {a.campaign_name} · {a.ad_name} · {tk.ads.lastDay.replace("{day}", day(a.letzter_tag))}
+                    </p>
+                  </div>
+                  <dl className="flex flex-wrap gap-4 text-sm">
+                    <div><dt className="text-xs text-neutral-500">{tk.cols.spend}</dt><dd className="tabular-nums">{eur(a.ausgaben)}</dd></div>
+                    <div><dt className="text-xs text-neutral-500">{tk.cols.sellerLeads}</dt><dd className="tabular-nums">{num(a.verkaeufer_leads)}</dd></div>
+                    <div><dt className="text-xs text-neutral-500">{tk.cols.costPerSeller}</dt><dd className="font-semibold tabular-nums">{eur(a.kosten_je_verkaeufer_lead)}</dd></div>
+                    <div><dt className="text-xs text-neutral-500">{tk.cols.ctr}</dt><dd className="tabular-nums">{a.klickrate_prozent == null ? "–" : `${num(a.klickrate_prozent)} %`}</dd></div>
+                  </dl>
                 </div>
-                <dl className="flex flex-wrap gap-4 text-sm">
-                  <div><dt className="text-xs text-neutral-500">{tk.cols.spend}</dt><dd className="tabular-nums">{eur(a.ausgaben)}</dd></div>
-                  <div><dt className="text-xs text-neutral-500">{tk.cols.sellerLeads}</dt><dd className="tabular-nums">{num(a.verkaeufer_leads)}</dd></div>
-                  <div><dt className="text-xs text-neutral-500">{tk.cols.costPerSeller}</dt><dd className="font-semibold tabular-nums">{eur(a.kosten_je_verkaeufer_lead)}</dd></div>
-                  <div><dt className="text-xs text-neutral-500">{tk.cols.ctr}</dt><dd className="tabular-nums">{a.klickrate_prozent == null ? "–" : `${num(a.klickrate_prozent)} %`}</dd></div>
-                </dl>
+                {a.body && <p className="line-clamp-[12] whitespace-pre-wrap text-sm">{a.body}</p>}
+                {(a.cta || a.link_url) && (
+                  <p className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+                    {a.cta && a.cta !== "NO_BUTTON" && (
+                      <span className="rounded-md border border-neutral-300 px-2 py-0.5 font-medium text-neutral-700 dark:border-neutral-700 dark:text-neutral-300">
+                        {ctaLabel(a.cta, tk.ads.cta)}
+                      </span>
+                    )}
+                    {a.link_url && <span className="truncate">{host(a.link_url)}</span>}
+                  </p>
+                )}
               </div>
-              {a.body && (
-                <details className="rounded-lg border border-neutral-200 p-3 dark:border-neutral-800">
-                  <summary className="cursor-pointer text-xs text-neutral-500">{tk.ads.showText}</summary>
-                  <p className="mt-2 whitespace-pre-wrap text-sm">{a.body}</p>
-                </details>
-              )}
             </article>
           ))}
           {anzeigen.length === 0 && <p className="card p-4 text-sm text-neutral-600">{tk.ads.none}</p>}

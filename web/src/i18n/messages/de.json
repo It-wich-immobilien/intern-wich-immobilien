@@ -1883,10 +1883,33 @@
     },
     "ads": {
       "heading": "Anzeigen, die Verkäufer-Leads bringen",
-      "intro": "Die 15 Anzeigen mit den meisten Verkäufer-Leads, mit ihrem Text. Daraus lernt Anton, welche Texte wirken.",
+      "intro": "Die 15 Anzeigen mit den meisten Verkäufer-Leads – so, wie man sie gesehen hat: Bild, Überschrift, Text und Knopf. Daraus lernt Anton, welche Bilder und Texte wirken.",
       "lastDay": "zuletzt aktiv {day}",
-      "showText": "Anzeigentext anzeigen",
-      "none": "Noch keine Anzeige mit Verkäufer-Lead."
+      "none": "Noch keine Anzeige mit Verkäufer-Lead.",
+      "picture": "Anzeigenbild",
+      "noPicture": "Kein Bild geladen",
+      "formats": {
+        "bild": "Bild",
+        "video": "Video (Titelbild)",
+        "karussell": "Karussell, {n} Karten (erste Karte)",
+        "dynamisch": "Dynamisch, {n} Varianten (erste)"
+      },
+      "cta": {
+        "LEARN_MORE": "Mehr dazu",
+        "SIGN_UP": "Registrieren",
+        "CONTACT_US": "Kontakt aufnehmen",
+        "APPLY_NOW": "Jetzt bewerben",
+        "GET_QUOTE": "Angebot anfordern",
+        "BOOK_NOW": "Jetzt buchen",
+        "BOOK_TRAVEL": "Jetzt buchen",
+        "DOWNLOAD": "Herunterladen",
+        "SUBSCRIBE": "Abonnieren",
+        "CALL_NOW": "Jetzt anrufen",
+        "SEND_MESSAGE": "Nachricht senden",
+        "WHATSAPP_MESSAGE": "WhatsApp-Nachricht senden",
+        "GET_OFFER": "Angebot sichern",
+        "SEE_MORE": "Mehr ansehen"
+      }
     },
     "cols": {
       "spend": "Ausgaben",

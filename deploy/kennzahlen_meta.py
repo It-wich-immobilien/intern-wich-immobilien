@@ -11,10 +11,14 @@ Meta only reports totals per ad – no personal data.
 Every night (crontab of user "wich", dev):
   20 4 * * * flock -n /tmp/kennzahlen-meta-dev.lock /usr/bin/python3 /opt/wich-intern-dev/current/deploy/kennzahlen_meta.py --env /opt/wich-intern-dev/shared/.env >> /opt/wich-intern-dev/shared/kennzahlen-meta.log 2>&1
   → refreshes the last 28 days (Meta still corrects recent days, e.g. late-counted leads) and all ads with their texts.
+  → then the ad pictures (0063): for each ad the picture people saw (image, video cover, first carousel card) is
+    downloaded ONCE into the private storage bucket "meta-anzeigen" (Meta's picture links expire after a few days).
+    Only new or changed pictures are downloaded. Admins see them in the KPIs tab; Anton can read them later.
 
 By hand:
   ... kennzahlen_meta.py --env <.env> --probe                 # connection test, totals only, saves nothing
   ... kennzahlen_meta.py --env <.env> --seit 2025-12-14       # fetch the whole history once (month by month)
+  ... kennzahlen_meta.py --env <.env> --nur-bilder            # only the ad pictures (texts + pictures, no figures)
 
 Keys come from the .env file (never in code, never in Git, never in the chat):
   META_ACCESS_TOKEN, META_AD_ACCOUNT_ID (e.g. act_123456789), META_API_VERSION (optional)
@@ -25,6 +29,7 @@ Python standard library only – nothing to install.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -157,6 +162,7 @@ class Supabase:
 
     def __init__(self, url: str, secret_key: str):
         self.rest = url.rstrip("/") + "/rest/v1/"
+        self.storage = url.rstrip("/") + "/storage/v1/"
         self.headers = {"apikey": secret_key, "Content-Type": "application/json", "User-Agent": USER_AGENT,
                         "Prefer": "resolution=merge-duplicates,return=minimal"}
 
@@ -173,6 +179,31 @@ class Supabase:
                 raise SystemExit(f"FEHLER beim Speichern in {table}: HTTP {e.code} {e.read().decode('utf-8', 'replace')[:300]}")
 
 
+    def select(self, table: str, query: str) -> list[dict]:
+        """GET rows (PostgREST query string), 1000 per page."""
+        out, start = [], 0
+        while True:
+            req = urllib.request.Request(f"{self.rest}{table}?{query}", method="GET",
+                                         headers={**self.headers, "Range": f"{start}-{start + 999}"})
+            with urllib.request.urlopen(req, timeout=120) as res:
+                page = json.loads(res.read().decode("utf-8"))
+            out += page
+            if len(page) < 1000:
+                return out
+            start += 1000
+
+    def upload(self, bucket: str, name: str, data: bytes, content_type: str) -> None:
+        """Store a file in Supabase Storage (overwrites a file with the same name)."""
+        req = urllib.request.Request(f"{self.storage}object/{bucket}/{name}", data=data, method="POST",
+                                     headers={"apikey": self.headers["apikey"], "Content-Type": content_type,
+                                              "x-upsert": "true", "User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(req, timeout=120):
+                pass
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(f"Speicher: HTTP {e.code} {e.read().decode('utf-8', 'replace')[:200]}") from None
+
+
 def ad_texts(creative: dict) -> tuple[str | None, str | None, str | None]:
     """Headline, body and landing page from a creative – Meta keeps them in different places per ad type."""
     c = creative or {}
@@ -187,6 +218,26 @@ def ad_texts(creative: dict) -> tuple[str | None, str | None, str | None]:
     return title, body, link
 
 
+def ad_picture(creative: dict) -> tuple[str, str | None, str | None, int]:
+    """What the ad shows: (format, picture URL, image hash, number of images/cards).
+    format: bild (single image), video (picture = cover), karussell (picture = first card),
+    dynamisch (Meta mixes several images/texts; picture = first image)."""
+    c = creative or {}
+    spec = c.get("object_story_spec") or {}
+    link, video = spec.get("link_data") or {}, spec.get("video_data") or {}
+    feed = c.get("asset_feed_spec") or {}
+    cards = link.get("child_attachments") or []
+    if video or c.get("video_id") or c.get("object_type") == "VIDEO":
+        return "video", video.get("image_url") or c.get("image_url"), video.get("image_hash"), 1
+    if cards:
+        return "karussell", cards[0].get("picture") or cards[0].get("image_url"), cards[0].get("image_hash"), len(cards)
+    if feed.get("images") or feed.get("videos"):
+        imgs, vids = feed.get("images") or [], feed.get("videos") or []
+        url = (vids[0].get("thumbnail_url") if vids and not imgs else None)
+        return "dynamisch", url, (imgs[0].get("hash") if imgs else None), len(imgs) + len(vids)
+    return "bild", c.get("image_url") or link.get("picture"), c.get("image_hash") or link.get("image_hash"), 1
+
+
 # OFI is a different company (Caleb 04.12.2026): its ads are never stored.
 # Same rule as public.ist_ofi() in migration 0062: the word "OFI" on its own, any case.
 OFI = re.compile(r"\bofi\b", re.IGNORECASE)
@@ -196,11 +247,13 @@ def is_ofi(*texts: object) -> bool:
     return any(isinstance(t, str) and OFI.search(t) for t in texts)
 
 
-def fetch_ads(meta: Meta, db: Supabase, account: str) -> int:
-    """All ads (also paused and archived) with names and texts → meta_ads."""
+def fetch_ads(meta: Meta, db: Supabase, account: str) -> list[dict]:
+    """All ads (also paused and archived) with names, texts and format → meta_ads.
+    Returns one picture candidate per ad for fetch_pictures()."""
     params = {
         "fields": "id,name,status,created_time,adset_id,adset{name},campaign_id,campaign{name},"
-                  "creative{title,body,object_story_spec,asset_feed_spec}",
+                  "creative{id,title,body,object_type,image_url,image_hash,video_id,thumbnail_url,call_to_action_type,"
+                  "object_story_spec,asset_feed_spec}",
         "effective_status": json.dumps(ALL_STATUSES),
         "limit": 200,
     }
@@ -213,19 +266,91 @@ def fetch_ads(meta: Meta, db: Supabase, account: str) -> int:
         log(f"  Hinweis: Anzeigen ohne Statusfilter abgerufen ({e})")
         params.pop("effective_status")
         ads = meta.all_pages(f"{account}/ads", params)
-    rows = []
+    rows, candidates = [], []
     for a in ads:
         if is_ofi(a.get("name"), (a.get("adset") or {}).get("name"), (a.get("campaign") or {}).get("name")):
             continue
         title, body, link = ad_texts(a.get("creative"))
+        fmt, pic_url, pic_hash, count = ad_picture(a.get("creative"))
+        cr = a.get("creative") or {}
+        candidates.append({"ad_id": a["id"], "creative_id": cr.get("id"), "url": pic_url, "hash": pic_hash,
+                           "thumb": cr.get("thumbnail_url")})
         rows.append({
+            "format": fmt, "bilder_anzahl": count, "cta": cr.get("call_to_action_type"),
             "ad_id": a["id"], "ad_name": a.get("name"), "status": a.get("status"), "created_time": a.get("created_time"),
             "adset_id": a.get("adset_id"), "adset_name": (a.get("adset") or {}).get("name"),
             "campaign_id": a.get("campaign_id"), "campaign_name": (a.get("campaign") or {}).get("name"),
             "title": title, "body": body, "link_url": link, "updated_at": datetime.now(timezone.utc).isoformat(),
         })
     db.upsert("meta_ads", "ad_id", rows)
-    return len(rows)
+    return candidates
+
+
+BUCKET = "meta-anzeigen"
+IMAGE_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
+
+
+def download(url: str) -> tuple[bytes, str] | None:
+    """A picture from Meta's image server (public, signed link – no token needed). None if it is not an image."""
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=60) as res:
+        ctype = (res.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        data = res.read(5 * 1024 * 1024 + 1)
+    if ctype not in IMAGE_TYPES or len(data) > 5 * 1024 * 1024:
+        return None
+    return data, ctype
+
+
+def fetch_pictures(meta: Meta, db: Supabase, account: str, candidates: list[dict]) -> tuple[int, int, int]:
+    """Download new/changed ad pictures into the storage bucket. Returns (new, unchanged, failed)."""
+    stored = {r["ad_id"]: r.get("bild_quelle") for r in db.select("meta_ads", "select=ad_id,bild_quelle")}
+    # image hashes without a URL → full-size URLs from the account's image library, 50 per call
+    hashes = sorted({c["hash"] for c in candidates if c["hash"] and not c["url"]})
+    by_hash: dict[str, str] = {}
+    for i in range(0, len(hashes), 50):
+        try:
+            res = meta.get(f"{account}/adimages", {"hashes": json.dumps(hashes[i:i + 50]), "fields": "hash,url"})
+            by_hash.update({x["hash"]: x["url"] for x in res.get("data") or [] if x.get("url")})
+        except MetaError as e:
+            log(f"  Hinweis: Bildbibliothek nicht lesbar ({e})")
+            break
+    new = same = failed = 0
+    for c in candidates:
+        url = c["url"] or by_hash.get(c["hash"] or "")
+        # stable key of the picture: the image hash, else the URL without its (expiring) signature
+        key = c["hash"] or (url.split("?")[0] if url else None) or (f"creative:{c['creative_id']}" if c["creative_id"] else None)
+        if not key:
+            continue
+        if stored.get(c["ad_id"]) == key:
+            same += 1
+            continue
+        if not url and c["creative_id"]:
+            # nothing better known (e.g. a boosted post) → ask Meta for a larger preview picture of the creative
+            try:
+                url = meta.get(c["creative_id"], {"fields": "thumbnail_url", "thumbnail_width": 600,
+                                                  "thumbnail_height": 600}).get("thumbnail_url")
+            except MetaError:
+                url = c["thumb"]
+        if not url:
+            failed += 1
+            continue
+        try:
+            got = download(url)
+            if not got:
+                failed += 1
+                continue
+            data, ctype = got
+            name = f"{c['ad_id']}-{hashlib.sha1(key.encode()).hexdigest()[:8]}.{IMAGE_TYPES[ctype]}"
+            db.upload(BUCKET, name, data, ctype)
+            db.upsert("meta_ads", "ad_id", [{"ad_id": c["ad_id"], "bild_pfad": name, "bild_quelle": key,
+                                             "bild_geladen_am": datetime.now(timezone.utc).isoformat()}])
+            new += 1
+        except (urllib.error.URLError, TimeoutError, RuntimeError) as e:
+            failed += 1
+            if failed <= 5:
+                log(f"  Bild für Anzeige {c['ad_id']} nicht geladen: {e}")
+        time.sleep(0.2)
+    return new, same, failed
 
 
 def fetch_days(meta: Meta, db: Supabase, account: str, since: date, until: date) -> tuple[int, float, int]:
@@ -272,6 +397,8 @@ def main() -> int:
     parser.add_argument("--probe", action="store_true", help="only test the connection and print totals, save nothing")
     parser.add_argument("--days", type=int, default=30, help="--probe: period for the totals (default 30 days)")
     parser.add_argument("--seit", help="fetch from this date (YYYY-MM-DD), e.g. once for the whole history")
+    parser.add_argument("--nur-bilder", action="store_true", help="only ads, texts and pictures – no daily figures")
+    parser.add_argument("--ohne-bilder", action="store_true", help="skip the picture download")
     args = parser.parse_args()
 
     env = read_env(args.env)
@@ -298,17 +425,26 @@ def main() -> int:
     until = date.today() - timedelta(days=1)  # today is not finished yet
     since = date.fromisoformat(args.seit) if args.seit else until - timedelta(days=NIGHTLY_DAYS - 1)
     log(f"Meta-Kennzahlen {since} bis {until}")
+    candidates: list[dict] = []
     try:
-        ads = fetch_ads(meta, db, account)
-        log(f"  Anzeigen mit Texten: {ads}")
+        candidates = fetch_ads(meta, db, account)
+        log(f"  Anzeigen mit Texten: {len(candidates)}")
     except MetaError as e:  # the figures matter more than the texts – carry on without them
         log(f"  FEHLER bei den Anzeigentexten, weiter mit den Zahlen: {e}")
-    try:
-        rows, spend, leads = fetch_days(meta, db, account, since, until)
-    except MetaError as e:
-        log(f"FEHLER bei den Tageszahlen: {e}")
-        return 1
-    log(f"fertig: {rows} Tageszeilen, Ausgaben {spend:.2f} EUR, Leads {leads}")
+    if not args.nur_bilder:
+        try:
+            rows, spend, leads = fetch_days(meta, db, account, since, until)
+        except MetaError as e:
+            log(f"FEHLER bei den Tageszahlen: {e}")
+            return 1
+        log(f"  {rows} Tageszeilen, Ausgaben {spend:.2f} EUR, Leads {leads}")
+    if candidates and not args.ohne_bilder:
+        try:  # pictures last: they are the least important part, an error here never stops the figures
+            new, same, failed = fetch_pictures(meta, db, account, candidates)
+            log(f"  Anzeigenbilder: {new} neu, {same} unverändert, {failed} ohne Bild")
+        except Exception as e:  # noqa: BLE001 – log and finish normally
+            log(f"  FEHLER bei den Anzeigenbildern (Zahlen sind gespeichert): {e}")
+    log("fertig")
     return 0
 
 
