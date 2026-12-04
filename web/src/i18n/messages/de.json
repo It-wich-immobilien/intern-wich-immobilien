@@ -1899,6 +1899,28 @@
       "costPerSeller": "Kosten je Verkäufer-Lead",
       "costPerBuyer": "Kosten je Käufer-Lead",
       "ctr": "Klickrate"
+    },
+    "acq": {
+      "heading": "Von der Anfrage zum Verkauf (Acquiza)",
+      "intro": "Was aus den Leads wurde: Termin, Auftrag, Verkauf und Provision – je Quelle in Acquiza. Ohne Namen, E-Mails oder Telefonnummern.",
+      "none": "Noch keine Acquiza-Daten importiert.",
+      "stand": "Acquiza-Stand: {day}",
+      "source": "Quelle",
+      "leads": "Leads",
+      "appointments": "Termin",
+      "accepted": "Termin angenommen",
+      "mandates": "Aufträge",
+      "leadToMandate": "Lead → Auftrag",
+      "sold": "Verkauft",
+      "commission": "Provision (netto)",
+      "note": "Verkäufe kommen Monate nach dem Lead – jüngere Quellen und Monate wirken deshalb schwächer. Gezählt sind nur Verkäufe, die in Acquiza mit einem Objekt verknüpft sind.",
+      "roiHeading": "Rendite je Meta-Kampagne",
+      "match": "{found} von {total} Acquiza-Kontakten sind über den E-Mail-Fingerabdruck einer Meta-Kampagne zugeordnet ({email} Kontakte mit E-Mail; {vt} VibeTrack-Leads mit E-Mail).",
+      "noMatch": "Noch keine Zuordnung zu Meta-Kampagnen möglich.",
+      "matched": "Zugeordnete Kontakte",
+      "costPerMandate": "Kosten je Auftrag",
+      "roi": "Rendite",
+      "roiNote": "Rendite = Provision ÷ Werbeausgaben der Kampagne (z. B. 5 × = 5 € Provision je 1 € Werbung). Zählt nur Kontakte, die zugeordnet werden konnten; die echte Rendite ist eher höher. Kosten wie Arbeitszeit, Fotos oder Portale sind noch nicht abgezogen."
     }
   }
 }

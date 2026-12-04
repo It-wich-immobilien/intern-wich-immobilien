@@ -1,5 +1,11 @@
 # Changelog
 
+## Acquiza: von der Anfrage zum Verkauf, Rendite je Kampagne (04.12.2026, Branch `dev`)
+- Migration **0061**: Tabellen `acq_kontakte`, `acq_objekte`, `acq_termine`, `acq_verkaeufe`, `acq_herkunft`, `acq_kampagne_quelle`, `acq_importe` (keine Personendaten; E-Mail nur als Fingerabdruck wie VibeTrack; PLZ nur 3 Ziffern); Ansichten `kennzahlen_acq_quellen` (Trichter je Quelle) und `kennzahlen_acq_kampagnen` (Abgleich über Fingerabdruck → Meta-Kampagne, Kosten je Auftrag, Rendite); `kennzahlen_get` liefert zusätzlich `acq_quellen`, `acq_kampagnen`, `acq_abgleich`.
+- `deploy/acquiza_import.py --datei <export.json.gz> [--probe]`: liest Acquiza-Export, ersetzt den letzten Stand. Lokal mit dem echten Export geprüft (444 Kontakte, 422 mit E-Mail, 32 verknüpfte Verkäufe).
+- Kennzahlen-Reiter: Abschnitte „Von der Anfrage zum Verkauf“ und „Rendite je Meta-Kampagne“ mit Abgleich-Quote.
+- Doku (`doku-updates/2026-12-04c.json`): Entscheidungslog.
+
 ## VibeTrack-Gruppen korrigiert (04.12.2026, Branch `dev`)
 - Migration **0060**: „Lead - Suchauftrag“ und „Lead - Investor“ in Gruppe `verkaeufer` (Acquiza-Export zeigt: Eigentümer). Kennzahlen-Reiter rechnet sofort neu.
 - Doku (`doku-updates/2026-12-04b.json`): Entscheidungslog.

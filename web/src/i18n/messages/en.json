@@ -1899,6 +1899,28 @@
       "costPerSeller": "Cost per seller lead",
       "costPerBuyer": "Cost per buyer lead",
       "ctr": "Click rate"
+    },
+    "acq": {
+      "heading": "From lead to sale (Acquiza)",
+      "intro": "What became of the leads: appointment, mandate, sale and commission – per source in Acquiza. No names, e-mails or phone numbers.",
+      "none": "No Acquiza data imported yet.",
+      "stand": "Acquiza data as of: {day}",
+      "source": "Source",
+      "leads": "Leads",
+      "appointments": "Appointment",
+      "accepted": "Appointment accepted",
+      "mandates": "Mandates",
+      "leadToMandate": "Lead → mandate",
+      "sold": "Sold",
+      "commission": "Commission (net)",
+      "note": "Sales come months after the lead, so newer sources and months look weaker. Only sales linked to a property in Acquiza are counted.",
+      "roiHeading": "Return per Meta campaign",
+      "match": "{found} of {total} Acquiza contacts are linked to a Meta campaign via the e-mail fingerprint ({email} contacts with e-mail; {vt} VibeTrack leads with e-mail).",
+      "noMatch": "No link to Meta campaigns possible yet.",
+      "matched": "Linked contacts",
+      "costPerMandate": "Cost per mandate",
+      "roi": "Return",
+      "roiNote": "Return = commission ÷ the campaign's ad spend (e.g. 5 × = €5 commission per €1 of advertising). Only counts contacts that could be linked; the real return is likely higher. Costs such as working time, photos or portals are not deducted yet."
     }
   }
 }

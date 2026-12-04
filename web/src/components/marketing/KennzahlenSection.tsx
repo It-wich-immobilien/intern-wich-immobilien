@@ -56,7 +56,29 @@ type Anzeige = {
 export const KPI_SORTS = ["ausgaben", "verkaeufer", "kosten"] as const;
 export type KpiSort = (typeof KPI_SORTS)[number];
 
-type Answer = { monat: Monat[]; kampagnen: Kampagne[]; anzeigen: Anzeige[]; stand: { meta: string | null; vibetrack: string | null } };
+type AcqQuelle = { quelle: string | null; leads: number; termine: number; termine_angenommen: number; auftraege: number; verkauft: number; provision: number };
+type AcqKampagne = {
+  campaign_id: string;
+  campaign_name: string | null;
+  kontakte: number;
+  termine_angenommen: number;
+  auftraege: number;
+  verkauft: number;
+  provision: number;
+  ausgaben: number | null;
+  kosten_je_auftrag: number | null;
+  roi_faktor: number | null;
+};
+type AcqAbgleich = { kontakte: number; mit_email: number; gefunden_in_vibetrack: number; mit_meta_kampagne: number; vibetrack_mit_email: number; stand: string | null };
+type Answer = {
+  monat: Monat[];
+  kampagnen: Kampagne[];
+  anzeigen: Anzeige[];
+  acq_quellen?: AcqQuelle[];
+  acq_kampagnen?: AcqKampagne[];
+  acq_abgleich?: AcqAbgleich;
+  stand: { meta: string | null; vibetrack: string | null };
+};
 
 // Only render for admins (the marketing page checks; the database function checks again).
 export async function KennzahlenSection({ sort }: { sort: KpiSort }) {
@@ -72,6 +94,10 @@ export async function KennzahlenSection({ sort }: { sort: KpiSort }) {
   const monate = answer.monat ?? [];
   const kampagnen = answer.kampagnen ?? [];
   const anzeigen = answer.anzeigen ?? [];
+  const quellen = answer.acq_quellen ?? [];
+  const acqKampagnen = answer.acq_kampagnen ?? [];
+  const abgleich = answer.acq_abgleich;
+  const pct = (a: number, b: number) => (b > 0 ? `${Math.round((100 * a) / b)} %` : "–");
 
   const loc = locale === "en" ? "en-GB" : "de-DE";
   const eur = (n: number | null | undefined) =>
@@ -216,6 +242,98 @@ export async function KennzahlenSection({ sort }: { sort: KpiSort }) {
             </tbody>
           </table>
         </div>
+      </section>
+
+      {/* from lead to sale – Acquiza (0061) */}
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold">{tk.acq.heading}</h2>
+        <p className="text-sm text-neutral-600">{tk.acq.intro}</p>
+        {!abgleich?.stand ? (
+          <p className="card p-4 text-sm text-neutral-600">{tk.acq.none}</p>
+        ) : (
+          <>
+            <p className="text-xs text-neutral-500">{tk.acq.stand.replace("{day}", day(abgleich.stand))}</p>
+            <div className="card overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900">
+                  <tr>
+                    <th className={th}>{tk.acq.source}</th>
+                    <th className={thr}>{tk.acq.leads}</th>
+                    <th className={thr}>{tk.acq.appointments}</th>
+                    <th className={thr}>{tk.acq.accepted}</th>
+                    <th className={thr}>{tk.acq.mandates}</th>
+                    <th className={thr}>{tk.acq.leadToMandate}</th>
+                    <th className={thr}>{tk.acq.sold}</th>
+                    <th className={thr}>{tk.acq.commission}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {quellen.map((q) => (
+                    <tr key={q.quelle ?? "–"} className="border-b border-neutral-100 last:border-0 dark:border-neutral-800">
+                      <td className={td}>{q.quelle ?? "–"}</td>
+                      <td className={tdr}>{num(q.leads)}</td>
+                      <td className={tdr}>{num(q.termine)}</td>
+                      <td className={tdr}>{num(q.termine_angenommen)}</td>
+                      <td className={tdr}>{num(q.auftraege)}</td>
+                      <td className={`${tdr} font-medium`}>{pct(q.auftraege, q.leads)}</td>
+                      <td className={tdr}>{num(q.verkauft)}</td>
+                      <td className={`${tdr} font-medium`}>{eur(q.provision)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="flex items-start gap-1.5 text-xs text-neutral-500">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden /> {tk.acq.note}
+            </p>
+
+            <h3 className="pt-4 font-semibold">{tk.acq.roiHeading}</h3>
+            <p className="text-sm text-neutral-600">
+              {tk.acq.match
+                .replace("{found}", num(abgleich.mit_meta_kampagne))
+                .replace("{total}", num(abgleich.kontakte))
+                .replace("{email}", num(abgleich.mit_email))
+                .replace("{vt}", num(abgleich.vibetrack_mit_email))}
+            </p>
+            {acqKampagnen.length === 0 ? (
+              <p className="card p-4 text-sm text-neutral-600">{tk.acq.noMatch}</p>
+            ) : (
+              <div className="card overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900">
+                    <tr>
+                      <th className={th}>{tk.campaigns.campaign}</th>
+                      <th className={thr}>{tk.cols.spend}</th>
+                      <th className={thr}>{tk.acq.matched}</th>
+                      <th className={thr}>{tk.acq.mandates}</th>
+                      <th className={thr}>{tk.acq.costPerMandate}</th>
+                      <th className={thr}>{tk.acq.sold}</th>
+                      <th className={thr}>{tk.acq.commission}</th>
+                      <th className={thr}>{tk.acq.roi}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {acqKampagnen.map((c) => (
+                      <tr key={c.campaign_id} className="border-b border-neutral-100 last:border-0 dark:border-neutral-800">
+                        <td className={`${td} max-w-xs`}>{c.campaign_name ?? c.campaign_id}</td>
+                        <td className={tdr}>{eur(c.ausgaben)}</td>
+                        <td className={tdr}>{num(c.kontakte)}</td>
+                        <td className={tdr}>{num(c.auftraege)}</td>
+                        <td className={tdr}>{eur(c.kosten_je_auftrag)}</td>
+                        <td className={tdr}>{num(c.verkauft)}</td>
+                        <td className={tdr}>{eur(c.provision)}</td>
+                        <td className={`${tdr} font-semibold`}>{c.roi_faktor == null ? "–" : `${num(c.roi_faktor)} ×`}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <p className="flex items-start gap-1.5 text-xs text-neutral-500">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden /> {tk.acq.roiNote}
+            </p>
+          </>
+        )}
       </section>
 
       {/* per ad, with its text */}
