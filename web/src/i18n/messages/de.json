@@ -1927,10 +1927,10 @@
       "ctr": "Klickrate"
     },
     "acq": {
-      "heading": "Von der Anfrage zum Verkauf (Acquiza)",
-      "intro": "Was aus den Leads wurde: Termin, Auftrag, Verkauf und Provision – je Quelle in Acquiza. Ohne Namen, E-Mails oder Telefonnummern.",
-      "none": "Noch keine Acquiza-Daten importiert.",
-      "stand": "Acquiza-Stand: {day}",
+      "heading": "Von der Anfrage zum Verkauf (Akquise)",
+      "intro": "Was aus den Leads wurde: Termin, Auftrag, Verkauf und Provision – je Quelle in Akquise. Ohne Namen, E-Mails oder Telefonnummern.",
+      "none": "Noch keine Akquise-Daten importiert.",
+      "stand": "Akquise-Stand: {day}",
       "source": "Quelle",
       "leads": "Leads",
       "appointments": "Termin",
@@ -1939,14 +1939,67 @@
       "leadToMandate": "Lead → Auftrag",
       "sold": "Verkauft",
       "commission": "Provision (netto)",
-      "note": "Verkäufe kommen Monate nach dem Lead – jüngere Quellen und Monate wirken deshalb schwächer. Gezählt sind nur Verkäufe, die in Acquiza mit einem Objekt verknüpft sind.",
+      "note": "Verkäufe kommen Monate nach dem Lead – jüngere Quellen und Monate wirken deshalb schwächer. Gezählt sind nur Verkäufe, die in Akquise mit einem Objekt verknüpft sind.",
       "roiHeading": "Rendite je Meta-Kampagne",
-      "match": "{found} von {total} Acquiza-Kontakten sind über den E-Mail-Fingerabdruck einer Meta-Kampagne zugeordnet ({email} Kontakte mit E-Mail; {vt} VibeTrack-Leads mit E-Mail).",
+      "match": "{found} von {total} Akquise-Kontakten sind über den E-Mail-Fingerabdruck einer Meta-Kampagne zugeordnet ({email} Kontakte mit E-Mail; {vt} VibeTrack-Leads mit E-Mail).",
       "noMatch": "Noch keine Zuordnung zu Meta-Kampagnen möglich.",
       "matched": "Zugeordnete Kontakte",
       "costPerMandate": "Kosten je Auftrag",
       "roi": "Rendite",
       "roiNote": "Rendite = Provision ÷ Werbeausgaben der Kampagne (z. B. 5 × = 5 € Provision je 1 € Werbung). Zählt nur Kontakte, die zugeordnet werden konnten; die echte Rendite ist eher höher. Kosten wie Arbeitszeit, Fotos oder Portale sind noch nicht abgezogen."
+    },
+    "trichter": {
+      "all": "Alle Quellen",
+      "meta": "Nur Meta",
+      "periods": {
+        "jahr": "Dieses Jahr",
+        "quartal": "Letztes Quartal",
+        "6m": "Letzte 6 Monate",
+        "12m": "Letzte 12 Monate",
+        "frei": "Zeitraum anzeigen"
+      },
+      "from": "von",
+      "to": "bis",
+      "periodLine": "Leads angelegt vom {von} bis {bis}",
+      "metaMix": "Meta-Leads: {sicher} sicher (Quelle „Suchauftrag …“) und {abgleich} über den Abgleich (Erstgespräch oder Anruf, dieselbe E-Mail kam über eine Meta-Anzeige oder Akquise nennt Facebook/Instagram als Herkunft).",
+      "steps": {
+        "leads": "Leads",
+        "termin": "Termin vereinbart",
+        "angenommen": "Termin angenommen",
+        "auftrag": "Auftrag",
+        "verkauft": "Verkauft"
+      },
+      "roles": {
+        "termin": "Terminierung (Telefon)",
+        "makler": "Makler"
+      },
+      "role": "Rolle",
+      "ofPrev": "vom Schritt davor",
+      "each": "je Stück",
+      "totals": "Verkauft: {houses} Häuser · Provision (netto): {commission}",
+      "spend": "Meta-Ausgaben im Zeitraum: {spend}",
+      "rejections": "Häufigste Gründe ohne Auftrag",
+      "metaCol": "Warum Meta",
+      "metaArt": {
+        "sicher": "Suchauftrag = Meta",
+        "abgleich": "Teilweise – nur per Abgleich"
+      },
+      "planHeading": "Zielrechner",
+      "planQuestion": "Wie viele Häuser über Meta verkaufen?",
+      "planCalc": "Berechnen",
+      "planNeed": "Für {n} Häuser braucht es etwa",
+      "planValue": "Wert",
+      "planRange": "Spanne (ein Verkauf mehr / weniger)",
+      "planBudget": "Meta-Budget",
+      "planNoSale": "Im gewählten Zeitraum wurde noch kein Meta-Lead verkauft – wähle einen längeren Zeitraum (z. B. Letzte 12 Monate oder ein freier Zeitraum mit mehr Vorlauf).",
+      "planNote": "Gerechnet mit den Quoten des gewählten Zeitraums ({sold} verkaufte Häuser). Ein Startpunkt, keine Garantie: Mehr Budget macht Leads meist etwas teurer, und Verkäufe kommen Monate nach dem Lead – am besten einen Zeitraum wählen, der schon Zeit zum Abschluss hatte.",
+      "quartersHeading": "Meta je Quartal",
+      "quarter": "Quartal",
+      "costPerLead": "Kosten je Lead",
+      "costPerHouse": "Kosten je verkauftem Haus",
+      "empty": "Keine Leads in diesem Zeitraum.",
+      "noteAll": "Die Schritte zählen aufeinander auf: Wer einen späteren Schritt erreicht hat, zählt auch bei den früheren mit. Verkäufe kommen Monate nach dem Lead – jüngere Zeiträume wirken deshalb schwächer.",
+      "noteMeta": "Meta-Ausgaben = alles, was im Zeitraum bei Meta ausgegeben wurde (ohne OFI); die Leads sind nur die, die in Akquise ankamen. „Kosten je Lead“ ist hier deshalb höher als oben bei den VibeTrack-Leads. Erstgespräch und Anruf zählen nur mit Abgleich – Meta ist hier eher zu niedrig als zu hoch gezählt."
     }
   },
   "anton": {

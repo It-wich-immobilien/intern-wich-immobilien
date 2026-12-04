@@ -1,5 +1,14 @@
 # Changelog
 
+## Trichter „Alle Quellen / Nur Meta“ mit Zielrechner (04.12.2026, Branch `dev`)
+- Migration **0065**: `acq_meta_art(kontakt)` (Suchauftrag = sicher; Erstgespräch/Anruf nur mit E-Mail-Abgleich oder Herkunft Facebook/Instagram), `kennzahlen_trichter(von, bis, nur_meta)` (Schritte aufeinander aufbauend, Quellen, Gründe ohne Auftrag, Meta-Ausgaben, Quartale); Indizes für den Abgleich.
+- App: `TrichterSection` im Kennzahlen-Reiter (Umschalter, Zeiträume, Balken je Schritt mit Rolle und Quote, Kosten je Schritt, Zielrechner, Meta je Quartal).
+- Doku (`doku-updates/2026-12-04i.json`): Neu in Wich Intern, Entscheidungslog.
+
+## Schreibweise „Akquise“ (04.12.2026, Branch `dev`)
+- Alle sichtbaren Texte (Kennzahlen-Reiter, Doku) heißen jetzt „Akquise“ wie die App. Technische Namen (`acq_*`, `acquiza_import.py`) bleiben; Hinweis im Skript.
+- Doku (`doku-updates/2026-12-04h.json`): Entscheidungslog inkl. Plan Meta-Trichter, Neu in Wich Intern.
+
 ## Anton bewertet Anzeigen und lernt aus Rückmeldungen (04.12.2026, Branch `dev`)
 - Migration **0064**: `ki_ergebnis_punkte` (Bewertung je Anzeige), `ki_feedback` (richtig/teilweise/falsch, Grund, Korrektur), `ki_lehren` (Vorschlag → aktiv/aus durch Admin); Funktionen `ki_feedback_set`, `ki_lehre_set`, `ki_lehre_neu`, `ki_punkte_get`, `ki_lernen_get`, `anton_anzeigen_start` (Knopf oder Montag, eine offene Bewertung zur Zeit); Anton in `ki_assistant_settings` (aus).
 - `deploy/anton_anzeigen.py` (neu): Auswahl (6 mit den meisten Verkäufer-Leads + 4 mit den höchsten Ausgaben ohne Verkäufer-Lead, letzte 90 Tage), Datenblock mit fertigen Vergleichen, Bilder aus `meta-anzeigen`, aktive Lehren + bestätigte Beispiele, Zahlenprüfung (eine Rückgabe an Anton, danach Hinweis für die Freigabe).

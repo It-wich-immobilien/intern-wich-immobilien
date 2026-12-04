@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """
+Naming: the app is called "Akquise" (akquise.wich-immobilien.de). "Acquiza" in file, table (acq_*) and
+variable names is an old spelling we keep, because those names already run in the database (Caleb 04.12.2026).
+
 Acquiza import for Anton (KI) – WICH-7.5 (Caleb 04.12.2026).
 
 Acquiza (Niclas's acquisition app) knows what happens after a lead: appointment, mandate, sale, commission.

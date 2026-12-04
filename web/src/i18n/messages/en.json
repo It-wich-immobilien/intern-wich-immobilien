@@ -1927,10 +1927,10 @@
       "ctr": "Click rate"
     },
     "acq": {
-      "heading": "From lead to sale (Acquiza)",
-      "intro": "What became of the leads: appointment, mandate, sale and commission – per source in Acquiza. No names, e-mails or phone numbers.",
-      "none": "No Acquiza data imported yet.",
-      "stand": "Acquiza data as of: {day}",
+      "heading": "From lead to sale (Akquise)",
+      "intro": "What became of the leads: appointment, mandate, sale and commission – per source in Akquise. No names, e-mails or phone numbers.",
+      "none": "No Akquise data imported yet.",
+      "stand": "Akquise data as of: {day}",
       "source": "Source",
       "leads": "Leads",
       "appointments": "Appointment",
@@ -1939,14 +1939,67 @@
       "leadToMandate": "Lead → mandate",
       "sold": "Sold",
       "commission": "Commission (net)",
-      "note": "Sales come months after the lead, so newer sources and months look weaker. Only sales linked to a property in Acquiza are counted.",
+      "note": "Sales come months after the lead, so newer sources and months look weaker. Only sales linked to a property in Akquise are counted.",
       "roiHeading": "Return per Meta campaign",
-      "match": "{found} of {total} Acquiza contacts are linked to a Meta campaign via the e-mail fingerprint ({email} contacts with e-mail; {vt} VibeTrack leads with e-mail).",
+      "match": "{found} of {total} Akquise contacts are linked to a Meta campaign via the e-mail fingerprint ({email} contacts with e-mail; {vt} VibeTrack leads with e-mail).",
       "noMatch": "No link to Meta campaigns possible yet.",
       "matched": "Linked contacts",
       "costPerMandate": "Cost per mandate",
       "roi": "Return",
       "roiNote": "Return = commission ÷ the campaign's ad spend (e.g. 5 × = €5 commission per €1 of advertising). Only counts contacts that could be linked; the real return is likely higher. Costs such as working time, photos or portals are not deducted yet."
+    },
+    "trichter": {
+      "all": "All sources",
+      "meta": "Meta only",
+      "periods": {
+        "jahr": "This year",
+        "quartal": "Last quarter",
+        "6m": "Last 6 months",
+        "12m": "Last 12 months",
+        "frei": "Show period"
+      },
+      "from": "from",
+      "to": "to",
+      "periodLine": "Leads created from {von} to {bis}",
+      "metaMix": "Meta leads: {sicher} for sure (source \"Suchauftrag …\") and {abgleich} via the match (Erstgespräch or call, the same e-mail came via a Meta ad or Akquise names Facebook/Instagram as origin).",
+      "steps": {
+        "leads": "Leads",
+        "termin": "Appointment booked",
+        "angenommen": "Appointment accepted",
+        "auftrag": "Mandate",
+        "verkauft": "Sold"
+      },
+      "roles": {
+        "termin": "Appointment setting (phone)",
+        "makler": "Broker"
+      },
+      "role": "Role",
+      "ofPrev": "of previous step",
+      "each": "each",
+      "totals": "Sold: {houses} houses · Commission (net): {commission}",
+      "spend": "Meta spend in the period: {spend}",
+      "rejections": "Most common reasons without a mandate",
+      "metaCol": "Why Meta",
+      "metaArt": {
+        "sicher": "Suchauftrag = Meta",
+        "abgleich": "Partly – only via match"
+      },
+      "planHeading": "Goal planner",
+      "planQuestion": "How many houses to sell via Meta?",
+      "planCalc": "Calculate",
+      "planNeed": "For {n} houses you need about",
+      "planValue": "Value",
+      "planRange": "Range (one sale more / less)",
+      "planBudget": "Meta budget",
+      "planNoSale": "No Meta lead was sold in the chosen period yet – choose a longer period (e.g. last 12 months or a custom period further back).",
+      "planNote": "Calculated with the rates of the chosen period ({sold} houses sold). A starting point, not a promise: more budget usually makes leads a bit more expensive, and sales come months after the lead – best pick a period that has had time to close.",
+      "quartersHeading": "Meta per quarter",
+      "quarter": "Quarter",
+      "costPerLead": "Cost per lead",
+      "costPerHouse": "Cost per house sold",
+      "empty": "No leads in this period.",
+      "noteAll": "Steps build on each other: whoever reached a later step also counts for the earlier ones. Sales come months after the lead, so recent periods look weaker.",
+      "noteMeta": "Meta spend = everything spent on Meta in the period (without OFI); the leads are only those that arrived in Akquise. \"Cost per lead\" is therefore higher here than above with the VibeTrack leads. Erstgespräch and calls only count with a match – Meta is counted too low rather than too high."
     }
   },
   "anton": {

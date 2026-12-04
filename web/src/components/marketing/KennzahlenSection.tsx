@@ -15,6 +15,7 @@ import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { Alert } from "@/components/ui/Alert";
 import { startAntonReview } from "@/lib/ki-team/antonActions";
+import { TrichterSection, type TrichterParams } from "@/components/marketing/TrichterSection";
 
 type Monat = {
   monat: string;
@@ -102,7 +103,7 @@ function host(url: string) {
 }
 
 // Only render for admins (the marketing page checks; the database function checks again).
-export async function KennzahlenSection({ sort }: { sort: KpiSort }) {
+export async function KennzahlenSection({ sort, trichter = {} }: { sort: KpiSort; trichter?: TrichterParams }) {
   const { t, locale } = await getMessages();
   const tk = t.kennzahlen;
   const supabase = await createClient();
@@ -115,7 +116,6 @@ export async function KennzahlenSection({ sort }: { sort: KpiSort }) {
   const monate = answer.monat ?? [];
   const kampagnen = answer.kampagnen ?? [];
   const anzeigen = answer.anzeigen ?? [];
-  const quellen = answer.acq_quellen ?? [];
   const acqKampagnen = answer.acq_kampagnen ?? [];
   const abgleich = answer.acq_abgleich;
   const pct = (a: number, b: number) => (b > 0 ? `${Math.round((100 * a) / b)} %` : "–");
@@ -260,48 +260,16 @@ export async function KennzahlenSection({ sort }: { sort: KpiSort }) {
         </div>
       </section>
 
-      {/* from lead to sale – Acquiza (0061) */}
-      <section className="space-y-2">
+      {/* from lead to sale – Akquise (0061, funnel 0065) */}
+      <section className="space-y-3">
         <h2 className="text-lg font-semibold">{tk.acq.heading}</h2>
         <p className="text-sm text-neutral-600">{tk.acq.intro}</p>
         {!abgleich?.stand ? (
           <p className="card p-4 text-sm text-neutral-600">{tk.acq.none}</p>
         ) : (
           <>
-            <p className="text-xs text-neutral-500">{tk.acq.stand.replace("{day}", day(abgleich.stand))}</p>
-            <div className="card overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900">
-                  <tr>
-                    <th className={th}>{tk.acq.source}</th>
-                    <th className={thr}>{tk.acq.leads}</th>
-                    <th className={thr}>{tk.acq.appointments}</th>
-                    <th className={thr}>{tk.acq.accepted}</th>
-                    <th className={thr}>{tk.acq.mandates}</th>
-                    <th className={thr}>{tk.acq.leadToMandate}</th>
-                    <th className={thr}>{tk.acq.sold}</th>
-                    <th className={thr}>{tk.acq.commission}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {quellen.map((q) => (
-                    <tr key={q.quelle ?? "–"} className="border-b border-neutral-100 last:border-0 dark:border-neutral-800">
-                      <td className={td}>{q.quelle ?? "–"}</td>
-                      <td className={tdr}>{num(q.leads)}</td>
-                      <td className={tdr}>{num(q.termine)}</td>
-                      <td className={tdr}>{num(q.termine_angenommen)}</td>
-                      <td className={tdr}>{num(q.auftraege)}</td>
-                      <td className={`${tdr} font-medium`}>{pct(q.auftraege, q.leads)}</td>
-                      <td className={tdr}>{num(q.verkauft)}</td>
-                      <td className={`${tdr} font-medium`}>{eur(q.provision)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="flex items-start gap-1.5 text-xs text-neutral-500">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden /> {tk.acq.note}
-            </p>
+            {/* funnel with switch "Alle Quellen / Nur Meta", periods, goal planner, quarters (0065) */}
+            <TrichterSection params={trichter} />
 
             <h3 className="pt-4 font-semibold">{tk.acq.roiHeading}</h3>
             <p className="text-sm text-neutral-600">
