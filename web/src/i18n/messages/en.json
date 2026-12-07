@@ -2053,8 +2053,10 @@
         "unassigned": "Not assigned to a group yet: {list}. We will clarify these statuses with Niclas; until then they are not counted above.",
         "note": "All sales mandates in onOffice, from every source. Per lead and per Meta campaign this only works once Akquise has moved into Wich Intern (WICH-18).",
         "noteMeta": "Note: this box shows all sales mandates, not only Meta. Per Meta campaign this only works once Akquise has moved into Wich Intern (WICH-18).",
-        "withoutDate": "{n} sold or ended estates have no \"Auftrag von\" in onOffice and are not counted."
-      }
+        "withoutDate": "{n} sold estates have no \"Auftrag von\" in onOffice and are therefore missing from the periods."
+      },
+      "lastOpen": "{n} still open or not sold",
+      "lastHint": "How it ended: see \"What became of the mandates\""
     }
   },
   "anton": {

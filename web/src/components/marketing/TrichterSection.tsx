@@ -100,7 +100,9 @@ export async function TrichterSection({ params }: { params: TrichterParams }) {
   // the step where the biggest share drops out (only from steps with at least 5 people, so "1 of 2" is no "drop")
   let worst: { from: string; fromLabel: string; toLabel: string; lossPct: string; lost: number; role: string } | null = null;
   let worstShare = 0;
-  for (let i = 0; i < steps.length - 1; i++) {
+  // the last step (mandate → sold) is left out: Akquise cannot tell a mandate still on the market from a lost one,
+  // so "drop out" would blame open mandates; the onOffice box below shows the real outcome (Caleb 07.12.2026)
+  for (let i = 0; i < steps.length - 2; i++) {
     const from = steps[i];
     const to = steps[i + 1];
     if (from.n < 5) continue;
@@ -188,7 +190,13 @@ export async function TrichterSection({ params }: { params: TrichterParams }) {
                     <ArrowDown className="h-5 w-5 md:hidden" aria-hidden />
                     <ArrowRight className="hidden h-5 w-5 md:block" aria-hidden />
                     <p className="text-sm font-semibold">{tf.moveOn.replace("{p}", pct(next.n, st.n))}</p>
-                    <p className="text-xs">{tf.dropOut.replace("{n}", num(Math.max(st.n - next.n, 0)))}</p>
+                    {next.key === "verkauft" ? (
+                      <a href="#auftraege" className="text-xs underline decoration-dotted underline-offset-2 hover:text-brand" title={tf.lastHint}>
+                        {tf.lastOpen.replace("{n}", num(Math.max(st.n - next.n, 0)))}
+                      </a>
+                    ) : (
+                      <p className="text-xs">{tf.dropOut.replace("{n}", num(Math.max(st.n - next.n, 0)))}</p>
+                    )}
                   </div>
                 )}
               </li>

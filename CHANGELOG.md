@@ -1,5 +1,10 @@
 # Changelog
 
+## Trichter: letzter Schritt ehrlich (07.12.2026, Branch `dev`, WICH-7.5)
+- Migration **0068**: `kennzahlen_auftraege` – Hinweis zählt nur verkaufte Objekte ohne „Auftrag von“ (vorher auch Absagen und archivierte Bewertungen: 299).
+- `TrichterSection.tsx`: Pfeil Auftrag → Verkauft zeigt „noch offen oder ohne Verkauf“ (Link zum onOffice-Kasten) statt „steigen aus“; dieser Schritt ist nie der „größte Verlust“.
+- Sprachdateien `lastOpen`, `lastHint`, `withoutDate`; Doku `doku-updates/2026-12-07h.json`.
+
 ## Was aus den Aufträgen wurde (07.12.2026, Branch `dev`, WICH-7.5)
 - Migration **0067**: Tabelle `onoffice_auftraege` (Status, „Auftrag von“, Notartermin, Preise, Provision; nur über Funktion lesbar); `onoffice_auftrag_gruppe()` (Regel an einer Stelle); `kennzahlen_auftraege(von, bis)` (vier Gruppen, nicht zugeordnete Status, Median Auftrag → Notar, Objekte ohne „Auftrag von“).
 - `deploy/onoffice_auftraege.py` (neu, Python, nur lesend): liest alle Objekte aus onOffice, speichert die Felder, entfernt gelöschte; `--probe` zeigt nur Zählungen; `--onoffice-env` liest nur die ONOFFICE_-Zeilen aus der prod-.env (dev hat bewusst keine onOffice-Schlüssel). Nachts 04:50.

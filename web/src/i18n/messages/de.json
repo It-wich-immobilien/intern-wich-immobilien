@@ -2053,8 +2053,10 @@
         "unassigned": "Noch keiner Gruppe zugeordnet: {list}. Diese Status klären wir mit Niclas; bis dahin zählen sie oben nicht mit.",
         "note": "Alle Verkaufsaufträge in onOffice, aus jeder Quelle. Je Lead und je Meta-Kampagne geht das erst, wenn Akquise in Wich Intern übernommen ist (WICH-18).",
         "noteMeta": "Achtung: Dieser Kasten zeigt alle Verkaufsaufträge, nicht nur Meta. Je Meta-Kampagne geht das erst, wenn Akquise in Wich Intern übernommen ist (WICH-18).",
-        "withoutDate": "{n} verkaufte oder beendete Objekte haben in onOffice kein „Auftrag von“ und sind nicht gezählt."
-      }
+        "withoutDate": "{n} verkaufte Objekte haben in onOffice kein „Auftrag von“ und fehlen deshalb in den Zeiträumen."
+      },
+      "lastOpen": "{n} noch offen oder ohne Verkauf",
+      "lastHint": "Wie es ausging: siehe „Was aus den Aufträgen wurde“"
     }
   },
   "anton": {
