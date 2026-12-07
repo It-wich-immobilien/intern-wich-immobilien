@@ -377,11 +377,12 @@ def touch_claim(db: Supabase, ticket_id: str) -> None:
          {"route_claimed_at": datetime.now(timezone.utc).isoformat()})
 
 
-def anton_messages(db: Supabase, ctx: dict, group: str, ads: list[dict], wrong: list[str] | None = None) -> tuple[list[dict], list[dict], str]:
+def anton_messages(db: Supabase, ctx: dict, group: str, ads: list[dict], wrong: list[str] | None = None,
+                   missing: list[str] | None = None) -> tuple[list[dict], list[dict], str]:
     """Messages for one round (one batch of one group). Returns (messages, ads of the round, data block)."""
     pictures = anton.picture_parts(db.url, db.headers["apikey"], ads, USER_AGENT)
     messages = anton.build_messages(ctx["card"], ctx["task"], ctx["ticket"], ctx["versions"], ctx["knowledge"],
-                                    ads, ctx["avg"], pictures, ctx["lessons"], ctx["examples"], wrong, group)
+                                    ads, ctx["avg"], pictures, ctx["lessons"], ctx["examples"], wrong, group, missing)
     return messages, ads, anton.data_block(ads, ctx["avg"])
 
 
@@ -400,6 +401,7 @@ def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, mode
              f"Starting: {len(ctx['ads'])} ads in {len(rounds)} rounds – {sc_en}", "ki")
     for n_round, (group, batch) in enumerate(rounds, 1):
         messages, ads, block = anton_messages(db, ctx, group, batch)
+        answer, wrong, valid = {}, [], []
         for attempt in (1, 2):
             try:
                 text, usage = ask_ai(messages, key, model, 0.2, max_tokens=ANTON_MAX_TOKENS)
@@ -407,24 +409,49 @@ def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, mode
                 add_usage(total, e.usage)
                 # our own ad texts only (no customer data): start and end show whether he repeats himself
                 log(f"  Abgeschnitten ({group}), {len(e.text)} Zeichen. Anfang: {e.text[:300]!r} … Ende: {e.text[-300:]!r}")
-                raise
+                if attempt == 2:
+                    break
+                continue
             add_usage(total, usage)
-            answer = parse_answer(text)
+            try:
+                answer = parse_answer(text)
+            except FormatError as e:
+                log(f"  Runde {n_round}: Antwort nicht lesbar ({str(e)[:80]})")
+                answer = {}
+                if attempt == 2:
+                    break
+                continue
             if answer["meldung"] != "fertig":
                 args = report_args("writer", answer)
                 db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": "anton", **args})
                 log(f"  {item['ticket_key']}: anton meldet {args['p_message']}")
                 return args["p_message"]
-            anton.validate(answer, ads)
+            # one bad entry never throws away the run: keep the valid reviews, ask once for the missing ones
+            valid, missing, dropped = anton.clean(answer, ads)
+            answer["anzeigen"] = valid
+            if dropped:
+                log(f"  Runde {n_round}: ungültig verworfen: {', '.join(dropped)}")
             wrong = anton.check_numbers(answer, block)
-            if not wrong or attempt == 2:
+            if (not wrong and not missing) or attempt == 2:
+                if missing:
+                    log(f"  Runde {n_round}: ohne Bewertung geblieben: {', '.join(missing)}")
+                    progress(db, "anton", ticket_id, f"Runde {n_round}: {', '.join(missing)} ohne Bewertung (Antwort unvollständig)",
+                             f"Round {n_round}: {', '.join(missing)} not reviewed (answer incomplete)", "ki")
                 break
-            log(f"  Zahlenprüfung ({group}): {len(wrong)} Zahl(en) nicht in den Daten – Anton bekommt die Antwort zurück")
-            progress(db, "anton", ticket_id, f"Zahlenprüfung Runde {n_round}: {', '.join(wrong)} steht nicht in den Daten – Anton korrigiert",
-                     f"Number check round {n_round}: {', '.join(wrong)} is not in the data – Anton corrects it", "ki")
-            messages, ads, block = anton_messages(db, ctx, group, batch, wrong)
-        all_wrong += wrong
-        merged["zahlenpruefung"].setdefault(group, []).extend(wrong)
+            if wrong:
+                log(f"  Zahlenprüfung ({group}): {len(wrong)} Zahl(en) nicht in den Daten – Anton bekommt die Antwort zurück")
+                progress(db, "anton", ticket_id, f"Zahlenprüfung Runde {n_round}: {', '.join(wrong)} steht nicht in den Daten – Anton korrigiert",
+                         f"Number check round {n_round}: {', '.join(wrong)} is not in the data – Anton corrects it", "ki")
+            if missing:
+                log(f"  Runde {n_round}: fehlt {', '.join(missing)} – Anton bekommt die Runde noch einmal")
+            messages, ads, block = anton_messages(db, ctx, group, batch, wrong, missing)
+        if not valid:
+            # the round failed twice – note it and go on with the next round instead of losing the whole run
+            log(f"  Runde {n_round}/{len(rounds)} ({group}): übersprungen, keine gültige Antwort")
+            progress(db, "anton", ticket_id, f"Runde {n_round}/{len(rounds)} übersprungen: keine gültige Antwort nach 2 Versuchen",
+                     f"Round {n_round}/{len(rounds)} skipped: no valid answer after 2 attempts", "ki")
+            touch_claim(db, ticket_id)
+            continue
         # English version of this round (one short extra call); if it fails, the review stays German only
         try:
             text_en, usage_en = ask_ai(anton.translate_messages(answer), key, model, 0.0, max_tokens=ANTON_MAX_TOKENS)
@@ -443,6 +470,8 @@ def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, mode
         progress(db, "anton", ticket_id, f"Runde {n_round}/{len(rounds)}: {len(answer['anzeigen'])} Anzeigen {g_de} bewertet",
                  f"Round {n_round}/{len(rounds)}: {len(answer['anzeigen'])} ads {g_en} reviewed", "ki")
         touch_claim(db, ticket_id)
+    if not merged["anzeigen"]:
+        raise RuntimeError("keine einzige gültige Bewertung in allen Runden")
     body = anton.render(merged, ctx["ads"], all_wrong)
     db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": "anton", "p_message": "fertig", "p_body": body})
     nr = db.select("it_ticket_versions", {"ticket_id": f"eq.{ticket_id}", "select": "nr", "order": "nr.desc", "limit": "1"})[0]["nr"]

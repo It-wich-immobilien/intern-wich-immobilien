@@ -200,7 +200,8 @@ def examples_text(db) -> str:
 
 def build_messages(card: str, task: dict, ticket: dict, versions: list[dict], knowledge: str,
                    ads: list[dict], avg: dict, pictures: list[dict], lessons: str, examples: str,
-                   wrong_numbers: list[str] | None = None, group: str = "mit_lead") -> list[dict]:
+                   wrong_numbers: list[str] | None = None, group: str = "mit_lead",
+                   missing: list[str] | None = None) -> list[dict]:
     details = ticket.get("route_details") or {}
     group_title, group_rule = GROUPS[group]
     rules = [
@@ -222,6 +223,9 @@ def build_messages(card: str, task: dict, ticket: dict, versions: list[dict], kn
     ]
     if details.get("pending_request"):
         rules.append(f"WICHTIG – setze diesen Änderungswunsch um: {details['pending_request']}")
+    if missing:
+        rules.append("WICHTIG – in deiner letzten Antwort fehlten diese Anzeigen oder waren ungültig: "
+                     + ", ".join(missing) + ". Bewerte JEDE Anzeige des Datenblocks genau einmal, mit gültigem Urteil.")
     if wrong_numbers:
         rules.append("WICHTIG – deine letzte Antwort enthielt Zahlen, die nicht im Datenblock stehen: "
                      + ", ".join(wrong_numbers) + ". Verwende im Feld \"zahlen\" nur Zahlen aus dem Datenblock.")
@@ -295,6 +299,22 @@ def check_numbers(answer: dict, block: str) -> list[str]:
 # ---------------------------------------------------------------------------------------------------------
 # result
 # ---------------------------------------------------------------------------------------------------------
+def clean(answer: dict, ads: list[dict]) -> tuple[list[dict], list[str], list[str]]:
+    """Keeps only valid reviews of THIS round (07.12.2026: one wrong ref "A229" threw away a 40-minute run).
+    Returns (valid reviews, refs missing from the round, short notes on dropped entries)."""
+    refs = [r["ref"] for r in ads]
+    seen: set[str] = set()
+    valid, dropped = [], []
+    for a in answer.get("anzeigen") or []:
+        ref = a.get("ref") if isinstance(a, dict) else None
+        if ref not in refs or ref in seen or a.get("urteil") not in VERDICTS:
+            dropped.append(str(ref or "?") + ("" if ref in refs else " (nicht in dieser Runde)"))
+            continue
+        seen.add(ref)
+        valid.append(a)
+    return valid, [r for r in refs if r not in seen], dropped
+
+
 def validate(answer: dict, ads: list[dict]) -> None:
     items = answer.get("anzeigen")
     if not isinstance(items, list) or not items:

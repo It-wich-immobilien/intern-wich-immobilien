@@ -1,5 +1,10 @@
 # Changelog
 
+## Antons Lauf robust (07.12.2026, Branch `dev`)
+- `anton_anzeigen.py`: `clean()` behält gültige Bewertungen der Runde, meldet fehlende und verworfene; Regel für fehlende Anzeigen beim zweiten Versuch.
+- `ki_team_dienst.py`: je Runde höchstens 2 Versuche (Zahlenprüfung + fehlende Anzeigen zusammen); unlesbare oder abgeschnittene Antwort → zweiter Versuch; Runde ohne gültige Antwort wird übersprungen statt den Lauf abzubrechen.
+- Doku `doku-updates/2026-12-07f.json`.
+
 ## KI-Fortschritt im Protokoll, Antons Auswahl (07.12.2026, Branch `dev`)
 - Migration **0066**: Art `progress` in `ai_agent_actions`; `ki_fortschritt_get(ticket)`; `anton_anzeigen_start(p_umfang)` mit laufend / aktiv / alle_90 (in `route_details.umfang`).
 - `anton_anzeigen.py`: `SCOPES`, `spent_since` (Tageszahlen seitenweise), Auswahl je Umfang; Text nennt die Auswahl.
