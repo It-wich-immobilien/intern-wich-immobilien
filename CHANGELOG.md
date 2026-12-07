@@ -1,5 +1,11 @@
 # Changelog
 
+## Anton in zwei Runden, Leistung zuerst (07.12.2026, Branch `dev`)
+- `anton_anzeigen.py`: Gruppen „mit_lead“ / „ohne_lead“, Regel „Leistung zuerst“, Feld `hinweis`, Urteil `einschalten`; Bericht nach Gruppen.
+- `ki_team_dienst.py`: `prepare_anton` lädt einmal, `anton_messages` je Runde; Zahlenprüfung je Runde; abgeschnittene Antworten: Anfang und Ende ins Server-Protokoll.
+- `AntonPunkte.tsx` + Sprachdateien: Feld „Hinweis“, Urteil „Wieder einschalten“.
+- Doku `doku-updates/2026-12-07a.json` (u. a. Fassung 6 als Vorlage).
+
 ## Trichter als Kette, Zielrechner eingeklappt (04.12.2026, Branch `dev`)
 - `TrichterSection`: Kästen mit Pfeilen („kommen weiter“ / „steigen aus“), Meta-Kosten klar benannt („pro Termin“ usw.), Erklärung in Sätzen, größter Verlust mit Rolle; Zielrechner als aufklappbarer Bereich.
 - Doku `doku-updates/2026-12-04k.json`.

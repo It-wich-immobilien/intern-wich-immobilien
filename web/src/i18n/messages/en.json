@@ -2036,13 +2036,15 @@
       "zahlen": "Figures",
       "bild": "Picture",
       "text": "Text",
-      "aenderung": "Change"
+      "aenderung": "Change",
+      "hinweis": "Note"
     },
     "verdicts": {
       "laufen_lassen": "Keep running",
+      "mehr_budget": "More budget",
+      "einschalten": "Switch on again",
       "aendern": "Change",
       "ersetzen": "Replace",
-      "mehr_budget": "More budget",
       "zu_frueh": "Too early to judge"
     },
     "verdictCol": "Anton's verdict",

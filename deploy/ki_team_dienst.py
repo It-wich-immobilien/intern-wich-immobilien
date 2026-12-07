@@ -229,9 +229,10 @@ def build_messages(role: str, agent: dict, task: dict, ticket: dict, versions: l
 class TruncatedError(RuntimeError):
     """The answer hit the token limit. Carries the usage, because the (incomplete) answer still cost money."""
 
-    def __init__(self, usage: dict):
+    def __init__(self, usage: dict, text: str = ""):
         super().__init__("Antwort abgeschnitten (zu lang)")
         self.usage = usage
+        self.text = text  # the incomplete answer – only its start and end go into the server log
 
 
 def ask_ai(messages: list[dict], key: str, model: str, temperature: float, max_tokens: int = 8000) -> tuple[str, dict]:
@@ -247,7 +248,7 @@ def ask_ai(messages: list[dict], key: str, model: str, temperature: float, max_t
     choice = data["choices"][0]
     if choice.get("finish_reason") == "length":
         # die Antwort hat die Grenze erreicht und ist unvollständig – nicht als Ergebnis verwenden
-        raise TruncatedError(data.get("usage") or {})
+        raise TruncatedError(data.get("usage") or {}, choice["message"].get("content") or "")
     return (choice["message"].get("content") or "").strip(), data.get("usage") or {}
 
 
@@ -317,7 +318,7 @@ def prepare(db: Supabase, team: dict, tasks: dict, ticket_id: str, agent_id: str
     return ticket, role, messages
 
 
-ANTON_MAX_TOKENS = 16000  # one review of up to 10 ads needs more room than a single text (8000 was cut off, 04.12.2026)
+ANTON_MAX_TOKENS = 16000  # per round (up to 6 ads); 10 ads in one answer were cut off on 04.12.2026
 
 
 def add_usage(total: dict, usage: dict) -> None:
@@ -329,68 +330,73 @@ class _Done(Exception):
     """Anton's branch finished normally (keeps one shared logging path in work())."""
 
 
-def prepare_anton(db: Supabase, team: dict, tasks: dict, ticket_id: str, wrong_numbers: list[str] | None = None,
-                  limit: int = 10):
+def prepare_anton(db: Supabase, team: dict, tasks: dict, ticket_id: str) -> dict:
+    """Everything Anton's run needs, loaded once for both rounds."""
     ticket, versions = load_ticket(db, ticket_id)
     if ticket["team_task"] != ANTON_TASK:
         raise RuntimeError(f"Anton bearbeitet hier nur Aufgabe {ANTON_TASK}")
     task = tasks[ANTON_TASK]
     ads, avg = anton.select_ads(db)
-    ads = ads[:limit]
     if not ads:
         raise RuntimeError("keine Anzeigen mit Ausgaben in den letzten 90 Tagen")
     paths = [k["path"] for k in task.get("knowledge", []) if k.get("path")]
+    return {"ticket": ticket, "versions": versions, "task": task, "ads": ads, "avg": avg,
+            "knowledge": knowledge_text(db, paths), "lessons": anton.lessons_text(db),
+            "examples": anton.examples_text(db), "card": card_text(team["anton"])}
+
+
+def anton_messages(db: Supabase, ctx: dict, group: str, wrong: list[str] | None = None) -> tuple[list[dict], list[dict], str]:
+    """Messages for one round (one group of ads). Returns (messages, ads of the group, data block)."""
+    ads = [r for r in ctx["ads"] if r.get("gruppe") == group]
     pictures = anton.picture_parts(db.url, db.headers["apikey"], ads, USER_AGENT)
-    messages = anton.build_messages(card_text(team["anton"]), task, ticket, versions, knowledge_text(db, paths),
-                                    ads, avg, pictures, anton.lessons_text(db), anton.examples_text(db), wrong_numbers)
-    return ticket, ads, avg, messages
+    messages = anton.build_messages(ctx["card"], ctx["task"], ctx["ticket"], ctx["versions"], ctx["knowledge"],
+                                    ads, ctx["avg"], pictures, ctx["lessons"], ctx["examples"], wrong, group)
+    return messages, ads, anton.data_block(ads, ctx["avg"])
 
 
 def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str, total: dict) -> str:
-    """One run of Anton: ask, check the numbers (one retry), report, store one row per ad.
-    Adds the AI usage to `total` as it goes, so the cost is logged even if a later step fails."""
+    """One run of Anton in two rounds (ads with seller leads, then ads without), each with the number check
+    (one retry). Then one report and one row per ad. Adds the AI usage to `total` as it goes."""
     ticket_id = item["ticket_id"]
-    ticket, ads, avg, messages = prepare_anton(db, team, tasks, ticket_id)
-    block = anton.data_block(ads, avg)
-    wrong: list[str] = []
-    checked = False  # the number check sends the answer back at most once
-    limit = 10
-    attempt = 0
-    while True:
-        attempt += 1
-        try:
-            text, usage = ask_ai(messages, key, model, 0.2, max_tokens=ANTON_MAX_TOKENS)
-        except TruncatedError as e:
-            add_usage(total, e.usage)
-            if limit <= 5 or attempt >= 3:
-                raise
-            # too long for one answer → the same review with fewer ads (the first 5: most seller leads)
-            limit = 5
-            log(f"  Antwort zu lang – Anton bewertet diesmal nur {limit} Anzeigen")
-            ticket, ads, avg, messages = prepare_anton(db, team, tasks, ticket_id, limit=limit)
-            block = anton.data_block(ads, avg)
+    ctx = prepare_anton(db, team, tasks, ticket_id)
+    merged: dict = {"gruppen": [], "anzeigen": []}
+    all_wrong: list[str] = []
+    for group in ("mit_lead", "ohne_lead"):
+        messages, ads, block = anton_messages(db, ctx, group)
+        if not ads:
             continue
-        add_usage(total, usage)
-        answer = parse_answer(text)
-        if answer["meldung"] != "fertig":
-            args = report_args("writer", answer)
-            db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": "anton", **args})
-            log(f"  {item['ticket_key']}: anton meldet {args['p_message']}")
-            return args["p_message"]
-        anton.validate(answer, ads)
-        wrong = anton.check_numbers(answer, block)
-        if not wrong or checked:
-            break
-        checked = True
-        log(f"  Zahlenprüfung: {len(wrong)} Zahl(en) nicht in den Daten – Anton bekommt die Antwort zurück")
-        _, _, _, messages = prepare_anton(db, team, tasks, ticket_id, wrong, limit=limit)
-    body = anton.render(answer, ads, wrong)
+        for attempt in (1, 2):
+            try:
+                text, usage = ask_ai(messages, key, model, 0.2, max_tokens=ANTON_MAX_TOKENS)
+            except TruncatedError as e:
+                add_usage(total, e.usage)
+                # our own ad texts only (no customer data): start and end show whether he repeats himself
+                log(f"  Abgeschnitten ({group}), {len(e.text)} Zeichen. Anfang: {e.text[:300]!r} … Ende: {e.text[-300:]!r}")
+                raise
+            add_usage(total, usage)
+            answer = parse_answer(text)
+            if answer["meldung"] != "fertig":
+                args = report_args("writer", answer)
+                db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": "anton", **args})
+                log(f"  {item['ticket_key']}: anton meldet {args['p_message']}")
+                return args["p_message"]
+            anton.validate(answer, ads)
+            wrong = anton.check_numbers(answer, block)
+            if not wrong or attempt == 2:
+                break
+            log(f"  Zahlenprüfung ({group}): {len(wrong)} Zahl(en) nicht in den Daten – Anton bekommt die Antwort zurück")
+            messages, ads, block = anton_messages(db, ctx, group, wrong)
+        all_wrong += wrong
+        merged["gruppen"].append((group, answer.get("zusammenfassung") or ""))
+        merged["anzeigen"] += answer["anzeigen"]
+        log(f"  Runde {group}: {len(answer['anzeigen'])} Anzeigen bewertet")
+    body = anton.render(merged, ctx["ads"], all_wrong)
     db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": "anton", "p_message": "fertig", "p_body": body})
     nr = db.select("it_ticket_versions", {"ticket_id": f"eq.{ticket_id}", "select": "nr", "order": "nr.desc", "limit": "1"})[0]["nr"]
     http("POST", f"{db.url}/rest/v1/ki_ergebnis_punkte", {**db.headers, "Prefer": "return=minimal"},
-         anton.item_rows(ticket_id, nr, answer, ads))
-    outcome = "fertig" + (f" (Zahlenprüfung: {len(wrong)} offen)" if wrong else "")
-    log(f"  {item['ticket_key']}: anton meldet {outcome}, {len(answer['anzeigen'])} Anzeigen bewertet")
+         anton.item_rows(ticket_id, nr, merged, ctx["ads"]))
+    outcome = "fertig" + (f" (Zahlenprüfung: {len(all_wrong)} offen)" if all_wrong else "")
+    log(f"  {item['ticket_key']}: anton meldet {outcome}, {len(merged['anzeigen'])} Anzeigen bewertet")
     return outcome
 
 
@@ -510,7 +516,9 @@ def main() -> int:
         t = found[0]
         agent = t["route_writer"] if t["route_step"] == "ki" else t["route_checker"]
         if agent == "anton":
-            print(anton.show(prepare_anton(db, team, tasks, t["id"])[3]))
+            ctx = prepare_anton(db, team, tasks, t["id"])
+            for group in ("mit_lead", "ohne_lead"):
+                print(anton.show(anton_messages(db, ctx, group)[0]))
             return 0
         _, role, messages = prepare(db, team, tasks, t["id"], agent)
         for m in messages:

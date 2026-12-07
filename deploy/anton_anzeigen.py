@@ -26,19 +26,31 @@ DAYS = 90
 TOP_SELLER = 6
 TOP_NO_LEAD = 4
 MIN_SPEND = 20.0
-VERDICTS = {"laufen_lassen": "Laufen lassen", "aendern": "Ändern", "ersetzen": "Ersetzen",
-            "mehr_budget": "Mehr Budget", "zu_frueh": "Zu früh für ein Urteil"}
+VERDICTS = {"laufen_lassen": "Laufen lassen", "mehr_budget": "Mehr Budget", "einschalten": "Wieder einschalten",
+            "aendern": "Ändern", "ersetzen": "Ersetzen", "zu_frueh": "Zu früh für ein Urteil"}
+# Anton works in two rounds (07.12.2026): one answer for all 10 ads was cut off. Each group is its own answer.
+GROUPS = {
+    "mit_lead": ("Anzeigen mit Verkäufer-Leads",
+                 "Diese Anzeigen bringen Verkäufer-Leads. Frage dich zuerst: Wie bekommen wir MEHR davon? "
+                 "Eine Anzeige mit Kosten je Verkäufer-Lead unter dem Durchschnitt ist ein Gewinner: Urteil "
+                 "\"laufen_lassen\" oder \"mehr_budget\" – ist sie pausiert, \"einschalten\"."),
+    "ohne_lead": ("Anzeigen ohne Verkäufer-Lead",
+                  "Diese Anzeigen haben Geld ausgegeben, aber keinen einzigen Verkäufer-Lead gebracht. Frage dich: "
+                  "Lohnt sich eine Änderung, oder sollte das Geld in eine Anzeige fließen, die schon wirkt? "
+                  "Bei sehr wenig Ausgaben oder Impressionen: \"zu_frueh\"."),
+}
 
 ANSWER_ANTON = """Antworte NUR mit einem JSON-Objekt, ohne weiteren Text, in genau einer dieser Formen:
 {"meldung": "fertig",
- "zusammenfassung": "<2–4 Sätze: was fällt über alle Anzeigen auf>",
+ "zusammenfassung": "<2–3 Sätze: was fällt über die Anzeigen dieser Gruppe auf>",
  "anzeigen": [
    {"ref": "A1",
-    "urteil": "laufen_lassen | aendern | ersetzen | mehr_budget | zu_frueh",
+    "urteil": "laufen_lassen | mehr_budget | einschalten | aendern | ersetzen | zu_frueh",
     "zahlen": "<die Zahlen, auf die du dein Urteil stützt – nur Zahlen aus dem Datenblock, genau so geschrieben>",
     "bild": "<was das Bild zeigt und wie es wirkt>",
     "text": "<was Überschrift und Text gut oder schlecht machen>",
-    "aenderung": "<genau EINE konkrete Änderung, oder \\"keine\\" bei laufen_lassen>"}
+    "aenderung": "<genau EINE konkrete Änderung, die mehr Verkäufer-Leads bringt, oder \\"keine\\">",
+    "hinweis": "<nur falls nötig: Regelverstoß oder Risiko (z. B. unbelegte Aussage, Hausfarben), sonst leer>"}
  ]}
 {"meldung": "angabe_fehlt", "frage": "<genau eine Frage an die Person>"}
 {"meldung": "wissen_fehlt", "was": "<was im Wissen fehlt>"}
@@ -73,6 +85,10 @@ def select_ads(db) -> tuple[list[dict], dict]:
     best = sorted([r for r in rows if (r["verkaeufer_leads"] or 0) > 0],
                   key=lambda r: (-(r["verkaeufer_leads"] or 0), float(r["kosten_je_verkaeufer_lead"] or 0)))[:TOP_SELLER]
     none = sorted([r for r in rows if not r["verkaeufer_leads"]], key=lambda r: -float(r["ausgaben"] or 0))[:TOP_NO_LEAD]
+    for r in best:
+        r["gruppe"] = "mit_lead"
+    for r in none:
+        r["gruppe"] = "ohne_lead"
     picked = best + none
     for i, r in enumerate(picked, 1):
         r["ref"] = f"A{i}"
@@ -150,19 +166,25 @@ def examples_text(db) -> str:
 
 def build_messages(card: str, task: dict, ticket: dict, versions: list[dict], knowledge: str,
                    ads: list[dict], avg: dict, pictures: list[dict], lessons: str, examples: str,
-                   wrong_numbers: list[str] | None = None) -> list[dict]:
+                   wrong_numbers: list[str] | None = None, group: str = "mit_lead") -> list[dict]:
     details = ticket.get("route_details") or {}
+    group_title, group_rule = GROUPS[group]
     rules = [
+        "LEISTUNG ZUERST (Niclas/Caleb 07.12.2026): Dein Urteil richtet sich nach den Zahlen – Verkäufer-Leads, "
+        "Kosten je Verkäufer-Lead und Klickrate im Vergleich zum Durchschnitt. Ein Regelverstoß oder eine "
+        "unbelegte Aussage ändert das Urteil NICHT, sondern gehört ins Feld \"hinweis\".",
+        f"Diese Runde: {group_title}. {group_rule}",
         "Arbeite NUR mit dem Datenblock, den Bildern und dem Wissen unten. Das Firmenwissen geht immer vor.",
         "Bewerte JEDE Anzeige aus dem Datenblock (A1, A2, …) genau einmal, in dieser Reihenfolge.",
         "Im Feld \"zahlen\" nur Zahlen, die im Datenblock stehen, genau so geschrieben (z. B. 1.234,56). "
         "Rechne nichts selbst aus – Vergleiche mit dem Durchschnitt stehen schon im Datenblock.",
         "Urteil \"zu_frueh\", wenn eine Anzeige zu wenig Ausgaben oder Impressionen für ein Urteil hat.",
-        "Je Anzeige genau EINE Änderung – die mit der größten Wirkung. Bei \"laufen_lassen\" schreibe \"keine\".",
+        "Je Anzeige genau EINE Änderung – die, die am ehesten mehr Verkäufer-Leads bringt. Bei \"laufen_lassen\" "
+        "darf sie \"keine\" sein.",
         "Beschreibe beim Bild, was zu sehen ist (Motiv, Personen, Text im Bild, Farben) und wie es wirkt.",
         "Du entscheidest nichts und schaltest nichts: ein Mensch prüft deine Bewertung.",
         "Schreibe auf Deutsch, sachlich und KURZ: \"zahlen\" höchstens eine Zeile, \"bild\", \"text\" und "
-        "\"aenderung\" je höchstens 2 Sätze, die Zusammenfassung höchstens 4 Sätze. Keine Emojis.",
+        "\"aenderung\" je höchstens 2 Sätze, die Zusammenfassung höchstens 3 Sätze. Keine Emojis.",
     ]
     if details.get("pending_request"):
         rules.append(f"WICHTIG – setze diesen Änderungswunsch um: {details['pending_request']}")
@@ -250,17 +272,24 @@ def validate(answer: dict, ads: list[dict]) -> None:
 
 
 def render(answer: dict, ads: list[dict], warning: list[str]) -> str:
-    """The review as readable text for the ticket version (what the approver reads)."""
+    """The review as readable text for the ticket version (what the approver reads).
+    answer["gruppen"] = [(group, summary)], answer["anzeigen"] = all reviews of both rounds."""
     by_ref = {r["ref"]: r for r in ads}
     out = []
     if warning:
         out.append("**Hinweis Zahlenprüfung:** Diese Zahlen stehen nicht in den Daten – bitte prüfen: " + ", ".join(warning))
-    out.append(answer.get("zusammenfassung") or "")
-    for a in answer["anzeigen"]:
-        r = by_ref[a["ref"]]
-        out.append(f"### {a['ref']} – {r.get('title') or r.get('ad_name')}: {VERDICTS[a['urteil']]}\n"
-                   f"Zahlen: {a.get('zahlen', '')}\nBild: {a.get('bild', '')}\nText: {a.get('text', '')}\n"
-                   f"Änderung: {a.get('aenderung', '')}")
+    for group, summary in answer.get("gruppen") or []:
+        out.append(f"## {GROUPS[group][0]}\n{summary or ''}".strip())
+        for a in answer["anzeigen"]:
+            r = by_ref[a["ref"]]
+            if r.get("gruppe") != group:
+                continue
+            block = (f"### {a['ref']} – {r.get('title') or r.get('ad_name')}: {VERDICTS[a['urteil']]}\n"
+                     f"Zahlen: {a.get('zahlen', '')}\nBild: {a.get('bild', '')}\nText: {a.get('text', '')}\n"
+                     f"Änderung: {a.get('aenderung', '')}")
+            if (a.get("hinweis") or "").strip():
+                block += f"\nHinweis: {a['hinweis']}"
+            out.append(block)
     return "\n\n".join(x for x in out if x).strip()[:19000]
 
 
@@ -272,7 +301,7 @@ def item_rows(ticket_id: str, version_nr: int, answer: dict, ads: list[dict]) ->
         rows.append({"ticket_id": ticket_id, "version_nr": version_nr, "agent": "anton", "ref": a["ref"],
                      "ad_id": r["ad_id"], "titel": (r.get("title") or r.get("ad_name") or r["ad_id"])[:200],
                      "urteil": a["urteil"],
-                     "inhalt": {k: a.get(k) for k in ("zahlen", "bild", "text", "aenderung")} | {
+                     "inhalt": {k: a.get(k) for k in ("zahlen", "bild", "text", "aenderung", "hinweis")} | {"gruppe": r.get("gruppe"),
                          "ausgaben": r["ausgaben"], "verkaeufer_leads": r["verkaeufer_leads"],
                          "kosten_je_verkaeufer_lead": r["kosten_je_verkaeufer_lead"],
                          "klickrate_prozent": r["klickrate_prozent"]}})

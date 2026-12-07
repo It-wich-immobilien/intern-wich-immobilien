@@ -14,7 +14,7 @@ type Punkt = {
   ad_id: string | null;
   titel: string | null;
   urteil: string | null;
-  inhalt: { zahlen?: string; bild?: string; text?: string; aenderung?: string };
+  inhalt: { zahlen?: string; bild?: string; text?: string; aenderung?: string; hinweis?: string; gruppe?: string };
   bild_pfad: string | null;
   bewertung: "richtig" | "teilweise" | "falsch" | null;
   grund: string | null;
@@ -75,7 +75,7 @@ export async function AntonPunkte({ ticketId, ticketKey }: { ticketId: string; t
               {p.ref} – {p.titel}: <span className="text-brand">{ta.verdicts[p.urteil as keyof typeof ta.verdicts] ?? p.urteil}</span>
             </p>
             <dl className="space-y-1">
-              {(["zahlen", "bild", "text", "aenderung"] as const).map((k) =>
+              {(["zahlen", "bild", "text", "aenderung", "hinweis"] as const).map((k) =>
                 p.inhalt?.[k] ? (
                   <div key={k}>
                     <dt className="inline font-medium">{ta.fields[k]}: </dt>

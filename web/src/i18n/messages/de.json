@@ -2036,13 +2036,15 @@
       "zahlen": "Zahlen",
       "bild": "Bild",
       "text": "Text",
-      "aenderung": "Änderung"
+      "aenderung": "Änderung",
+      "hinweis": "Hinweis"
     },
     "verdicts": {
       "laufen_lassen": "Laufen lassen",
+      "mehr_budget": "Mehr Budget",
+      "einschalten": "Wieder einschalten",
       "aendern": "Ändern",
       "ersetzen": "Ersetzen",
-      "mehr_budget": "Mehr Budget",
       "zu_frueh": "Zu früh für ein Urteil"
     },
     "verdictCol": "Antons Urteil",
