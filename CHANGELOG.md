@@ -2,7 +2,7 @@
 
 ## Was aus den Aufträgen wurde (07.12.2026, Branch `dev`, WICH-7.5)
 - Migration **0067**: Tabelle `onoffice_auftraege` (Status, „Auftrag von“, Notartermin, Preise, Provision; nur über Funktion lesbar); `onoffice_auftrag_gruppe()` (Regel an einer Stelle); `kennzahlen_auftraege(von, bis)` (vier Gruppen, nicht zugeordnete Status, Median Auftrag → Notar, Objekte ohne „Auftrag von“).
-- `deploy/onoffice_auftraege.py` (neu, Python, nur lesend): liest alle Objekte aus onOffice, speichert die Felder, entfernt gelöschte; `--probe` zeigt nur Zählungen. Nachts 04:50.
+- `deploy/onoffice_auftraege.py` (neu, Python, nur lesend): liest alle Objekte aus onOffice, speichert die Felder, entfernt gelöschte; `--probe` zeigt nur Zählungen; `--onoffice-env` liest nur die ONOFFICE_-Zeilen aus der prod-.env (dev hat bewusst keine onOffice-Schlüssel). Nachts 04:50.
 - App: `AuftragsErgebnis.tsx` unter der Trichter-Kette (Balken, vier Kästen, Abschlussquote, offener Wert, Dauer); Sprachdateien `kennzahlen.trichter.ergebnis`.
 - Doku `doku-updates/2026-12-07g.json` (inkl. WICH-18 im Entscheidungslog).
 

@@ -17,15 +17,18 @@ The same field names have been used by the Akquise app since 02.10.2026 (checked
 Read only: onOffice is never written to. No customer data – estate id, status, dates, prices, user id.
 
 Every night (crontab of user "wich", dev):
-  50 4 * * * flock -n /tmp/onoffice-auftraege-dev.lock /usr/bin/python3 /opt/wich-intern-dev/current/deploy/onoffice_auftraege.py --env /opt/wich-intern-dev/shared/.env >> /opt/wich-intern-dev/shared/onoffice-auftraege.log 2>&1
+  50 4 * * * flock -n /tmp/onoffice-auftraege-dev.lock /usr/bin/python3 /opt/wich-intern-dev/current/deploy/onoffice_auftraege.py --env /opt/wich-intern-dev/shared/.env --onoffice-env /opt/wich-intern/shared/.env >> /opt/wich-intern-dev/shared/onoffice-auftraege.log 2>&1
 
 By hand:
-  ... onoffice_auftraege.py --env <.env> --probe     # connection test: counts per status, saves nothing
-  ... onoffice_auftraege.py --env <.env>             # fetch and save now
+  ... onoffice_auftraege.py --env <.env> --onoffice-env <prod .env> --probe   # connection test: counts per status, saves nothing
+  ... onoffice_auftraege.py --env <.env> --onoffice-env <prod .env>           # fetch and save now
 
-Keys come from the .env file (never in code, never in Git, never in the chat):
-  ONOFFICE_API_TOKEN, ONOFFICE_API_SECRET, ONOFFICE_API_URL (optional)
-  NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY (to save)
+Keys come from .env files (never in code, never in Git, never in the chat):
+  --env           NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY (where to save)
+  --onoffice-env  ONOFFICE_API_TOKEN, ONOFFICE_API_SECRET, ONOFFICE_API_URL (optional); default: the --env file.
+The dev instance has NO onOffice keys on purpose (no customer data in wich-dev; SERVER-SETUP.md). For dev this script
+therefore reads ONLY the three ONOFFICE_ lines from the prod .env – the dev app itself stays without onOffice. What it
+saves holds no customer data (estate id, status, dates, prices, commission, user id).
 
 Python standard library only – nothing to install.
 """
@@ -248,14 +251,17 @@ def probe(rows: list[dict]) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="onOffice → onoffice_auftraege (read only)")
     ap.add_argument("--env", required=True, help="path to the .env file")
+    ap.add_argument("--onoffice-env", help="path to the .env file with the onOffice keys (default: --env)")
     ap.add_argument("--probe", action="store_true", help="only read and print counts, save nothing")
     args = ap.parse_args()
 
     env = read_env(args.env)
-    token, secret = env.get("ONOFFICE_API_TOKEN"), env.get("ONOFFICE_API_SECRET")
+    # only the onOffice lines are taken from the other file – nothing else (e.g. not prod's database keys)
+    oo_env = read_env(args.onoffice_env) if args.onoffice_env else env
+    token, secret = oo_env.get("ONOFFICE_API_TOKEN"), oo_env.get("ONOFFICE_API_SECRET")
     if not token or not secret:
-        raise SystemExit("FEHLER: ONOFFICE_API_TOKEN / ONOFFICE_API_SECRET fehlen in der .env")
-    oo = OnOffice(token, secret, env.get("ONOFFICE_API_URL") or DEFAULT_URL)
+        raise SystemExit(f"FEHLER: ONOFFICE_API_TOKEN / ONOFFICE_API_SECRET fehlen in {args.onoffice_env or args.env}")
+    oo = OnOffice(token, secret, oo_env.get("ONOFFICE_API_URL") or DEFAULT_URL)
 
     started = time.time()
     rows = fetch(oo)
