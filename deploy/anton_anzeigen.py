@@ -2,8 +2,9 @@
 Anton (KI) reviews the Meta ads – WICH-7.5 (Caleb 04.12.2026). Used by ki_team_dienst.py for task 9 "Anzeige bewerten".
 
 What Anton gets (built here, never estimated by the AI):
-  * the figures of up to 10 ads from the KPI views (0058/0063): the 6 with the most seller leads and the 4 with the
-    highest spend WITHOUT a seller lead, all active in the last 90 days, plus the average of all those ads;
+  * the figures of ALL ads of the chosen scope (0066), grouped by Niclas's categories (0069/0070) – seller-lead
+    categories first – each compared with the average of its own category and judged against its own goal
+    (seller leads, traffic, impressions, applications);
   * each ad's picture from the private bucket "meta-anzeigen" (0063), text, headline, button and format;
   * his lessons (ki_lehren, status "aktiv", confirmed by an admin) and up to 3 reviews people marked "richtig".
 What comes back: one review per ad (verdict, figures, picture, text, exactly one change) as JSON.
@@ -27,16 +28,43 @@ BATCH = 6          # ads per answer – 10 in one answer were cut off (04.12.202
 MIN_SPEND = 0.01   # every ad that cost money (Caleb 07.12.2026: Anton reviews all of them, not a top 10)
 VERDICTS = {"laufen_lassen": "Laufen lassen", "mehr_budget": "Mehr Budget", "einschalten": "Wieder einschalten",
             "aendern": "Ändern", "ersetzen": "Ersetzen", "zu_frueh": "Zu früh für ein Urteil"}
-# Anton works in two rounds (07.12.2026): one answer for all 10 ads was cut off. Each group is its own answer.
+# Anton reviews ALL ads, each against the goal of its category (Niclas 07.12.2026, migration 0069/0070).
+# Seller leads are the most important, so their categories come first. Each category is its own round(s).
+LEAD_CATS = ("suchauftrag", "erstgespraech")
+CPM_MAX_HAUS = 20.0  # Niclas 07.12.2026: stage 2 ("Anlässe", Haus-Werbung) – CPM at most 20 €
+GROUP_ORDER = ("suchauftrag", "erstgespraech", "retargeting", "haus", "vertrauen", "personal", "ohne")
+# key → (title DE, title EN, rule for Anton)
 GROUPS = {
-    "mit_lead": ("Anzeigen mit Verkäufer-Leads",
-                 "Diese Anzeigen bringen Verkäufer-Leads. Frage dich zuerst: Wie bekommen wir MEHR davon? "
-                 "Eine Anzeige mit Kosten je Verkäufer-Lead unter dem Durchschnitt ist ein Gewinner: Urteil "
-                 "\"laufen_lassen\" oder \"mehr_budget\" – ist sie pausiert, \"einschalten\"."),
-    "ohne_lead": ("Anzeigen ohne Verkäufer-Lead",
-                  "Diese Anzeigen haben Geld ausgegeben, aber keinen einzigen Verkäufer-Lead gebracht. Frage dich: "
-                  "Lohnt sich eine Änderung, oder sollte das Geld in eine Anzeige fließen, die schon wirkt? "
-                  "Bei sehr wenig Ausgaben oder Impressionen: \"zu_frueh\"."),
+    "suchauftrag": ("Suchauftrag + Investor/Mehrfamilienhaus (Ziel: Verkäufer-Leads)",
+                    "Search order + investor/MFH (goal: seller leads)",
+                    "Ziel dieser Kategorie: Verkäufer-Leads – das Wichtigste überhaupt. Frage dich zuerst: Wie bekommen wir MEHR "
+                    "davon? Kosten je Verkäufer-Lead unter dem Durchschnitt der Kategorie = Gewinner: \"laufen_lassen\" oder "
+                    "\"mehr_budget\", pausiert \"einschalten\". Geld ohne Verkäufer-Lead: ändern oder Geld umschichten."),
+    "erstgespraech": ("Erstgespräch (Ziel: Verkäufer-Leads)", "First consultation (goal: seller leads)",
+                      "Ziel dieser Kategorie: Verkäufer-Leads (Erstgespräch gebucht). Gleiche Regeln wie beim Suchauftrag: "
+                      "Kosten je Verkäufer-Lead im Vergleich zum Durchschnitt der Kategorie entscheiden."),
+    "retargeting": ("Retargeting (Ziel: Traffic)", "Retargeting (goal: traffic)",
+                    "Ziel dieser Kategorie: Traffic – Menschen, die uns schon kennen, kommen wieder auf die Seite (eigenes "
+                    "Setup). Miss an Link-Klicks, Kosten je Klick und Klickrate im Vergleich zum Durchschnitt der Kategorie. "
+                    "Verkäufer-Leads sind ein Bonus, ihr Fehlen ist KEIN Fehler."),
+    "haus": ("Haus-Werbung (Ziel: Traffic, CPM höchstens 20 €)", "House ads (goal: traffic, CPM at most €20)",
+             "Ziel dieser Kategorie (Stufe 2, Anlässe): Traffic, der das Retargeting-Publikum aufbaut. Grenze: CPM höchstens "
+             "20 € – liegt eine Anzeige darüber, ist das das Wichtigste. Sonst Kosten je Klick und Klickrate im Vergleich "
+             "zum Durchschnitt der Kategorie. Fehlende Verkäufer-Leads sind KEIN Fehler."),
+    "vertrauen": ("Vertrauen, Bekanntheit (Ziel: Impressionen)", "Trust, awareness (goal: impressions)",
+                  "Ziel dieser Kategorie (Stufe 1): viele Menschen sehen uns – Impressionen zu niedrigem CPM. Miss am CPM im "
+                  "Vergleich zum Durchschnitt der Kategorie und daran, ob Bild und Text Vertrauen schaffen. Fehlende Klicks "
+                  "oder Leads sind KEIN Fehler."),
+    "personal": ("Personal (Ziel: Bewerbungen)", "Recruiting (goal: applications)",
+                 "Ziel dieser Kategorie: Bewerbungen (Soft Lead, Conversion). Miss an Conversions und Kosten je Conversion. "
+                 "Das ist Personalsuche, nicht Verkäufer-Akquise – Verkäufer-Leads spielen hier keine Rolle."),
+    "ohne": ("Ohne Kategorie", "Without category",
+             "Die Kampagne dieser Anzeigen hat noch keine Kategorie. Bewerte nach Verkäufer-Leads und Klickrate und schreibe "
+             "in \"hinweis\", welche Kategorie du vermutest (Suchauftrag, Erstgespräch, Retargeting, Haus-Werbung, "
+             "Vertrauen, Personal)."),
+    # older runs (before 07.12.2026 evening) – only to read their reports
+    "mit_lead": ("Anzeigen mit Verkäufer-Leads", "Ads with seller leads", ""),
+    "ohne_lead": ("Anzeigen ohne Verkäufer-Lead", "Ads without a seller lead", ""),
 }
 
 ANSWER_ANTON = """Antworte NUR mit einem JSON-Objekt, ohne weiteren Text, in genau einer dieser Formen:
@@ -48,7 +76,7 @@ ANSWER_ANTON = """Antworte NUR mit einem JSON-Objekt, ohne weiteren Text, in gen
     "zahlen": "<die Zahlen, auf die du dein Urteil stützt – nur Zahlen aus dem Datenblock, genau so geschrieben>",
     "bild": "<was das Bild zeigt und wie es wirkt>",
     "text": "<was Überschrift und Text gut oder schlecht machen>",
-    "aenderung": "<genau EINE konkrete Änderung, die mehr Verkäufer-Leads bringt, oder \\"keine\\">",
+    "aenderung": "<genau EINE konkrete Änderung, die das Ziel der Kategorie am ehesten verbessert, oder \\"keine\\">",
     "hinweis": "<nur falls nötig: Regelverstoß oder Risiko (z. B. unbelegte Aussage, Hausfarben), sonst leer>"}
  ]}
 {"meldung": "angabe_fehlt", "frage": "<genau eine Frage an die Person>"}
@@ -91,67 +119,124 @@ def spent_since(db, days: int) -> set[str]:
         offset += 1000
 
 
+def _f(v) -> float:
+    return float(v or 0)
+
+
+def _rate(x: float, y: float, factor: float = 1.0) -> float | None:
+    return round(factor * x / y, 2) if y else None
+
+
+def _vs(value, avg) -> float | None:
+    """value compared with the category average, in percent (computed here – Anton never calculates)."""
+    return round(100 * (float(value) - avg) / avg, 1) if value is not None and avg else None
+
+
+def category_figures(rows: list[dict]) -> dict:
+    """Totals and averages of one group of ads (one category)."""
+    spend = sum(_f(r["ausgaben"]) for r in rows)
+    impr = sum(_f(r["impressionen"]) for r in rows)
+    clicks = sum(_f(r["link_klicks"]) for r in rows)
+    leads = sum(_f(r["verkaeufer_leads"]) for r in rows)
+    conv = sum(_f(r.get("bewerbungen")) or _f(r.get("meta_leads")) for r in rows)
+    return {"anzeigen": len(rows), "ausgaben": round(spend, 2), "impressionen": int(impr), "link_klicks": int(clicks),
+            "verkaeufer_leads": int(leads), "conversions": int(conv),
+            "kosten_je_verkaeufer_lead": _rate(spend, leads), "cpm": _rate(spend, impr, 1000),
+            "kosten_je_klick": _rate(spend, clicks), "klickrate_prozent": _rate(clicks, impr, 100),
+            "kosten_je_conversion": _rate(spend, conv)}
+
+
 def select_ads(db, umfang: str = "laufend") -> tuple[list[dict], dict]:
-    """The ads of the chosen scope (SCOPES), labelled A1…An, and the average over them.
-    Order: ads with seller leads (most leads first, then cheapest), then ads without (most expensive first)."""
+    """The ads of the chosen scope (SCOPES), grouped by category (GROUP_ORDER, seller-lead categories first),
+    labelled A1…An, with every comparison against the average of their OWN category computed here."""
     umfang = umfang if umfang in SCOPES else "laufend"
     since = (date.today() - timedelta(days=DAYS)).isoformat()
     rows = db.select("kennzahlen_anzeigen", {
-        "select": "ad_id,ad_name,campaign_name,status,title,body,link_url,cta,format,bilder_anzahl,bild_pfad,"
-                  "erster_tag,letzter_tag,ausgaben,impressionen,link_klicks,klickrate_prozent,"
-                  "verkaeufer_leads,kaeufer_leads,kosten_je_verkaeufer_lead",
+        "select": "ad_id,ad_name,campaign_id,campaign_name,status,title,body,link_url,cta,format,bilder_anzahl,bild_pfad,"
+                  "erster_tag,letzter_tag,ausgaben,impressionen,link_klicks,klickrate_prozent,meta_leads,"
+                  "verkaeufer_leads,kaeufer_leads,bewerbungen,kosten_je_verkaeufer_lead",
         "letzter_tag": f"gte.{since}", "ausgaben": "gt.0", "limit": "1000",
     })
     if SCOPES[umfang]:
         recent = spent_since(db, SCOPES[umfang])
         rows = [r for r in rows if r["ad_id"] in recent or (umfang == "laufend" and r.get("status") == "ACTIVE")]
-    spend = sum(float(r["ausgaben"] or 0) for r in rows)
-    leads = sum(int(r["verkaeufer_leads"] or 0) for r in rows)
-    impr = sum(int(r["impressionen"] or 0) for r in rows)
-    clicks = sum(int(r["link_klicks"] or 0) for r in rows)
-    avg = {"anzeigen": len(rows), "umfang": umfang, "ausgaben": round(spend, 2), "verkaeufer_leads": leads,
-           "kosten_je_verkaeufer_lead": round(spend / leads, 2) if leads else None,
-           "klickrate_prozent": round(100 * clicks / impr, 2) if impr else None}
-    best = sorted([r for r in rows if (r["verkaeufer_leads"] or 0) > 0],
-                  key=lambda r: (-(r["verkaeufer_leads"] or 0), float(r["kosten_je_verkaeufer_lead"] or 0)))
-    none = sorted([r for r in rows if not r["verkaeufer_leads"]], key=lambda r: -float(r["ausgaben"] or 0))
-    for r in best:
-        r["gruppe"] = "mit_lead"
-    for r in none:
-        r["gruppe"] = "ohne_lead"
-    picked = best + none
+    cats = {c["campaign_id"]: c["kategorie"] for c in (db.rpc("meta_kategorien_alle", {}) or [])}
+    for r in rows:
+        r["gruppe"] = cats.get(r.get("campaign_id")) or "ohne"
+        r["cpm"] = _rate(_f(r["ausgaben"]), _f(r["impressionen"]), 1000)
+        r["kosten_je_klick"] = _rate(_f(r["ausgaben"]), _f(r["link_klicks"]))
+        r["conversions"] = int(_f(r.get("bewerbungen")) or _f(r.get("meta_leads")))
+        r["kosten_je_conversion"] = _rate(_f(r["ausgaben"]), r["conversions"])
+    overall = category_figures(rows)
+    avg = {"anzeigen": len(rows), "umfang": umfang, "ausgaben": overall["ausgaben"],
+           "verkaeufer_leads": overall["verkaeufer_leads"],
+           "kosten_je_verkaeufer_lead": overall["kosten_je_verkaeufer_lead"],
+           "klickrate_prozent": overall["klickrate_prozent"], "kategorien": {}}
+    picked: list[dict] = []
+    for g in GROUP_ORDER:
+        grp = [r for r in rows if r["gruppe"] == g]
+        if not grp:
+            continue
+        fig = category_figures(grp)
+        avg["kategorien"][g] = fig
+        if g in LEAD_CATS or g == "ohne":
+            grp.sort(key=lambda r: (-_f(r["verkaeufer_leads"]), _f(r["kosten_je_verkaeufer_lead"]) if r["verkaeufer_leads"] else -_f(r["ausgaben"])))
+        elif g == "personal":
+            grp.sort(key=lambda r: (-r["conversions"], -_f(r["ausgaben"])))
+        else:
+            grp.sort(key=lambda r: -_f(r["ausgaben"]))
+        for r in grp:
+            r["kosten_vs_schnitt_prozent"] = _vs(r.get("kosten_je_verkaeufer_lead"), fig["kosten_je_verkaeufer_lead"])
+            r["klickrate_vs_schnitt_prozent"] = _vs(r.get("klickrate_prozent"), fig["klickrate_prozent"])
+            r["cpm_vs_schnitt_prozent"] = _vs(r["cpm"], fig["cpm"])
+            r["klick_vs_schnitt_prozent"] = _vs(r["kosten_je_klick"], fig["kosten_je_klick"])
+        picked += grp
     for i, r in enumerate(picked, 1):
         r["ref"] = f"A{i}"
-        # comparisons are computed here, so Anton never has to calculate (and cannot miscalculate)
-        k, a = r.get("kosten_je_verkaeufer_lead"), avg["kosten_je_verkaeufer_lead"]
-        r["kosten_vs_schnitt_prozent"] = round(100 * (float(k) - a) / a, 1) if k is not None and a else None
-        c, ac = r.get("klickrate_prozent"), avg["klickrate_prozent"]
-        r["klickrate_vs_schnitt_prozent"] = round(100 * (float(c) - ac) / ac, 1) if c is not None and ac else None
     return picked, avg
 
 
 def data_block(ads: list[dict], avg: dict) -> str:
+    """The figures Anton may use – everything computed here. One round = ads of ONE category."""
+    group = ads[0].get("gruppe", "ohne") if ads else "ohne"
+    fig = (avg.get("kategorien") or {}).get(group) or category_figures(ads)
+    rnd = category_figures(ads)
     lines = [f"# Datenblock (Meta + VibeTrack, Anzeigen aktiv in den letzten {DAYS} Tagen, Stand {date.today():%d.%m.%Y})",
-             f"Durchschnitt aller {avg['anzeigen']} Anzeigen dieser Auswahl ({SCOPE_TEXT[avg.get('umfang', 'laufend')][0]}): "
-             f"Ausgaben {_num(avg['ausgaben'])} €, Verkäufer-Leads {_num(avg['verkaeufer_leads'])}, "
-             f"Kosten je Verkäufer-Lead {_num(avg['kosten_je_verkaeufer_lead'])} €, Klickrate {_num(avg['klickrate_prozent'])} %",
-             "Werte gelten für die gesamte Laufzeit der Anzeige (erster bis letzter Tag).",
+             f"Kategorie dieser Runde: {GROUPS[group][0]}",
+             f"Durchschnitt aller {fig['anzeigen']} Anzeigen dieser Kategorie ({SCOPE_TEXT[avg.get('umfang', 'laufend')][0]}): "
+             f"Ausgaben {_num(fig['ausgaben'])} €, Impressionen {_num(fig['impressionen'])}, CPM {_num(fig['cpm'])} €, "
+             f"Link-Klicks {_num(fig['link_klicks'])}, Kosten je Klick {_num(fig['kosten_je_klick'])} €, "
+             f"Klickrate {_num(fig['klickrate_prozent'])} %, Verkäufer-Leads {_num(fig['verkaeufer_leads'])}, "
+             f"Kosten je Verkäufer-Lead {_num(fig['kosten_je_verkaeufer_lead'])} €"
+             + (f", Conversions {_num(fig['conversions'])}, Kosten je Conversion {_num(fig['kosten_je_conversion'])} €"
+                if group == "personal" else ""),
+             "Werte gelten für die gesamte Laufzeit der Anzeige (erster bis letzter Tag). "
+             "„gegenüber Durchschnitt“ = gegenüber dem Durchschnitt dieser Kategorie.",
              # totals of THIS round, computed here so Anton never adds up himself (04.12.: 3.011,40 instead of 4.012,40)
-             f"Summe dieser {len(ads)} Anzeigen: Ausgaben {_num(round(sum(float(r['ausgaben'] or 0) for r in ads), 2))} €, "
-             f"Verkäufer-Leads {_num(sum(int(r['verkaeufer_leads'] or 0) for r in ads))}, "
-             f"Impressionen {_num(sum(int(r['impressionen'] or 0) for r in ads))}", ""]
+             f"Summe dieser {len(ads)} Anzeigen: Ausgaben {_num(rnd['ausgaben'])} €, "
+             f"Verkäufer-Leads {_num(rnd['verkaeufer_leads'])}, Impressionen {_num(rnd['impressionen'])}, "
+             f"Link-Klicks {_num(rnd['link_klicks'])}", ""]
+    if group == "haus":
+        lines.insert(2, f"Grenze dieser Kategorie (Niclas): CPM höchstens {_num(CPM_MAX_HAUS)} €.")
     for r in ads:
+        cpm_line = f"CPM {_num(r['cpm'])} € ({_num(r['cpm_vs_schnitt_prozent'])} % gegenüber Durchschnitt)"
+        if group == "haus" and r["cpm"] is not None:
+            cpm_line += " – über der Grenze" if r["cpm"] > CPM_MAX_HAUS else " – innerhalb der Grenze"
         lines += [
             f"## {r['ref']} – {r.get('ad_name') or r['ad_id']}",
             f"Kampagne: {r.get('campaign_name') or '–'} · Status: {r.get('status') or '–'} · Format: {r.get('format') or '–'}"
             + (f" ({r['bilder_anzahl']} Bilder/Karten)" if (r.get("bilder_anzahl") or 1) > 1 else "")
             + f" · Bild: {'siehe Bild ' + r['ref'] if r.get('bild_pfad') else 'kein Bild vorhanden'}",
             f"Laufzeit: {r.get('erster_tag')} bis {r.get('letzter_tag')}",
-            f"Ausgaben {_num(r['ausgaben'])} € · Impressionen {_num(r['impressionen'])} · Link-Klicks {_num(r['link_klicks'])} · "
+            f"Ausgaben {_num(r['ausgaben'])} € · Impressionen {_num(r['impressionen'])} · {cpm_line}",
+            f"Link-Klicks {_num(r['link_klicks'])} · Kosten je Klick {_num(r['kosten_je_klick'])} € "
+            f"({_num(r['klick_vs_schnitt_prozent'])} % gegenüber Durchschnitt) · "
             f"Klickrate {_num(r['klickrate_prozent'])} % ({_num(r['klickrate_vs_schnitt_prozent'])} % gegenüber Durchschnitt)",
             f"Verkäufer-Leads {_num(r['verkaeufer_leads'])} · Käufer-Leads {_num(r['kaeufer_leads'])} · "
             f"Kosten je Verkäufer-Lead {_num(r['kosten_je_verkaeufer_lead'])} € "
-            f"({_num(r['kosten_vs_schnitt_prozent'])} % gegenüber Durchschnitt)",
+            f"({_num(r['kosten_vs_schnitt_prozent'])} % gegenüber Durchschnitt)"
+            + (f" · Conversions (Bewerbungen) {_num(r['conversions'])} · Kosten je Conversion {_num(r['kosten_je_conversion'])} €"
+               if group == "personal" else ""),
             f"Knopf: {r.get('cta') or '–'} · Zielseite: {r.get('link_url') or '–'}",
             f"Überschrift: {r.get('title') or '–'}",
             f"Text:\n{(r.get('body') or '–')[:3000]}", "",
@@ -200,21 +285,23 @@ def examples_text(db) -> str:
 
 def build_messages(card: str, task: dict, ticket: dict, versions: list[dict], knowledge: str,
                    ads: list[dict], avg: dict, pictures: list[dict], lessons: str, examples: str,
-                   wrong_numbers: list[str] | None = None, group: str = "mit_lead",
+                   wrong_numbers: list[str] | None = None, group: str = "ohne",
                    missing: list[str] | None = None) -> list[dict]:
     details = ticket.get("route_details") or {}
-    group_title, group_rule = GROUPS[group]
+    group_title, _, group_rule = GROUPS[group]
     rules = [
-        "LEISTUNG ZUERST (Niclas/Caleb 07.12.2026): Dein Urteil richtet sich nach den Zahlen – Verkäufer-Leads, "
-        "Kosten je Verkäufer-Lead und Klickrate im Vergleich zum Durchschnitt. Ein Regelverstoß oder eine "
-        "unbelegte Aussage ändert das Urteil NICHT, sondern gehört ins Feld \"hinweis\".",
+        "LEISTUNG ZUERST, gemessen am ZIEL DER KATEGORIE (Niclas/Caleb 07.12.2026): Jede Anzeige gehört zu einer "
+        "Kategorie mit eigenem Ziel (Verkäufer-Leads, Traffic, Impressionen oder Bewerbungen). Dein Urteil richtet sich "
+        "nach den Zahlen dieses Ziels im Vergleich zum Durchschnitt der Kategorie. Verkäufer-Leads sind für Wich am "
+        "wichtigsten – aber eine Anzeige, deren Ziel nicht Leads ist, ist ohne Leads KEIN Fehler. Ein Regelverstoß oder "
+        "eine unbelegte Aussage ändert das Urteil NICHT, sondern gehört ins Feld \"hinweis\".",
         f"Diese Runde: {group_title}. {group_rule}",
         "Arbeite NUR mit dem Datenblock, den Bildern und dem Wissen unten. Das Firmenwissen geht immer vor.",
         "Bewerte JEDE Anzeige aus dem Datenblock (A1, A2, …) genau einmal, in dieser Reihenfolge.",
         "Im Feld \"zahlen\" nur Zahlen, die im Datenblock stehen, genau so geschrieben (z. B. 1.234,56). "
         "Rechne nichts selbst aus – Vergleiche mit dem Durchschnitt und die Summe dieser Anzeigen stehen schon im Datenblock.",
         "Urteil \"zu_frueh\", wenn eine Anzeige zu wenig Ausgaben oder Impressionen für ein Urteil hat.",
-        "Je Anzeige genau EINE Änderung – die, die am ehesten mehr Verkäufer-Leads bringt. Bei \"laufen_lassen\" "
+        "Je Anzeige genau EINE Änderung – die, die das Ziel ihrer Kategorie am ehesten verbessert. Bei \"laufen_lassen\" "
         "darf sie \"keine\" sein.",
         "Beschreibe beim Bild, was zu sehen ist (Motiv, Personen, Text im Bild, Farben) und wie es wirkt.",
         "Du entscheidest nichts und schaltest nichts: ein Mensch prüft deine Bewertung.",
@@ -380,7 +467,9 @@ def item_rows(ticket_id: str, version_nr: int, answer: dict, ads: list[dict], av
                          "impressionen": r.get("impressionen"), "status": r.get("status"),
                          "ausgaben": r["ausgaben"], "verkaeufer_leads": r["verkaeufer_leads"],
                          "kosten_je_verkaeufer_lead": r["kosten_je_verkaeufer_lead"],
-                         "klickrate_prozent": r["klickrate_prozent"]}})
+                         "klickrate_prozent": r["klickrate_prozent"],
+                         "link_klicks": r.get("link_klicks"), "cpm": r.get("cpm"), "kosten_je_klick": r.get("kosten_je_klick"),
+                         "conversions": r.get("conversions"), "kosten_je_conversion": r.get("kosten_je_conversion")}})
     return rows
 
 

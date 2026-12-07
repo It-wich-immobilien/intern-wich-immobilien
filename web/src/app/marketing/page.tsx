@@ -11,7 +11,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Bot, Check, CircleHelp, GraduationCap, ExternalLink, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, TrendingUp, Wrench } from "lucide-react";
-import { KennzahlenSection, KPI_SORTS, type KpiSort } from "@/components/marketing/KennzahlenSection";
+import { AD_VIEWS, KennzahlenSection, KPI_SORTS, type AdView, type KpiSort } from "@/components/marketing/KennzahlenSection";
 import { AntonTraining } from "@/components/marketing/AntonTraining";
 import { AntonUebersicht } from "@/components/ki-team/AntonUebersicht";
 import { getMessages } from "@/i18n/server";
@@ -44,13 +44,13 @@ type Version = { ticket_id: string; nr: number; body: string; author_agent: stri
 
 const COLS = "id, key, title, team_task, route_step, route_writer, route_checker, route_details, route_waiting, route_question, route_first_pass, updated_at";
 
-export default async function MarketingDashboard({ searchParams }: { searchParams: Promise<{ ok?: string; fehler?: string; alle?: string; tab?: string; sort?: string; q?: string; zr?: string; von?: string; bis?: string; ziel?: string; plan?: string }> }) {
+export default async function MarketingDashboard({ searchParams }: { searchParams: Promise<{ ok?: string; fehler?: string; alle?: string; tab?: string; sort?: string; q?: string; zr?: string; von?: string; bis?: string; ziel?: string; plan?: string; kat?: string }> }) {
   const { t, locale } = await getMessages();
   const tm = t.marketing_dash;
   const tr = t.route;
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
-  const { ok, fehler, alle, tab, sort, q, zr, von, bis, ziel, plan } = await searchParams;
+  const { ok, fehler, alle, tab, sort, q, zr, von, bis, ziel, plan, kat } = await searchParams;
   const all = viewer.isAdmin && alle === "1"; // Admins: auch Freigaben anderer sehen
   const isAdmin = viewer.isAdmin && viewer.viewAdmin;
 
@@ -88,7 +88,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
         </header>
         {tabs("kennzahlen")}
         {fehler && <Alert kind="error">{t.tickets.errors[fehler as keyof typeof t.tickets.errors] ?? t.tickets.errors.generic}</Alert>}
-        <KennzahlenSection sort={kpiSort} trichter={{ q, zr, von, bis, ziel, plan }} />
+        <KennzahlenSection sort={kpiSort} trichter={{ q, zr, von, bis, ziel, plan }} kat={AD_VIEWS.includes(kat as AdView) ? (kat as AdView) : "verkaeufer"} />
       </div>
     );
   }

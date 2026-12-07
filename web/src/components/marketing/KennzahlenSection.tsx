@@ -60,7 +60,16 @@ type Anzeige = {
   kaeufer_leads: number;
   kosten_je_verkaeufer_lead: number | null;
   letzter_tag: string;
+  impressionen?: number | null;
+  link_klicks?: number | null;
+  bewerbungen?: number | null;
+  meta_leads?: number | null;
 };
+
+// ad gallery: "verkaeufer" = the ads with the most seller leads (default, the most important);
+// the others = one of Niclas's categories (0069/0070), each with the figures of its own measure
+export const AD_VIEWS = ["verkaeufer", "suchauftrag", "erstgespraech", "retargeting", "haus", "vertrauen", "personal", "ohne"] as const;
+export type AdView = (typeof AD_VIEWS)[number];
 
 
 export const KPI_SORTS = ["ausgaben", "verkaeufer", "kosten"] as const;
@@ -104,7 +113,7 @@ function host(url: string) {
 }
 
 // Only render for admins (the marketing page checks; the database function checks again).
-export async function KennzahlenSection({ sort, trichter = {} }: { sort: KpiSort; trichter?: TrichterParams }) {
+export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer" }: { sort: KpiSort; trichter?: TrichterParams; kat?: AdView }) {
   const { t, locale } = await getMessages();
   const tk = t.kennzahlen;
   const supabase = await createClient();
@@ -116,7 +125,12 @@ export async function KennzahlenSection({ sort, trichter = {} }: { sort: KpiSort
   const answer = data as Answer;
   const monate = answer.monat ?? [];
   const kampagnen = answer.kampagnen ?? [];
-  const anzeigen = answer.anzeigen ?? [];
+  // gallery by category: its own query (most important first: lead categories by seller leads, others by spend)
+  let anzeigen = answer.anzeigen ?? [];
+  if (kat !== "verkaeufer") {
+    const { data: ads } = await supabase.rpc("kennzahlen_anzeigen_kategorie", { p_kat: kat, p_limit: 30 });
+    anzeigen = (ads as Anzeige[] | null) ?? [];
+  }
   const acqKampagnen = answer.acq_kampagnen ?? [];
   const abgleich = answer.acq_abgleich;
   const pct = (a: number, b: number) => (b > 0 ? `${Math.round((100 * a) / b)} %` : "–");
@@ -127,6 +141,22 @@ export async function KennzahlenSection({ sort, trichter = {} }: { sort: KpiSort
   const num = (n: number | null | undefined) => (n == null ? "–" : Number(n).toLocaleString(loc));
   const month = (d: string) => new Date(d).toLocaleDateString(loc, { month: "short", year: "numeric", timeZone: "UTC" });
   const day = (d: string) => new Date(d).toLocaleDateString(loc, { dateStyle: "medium", timeZone: "Europe/Berlin" });
+  const eur2 = (n: number | null | undefined) =>
+    n == null || !Number.isFinite(n) ? "–" : Number(n).toLocaleString(loc, { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
+  const ctr = (a: Anzeige) => (a.klickrate_prozent == null ? "–" : `${num(a.klickrate_prozent)} %`);
+  // the four figures of an ad, by the measure of the chosen category
+  const adStats = (a: Anzeige): [string, string][] => {
+    const per = (x: number, y: number | null | undefined, f = 1) => (y ? (x * f) / y : null);
+    if (kat === "retargeting" || kat === "haus")
+      return [[tk.cols.spend, eur(a.ausgaben)], [tk.ads.stat.clicks, num(a.link_klicks)], [tk.ads.stat.cpc, eur2(per(a.ausgaben, a.link_klicks))], [tk.ads.stat.cpm, eur2(per(a.ausgaben, a.impressionen, 1000))]];
+    if (kat === "vertrauen")
+      return [[tk.cols.spend, eur(a.ausgaben)], [tk.ads.stat.impressions, num(a.impressionen)], [tk.ads.stat.cpm, eur2(per(a.ausgaben, a.impressionen, 1000))], [tk.cols.ctr, ctr(a)]];
+    if (kat === "personal") {
+      const conv = a.bewerbungen || a.meta_leads || 0;
+      return [[tk.cols.spend, eur(a.ausgaben)], [tk.ads.stat.conversions, num(conv)], [tk.ads.stat.perConversion, eur(per(a.ausgaben, conv))], [tk.cols.ctr, ctr(a)]];
+    }
+    return [[tk.cols.spend, eur(a.ausgaben)], [tk.cols.sellerLeads, num(a.verkaeufer_leads)], [tk.cols.costPerSeller, eur(a.kosten_je_verkaeufer_lead)], [tk.cols.ctr, ctr(a)]];
+  };
 
   // tiles: last 3 FULL months compared with the 3 months before. The running month is left out
   // (on 4 December it holds only 3 days and would make the recent figures look worse than they are).
@@ -348,7 +378,19 @@ export async function KennzahlenSection({ sort, trichter = {} }: { sort: KpiSort
             ))}
           </div>
         </div>
-        <p className="text-sm text-neutral-600">{tk.ads.intro}</p>
+        <nav className="flex flex-wrap gap-2" aria-label={tk.ads.viewLabel}>
+          {AD_VIEWS.map((v) => (
+            <Link
+              key={v}
+              href={`/marketing?tab=kennzahlen&kat=${v}#anzeigen`}
+              aria-current={kat === v ? "true" : undefined}
+              className={`rounded-md border px-3 py-1 text-sm ${kat === v ? "border-brand bg-brand/10 font-medium text-brand" : "border-neutral-300 hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-900"}`}
+            >
+              {tk.ads.views[v]}
+            </Link>
+          ))}
+        </nav>
+        <p className="text-sm text-neutral-600">{kat === "verkaeufer" ? tk.ads.intro : tk.ads.introKat.replace("{kat}", tk.ads.views[kat])}</p>
         <p className="text-xs text-neutral-500">{tk.ads.antonHint}</p>
         <div className="space-y-3">
           {anzeigen.map((a) => (
@@ -384,10 +426,9 @@ export async function KennzahlenSection({ sort, trichter = {} }: { sort: KpiSort
                     </p>
                   </div>
                   <dl className="flex flex-wrap gap-4 text-sm">
-                    <div><dt className="text-xs text-neutral-500">{tk.cols.spend}</dt><dd className="tabular-nums">{eur(a.ausgaben)}</dd></div>
-                    <div><dt className="text-xs text-neutral-500">{tk.cols.sellerLeads}</dt><dd className="tabular-nums">{num(a.verkaeufer_leads)}</dd></div>
-                    <div><dt className="text-xs text-neutral-500">{tk.cols.costPerSeller}</dt><dd className="font-semibold tabular-nums">{eur(a.kosten_je_verkaeufer_lead)}</dd></div>
-                    <div><dt className="text-xs text-neutral-500">{tk.cols.ctr}</dt><dd className="tabular-nums">{a.klickrate_prozent == null ? "–" : `${num(a.klickrate_prozent)} %`}</dd></div>
+                    {adStats(a).map(([label, value], i) => (
+                      <div key={label}><dt className="text-xs text-neutral-500">{label}</dt><dd className={`tabular-nums ${i === 2 ? "font-semibold" : ""}`}>{value}</dd></div>
+                    ))}
                   </dl>
                 </div>
                 {a.body && <p className="line-clamp-[12] whitespace-pre-wrap text-sm">{a.body}</p>}
@@ -404,7 +445,7 @@ export async function KennzahlenSection({ sort, trichter = {} }: { sort: KpiSort
               </div>
             </article>
           ))}
-          {anzeigen.length === 0 && <p className="card p-4 text-sm text-neutral-600">{tk.ads.none}</p>}
+          {anzeigen.length === 0 && <p className="card p-4 text-sm text-neutral-600">{kat === "verkaeufer" ? tk.ads.none : tk.ads.noneKat}</p>}
         </div>
       </section>
     </div>

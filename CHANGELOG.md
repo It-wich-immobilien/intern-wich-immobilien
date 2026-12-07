@@ -1,5 +1,12 @@
 # Changelog
 
+## Anton bewertet jede Anzeige am Ziel ihrer Kategorie (07.12.2026, Branch `dev`, WICH-7.5)
+- Migration **0070**: `meta_kategorien_alle()` (Kategorie je Kampagne, bestätigt oder vorgeschlagen; nur Server); `kennzahlen_anzeigen_kategorie(kat)` (Galerie je Kategorie, Admins).
+- `anton_anzeigen.py`: `GROUP_ORDER`/`GROUPS` = Kategorien (Verkäufer-Leads zuerst) mit eigener Regel; `select_ads` ordnet je Kategorie, rechnet CPM, Kosten je Klick, Conversions und Vergleiche gegen den Kategorie-Durchschnitt; Datenblock mit CPM-Grenze 20 € bei Haus-Werbung; Regel „Leistung zuerst, gemessen am Ziel der Kategorie“.
+- `ki_team_dienst.py`: Runden je Kategorie; Fortschritt nennt die Kategorie.
+- App: `AntonPunkte.tsx` Gruppen = Kategorien, Kacheln nach Messgröße; `KennzahlenSection.tsx` Galerie mit Kategorie-Auswahl (`?kat=`), `marketing/page.tsx` reicht `kat` weiter; Sprachdateien.
+- Doku `doku-updates/2026-12-07j.json`.
+
 ## Werbe-Kategorien mit eigenem Ziel (07.12.2026, Branch `dev`, WICH-7.5)
 - Migration **0069**: `meta_kampagnen_kategorie` (eine Kategorie je Kampagne); `meta_kategorie_vorschlag(name)`; `meta_kategorie_set`, `meta_kategorie_vorschlaege_uebernehmen` (Admins); `kennzahlen_kategorien(tage)` – Summen je Kategorie und je Kampagne (90 Tage).
 - App: `KategorienSection.tsx` im Reiter Kennzahlen (Karte je Kategorie mit eigener Messgröße, CPM-Grenze 20 € bei Haus-Werbung rot, Zuordnung je Kampagne mit Vorschlag); `lib/marketing/kategorieActions.ts`; Sprachdateien `kennzahlen.kategorien`.

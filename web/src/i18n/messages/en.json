@@ -1884,7 +1884,7 @@
       "sortCost": "Cheapest seller lead"
     },
     "ads": {
-      "heading": "Ads that bring seller leads",
+      "heading": "Ads – as people saw them",
       "intro": "The 15 ads with the most seller leads – as people saw them: picture, headline, text and button. Anton learns from them which pictures and texts work.",
       "lastDay": "last active {day}",
       "none": "No ad with a seller lead yet.",
@@ -1913,7 +1913,7 @@
         "SEE_MORE": "See more"
       },
       "antonStart": "Anton: review ads – which ones?",
-      "antonHint": "Anton looks at figures, picture and text and suggests one change per ad. The result comes as a ticket for approval; you give him feedback there.",
+      "antonHint": "Anton reviews all ads of the chosen selection – category by category, seller leads first – each against its own goal, and suggests one change per ad. The result comes as a ticket for approval; you give him feedback there.",
       "scopes": {
         "laufend": {
           "label": "Running ads",
@@ -1927,6 +1927,27 @@
           "label": "All with spend (90 days)",
           "hint": "including long-paused ones · can take an hour"
         }
+      },
+      "viewLabel": "Ads by category",
+      "views": {
+        "verkaeufer": "Seller leads (top 15)",
+        "suchauftrag": "Search order + investor/MFH",
+        "erstgespraech": "First consultation",
+        "retargeting": "Retargeting",
+        "haus": "House ads",
+        "vertrauen": "Trust, awareness",
+        "personal": "Recruiting",
+        "ohne": "Without category"
+      },
+      "introKat": "Ads of the category \"{kat}\" with spend in the last 90 days (up to 30), measured against their own goal.",
+      "noneKat": "No ad of this category with spend in the last 90 days.",
+      "stat": {
+        "clicks": "Link clicks",
+        "cpc": "Cost per click",
+        "cpm": "CPM",
+        "impressions": "Impressions",
+        "conversions": "Applications",
+        "perConversion": "Cost per application"
       }
     },
     "cols": {
@@ -2176,7 +2197,14 @@
     },
     "groups": {
       "mit_lead": "Ads with seller leads",
-      "ohne_lead": "Ads without a seller lead"
+      "ohne_lead": "Ads without a seller lead",
+      "suchauftrag": "Search order + investor/MFH – goal: seller leads",
+      "erstgespraech": "First consultation – goal: seller leads",
+      "retargeting": "Retargeting – goal: traffic",
+      "haus": "House ads – goal: traffic, CPM at most €20",
+      "vertrauen": "Trust, awareness – goal: impressions",
+      "personal": "Recruiting – goal: applications",
+      "ohne": "Without category – please assign in the KPIs tab"
     },
     "numberWarn": "Number check: these figures are not in the data – please check: {list}",
     "status": "Status at Meta: {s}",
@@ -2184,7 +2212,13 @@
       "spend": "Spend",
       "leads": "Seller leads",
       "cost": "Cost per seller lead",
-      "ctr": "Click rate"
+      "ctr": "Click rate",
+      "clicks": "Link clicks",
+      "cpc": "Cost per click",
+      "cpm": "CPM",
+      "impressions": "Impressions",
+      "conversions": "Applications",
+      "perConversion": "Cost per application"
     },
     "yours": "Your feedback: {r}",
     "versionTitle": "Version {nr}",

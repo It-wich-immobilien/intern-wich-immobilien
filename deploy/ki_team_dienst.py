@@ -363,9 +363,9 @@ def prepare_anton(db: Supabase, team: dict, tasks: dict, ticket_id: str) -> dict
 
 
 def anton_rounds(ctx: dict) -> list[tuple[str, list[dict]]]:
-    """All rounds of one run: each group in batches of anton.BATCH ads (e.g. 14 ads with leads → 6 + 6 + 2)."""
+    """All rounds of one run: each category (seller leads first) in batches of anton.BATCH ads (e.g. 14 → 6 + 6 + 2)."""
     rounds = []
-    for group in ("mit_lead", "ohne_lead"):
+    for group in anton.GROUP_ORDER:
         ads = [r for r in ctx["ads"] if r.get("gruppe") == group]
         rounds += [(group, ads[i:i + anton.BATCH]) for i in range(0, len(ads), anton.BATCH)]
     return rounds
@@ -466,9 +466,9 @@ def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, mode
         merged["gruppen_en"].append((group, answer.get("zusammenfassung_en") or ""))
         merged["anzeigen"] += answer["anzeigen"]
         log(f"  Runde {n_round}/{len(rounds)} ({group}): {len(answer['anzeigen'])} Anzeigen bewertet")
-        g_de, g_en = ("mit Verkäufer-Leads", "with seller leads") if group == "mit_lead" else ("ohne Verkäufer-Lead", "without seller lead")
-        progress(db, "anton", ticket_id, f"Runde {n_round}/{len(rounds)}: {len(answer['anzeigen'])} Anzeigen {g_de} bewertet",
-                 f"Round {n_round}/{len(rounds)}: {len(answer['anzeigen'])} ads {g_en} reviewed", "ki")
+        g_de, g_en = anton.GROUPS[group][0], anton.GROUPS[group][1]
+        progress(db, "anton", ticket_id, f"Runde {n_round}/{len(rounds)}: {len(answer['anzeigen'])} Anzeigen bewertet – {g_de}",
+                 f"Round {n_round}/{len(rounds)}: {len(answer['anzeigen'])} ads reviewed – {g_en}", "ki")
         touch_claim(db, ticket_id)
     if not merged["anzeigen"]:
         raise RuntimeError("keine einzige gültige Bewertung in allen Runden")

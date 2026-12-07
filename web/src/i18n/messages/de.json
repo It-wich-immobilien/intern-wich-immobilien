@@ -1884,7 +1884,7 @@
       "sortCost": "Günstigster Verkäufer-Lead"
     },
     "ads": {
-      "heading": "Anzeigen, die Verkäufer-Leads bringen",
+      "heading": "Anzeigen – so, wie man sie gesehen hat",
       "intro": "Die 15 Anzeigen mit den meisten Verkäufer-Leads – so, wie man sie gesehen hat: Bild, Überschrift, Text und Knopf. Daraus lernt Anton, welche Bilder und Texte wirken.",
       "lastDay": "zuletzt aktiv {day}",
       "none": "Noch keine Anzeige mit Verkäufer-Lead.",
@@ -1913,7 +1913,7 @@
         "SEE_MORE": "Mehr ansehen"
       },
       "antonStart": "Anton: Anzeigen bewerten – welche?",
-      "antonHint": "Anton schaut sich Zahlen, Bild und Text an und schlägt je Anzeige eine Änderung vor. Das Ergebnis kommt als Ticket zur Freigabe; du gibst ihm dort Rückmeldung.",
+      "antonHint": "Anton bewertet alle Anzeigen der gewählten Auswahl – Kategorie für Kategorie, die Verkäufer-Leads zuerst – jede an ihrem eigenen Ziel, und schlägt je Anzeige eine Änderung vor. Das Ergebnis kommt als Ticket zur Freigabe; dort gebt ihr ihm Rückmeldung.",
       "scopes": {
         "laufend": {
           "label": "Laufende Anzeigen",
@@ -1927,6 +1927,27 @@
           "label": "Alle mit Ausgaben (90 Tage)",
           "hint": "auch längst pausierte · kann eine Stunde dauern"
         }
+      },
+      "viewLabel": "Anzeigen nach Kategorie",
+      "views": {
+        "verkaeufer": "Verkäufer-Leads (Top 15)",
+        "suchauftrag": "Suchauftrag + Investor/MFH",
+        "erstgespraech": "Erstgespräch",
+        "retargeting": "Retargeting",
+        "haus": "Haus-Werbung",
+        "vertrauen": "Vertrauen, Bekanntheit",
+        "personal": "Personal",
+        "ohne": "Ohne Kategorie"
+      },
+      "introKat": "Anzeigen der Kategorie „{kat}“ mit Ausgaben in den letzten 90 Tagen (bis 30), gemessen an ihrem eigenen Ziel.",
+      "noneKat": "Keine Anzeige dieser Kategorie mit Ausgaben in den letzten 90 Tagen.",
+      "stat": {
+        "clicks": "Link-Klicks",
+        "cpc": "Kosten je Klick",
+        "cpm": "CPM",
+        "impressions": "Impressionen",
+        "conversions": "Bewerbungen",
+        "perConversion": "Kosten je Bewerbung"
       }
     },
     "cols": {
@@ -2176,7 +2197,14 @@
     },
     "groups": {
       "mit_lead": "Anzeigen mit Verkäufer-Leads",
-      "ohne_lead": "Anzeigen ohne Verkäufer-Lead"
+      "ohne_lead": "Anzeigen ohne Verkäufer-Lead",
+      "suchauftrag": "Suchauftrag + Investor/MFH – Ziel: Verkäufer-Leads",
+      "erstgespraech": "Erstgespräch – Ziel: Verkäufer-Leads",
+      "retargeting": "Retargeting – Ziel: Traffic",
+      "haus": "Haus-Werbung – Ziel: Traffic, CPM höchstens 20 €",
+      "vertrauen": "Vertrauen, Bekanntheit – Ziel: Impressionen",
+      "personal": "Personal – Ziel: Bewerbungen",
+      "ohne": "Ohne Kategorie – bitte im Reiter Kennzahlen zuordnen"
     },
     "numberWarn": "Zahlenprüfung: Diese Zahlen stehen nicht in den Daten – bitte prüfen: {list}",
     "status": "Status bei Meta: {s}",
@@ -2184,7 +2212,13 @@
       "spend": "Ausgaben",
       "leads": "Verkäufer-Leads",
       "cost": "Kosten je Verkäufer-Lead",
-      "ctr": "Klickrate"
+      "ctr": "Klickrate",
+      "clicks": "Link-Klicks",
+      "cpc": "Kosten je Klick",
+      "cpm": "CPM",
+      "impressions": "Impressionen",
+      "conversions": "Bewerbungen",
+      "perConversion": "Kosten je Bewerbung"
     },
     "yours": "Deine Rückmeldung: {r}",
     "versionTitle": "Fassung {nr}",

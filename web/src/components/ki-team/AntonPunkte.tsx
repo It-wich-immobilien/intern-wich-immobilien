@@ -8,13 +8,17 @@ import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { setFeedback } from "@/lib/ki-team/antonActions";
 
+// categories (Niclas 07.12.2026, 0069/0070) in review order; mit_lead/ohne_lead = runs before that evening
+const GRUPPEN = ["suchauftrag", "erstgespraech", "retargeting", "haus", "vertrauen", "personal", "ohne", "mit_lead", "ohne_lead"] as const;
+type Gruppe = (typeof GRUPPEN)[number];
+
 type Inhalt = {
   zahlen?: string;
   bild?: string;
   text?: string;
   aenderung?: string;
   hinweis?: string;
-  gruppe?: "mit_lead" | "ohne_lead";
+  gruppe?: Gruppe;
   en?: { zahlen?: string; bild?: string; text?: string; aenderung?: string; hinweis?: string };
   runde_zusammenfassung?: string;
   runde_zusammenfassung_en?: string;
@@ -27,6 +31,12 @@ type Inhalt = {
   verkaeufer_leads?: number;
   kosten_je_verkaeufer_lead?: number | null;
   klickrate_prozent?: number | null;
+  impressionen?: number | null;
+  link_klicks?: number | null;
+  cpm?: number | null;
+  kosten_je_klick?: number | null;
+  conversions?: number | null;
+  kosten_je_conversion?: number | null;
   status?: string;
 };
 type Punkt = {
@@ -82,6 +92,7 @@ export async function AntonPunkte({ ticketId, ticketKey }: { ticketId: string; t
 
   const loc = locale === "en" ? "en-GB" : "de-DE";
   const eur = (n?: number | null) => (n == null ? "–" : Number(n).toLocaleString(loc, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }));
+  const eur2 = (n?: number | null) => (n == null ? "–" : Number(n).toLocaleString(loc, { style: "currency", currency: "EUR", maximumFractionDigits: 2 }));
   const num = (n?: number | null, d = 0) => (n == null ? "–" : Number(n).toLocaleString(loc, { maximumFractionDigits: d }));
 
   const icon = { richtig: Check, teilweise: CircleAlert, falsch: X } as const;
@@ -115,7 +126,7 @@ export async function AntonPunkte({ ticketId, ticketKey }: { ticketId: string; t
         const count = { gruen: 0, gelb: 0, rot: 0 };
         for (const p of punkte) count[TONE[p.urteil ?? ""] ?? "gelb"]++;
         const v = vinfo.get(nr);
-        const groups = (["mit_lead", "ohne_lead"] as const)
+        const groups = GRUPPEN
           .map((g) => ({ g, items: punkte.filter((p) => (p.inhalt?.gruppe ?? "mit_lead") === g) }))
           .filter((x) => x.items.length > 0);
         return (
@@ -193,12 +204,35 @@ export async function AntonPunkte({ ticketId, ticketKey }: { ticketId: string; t
         
                               {/* figures as tiles */}
                               <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                                {[
-                                  [ta.stats.spend, eur(i.ausgaben)],
-                                  [ta.stats.leads, num(i.verkaeufer_leads)],
-                                  [ta.stats.cost, eur(i.kosten_je_verkaeufer_lead)],
-                                  [ta.stats.ctr, i.klickrate_prozent == null ? "–" : `${num(i.klickrate_prozent, 2)} %`],
-                                ].map(([label, value]) => (
+                                {/* the tiles show the measure of the ad's category (seller leads, traffic, impressions, applications) */}
+                                {(i.gruppe === "retargeting" || i.gruppe === "haus"
+                                  ? [
+                                      [ta.stats.spend, eur(i.ausgaben)],
+                                      [ta.stats.clicks, num(i.link_klicks)],
+                                      [ta.stats.cpc, eur2(i.kosten_je_klick)],
+                                      [ta.stats.cpm, eur2(i.cpm)],
+                                    ]
+                                  : i.gruppe === "vertrauen"
+                                    ? [
+                                        [ta.stats.spend, eur(i.ausgaben)],
+                                        [ta.stats.impressions, num(i.impressionen)],
+                                        [ta.stats.cpm, eur2(i.cpm)],
+                                        [ta.stats.ctr, i.klickrate_prozent == null ? "–" : `${num(i.klickrate_prozent, 2)} %`],
+                                      ]
+                                    : i.gruppe === "personal"
+                                      ? [
+                                          [ta.stats.spend, eur(i.ausgaben)],
+                                          [ta.stats.conversions, num(i.conversions)],
+                                          [ta.stats.perConversion, eur(i.kosten_je_conversion)],
+                                          [ta.stats.ctr, i.klickrate_prozent == null ? "–" : `${num(i.klickrate_prozent, 2)} %`],
+                                        ]
+                                      : [
+                                          [ta.stats.spend, eur(i.ausgaben)],
+                                          [ta.stats.leads, num(i.verkaeufer_leads)],
+                                          [ta.stats.cost, eur(i.kosten_je_verkaeufer_lead)],
+                                          [ta.stats.ctr, i.klickrate_prozent == null ? "–" : `${num(i.klickrate_prozent, 2)} %`],
+                                        ]
+                                ).map(([label, value]) => (
                                   <div key={label} className="rounded-md bg-neutral-50 p-2 dark:bg-neutral-900">
                                     <dt className="text-xs text-neutral-500">{label}</dt>
                                     <dd className="font-semibold tabular-nums">{value}</dd>
