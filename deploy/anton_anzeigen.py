@@ -105,7 +105,11 @@ def data_block(ads: list[dict], avg: dict) -> str:
              f"Durchschnitt aller {avg['anzeigen']} Anzeigen mit mindestens {_num(MIN_SPEND)} € Ausgaben: "
              f"Ausgaben {_num(avg['ausgaben'])} €, Verkäufer-Leads {_num(avg['verkaeufer_leads'])}, "
              f"Kosten je Verkäufer-Lead {_num(avg['kosten_je_verkaeufer_lead'])} €, Klickrate {_num(avg['klickrate_prozent'])} %",
-             "Werte gelten für die gesamte Laufzeit der Anzeige (erster bis letzter Tag).", ""]
+             "Werte gelten für die gesamte Laufzeit der Anzeige (erster bis letzter Tag).",
+             # totals of THIS round, computed here so Anton never adds up himself (04.12.: 3.011,40 instead of 4.012,40)
+             f"Summe dieser {len(ads)} Anzeigen: Ausgaben {_num(round(sum(float(r['ausgaben'] or 0) for r in ads), 2))} €, "
+             f"Verkäufer-Leads {_num(sum(int(r['verkaeufer_leads'] or 0) for r in ads))}, "
+             f"Impressionen {_num(sum(int(r['impressionen'] or 0) for r in ads))}", ""]
     for r in ads:
         lines += [
             f"## {r['ref']} – {r.get('ad_name') or r['ad_id']}",
@@ -177,7 +181,7 @@ def build_messages(card: str, task: dict, ticket: dict, versions: list[dict], kn
         "Arbeite NUR mit dem Datenblock, den Bildern und dem Wissen unten. Das Firmenwissen geht immer vor.",
         "Bewerte JEDE Anzeige aus dem Datenblock (A1, A2, …) genau einmal, in dieser Reihenfolge.",
         "Im Feld \"zahlen\" nur Zahlen, die im Datenblock stehen, genau so geschrieben (z. B. 1.234,56). "
-        "Rechne nichts selbst aus – Vergleiche mit dem Durchschnitt stehen schon im Datenblock.",
+        "Rechne nichts selbst aus – Vergleiche mit dem Durchschnitt und die Summe dieser Anzeigen stehen schon im Datenblock.",
         "Urteil \"zu_frueh\", wenn eine Anzeige zu wenig Ausgaben oder Impressionen für ein Urteil hat.",
         "Je Anzeige genau EINE Änderung – die, die am ehesten mehr Verkäufer-Leads bringt. Bei \"laufen_lassen\" "
         "darf sie \"keine\" sein.",
@@ -276,6 +280,10 @@ def render(answer: dict, ads: list[dict], warning: list[str]) -> str:
     answer["gruppen"] = [(group, summary)], answer["anzeigen"] = all reviews of both rounds."""
     by_ref = {r["ref"]: r for r in ads}
     out = []
+    n_all = answer.get("anzeigen_gesamt")
+    if n_all:
+        out.append(f"Bewertet: {len(answer['anzeigen'])} von {n_all} Anzeigen (aktiv in den letzten {DAYS} Tagen, "
+                   f"mindestens {_num(MIN_SPEND)} € Ausgaben) – die mit den meisten Verkäufer-Leads und die teuersten ohne.")
     if warning:
         out.append("**Hinweis Zahlenprüfung:** Diese Zahlen stehen nicht in den Daten – bitte prüfen: " + ", ".join(warning))
     for group, summary in answer.get("gruppen") or []:
@@ -293,8 +301,12 @@ def render(answer: dict, ads: list[dict], warning: list[str]) -> str:
     return "\n\n".join(x for x in out if x).strip()[:19000]
 
 
-def item_rows(ticket_id: str, version_nr: int, answer: dict, ads: list[dict]) -> list[dict]:
+def item_rows(ticket_id: str, version_nr: int, answer: dict, ads: list[dict], avg: dict | None = None) -> list[dict]:
+    """One row per reviewed ad. Besides Anton's review it carries what the ticket cards show: the summary and the
+    number-check result of the round (answer["gruppen"] / answer["zahlenpruefung"]) and how many ads were eligible."""
     by_ref = {r["ref"]: r for r in ads}
+    summaries = dict(answer.get("gruppen") or [])
+    wrong = answer.get("zahlenpruefung") or {}
     rows = []
     for a in answer["anzeigen"]:
         r = by_ref[a["ref"]]
@@ -302,6 +314,10 @@ def item_rows(ticket_id: str, version_nr: int, answer: dict, ads: list[dict]) ->
                      "ad_id": r["ad_id"], "titel": (r.get("title") or r.get("ad_name") or r["ad_id"])[:200],
                      "urteil": a["urteil"],
                      "inhalt": {k: a.get(k) for k in ("zahlen", "bild", "text", "aenderung", "hinweis")} | {"gruppe": r.get("gruppe"),
+                         "runde_zusammenfassung": summaries.get(r.get("gruppe"), ""),
+                         "zahlenpruefung": wrong.get(r.get("gruppe"), []),
+                         "anzeigen_gesamt": (avg or {}).get("anzeigen"), "tage": DAYS, "mindestausgaben": MIN_SPEND,
+                         "impressionen": r.get("impressionen"), "status": r.get("status"),
                          "ausgaben": r["ausgaben"], "verkaeufer_leads": r["verkaeufer_leads"],
                          "kosten_je_verkaeufer_lead": r["kosten_je_verkaeufer_lead"],
                          "klickrate_prozent": r["klickrate_prozent"]}})

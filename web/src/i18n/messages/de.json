@@ -1768,7 +1768,8 @@
     "wayChecker": "{name} prüft",
     "wayApprove": "ein Mensch gibt frei",
     "wayImplement": "ein Mensch setzt um",
-    "working": "{name} arbeitet gerade … die Seite aktualisiert sich von selbst."
+    "working": "{name} arbeitet gerade … die Seite aktualisiert sich von selbst.",
+    "antonText": "Bewertung als Text anzeigen (zum Kopieren) – lesbar mit Bild und Rückmeldung steht sie unten je Anzeige"
   },
   "agentLog": {
     "title": "Protokoll aller KI-Assistenten",
@@ -2068,6 +2069,25 @@
     "addLesson": "Lehre hinzufügen",
     "offHeading": "Ausgeschaltete und verworfene Lehren ({n})",
     "latestHeading": "Letzte Rückmeldungen",
-    "noFeedback": "Noch keine Rückmeldung. Starte Anton im Reiter Kennzahlen (Abschnitt Anzeigen)."
+    "noFeedback": "Noch keine Rückmeldung. Starte Anton im Reiter Kennzahlen (Abschnitt Anzeigen).",
+    "scope": "Anton hat {n} von {all} Anzeigen bewertet – alle, die in den letzten {days} Tagen liefen und mindestens {min} ausgegeben haben, sortiert nach Wirkung: die mit den meisten Verkäufer-Leads und die teuersten ohne.",
+    "legend": {
+      "gruen": "Grün: läuft gut – laufen lassen, mehr Budget, wieder einschalten",
+      "gelb": "Gelb: verbessern oder abwarten",
+      "rot": "Rot: ersetzen"
+    },
+    "groups": {
+      "mit_lead": "Anzeigen mit Verkäufer-Leads",
+      "ohne_lead": "Anzeigen ohne Verkäufer-Lead"
+    },
+    "numberWarn": "Zahlenprüfung: Diese Zahlen stehen nicht in den Daten – bitte prüfen: {list}",
+    "status": "Status bei Meta: {s}",
+    "stats": {
+      "spend": "Ausgaben",
+      "leads": "Verkäufer-Leads",
+      "cost": "Kosten je Verkäufer-Lead",
+      "ctr": "Klickrate"
+    },
+    "yours": "Deine Rückmeldung: {r}"
   }
 }

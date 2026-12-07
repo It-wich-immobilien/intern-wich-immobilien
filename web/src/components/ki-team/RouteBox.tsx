@@ -275,7 +275,15 @@ export async function RouteBox({ ticketId, viewer }: { ticketId: string; viewer:
                 · {fmt(v.created_at)}
               </p>
               {v.request && <p className="mb-2 rounded bg-neutral-50 px-2 py-1 text-xs text-neutral-600">{tr.onRequest.replace("{text}", v.request)}</p>}
-              <p className="whitespace-pre-wrap">{v.body}</p>
+              {r.team_task === 9 ? (
+                // Anton's ad review: the cards below (AntonPunkte) are the readable view; the text stays here folded
+                <details className="text-neutral-700">
+                  <summary className="cursor-pointer text-xs text-neutral-500">{tr.antonText}</summary>
+                  <p className="mt-2 whitespace-pre-wrap">{v.body}</p>
+                </details>
+              ) : (
+                <p className="whitespace-pre-wrap">{v.body}</p>
+              )}
               {v.check_result && (
                 <p className={`mt-2 flex items-start gap-1.5 rounded px-2 py-1 text-xs ${v.check_result === "frei" ? "bg-green-50 text-green-900" : "bg-amber-50 text-amber-900"}`}>
                   {v.check_result === "frei" ? <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden /> : <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />}

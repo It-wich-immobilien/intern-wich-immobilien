@@ -359,7 +359,7 @@ def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, mode
     (one retry). Then one report and one row per ad. Adds the AI usage to `total` as it goes."""
     ticket_id = item["ticket_id"]
     ctx = prepare_anton(db, team, tasks, ticket_id)
-    merged: dict = {"gruppen": [], "anzeigen": []}
+    merged: dict = {"gruppen": [], "anzeigen": [], "zahlenpruefung": {}, "anzeigen_gesamt": ctx["avg"].get("anzeigen")}
     all_wrong: list[str] = []
     for group in ("mit_lead", "ohne_lead"):
         messages, ads, block = anton_messages(db, ctx, group)
@@ -387,6 +387,7 @@ def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, mode
             log(f"  Zahlenprüfung ({group}): {len(wrong)} Zahl(en) nicht in den Daten – Anton bekommt die Antwort zurück")
             messages, ads, block = anton_messages(db, ctx, group, wrong)
         all_wrong += wrong
+        merged["zahlenpruefung"][group] = wrong
         merged["gruppen"].append((group, answer.get("zusammenfassung") or ""))
         merged["anzeigen"] += answer["anzeigen"]
         log(f"  Runde {group}: {len(answer['anzeigen'])} Anzeigen bewertet")
@@ -394,7 +395,7 @@ def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, mode
     db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": "anton", "p_message": "fertig", "p_body": body})
     nr = db.select("it_ticket_versions", {"ticket_id": f"eq.{ticket_id}", "select": "nr", "order": "nr.desc", "limit": "1"})[0]["nr"]
     http("POST", f"{db.url}/rest/v1/ki_ergebnis_punkte", {**db.headers, "Prefer": "return=minimal"},
-         anton.item_rows(ticket_id, nr, merged, ctx["ads"]))
+         anton.item_rows(ticket_id, nr, merged, ctx["ads"], ctx["avg"]))
     outcome = "fertig" + (f" (Zahlenprüfung: {len(all_wrong)} offen)" if all_wrong else "")
     log(f"  {item['ticket_key']}: anton meldet {outcome}, {len(merged['anzeigen'])} Anzeigen bewertet")
     return outcome

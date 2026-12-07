@@ -1,5 +1,11 @@
 # Changelog
 
+## Antons Bewertung farbig und lesbar, Summen je Runde (07.12.2026, Branch `dev`)
+- `anton_anzeigen.py`: Summe je Runde im Datenblock (aus den aktuellen Daten); Punkte enthalten Runden-Zusammenfassung, Zahlenprüfung, Anzahl aller Anzeigen; Text nennt „X von Y Anzeigen“.
+- `ki_team_dienst.py`: gibt Zahlenprüfung je Runde und Durchschnitt an die Punkte weiter.
+- `AntonPunkte.tsx`: Karten mit farbigem Urteil, Zahlen-Kacheln, Änderung/Hinweis hervorgehoben, Legende, Rückmeldung je Karte. `RouteBox.tsx`: Text bei Aufgabe 9 eingeklappt.
+- Doku `doku-updates/2026-12-07b.json`.
+
 ## Anton in zwei Runden, Leistung zuerst (07.12.2026, Branch `dev`)
 - `anton_anzeigen.py`: Gruppen „mit_lead“ / „ohne_lead“, Regel „Leistung zuerst“, Feld `hinweis`, Urteil `einschalten`; Bericht nach Gruppen.
 - `ki_team_dienst.py`: `prepare_anton` lädt einmal, `anton_messages` je Runde; Zahlenprüfung je Runde; abgeschnittene Antworten: Anfang und Ende ins Server-Protokoll.

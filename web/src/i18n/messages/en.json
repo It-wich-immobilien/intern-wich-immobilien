@@ -1768,7 +1768,8 @@
     "wayChecker": "{name} checks",
     "wayApprove": "a person approves",
     "wayImplement": "a person carries it out",
-    "working": "{name} is working … this page updates by itself."
+    "working": "{name} is working … this page updates by itself.",
+    "antonText": "Show the review as text (to copy) – the readable version with picture and feedback is below, per ad"
   },
   "agentLog": {
     "title": "Log of all AI assistants",
@@ -2068,6 +2069,25 @@
     "addLesson": "Add lesson",
     "offHeading": "Switched-off and discarded lessons ({n})",
     "latestHeading": "Latest feedback",
-    "noFeedback": "No feedback yet. Start Anton in the KPIs tab (section ads)."
+    "noFeedback": "No feedback yet. Start Anton in the KPIs tab (section ads).",
+    "scope": "Anton reviewed {n} of {all} ads – all that ran in the last {days} days and spent at least {min}, picked by impact: those with the most seller leads and the most expensive ones without.",
+    "legend": {
+      "gruen": "Green: going well – keep running, more budget, switch on again",
+      "gelb": "Yellow: improve or wait",
+      "rot": "Red: replace"
+    },
+    "groups": {
+      "mit_lead": "Ads with seller leads",
+      "ohne_lead": "Ads without a seller lead"
+    },
+    "numberWarn": "Number check: these figures are not in the data – please check: {list}",
+    "status": "Status at Meta: {s}",
+    "stats": {
+      "spend": "Spend",
+      "leads": "Seller leads",
+      "cost": "Cost per seller lead",
+      "ctr": "Click rate"
+    },
+    "yours": "Your feedback: {r}"
   }
 }
