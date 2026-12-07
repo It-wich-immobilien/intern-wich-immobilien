@@ -2057,6 +2057,58 @@
       },
       "lastOpen": "{n} still open or not sold",
       "lastHint": "How it ended: see \"What became of the mandates\""
+    },
+    "kategorien": {
+      "heading": "By category",
+      "intro": "Every Meta campaign belongs to a category, and each category is measured against its own goal (Niclas, 07.12.2026). Last 90 days, since {von}.",
+      "names": {
+        "vertrauen": "Trust, awareness",
+        "haus": "House ads",
+        "suchauftrag": "Search order + investor/MFH",
+        "erstgespraech": "First consultation",
+        "retargeting": "Retargeting",
+        "personal": "Recruiting"
+      },
+      "goals": {
+        "vertrauen": "Goal: impressions – many people see us",
+        "haus": "Goal: traffic, CPM at most €20 – builds the retargeting audience",
+        "suchauftrag": "Goal: leads (sellers)",
+        "erstgespraech": "Goal: leads (sellers)",
+        "retargeting": "Goal: traffic – people who visited come back (own setup)",
+        "personal": "Goal: soft lead – application (conversion)"
+      },
+      "stage": "Stage {n}",
+      "outside": "outside the funnel",
+      "units": {
+        "impressions": "{n} impressions",
+        "clicks": "{n} clicks",
+        "leads": "{n} leads",
+        "metaLeads": "Meta counts {n}",
+        "conversions": "{n} conversions",
+        "cpm": "CPM {eur}",
+        "cpc": "{eur} per click",
+        "perLead": "{eur} per lead",
+        "perConversion": "{eur} per conversion"
+      },
+      "cpmOver": "CPM above the limit of {max}",
+      "spendLine": "{eur} spent · {n} campaigns",
+      "suggestedCount": "{n} of them only suggested",
+      "none": "No spend in this category.",
+      "withoutCategory": "{n} campaigns with {eur} spend have no category yet and are not counted above – please assign them below.",
+      "assignHeading": "Assign campaigns",
+      "assignOpen": "{n} suggestions waiting for confirmation",
+      "assignDone": "all assigned",
+      "acceptAll": "Accept all {n} suggestions",
+      "category": "Category",
+      "measure": "Measure",
+      "cost": "Cost",
+      "choose": "– none –",
+      "save": "Save",
+      "suggested": "Suggestion",
+      "suggestedHint": "Suggested from the campaign name – please check and save, or accept all.",
+      "lastDay": "last {day}",
+      "empty": "No campaign with spend in the last 90 days.",
+      "note": "Suggestions come from the campaign name; a category is fixed only once saved. Leads = seller leads from VibeTrack (the real lead); conversions for recruiting = applications from VibeTrack, otherwise the leads Meta counts."
     }
   },
   "anton": {

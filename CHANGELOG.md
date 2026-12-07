@@ -1,5 +1,10 @@
 # Changelog
 
+## Werbe-Kategorien mit eigenem Ziel (07.12.2026, Branch `dev`, WICH-7.5)
+- Migration **0069**: `meta_kampagnen_kategorie` (eine Kategorie je Kampagne); `meta_kategorie_vorschlag(name)`; `meta_kategorie_set`, `meta_kategorie_vorschlaege_uebernehmen` (Admins); `kennzahlen_kategorien(tage)` – Summen je Kategorie und je Kampagne (90 Tage).
+- App: `KategorienSection.tsx` im Reiter Kennzahlen (Karte je Kategorie mit eigener Messgröße, CPM-Grenze 20 € bei Haus-Werbung rot, Zuordnung je Kampagne mit Vorschlag); `lib/marketing/kategorieActions.ts`; Sprachdateien `kennzahlen.kategorien`.
+- Doku `doku-updates/2026-12-07i.json`.
+
 ## Trichter: letzter Schritt ehrlich (07.12.2026, Branch `dev`, WICH-7.5)
 - Migration **0068**: `kennzahlen_auftraege` – Hinweis zählt nur verkaufte Objekte ohne „Auftrag von“ (vorher auch Absagen und archivierte Bewertungen: 299).
 - `TrichterSection.tsx`: Pfeil Auftrag → Verkauft zeigt „noch offen oder ohne Verkauf“ (Link zum onOffice-Kasten) statt „steigen aus“; dieser Schritt ist nie der „größte Verlust“.

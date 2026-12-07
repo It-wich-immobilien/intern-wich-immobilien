@@ -16,6 +16,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Alert } from "@/components/ui/Alert";
 import { startAntonReview } from "@/lib/ki-team/antonActions";
 import { TrichterSection, type TrichterParams } from "@/components/marketing/TrichterSection";
+import { KategorienSection } from "@/components/marketing/KategorienSection";
 
 type Monat = {
   monat: string;
@@ -182,6 +183,9 @@ export async function KennzahlenSection({ sort, trichter = {} }: { sort: KpiSort
           ))}
         </div>
       </section>
+
+      {/* per category, each with its own measure (Niclas 07.12.2026, 0069) */}
+      <KategorienSection />
 
       {/* per month */}
       <section className="space-y-2">

@@ -2057,6 +2057,58 @@
       },
       "lastOpen": "{n} noch offen oder ohne Verkauf",
       "lastHint": "Wie es ausging: siehe „Was aus den Aufträgen wurde“"
+    },
+    "kategorien": {
+      "heading": "Nach Kategorie",
+      "intro": "Jede Meta-Kampagne gehört zu einer Kategorie, und jede Kategorie wird an ihrem eigenen Ziel gemessen (Niclas, 07.12.2026). Letzte 90 Tage, seit {von}.",
+      "names": {
+        "vertrauen": "Vertrauen, Bekanntheit",
+        "haus": "Haus-Werbung",
+        "suchauftrag": "Suchauftrag + Investor/MFH",
+        "erstgespraech": "Erstgespräch",
+        "retargeting": "Retargeting",
+        "personal": "Personal"
+      },
+      "goals": {
+        "vertrauen": "Ziel: Impressionen – viele Menschen sehen uns",
+        "haus": "Ziel: Traffic, CPM höchstens 20 € – baut das Retargeting-Publikum auf",
+        "suchauftrag": "Ziel: Leads (Verkäufer)",
+        "erstgespraech": "Ziel: Leads (Verkäufer)",
+        "retargeting": "Ziel: Traffic – wer schon da war, kommt wieder (eigenes Setup)",
+        "personal": "Ziel: Soft Lead – Bewerbung (Conversion)"
+      },
+      "stage": "Stufe {n}",
+      "outside": "außerhalb des Trichters",
+      "units": {
+        "impressions": "{n} Impressionen",
+        "clicks": "{n} Klicks",
+        "leads": "{n} Leads",
+        "metaLeads": "Meta zählt {n}",
+        "conversions": "{n} Conversions",
+        "cpm": "CPM {eur}",
+        "cpc": "{eur} je Klick",
+        "perLead": "{eur} je Lead",
+        "perConversion": "{eur} je Conversion"
+      },
+      "cpmOver": "CPM über der Grenze von {max}",
+      "spendLine": "{eur} ausgegeben · {n} Kampagnen",
+      "suggestedCount": "{n} davon nur vorgeschlagen",
+      "none": "Keine Ausgaben in dieser Kategorie.",
+      "withoutCategory": "{n} Kampagnen mit {eur} Ausgaben haben noch keine Kategorie und zählen oben nicht mit – bitte unten zuordnen.",
+      "assignHeading": "Kampagnen zuordnen",
+      "assignOpen": "{n} Vorschläge warten auf Bestätigung",
+      "assignDone": "alle zugeordnet",
+      "acceptAll": "Alle {n} Vorschläge übernehmen",
+      "category": "Kategorie",
+      "measure": "Messgröße",
+      "cost": "Kosten",
+      "choose": "– keine –",
+      "save": "Speichern",
+      "suggested": "Vorschlag",
+      "suggestedHint": "Aus dem Kampagnennamen vorgeschlagen – bitte prüfen und speichern oder alle übernehmen.",
+      "lastDay": "zuletzt {day}",
+      "empty": "Keine Kampagne mit Ausgaben in den letzten 90 Tagen.",
+      "note": "Vorschläge kommen aus dem Kampagnennamen; erst gespeichert gilt die Kategorie fest. Leads = Verkäufer-Leads aus VibeTrack (der echte Lead); Conversions bei Personal = Bewerbungen aus VibeTrack, sonst die Leads, die Meta zählt."
     }
   },
   "anton": {
