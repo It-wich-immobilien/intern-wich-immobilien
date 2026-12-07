@@ -373,7 +373,8 @@ def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, mode
     (one retry). Then one report and one row per ad. Adds the AI usage to `total` as it goes."""
     ticket_id = item["ticket_id"]
     ctx = prepare_anton(db, team, tasks, ticket_id)
-    merged: dict = {"gruppen": [], "anzeigen": [], "zahlenpruefung": {}, "anzeigen_gesamt": ctx["avg"].get("anzeigen")}
+    merged: dict = {"gruppen": [], "gruppen_en": [], "anzeigen": [], "zahlenpruefung": {},
+                    "anzeigen_gesamt": ctx["avg"].get("anzeigen")}
     all_wrong: list[str] = []
     rounds = anton_rounds(ctx)
     log(f"  Anton: {len(ctx['ads'])} Anzeigen in {len(rounds)} Runden")
@@ -402,7 +403,18 @@ def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, mode
             messages, ads, block = anton_messages(db, ctx, group, batch, wrong)
         all_wrong += wrong
         merged["zahlenpruefung"].setdefault(group, []).extend(wrong)
+        # English version of this round (one short extra call); if it fails, the review stays German only
+        try:
+            text_en, usage_en = ask_ai(anton.translate_messages(answer), key, model, 0.0, max_tokens=ANTON_MAX_TOKENS)
+            add_usage(total, usage_en)
+            anton.apply_translation(answer, text_en)
+        except TruncatedError as e:
+            add_usage(total, e.usage)
+            log(f"  Englische Fassung abgeschnitten ({group}) – bleibt deutsch")
+        except (ValueError, urllib.error.URLError) as e:
+            log(f"  Englische Fassung nicht möglich ({group}): {str(e)[:120]} – bleibt deutsch")
         merged["gruppen"].append((group, answer.get("zusammenfassung") or ""))
+        merged["gruppen_en"].append((group, answer.get("zusammenfassung_en") or ""))
         merged["anzeigen"] += answer["anzeigen"]
         log(f"  Runde {n_round}/{len(rounds)} ({group}): {len(answer['anzeigen'])} Anzeigen bewertet")
         touch_claim(db, ticket_id)

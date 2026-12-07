@@ -310,6 +310,9 @@ def item_rows(ticket_id: str, version_nr: int, answer: dict, ads: list[dict], av
     summaries: dict[str, str] = {}
     for group, summary in answer.get("gruppen") or []:
         summaries[group] = (summaries.get(group, "") + " " + (summary or "")).strip()
+    summaries_en: dict[str, str] = {}
+    for group, summary in answer.get("gruppen_en") or []:
+        summaries_en[group] = (summaries_en.get(group, "") + " " + (summary or "")).strip()
     wrong = answer.get("zahlenpruefung") or {}
     rows = []
     for a in answer["anzeigen"]:
@@ -318,7 +321,9 @@ def item_rows(ticket_id: str, version_nr: int, answer: dict, ads: list[dict], av
                      "ad_id": r["ad_id"], "titel": (r.get("title") or r.get("ad_name") or r["ad_id"])[:200],
                      "urteil": a["urteil"],
                      "inhalt": {k: a.get(k) for k in ("zahlen", "bild", "text", "aenderung", "hinweis")} | {"gruppe": r.get("gruppe"),
+                         "en": a.get("en") or {},
                          "runde_zusammenfassung": summaries.get(r.get("gruppe"), ""),
+                         "runde_zusammenfassung_en": summaries_en.get(r.get("gruppe"), ""),
                          "zahlenpruefung": wrong.get(r.get("gruppe"), []),
                          "anzeigen_gesamt": (avg or {}).get("anzeigen"), "tage": DAYS, "mindestausgaben": MIN_SPEND,
                          "impressionen": r.get("impressionen"), "status": r.get("status"),
@@ -342,3 +347,31 @@ def show(messages: list[dict]) -> str:
 
 def to_json(obj) -> str:
     return json.dumps(obj, ensure_ascii=False)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# English version (Caleb 07.12.2026: readable in English when Wich Intern is switched to English)
+# ---------------------------------------------------------------------------------------------------------
+TEXT_FIELDS = ("zahlen", "bild", "text", "aenderung", "hinweis")
+
+
+def translate_messages(answer: dict) -> list[dict]:
+    """One extra call per round: the German review → English, same structure. German stays binding."""
+    src = {"zusammenfassung": answer.get("zusammenfassung") or "",
+           "anzeigen": [{"ref": a["ref"], **{k: a.get(k) or "" for k in TEXT_FIELDS}} for a in answer["anzeigen"]]}
+    system = ("Translate every text value of this JSON from German to English. Keep the keys and \"ref\" values "
+              "unchanged. Keep numbers exactly as written (e.g. 1.234,56 € stays 1.234,56 €), place names, ad "
+              "headlines in quotation marks, URLs and rule references like \"FW 21\" unchanged. Plain, short business "
+              "English. Answer ONLY with the JSON object.")
+    return [{"role": "system", "content": system}, {"role": "user", "content": json.dumps(src, ensure_ascii=False)}]
+
+
+def apply_translation(answer: dict, text: str) -> None:
+    """Puts the English texts next to the German ones: answer["zusammenfassung_en"], a["en"] = {field: text}."""
+    start, end = text.find("{"), text.rfind("}")
+    data = json.loads(text[start:end + 1], strict=False)
+    by_ref = {x.get("ref"): x for x in data.get("anzeigen") or []}
+    answer["zusammenfassung_en"] = data.get("zusammenfassung") or ""
+    for a in answer["anzeigen"]:
+        en = by_ref.get(a["ref"]) or {}
+        a["en"] = {k: en.get(k) or "" for k in TEXT_FIELDS}

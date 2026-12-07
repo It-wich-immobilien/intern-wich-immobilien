@@ -13,6 +13,7 @@ import { redirect } from "next/navigation";
 import { Bot, Check, CircleHelp, GraduationCap, ExternalLink, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, TrendingUp, Wrench } from "lucide-react";
 import { KennzahlenSection, KPI_SORTS, type KpiSort } from "@/components/marketing/KennzahlenSection";
 import { AntonTraining } from "@/components/marketing/AntonTraining";
+import { AntonUebersicht } from "@/components/ki-team/AntonUebersicht";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
@@ -203,14 +204,17 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
                   {v.check_note && <p className="mt-1 whitespace-pre-wrap text-xs">{v.check_note}</p>}
                 </details>
               )}
-              {v && (
+              {/* Anton's ad review (task 9): colour overview instead of the long text (07.12.2026) */}
+              {v && x.team_task === 9 && viewer.isAdmin ? (
+                <AntonUebersicht ticketId={x.id} ticketKey={x.key} />
+              ) : v ? (
                 <div className="rounded-lg border border-neutral-200 p-3">
                   <p className="mb-1 text-xs text-neutral-500">
                     {tr.version.replace("{nr}", String(v.nr))} · {v.author_agent ? ai(v.author_agent) : tm.byPerson}
                   </p>
                   <p className="whitespace-pre-wrap text-sm">{v.body}</p>
                 </div>
-              )}
+              ) : null}
               <div className="flex flex-wrap items-start gap-2">
                 <form action={routeApprove}>
                   {hidden(x)}

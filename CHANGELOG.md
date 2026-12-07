@@ -1,5 +1,12 @@
 # Changelog
 
+## Antons Fassungen als Karten, Übersicht, Englisch (07.12.2026, Branch `dev`)
+- `anton_anzeigen.py`: `translate_messages` / `apply_translation`; Punkte mit `en` und `runde_zusammenfassung_en`.
+- `ki_team_dienst.py`: nach jeder Runde englische Fassung (Fehler → bleibt deutsch, Kosten werden gezählt).
+- `AntonPunkte.tsx`: alle Fassungen als aufklappbare Blöcke, neueste offen, Farbzählung, Text zum Kopieren je Fassung, Englisch bei EN. `RouteBox.tsx`: Fassungsliste bei Aufgabe 9 ersetzt durch Hinweis.
+- `AntonUebersicht.tsx` (neu) auf `/marketing`: Farb-Übersicht statt Text.
+- Doku `doku-updates/2026-12-07d.json`.
+
 ## Anton bewertet alle Anzeigen mit Ausgaben (07.12.2026, Branch `dev`)
 - `anton_anzeigen.py`: keine Begrenzung auf 6 + 4 mehr; alle Anzeigen mit Ausgaben > 0 in 90 Tagen; `BATCH = 6`.
 - `ki_team_dienst.py`: `anton_rounds` (Gruppen in Runden zu je 6), `touch_claim` nach jeder Runde (Lauf kann länger als 10 Minuten dauern).

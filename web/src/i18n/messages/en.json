@@ -1769,7 +1769,7 @@
     "wayApprove": "a person approves",
     "wayImplement": "a person carries it out",
     "working": "{name} is working … this page updates by itself.",
-    "antonText": "Show the review as text (to copy) – the readable version with picture and feedback is below, per ad"
+    "antonVersionsBelow": "Anton wrote {n} version(s) – shown below per ad with picture and feedback, the latest one is open."
   },
   "agentLog": {
     "title": "Log of all AI assistants",
@@ -2016,7 +2016,7 @@
   "anton": {
     "feedbackTitle": "Anton's review per ad – your feedback",
     "feedbackIntro": "Tell Anton for each ad whether his review is right. A correction creates a lesson proposal; once you confirm it under Marketing → Anton learns, Anton follows it in every later run.",
-    "feedbackProgress": "{done} of {all} ads rated (version {nr})",
+    "feedbackProgress": "{done} of {all} rated",
     "question": "Is Anton's review right?",
     "ratings": {
       "richtig": "Right",
@@ -2088,6 +2088,16 @@
       "cost": "Cost per seller lead",
       "ctr": "Click rate"
     },
-    "yours": "Your feedback: {r}"
+    "yours": "Your feedback: {r}",
+    "versionTitle": "Version {nr}",
+    "newest": "latest",
+    "onRequest": "On request: {text}",
+    "asText": "Show as text (to copy)",
+    "short": {
+      "gruen": "going well",
+      "gelb": "improve",
+      "rot": "replace"
+    },
+    "openCards": "See with pictures and give feedback"
   }
 }

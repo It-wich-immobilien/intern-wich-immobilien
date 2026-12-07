@@ -3,7 +3,7 @@
 // (green = keep / more budget / switch on again, yellow = change / too early, red = replace), the figures as tiles,
 // what Anton sees in picture and text, his one change, the note on rules – and right below the feedback form.
 // A correction becomes a lesson PROPOSAL that an admin confirms on the training tab (Marketing → Anton lernt).
-import { Check, CircleAlert, GraduationCap, ImageOff, Lightbulb, TriangleAlert, X } from "lucide-react";
+import { Check, ChevronDown, CircleAlert, GraduationCap, ImageOff, Lightbulb, TriangleAlert, X } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { setFeedback } from "@/lib/ki-team/antonActions";
@@ -15,7 +15,9 @@ type Inhalt = {
   aenderung?: string;
   hinweis?: string;
   gruppe?: "mit_lead" | "ohne_lead";
+  en?: { zahlen?: string; bild?: string; text?: string; aenderung?: string; hinweis?: string };
   runde_zusammenfassung?: string;
+  runde_zusammenfassung_en?: string;
   zahlenpruefung?: string[];
   anzeigen_gesamt?: number;
   tage?: number;
@@ -67,10 +69,15 @@ export async function AntonPunkte({ ticketId, ticketKey }: { ticketId: string; t
   if (error) return null;
   const all = (data ?? []) as Punkt[];
   if (all.length === 0) return null;
-  const newest = Math.max(...all.map((p) => p.version_nr));
-  const punkte = all.filter((p) => p.version_nr === newest).sort((a, b) => Number(a.ref.slice(1)) - Number(b.ref.slice(1)));
-  const done = punkte.filter((p) => p.bewertung).length;
-  const first = punkte[0]?.inhalt ?? {};
+  // the versions themselves: request ("On request: …"), date, and the text to copy
+  const { data: vs } = await supabase.from("it_ticket_versions").select("nr, body, request, created_at").eq("ticket_id", ticketId);
+  const vinfo = new Map(((vs ?? []) as { nr: number; body: string; request: string | null; created_at: string }[]).map((v) => [v.nr, v]));
+  const nrs = [...new Set(all.map((p) => p.version_nr))].sort((a, b) => b - a);
+  const newest = nrs[0];
+  const en = locale === "en";
+  // English when Wich Intern is switched to English (translated by the service); German is binding and the fallback
+  const tx = (i: Inhalt, k: "zahlen" | "bild" | "text" | "aenderung" | "hinweis") => (en && i.en?.[k]) || i[k] || "";
+  const fmt = (d: string) => new Date(d).toLocaleString(en ? "en-GB" : "de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" });
 
   const loc = locale === "en" ? "en-GB" : "de-DE";
   const eur = (n?: number | null) => (n == null ? "–" : Number(n).toLocaleString(loc, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }));
@@ -82,23 +89,12 @@ export async function AntonPunkte({ ticketId, ticketKey }: { ticketId: string; t
     teilweise: "has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50 dark:has-[:checked]:bg-amber-950/40",
     falsch: "has-[:checked]:border-red-600 has-[:checked]:bg-red-50 dark:has-[:checked]:bg-red-950/40",
   } as const;
-  const groups = (["mit_lead", "ohne_lead"] as const)
-    .map((g) => ({ g, items: punkte.filter((p) => (p.inhalt?.gruppe ?? "mit_lead") === g) }))
-    .filter((x) => x.items.length > 0);
-
   return (
     <section className="card space-y-6 p-4 md:p-5" aria-labelledby="anton-punkte">
       <header className="space-y-2">
         <h2 id="anton-punkte" className="flex items-center gap-2 text-lg font-semibold">
           <GraduationCap className="h-5 w-5 text-brand" aria-hidden /> {ta.feedbackTitle}
         </h2>
-        {first.anzeigen_gesamt ? (
-          <p className="text-sm text-neutral-700">
-            {ta.scope
-              .replace("{n}", String(punkte.length)).replace("{all}", String(first.anzeigen_gesamt))
-              .replace("{days}", String(first.tage ?? 90))}
-          </p>
-        ) : null}
         <p className="text-sm text-neutral-600">{ta.feedbackIntro}</p>
         {/* legend */}
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-600">
@@ -108,128 +104,172 @@ export async function AntonPunkte({ ticketId, ticketKey }: { ticketId: string; t
             </li>
           ))}
         </ul>
-        <p className="text-xs font-medium text-neutral-500">
-          {ta.feedbackProgress.replace("{done}", String(done)).replace("{all}", String(punkte.length)).replace("{nr}", String(newest))}
-        </p>
+
       </header>
 
-      {groups.map(({ g, items }) => {
-        const head = items[0].inhalt ?? {};
+      {nrs.map((nr) => {
+        const punkte = all.filter((p) => p.version_nr === nr).sort((a, b) => Number(a.ref.slice(1)) - Number(b.ref.slice(1)));
+        const first = punkte[0]?.inhalt ?? {};
+        const done = punkte.filter((p) => p.bewertung).length;
+        const count = { gruen: 0, gelb: 0, rot: 0 };
+        for (const p of punkte) count[TONE[p.urteil ?? ""] ?? "gelb"]++;
+        const v = vinfo.get(nr);
+        const groups = (["mit_lead", "ohne_lead"] as const)
+          .map((g) => ({ g, items: punkte.filter((p) => (p.inhalt?.gruppe ?? "mit_lead") === g) }))
+          .filter((x) => x.items.length > 0);
         return (
-          <div key={g} className="space-y-3">
-            <div className="space-y-1 border-b border-neutral-200 pb-2 dark:border-neutral-800">
-              <h3 className="font-semibold">{ta.groups[g]}</h3>
-              {head.runde_zusammenfassung && <p className="text-sm text-neutral-700">{head.runde_zusammenfassung}</p>}
-              {(head.zahlenpruefung?.length ?? 0) > 0 && (
-                <p className="flex items-start gap-2 rounded-md border border-red-300 bg-red-50 p-2 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
-                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                  {ta.numberWarn.replace("{list}", head.zahlenpruefung!.join(", "))}
+          <details key={nr} open={nr === newest} className="group rounded-lg border border-neutral-200 dark:border-neutral-800">
+            <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 p-3">
+              <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+              <b>{ta.versionTitle.replace("{nr}", String(nr))}</b>
+              {nr === newest && <span className="rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">{ta.newest}</span>}
+              {v && <span className="text-xs text-neutral-500">{fmt(v.created_at)}</span>}
+              <span className="flex items-center gap-2 text-xs text-neutral-600">
+                {(["gruen", "gelb", "rot"] as const).map((k) => (
+                  <span key={k} className="inline-flex items-center gap-1">
+                    <span className={`h-2 w-2 rounded-full ${DOT[k]}`} aria-hidden /> {count[k]}
+                  </span>
+                ))}
+              </span>
+              <span className="text-xs text-neutral-500">
+                {ta.feedbackProgress.replace("{done}", String(done)).replace("{all}", String(punkte.length))}
+              </span>
+              {v?.request && <span className="w-full text-xs text-neutral-600">{ta.onRequest.replace("{text}", v.request)}</span>}
+            </summary>
+            <div className="space-y-6 border-t border-neutral-200 p-3 dark:border-neutral-800">
+              {first.anzeigen_gesamt ? (
+                <p className="text-sm text-neutral-700">
+                  {ta.scope.replace("{n}", String(punkte.length)).replace("{all}", String(first.anzeigen_gesamt)).replace("{days}", String(first.tage ?? 90))}
                 </p>
+              ) : null}
+      {groups.map(({ g, items }) => {
+                const head = items[0].inhalt ?? {};
+                const summary = (en && head.runde_zusammenfassung_en) || head.runde_zusammenfassung;
+                return (
+                  <div key={g} className="space-y-3">
+                    <div className="space-y-1 border-b border-neutral-200 pb-2 dark:border-neutral-800">
+                      <h3 className="font-semibold">{ta.groups[g]}</h3>
+                      {summary && <p className="text-sm text-neutral-700">{summary}</p>}
+                      {(head.zahlenpruefung?.length ?? 0) > 0 && (
+                        <p className="flex items-start gap-2 rounded-md border border-red-300 bg-red-50 p-2 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
+                          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                          {ta.numberWarn.replace("{list}", head.zahlenpruefung!.join(", "))}
+                        </p>
+                      )}
+                    </div>
+        
+                    {items.map((p) => {
+                      const tone = TONE[p.urteil ?? ""] ?? "gelb";
+                      const i = p.inhalt ?? {};
+                      return (
+                        <article
+                          key={p.id}
+                          id={`p-${p.id}`}
+                          className={`scroll-mt-20 space-y-4 rounded-lg border border-l-4 border-neutral-200 p-4 dark:border-neutral-800 ${CARD[tone]}`}
+                        >
+                          <div className="grid gap-4 md:grid-cols-[240px_1fr]">
+                            {/* picture */}
+                            <div>
+                              {p.bild_pfad ? (
+                                // eslint-disable-next-line @next/next/no-img-element -- private picture via our own route
+                                <img src={`/marketing/anzeigenbild/${p.bild_pfad}`} alt={p.titel ?? ""} loading="lazy" className="w-full rounded-md border border-neutral-200 dark:border-neutral-800" />
+                              ) : (
+                                <div className="flex aspect-square items-center justify-center rounded-md border border-dashed border-neutral-300 text-neutral-400">
+                                  <ImageOff className="h-6 w-6" aria-label={t.kennzahlen.ads.noPicture} />
+                                </div>
+                              )}
+                            </div>
+        
+                            {/* review */}
+                            <div className="min-w-0 space-y-3 text-sm">
+                              <div className="space-y-1">
+                                <span className={`inline-block rounded-full px-3 py-1 text-sm font-semibold ${BADGE[tone]}`}>
+                                  {ta.verdicts[p.urteil as keyof typeof ta.verdicts] ?? p.urteil}
+                                </span>
+                                <p className="font-semibold">{p.ref} – {p.titel}</p>
+                                {i.status && i.status !== "ACTIVE" && <p className="text-xs text-neutral-500">{ta.status.replace("{s}", i.status)}</p>}
+                              </div>
+        
+                              {/* figures as tiles */}
+                              <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                {[
+                                  [ta.stats.spend, eur(i.ausgaben)],
+                                  [ta.stats.leads, num(i.verkaeufer_leads)],
+                                  [ta.stats.cost, eur(i.kosten_je_verkaeufer_lead)],
+                                  [ta.stats.ctr, i.klickrate_prozent == null ? "–" : `${num(i.klickrate_prozent, 2)} %`],
+                                ].map(([label, value]) => (
+                                  <div key={label} className="rounded-md bg-neutral-50 p-2 dark:bg-neutral-900">
+                                    <dt className="text-xs text-neutral-500">{label}</dt>
+                                    <dd className="font-semibold tabular-nums">{value}</dd>
+                                  </div>
+                                ))}
+                              </dl>
+        
+                              {tx(i, "bild") && <p><b>{ta.fields.bild}:</b> {tx(i, "bild")}</p>}
+                              {tx(i, "text") && <p><b>{ta.fields.text}:</b> {tx(i, "text")}</p>}
+                              {tx(i, "aenderung") && (
+                                <p className="flex items-start gap-2 rounded-md bg-sky-50 p-2 text-sky-950 dark:bg-sky-950/40 dark:text-sky-100">
+                                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                                  <span><b>{ta.fields.aenderung}:</b> {tx(i, "aenderung")}</span>
+                                </p>
+                              )}
+                              {tx(i, "hinweis").trim() && (
+                                <p className="flex items-start gap-2 rounded-md bg-amber-50 p-2 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
+                                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                                  <span><b>{ta.fields.hinweis}:</b> {tx(i, "hinweis")}</span>
+                                </p>
+                              )}
+                            </div>
+                          </div>
+        
+                          {/* feedback right below the review */}
+                          <form action={setFeedback} className="space-y-2 rounded-md bg-neutral-50 p-3 dark:bg-neutral-900">
+                            <input type="hidden" name="punkt" value={p.id} />
+                            <input type="hidden" name="back" value={`/tickets/${ticketKey}`} />
+                            <fieldset className="flex flex-wrap items-center gap-2">
+                              <legend className="mb-1 text-xs font-medium text-neutral-600">{ta.question}</legend>
+                              {(["richtig", "teilweise", "falsch"] as const).map((b) => {
+                                const Icon = icon[b];
+                                return (
+                                  <label key={b} className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-neutral-300 px-3 py-1 text-sm has-[:checked]:font-semibold dark:border-neutral-700 ${picked[b]}`}>
+                                    <input type="radio" name="bewertung" value={b} defaultChecked={p.bewertung === b} required className="sr-only" />
+                                    <Icon className="h-4 w-4" aria-hidden /> {ta.ratings[b]}
+                                  </label>
+                                );
+                              })}
+                            </fieldset>
+                            <div className="grid gap-2 md:grid-cols-2">
+                              <label className="block text-xs text-neutral-600">
+                                {ta.reason}
+                                <textarea name="grund" defaultValue={p.grund ?? ""} rows={2} maxLength={2000} className="mt-1 w-full rounded-md border border-neutral-300 p-2 text-sm dark:border-neutral-700 dark:bg-neutral-950" />
+                              </label>
+                              <label className="block text-xs text-neutral-600">
+                                {ta.correction}
+                                <textarea name="korrektur" defaultValue={p.korrektur ?? ""} rows={2} maxLength={2000} placeholder={ta.correctionHint} className="mt-1 w-full rounded-md border border-neutral-300 p-2 text-sm dark:border-neutral-700 dark:bg-neutral-950" />
+                              </label>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-3">
+                              <button type="submit" className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-700">
+                                {p.bewertung ? ta.saveAgain : ta.save}
+                              </button>
+                              {p.bewertung && <span className="text-xs text-neutral-600">{ta.yours.replace("{r}", ta.ratings[p.bewertung])}</span>}
+                              {p.lehre_status && <span className="text-xs text-neutral-500">· {ta.lessonState[p.lehre_status]}</span>}
+                            </div>
+                          </form>
+                        </article>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+              {v?.body && (
+                <details className="text-sm text-neutral-700">
+                  <summary className="cursor-pointer text-xs text-neutral-500">{ta.asText}</summary>
+                  <p className="mt-2 whitespace-pre-wrap">{v.body}</p>
+                </details>
               )}
             </div>
-
-            {items.map((p) => {
-              const tone = TONE[p.urteil ?? ""] ?? "gelb";
-              const i = p.inhalt ?? {};
-              return (
-                <article
-                  key={p.id}
-                  id={`p-${p.id}`}
-                  className={`scroll-mt-20 space-y-4 rounded-lg border border-l-4 border-neutral-200 p-4 dark:border-neutral-800 ${CARD[tone]}`}
-                >
-                  <div className="grid gap-4 md:grid-cols-[240px_1fr]">
-                    {/* picture */}
-                    <div>
-                      {p.bild_pfad ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- private picture via our own route
-                        <img src={`/marketing/anzeigenbild/${p.bild_pfad}`} alt={p.titel ?? ""} loading="lazy" className="w-full rounded-md border border-neutral-200 dark:border-neutral-800" />
-                      ) : (
-                        <div className="flex aspect-square items-center justify-center rounded-md border border-dashed border-neutral-300 text-neutral-400">
-                          <ImageOff className="h-6 w-6" aria-label={t.kennzahlen.ads.noPicture} />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* review */}
-                    <div className="min-w-0 space-y-3 text-sm">
-                      <div className="space-y-1">
-                        <span className={`inline-block rounded-full px-3 py-1 text-sm font-semibold ${BADGE[tone]}`}>
-                          {ta.verdicts[p.urteil as keyof typeof ta.verdicts] ?? p.urteil}
-                        </span>
-                        <p className="font-semibold">{p.ref} – {p.titel}</p>
-                        {i.status && i.status !== "ACTIVE" && <p className="text-xs text-neutral-500">{ta.status.replace("{s}", i.status)}</p>}
-                      </div>
-
-                      {/* figures as tiles */}
-                      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                        {[
-                          [ta.stats.spend, eur(i.ausgaben)],
-                          [ta.stats.leads, num(i.verkaeufer_leads)],
-                          [ta.stats.cost, eur(i.kosten_je_verkaeufer_lead)],
-                          [ta.stats.ctr, i.klickrate_prozent == null ? "–" : `${num(i.klickrate_prozent, 2)} %`],
-                        ].map(([label, value]) => (
-                          <div key={label} className="rounded-md bg-neutral-50 p-2 dark:bg-neutral-900">
-                            <dt className="text-xs text-neutral-500">{label}</dt>
-                            <dd className="font-semibold tabular-nums">{value}</dd>
-                          </div>
-                        ))}
-                      </dl>
-
-                      {i.bild && <p><b>{ta.fields.bild}:</b> {i.bild}</p>}
-                      {i.text && <p><b>{ta.fields.text}:</b> {i.text}</p>}
-                      {i.aenderung && (
-                        <p className="flex items-start gap-2 rounded-md bg-sky-50 p-2 text-sky-950 dark:bg-sky-950/40 dark:text-sky-100">
-                          <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                          <span><b>{ta.fields.aenderung}:</b> {i.aenderung}</span>
-                        </p>
-                      )}
-                      {i.hinweis && i.hinweis.trim() && (
-                        <p className="flex items-start gap-2 rounded-md bg-amber-50 p-2 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
-                          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                          <span><b>{ta.fields.hinweis}:</b> {i.hinweis}</span>
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* feedback right below the review */}
-                  <form action={setFeedback} className="space-y-2 rounded-md bg-neutral-50 p-3 dark:bg-neutral-900">
-                    <input type="hidden" name="punkt" value={p.id} />
-                    <input type="hidden" name="back" value={`/tickets/${ticketKey}`} />
-                    <fieldset className="flex flex-wrap items-center gap-2">
-                      <legend className="mb-1 text-xs font-medium text-neutral-600">{ta.question}</legend>
-                      {(["richtig", "teilweise", "falsch"] as const).map((b) => {
-                        const Icon = icon[b];
-                        return (
-                          <label key={b} className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-neutral-300 px-3 py-1 text-sm has-[:checked]:font-semibold dark:border-neutral-700 ${picked[b]}`}>
-                            <input type="radio" name="bewertung" value={b} defaultChecked={p.bewertung === b} required className="sr-only" />
-                            <Icon className="h-4 w-4" aria-hidden /> {ta.ratings[b]}
-                          </label>
-                        );
-                      })}
-                    </fieldset>
-                    <div className="grid gap-2 md:grid-cols-2">
-                      <label className="block text-xs text-neutral-600">
-                        {ta.reason}
-                        <textarea name="grund" defaultValue={p.grund ?? ""} rows={2} maxLength={2000} className="mt-1 w-full rounded-md border border-neutral-300 p-2 text-sm dark:border-neutral-700 dark:bg-neutral-950" />
-                      </label>
-                      <label className="block text-xs text-neutral-600">
-                        {ta.correction}
-                        <textarea name="korrektur" defaultValue={p.korrektur ?? ""} rows={2} maxLength={2000} placeholder={ta.correctionHint} className="mt-1 w-full rounded-md border border-neutral-300 p-2 text-sm dark:border-neutral-700 dark:bg-neutral-950" />
-                      </label>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <button type="submit" className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-700">
-                        {p.bewertung ? ta.saveAgain : ta.save}
-                      </button>
-                      {p.bewertung && <span className="text-xs text-neutral-600">{ta.yours.replace("{r}", ta.ratings[p.bewertung])}</span>}
-                      {p.lehre_status && <span className="text-xs text-neutral-500">· {ta.lessonState[p.lehre_status]}</span>}
-                    </div>
-                  </form>
-                </article>
-              );
-            })}
-          </div>
+          </details>
         );
       })}
     </section>

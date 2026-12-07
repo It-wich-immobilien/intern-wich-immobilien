@@ -1769,7 +1769,7 @@
     "wayApprove": "ein Mensch gibt frei",
     "wayImplement": "ein Mensch setzt um",
     "working": "{name} arbeitet gerade … die Seite aktualisiert sich von selbst.",
-    "antonText": "Bewertung als Text anzeigen (zum Kopieren) – lesbar mit Bild und Rückmeldung steht sie unten je Anzeige"
+    "antonVersionsBelow": "Anton hat {n} Fassung(en) geschrieben – unten je Anzeige mit Bild und Rückmeldung, die neueste ist geöffnet."
   },
   "agentLog": {
     "title": "Protokoll aller KI-Assistenten",
@@ -2016,7 +2016,7 @@
   "anton": {
     "feedbackTitle": "Antons Bewertung je Anzeige – deine Rückmeldung",
     "feedbackIntro": "Sag Anton zu jeder Anzeige, ob seine Bewertung stimmt. Mit einer Korrektur entsteht ein Lehrvorschlag; bestätigst du ihn unter Marketing → Anton lernt, beachtet Anton ihn bei jedem weiteren Lauf.",
-    "feedbackProgress": "{done} von {all} Anzeigen bewertet (Fassung {nr})",
+    "feedbackProgress": "{done} von {all} bewertet",
     "question": "Stimmt Antons Bewertung?",
     "ratings": {
       "richtig": "Richtig",
@@ -2088,6 +2088,16 @@
       "cost": "Kosten je Verkäufer-Lead",
       "ctr": "Klickrate"
     },
-    "yours": "Deine Rückmeldung: {r}"
+    "yours": "Deine Rückmeldung: {r}",
+    "versionTitle": "Fassung {nr}",
+    "newest": "neueste",
+    "onRequest": "Auf Wunsch: {text}",
+    "asText": "Als Text anzeigen (zum Kopieren)",
+    "short": {
+      "gruen": "läuft gut",
+      "gelb": "verbessern",
+      "rot": "ersetzen"
+    },
+    "openCards": "Mit Bildern ansehen und Rückmeldung geben"
   }
 }
