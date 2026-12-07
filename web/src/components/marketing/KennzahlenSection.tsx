@@ -324,12 +324,25 @@ export async function KennzahlenSection({ sort, trichter = {} }: { sort: KpiSort
       <section id="anzeigen" className="scroll-mt-20 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">{tk.ads.heading}</h2>
-          {/* Anton reviews the ads (task 9) – opens his ticket; also runs automatically every Monday (0064) */}
-          <form action={startAntonReview}>
-            <button className="inline-flex items-center gap-2 rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-700">
-              <Bot className="h-4 w-4" aria-hidden /> {tk.ads.antonStart}
-            </button>
-          </form>
+        </div>
+        {/* Anton reviews the ads (task 9) – three scopes to choose (0066); Mondays automatically "laufend" */}
+        <div className="card space-y-2 p-3">
+          <p className="flex items-center gap-2 text-sm font-medium">
+            <Bot className="h-4 w-4 text-brand" aria-hidden /> {tk.ads.antonStart}
+          </p>
+          <div className="grid gap-2 md:grid-cols-3">
+            {(["laufend", "aktiv", "alle_90"] as const).map((u) => (
+              <form key={u} action={startAntonReview}>
+                <input type="hidden" name="umfang" value={u} />
+                <button
+                  className={`flex h-full w-full flex-col items-start gap-0.5 rounded-md border px-3 py-2 text-left text-sm hover:border-brand ${u === "laufend" ? "border-brand bg-brand/5" : "border-neutral-300 dark:border-neutral-700"}`}
+                >
+                  <span className="font-medium">{tk.ads.scopes[u].label}</span>
+                  <span className="text-xs text-neutral-600">{tk.ads.scopes[u].hint}</span>
+                </button>
+              </form>
+            ))}
+          </div>
         </div>
         <p className="text-sm text-neutral-600">{tk.ads.intro}</p>
         <p className="text-xs text-neutral-500">{tk.ads.antonHint}</p>

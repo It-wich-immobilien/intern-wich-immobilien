@@ -1912,8 +1912,22 @@
         "GET_OFFER": "Angebot sichern",
         "SEE_MORE": "Mehr ansehen"
       },
-      "antonStart": "Anton: Anzeigen bewerten",
-      "antonHint": "Anton bewertet die Anzeigen der letzten 90 Tage (Zahlen, Bild, Text) und schlägt je Anzeige eine Änderung vor – automatisch jeden Montag oder per Knopf. Du gibst ihm im Ticket Rückmeldung."
+      "antonStart": "Anton: Anzeigen bewerten – welche?",
+      "antonHint": "Anton schaut sich Zahlen, Bild und Text an und schlägt je Anzeige eine Änderung vor. Das Ergebnis kommt als Ticket zur Freigabe; du gibst ihm dort Rückmeldung.",
+      "scopes": {
+        "laufend": {
+          "label": "Laufende Anzeigen",
+          "hint": "aktiv oder Ausgaben in den letzten 30 Tagen · empfohlen, so läuft auch der Montag"
+        },
+        "aktiv": {
+          "label": "Nur aktive",
+          "hint": "Ausgaben in den letzten 7 Tagen · am schnellsten"
+        },
+        "alle_90": {
+          "label": "Alle mit Ausgaben (90 Tage)",
+          "hint": "auch längst pausierte · kann eine Stunde dauern"
+        }
+      }
     },
     "cols": {
       "spend": "Ausgaben",
@@ -2070,7 +2084,7 @@
     "offHeading": "Ausgeschaltete und verworfene Lehren ({n})",
     "latestHeading": "Letzte Rückmeldungen",
     "noFeedback": "Noch keine Rückmeldung. Starte Anton im Reiter Kennzahlen (Abschnitt Anzeigen).",
-    "scope": "Anton hat {n} von {all} Anzeigen bewertet – alle, die in den letzten {days} Tagen Geld gekostet haben. Zuerst die mit Verkäufer-Leads (die meisten zuerst), dann die ohne (die teuersten zuerst).",
+    "scope": "Anton hat {n} von {all} Anzeigen bewertet – Auswahl: {scope}. Zuerst die mit Verkäufer-Leads (die meisten zuerst), dann die ohne (die teuersten zuerst).",
     "legend": {
       "gruen": "Grün: läuft gut – laufen lassen, mehr Budget, wieder einschalten",
       "gelb": "Gelb: verbessern oder abwarten",

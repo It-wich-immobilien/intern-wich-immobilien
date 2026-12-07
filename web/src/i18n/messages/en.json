@@ -1912,8 +1912,22 @@
         "GET_OFFER": "Get offer",
         "SEE_MORE": "See more"
       },
-      "antonStart": "Anton: review ads",
-      "antonHint": "Anton reviews the ads of the last 90 days (figures, picture, text) and suggests one change per ad – automatically every Monday or by button. You give him feedback in the ticket."
+      "antonStart": "Anton: review ads – which ones?",
+      "antonHint": "Anton looks at figures, picture and text and suggests one change per ad. The result comes as a ticket for approval; you give him feedback there.",
+      "scopes": {
+        "laufend": {
+          "label": "Running ads",
+          "hint": "active or spend in the last 30 days · recommended, also used on Mondays"
+        },
+        "aktiv": {
+          "label": "Active only",
+          "hint": "spend in the last 7 days · fastest"
+        },
+        "alle_90": {
+          "label": "All with spend (90 days)",
+          "hint": "including long-paused ones · can take an hour"
+        }
+      }
     },
     "cols": {
       "spend": "Spend",
@@ -2070,7 +2084,7 @@
     "offHeading": "Switched-off and discarded lessons ({n})",
     "latestHeading": "Latest feedback",
     "noFeedback": "No feedback yet. Start Anton in the KPIs tab (section ads).",
-    "scope": "Anton reviewed {n} of {all} ads – every ad that cost money in the last {days} days. First those with seller leads (most first), then those without (most expensive first).",
+    "scope": "Anton reviewed {n} of {all} ads – selection: {scope}. First those with seller leads (most first), then those without (most expensive first).",
     "legend": {
       "gruen": "Green: going well – keep running, more budget, switch on again",
       "gelb": "Yellow: improve or wait",

@@ -14,9 +14,13 @@ const backTo = (f: FormData, fallback: string) => {
 };
 
 // button "Anton: Anzeigen bewerten" (KPIs tab) → opens the ticket (or the one already open)
-export async function startAntonReview() {
+// scope (0066): laufend = active or spend in 30 days (default) · aktiv = spend in 7 days · alle_90 = all with spend in 90 days
+export async function startAntonReview(formData: FormData) {
+  const umfang = String(formData.get("umfang") ?? "laufend");
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("anton_anzeigen_start");
+  const { data, error } = await supabase.rpc("anton_anzeigen_start", {
+    p_umfang: ["laufend", "aktiv", "alle_90"].includes(umfang) ? umfang : "laufend",
+  });
   if (error || !data?.key) redirect(`/marketing?tab=kennzahlen&fehler=generic#anzeigen`);
   redirect(`/tickets/${data.key}`);
 }

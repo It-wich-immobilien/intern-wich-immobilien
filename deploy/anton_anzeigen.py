@@ -65,21 +65,51 @@ def _num(n) -> str:
     return s.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def select_ads(db) -> tuple[list[dict], dict]:
-    """ALL ads that cost money and ran in the last DAYS days, labelled A1…An, and the average over them.
+# Which ads Anton reviews (chosen at the start, 0066; Caleb 07.12.2026 – "all" were 276 ads, ~45 minutes):
+#   laufend = spent money in the last 30 days OR status ACTIVE at Meta (default, also the Monday run)
+#   aktiv   = spent money in the last 7 days (= really delivering right now)
+#   alle_90 = every ad that cost money in the last 90 days
+SCOPES = {"laufend": 30, "aktiv": 7, "alle_90": None}
+SCOPE_TEXT = {
+    "laufend": ("laufende Anzeigen (aktiv oder Ausgaben in den letzten 30 Tagen)", "running ads (active or spend in the last 30 days)"),
+    "aktiv": ("nur aktive Anzeigen (Ausgaben in den letzten 7 Tagen)", "active ads only (spend in the last 7 days)"),
+    "alle_90": ("alle Anzeigen mit Ausgaben in den letzten 90 Tagen", "all ads with spend in the last 90 days"),
+}
+
+
+def spent_since(db, days: int) -> set[str]:
+    """Ad IDs with spend > 0 on any day of the last `days` days (meta_ads_daily, read page by page)."""
+    since = (date.today() - timedelta(days=days)).isoformat()
+    ids: set[str] = set()
+    offset = 0
+    while True:
+        page = db.select("meta_ads_daily", {"select": "ad_id", "day": f"gte.{since}", "spend": "gt.0",
+                                            "order": "day.asc,ad_id.asc", "limit": "1000", "offset": str(offset)})
+        ids |= {r["ad_id"] for r in page}
+        if len(page) < 1000:
+            return ids
+        offset += 1000
+
+
+def select_ads(db, umfang: str = "laufend") -> tuple[list[dict], dict]:
+    """The ads of the chosen scope (SCOPES), labelled A1…An, and the average over them.
     Order: ads with seller leads (most leads first, then cheapest), then ads without (most expensive first)."""
+    umfang = umfang if umfang in SCOPES else "laufend"
     since = (date.today() - timedelta(days=DAYS)).isoformat()
     rows = db.select("kennzahlen_anzeigen", {
         "select": "ad_id,ad_name,campaign_name,status,title,body,link_url,cta,format,bilder_anzahl,bild_pfad,"
                   "erster_tag,letzter_tag,ausgaben,impressionen,link_klicks,klickrate_prozent,"
                   "verkaeufer_leads,kaeufer_leads,kosten_je_verkaeufer_lead",
-        "letzter_tag": f"gte.{since}", "ausgaben": "gt.0", "limit": "2000",
+        "letzter_tag": f"gte.{since}", "ausgaben": "gt.0", "limit": "1000",
     })
+    if SCOPES[umfang]:
+        recent = spent_since(db, SCOPES[umfang])
+        rows = [r for r in rows if r["ad_id"] in recent or (umfang == "laufend" and r.get("status") == "ACTIVE")]
     spend = sum(float(r["ausgaben"] or 0) for r in rows)
     leads = sum(int(r["verkaeufer_leads"] or 0) for r in rows)
     impr = sum(int(r["impressionen"] or 0) for r in rows)
     clicks = sum(int(r["link_klicks"] or 0) for r in rows)
-    avg = {"anzeigen": len(rows), "ausgaben": round(spend, 2), "verkaeufer_leads": leads,
+    avg = {"anzeigen": len(rows), "umfang": umfang, "ausgaben": round(spend, 2), "verkaeufer_leads": leads,
            "kosten_je_verkaeufer_lead": round(spend / leads, 2) if leads else None,
            "klickrate_prozent": round(100 * clicks / impr, 2) if impr else None}
     best = sorted([r for r in rows if (r["verkaeufer_leads"] or 0) > 0],
@@ -102,7 +132,7 @@ def select_ads(db) -> tuple[list[dict], dict]:
 
 def data_block(ads: list[dict], avg: dict) -> str:
     lines = [f"# Datenblock (Meta + VibeTrack, Anzeigen aktiv in den letzten {DAYS} Tagen, Stand {date.today():%d.%m.%Y})",
-             f"Durchschnitt aller {avg['anzeigen']} Anzeigen mit Ausgaben: "
+             f"Durchschnitt aller {avg['anzeigen']} Anzeigen dieser Auswahl ({SCOPE_TEXT[avg.get('umfang', 'laufend')][0]}): "
              f"Ausgaben {_num(avg['ausgaben'])} €, Verkäufer-Leads {_num(avg['verkaeufer_leads'])}, "
              f"Kosten je Verkäufer-Lead {_num(avg['kosten_je_verkaeufer_lead'])} €, Klickrate {_num(avg['klickrate_prozent'])} %",
              "Werte gelten für die gesamte Laufzeit der Anzeige (erster bis letzter Tag).",
@@ -282,7 +312,7 @@ def render(answer: dict, ads: list[dict], warning: list[str]) -> str:
     out = []
     n_all = answer.get("anzeigen_gesamt")
     if n_all:
-        out.append(f"Bewertet: {len(answer['anzeigen'])} von {n_all} Anzeigen – alle mit Ausgaben in den letzten {DAYS} Tagen.")
+        out.append(f"Bewertet: {len(answer['anzeigen'])} von {n_all} Anzeigen – {SCOPE_TEXT[answer.get('umfang', 'laufend')][0]}.")
     if warning:
         out.append("**Hinweis Zahlenprüfung:** Diese Zahlen stehen nicht in den Daten – bitte prüfen: " + ", ".join(warning))
     summaries: dict[str, list[str]] = {}
@@ -326,6 +356,7 @@ def item_rows(ticket_id: str, version_nr: int, answer: dict, ads: list[dict], av
                          "runde_zusammenfassung_en": summaries_en.get(r.get("gruppe"), ""),
                          "zahlenpruefung": wrong.get(r.get("gruppe"), []),
                          "anzeigen_gesamt": (avg or {}).get("anzeigen"), "tage": DAYS, "mindestausgaben": MIN_SPEND,
+                         "umfang": (avg or {}).get("umfang", "laufend"),
                          "impressionen": r.get("impressionen"), "status": r.get("status"),
                          "ausgaben": r["ausgaben"], "verkaeufer_leads": r["verkaeufer_leads"],
                          "kosten_je_verkaeufer_lead": r["kosten_je_verkaeufer_lead"],

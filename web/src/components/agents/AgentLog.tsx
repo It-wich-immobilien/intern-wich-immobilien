@@ -2,7 +2,7 @@
 // Marketing-Assistenten (nur er). Nur was der Assistent getan hat, keine Gesprächsinhalte. Nur Admins sehen es.
 // Daten: ai_agent_actions_all (0050) bzw. ai_agent_actions_list (0039).
 import Link from "next/link";
-import { BookOpen, LifeBuoy, ListPlus, PencilLine, Send, Wrench } from "lucide-react";
+import { Activity, BookOpen, LifeBuoy, ListPlus, PencilLine, Send, Wrench } from "lucide-react";
 import type { Messages } from "@/i18n/config";
 import { agentLabel } from "@/lib/ai/agents";
 import { agentName } from "@/lib/ki-team/route";
@@ -14,7 +14,7 @@ export type LogRow = {
   person_name: string | null;
   ticket_key: string | null;
   ticket_title?: string | null;
-  detail: { message?: string; step?: string; pages?: { title: string; path: string }[]; tickets?: string[] };
+  detail: { message?: string; step?: string; pages?: { title: string; path: string }[]; tickets?: string[]; text?: string; text_en?: string };
   created_at: string;
 };
 
@@ -32,8 +32,10 @@ export function AgentLog({ rows, t, locale, showAgent = true }: { rows: LogRow[]
       {rows.map((a) => {
         // Meldung auf dem Weg einer Aufgabe (WICH-7.3): „Theo (KI) meldet: fertig“
         const message = a.detail?.message;
-        const Icon = message ? Send : ICON[a.kind as keyof typeof ICON] ?? LifeBuoy;
-        const what = message
+        // progress line from the service (0066): what the assistant is doing, like the server log
+        const prog = a.kind === "progress" ? (locale === "en" && a.detail?.text_en) || a.detail?.text || "" : null;
+        const Icon = prog != null ? Activity : message ? Send : ICON[a.kind as keyof typeof ICON] ?? LifeBuoy;
+        const what = prog != null ? prog : message
           ? tl.reports.replace("{text}", message in t.route.messages ? t.route.messages[message as keyof typeof t.route.messages] : message)
           : ta.kinds[a.kind as keyof typeof ta.kinds] ?? a.kind;
         const step = a.detail?.step && a.detail.step in t.route.steps ? t.route.steps[a.detail.step as keyof typeof t.route.steps] : null;

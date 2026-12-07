@@ -95,6 +95,9 @@ export async function RouteBox({ ticketId, viewer }: { ticketId: string; viewer:
   const people = canAct ? await getPeople(viewer) : [];
   const details = Object.entries(r.route_details ?? {}).filter(([k, v]) => typeof v === "string" && !k.startsWith("pending_")) as [string, string][];
   const answers = (Array.isArray(r.route_details?.answers) ? r.route_details.answers : []) as { question: string | null; answer: string }[];
+  const { data: liveRows } = await supabase.rpc("ki_fortschritt_get", { p_ticket: r.id, p_limit: 6 });
+  const live = (liveRows ?? []) as { agent: string; detail: { text?: string; text_en?: string }; created_at: string }[];
+  const time = (s: string) => new Date(s).toLocaleTimeString(locale === "de" ? "de-DE" : "en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
   const fmt = (s: string) =>
     new Date(s).toLocaleString(locale === "de" ? "de-DE" : "en-GB", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" });
   const hidden = (
@@ -142,7 +145,20 @@ export async function RouteBox({ ticketId, viewer }: { ticketId: string; viewer:
 
       {/* Ein KI-Assistent ist dran: Seite aktualisiert sich selbst (WICH-7.4) */}
       {(r.route_step === "ki" || r.route_step === "pruefung") && !r.route_waiting && (r.route_step === "pruefung" || r.route_writer) && (
-        <RouteAutoRefresh label={tr.working.replace("{name}", (r.route_step === "ki" ? writer : checker) ?? "")} />
+        <>
+          <RouteAutoRefresh label={tr.working.replace("{name}", (r.route_step === "ki" ? writer : checker) ?? "")} />
+          {/* what the assistant is doing right now (0066), newest first */}
+          {live.length > 0 && (
+            <ul className="space-y-1 rounded-lg bg-violet-50/60 p-3 text-sm dark:bg-violet-950/30">
+              {live.map((l, i) => (
+                <li key={i} className={`flex gap-2 ${i === 0 ? "font-medium text-violet-900 dark:text-violet-200" : "text-neutral-600"}`}>
+                  <span className="shrink-0 tabular-nums text-xs text-neutral-500">{time(l.created_at)}</span>
+                  <span>{(locale === "en" && l.detail?.text_en) || l.detail?.text}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
 
       {/* Wartet auf einen Menschen */}
@@ -162,9 +178,10 @@ export async function RouteBox({ ticketId, viewer }: { ticketId: string; viewer:
               </button>
             </form>
           ) : canAct ? (
-            <form action={routeAnswer} className="flex flex-wrap items-end gap-2">
+            <form action={routeAnswer} className="space-y-2">
               {hidden}
-              <textarea name="answer" rows={2} required={r.route_waiting === "angabe"} placeholder={r.route_waiting === "wissen" ? tr.knowledgeHint : tr.answerPh} className="field min-w-0 flex-1" />
+              {/* text field full width, the German hint UNDER it, then the button (Caleb 07.12.2026) */}
+              <textarea name="answer" rows={2} required={r.route_waiting === "angabe"} placeholder={r.route_waiting === "wissen" ? tr.knowledgeHint : tr.answerPh} className="field block w-full" />
               <GermanHint />
               <button type="submit" className="btn btn-primary">
                 <Send className="h-4 w-4" aria-hidden /> {r.route_waiting === "wissen" ? tr.continue : tr.answer}
@@ -205,9 +222,9 @@ export async function RouteBox({ ticketId, viewer }: { ticketId: string; viewer:
                       </form>
                     ))}
                   </div>
-                  <form action={routeChange} className="flex flex-wrap items-end gap-2">
+                  <form action={routeChange} className="space-y-2">
                     {hidden}
-                    <textarea name="request" rows={2} required placeholder={tr.changePh} className="field min-w-0 flex-1" />
+                    <textarea name="request" rows={2} required placeholder={tr.changePh} className="field block w-full" />
                     <GermanHint />
                     <button type="submit" className="btn btn-secondary">
                       <Send className="h-4 w-4" aria-hidden /> {tr.sendBack}

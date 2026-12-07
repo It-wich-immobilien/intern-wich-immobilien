@@ -22,6 +22,7 @@ type Inhalt = {
   anzeigen_gesamt?: number;
   tage?: number;
   mindestausgaben?: number;
+  umfang?: "laufend" | "aktiv" | "alle_90";
   ausgaben?: number;
   verkaeufer_leads?: number;
   kosten_je_verkaeufer_lead?: number | null;
@@ -139,7 +140,7 @@ export async function AntonPunkte({ ticketId, ticketKey }: { ticketId: string; t
             <div className="space-y-6 border-t border-neutral-200 p-3 dark:border-neutral-800">
               {first.anzeigen_gesamt ? (
                 <p className="text-sm text-neutral-700">
-                  {ta.scope.replace("{n}", String(punkte.length)).replace("{all}", String(first.anzeigen_gesamt)).replace("{days}", String(first.tage ?? 90))}
+                  {ta.scope.replace("{n}", String(punkte.length)).replace("{all}", String(first.anzeigen_gesamt)).replace("{scope}", t.kennzahlen.ads.scopes[first.umfang ?? "alle_90"].label)}
                 </p>
               ) : null}
       {groups.map(({ g, items }) => {

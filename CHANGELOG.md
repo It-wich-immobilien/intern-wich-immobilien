@@ -1,5 +1,12 @@
 # Changelog
 
+## KI-Fortschritt im Protokoll, Antons Auswahl (07.12.2026, Branch `dev`)
+- Migration **0066**: Art `progress` in `ai_agent_actions`; `ki_fortschritt_get(ticket)`; `anton_anzeigen_start(p_umfang)` mit laufend / aktiv / alle_90 (in `route_details.umfang`).
+- `anton_anzeigen.py`: `SCOPES`, `spent_since` (Tageszahlen seitenweise), Auswahl je Umfang; Text nennt die Auswahl.
+- `ki_team_dienst.py`: `progress()` – Übernahme, Runden, Zahlenprüfung, Fehler, Fertig mit Dauer/Tokens/Kosten (DE + EN); Montag mit „laufend“.
+- App: drei Start-Knöpfe (Kennzahlen), Fortschritt im KI-Protokoll (`AgentLog`) und live im Ticket (`RouteBox`), Deutsch-Hinweis unter dem Textfeld.
+- Doku `doku-updates/2026-12-07e.json`.
+
 ## Antons Fassungen als Karten, Übersicht, Englisch (07.12.2026, Branch `dev`)
 - `anton_anzeigen.py`: `translate_messages` / `apply_translation`; Punkte mit `en` und `runde_zusammenfassung_en`.
 - `ki_team_dienst.py`: nach jeder Runde englische Fassung (Fehler → bleibt deutsch, Kosten werden gezählt).

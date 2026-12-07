@@ -318,6 +318,22 @@ def prepare(db: Supabase, team: dict, tasks: dict, ticket_id: str, agent_id: str
     return ticket, role, messages
 
 
+def progress(db: "Supabase", agent: str, ticket_id: str | None, de: str, en: str, step: str | None = None) -> None:
+    """A line in the AI log (0066, kind "progress") – what the assistant is doing, like the server log, in German and
+    English. Never stops the work: if the log cannot be written, only the server log notes it."""
+    try:
+        http("POST", f"{db.url}/rest/v1/ai_agent_actions", {**db.headers, "Prefer": "return=minimal"},
+             {"agent": agent, "kind": "progress", "ticket_id": ticket_id,
+              "detail": {"text": de[:500], "text_en": en[:500], **({"step": step} if step else {})}})
+    except Exception as e:  # noqa: BLE001
+        log(f"  (Protokoll nicht geschrieben: {str(e)[:80]})")
+
+
+def eur(usd: float) -> str:
+    """Cost for the log line. OpenRouter reports US dollars; shown as such, German number format."""
+    return f"{usd:.2f}".replace(".", ",") + " $"
+
+
 ANTON_MAX_TOKENS = 16000  # per round (anton.BATCH = 6 ads); 10 ads in one answer were cut off on 04.12.2026
 
 
@@ -336,9 +352,10 @@ def prepare_anton(db: Supabase, team: dict, tasks: dict, ticket_id: str) -> dict
     if ticket["team_task"] != ANTON_TASK:
         raise RuntimeError(f"Anton bearbeitet hier nur Aufgabe {ANTON_TASK}")
     task = tasks[ANTON_TASK]
-    ads, avg = anton.select_ads(db)
+    umfang = (ticket.get("route_details") or {}).get("umfang") or "laufend"
+    ads, avg = anton.select_ads(db, umfang)
     if not ads:
-        raise RuntimeError("keine Anzeigen mit Ausgaben in den letzten 90 Tagen")
+        raise RuntimeError(f"keine Anzeigen in der Auswahl „{anton.SCOPE_TEXT.get(umfang, ('?',))[0]}“")
     paths = [k["path"] for k in task.get("knowledge", []) if k.get("path")]
     return {"ticket": ticket, "versions": versions, "task": task, "ads": ads, "avg": avg,
             "knowledge": knowledge_text(db, paths), "lessons": anton.lessons_text(db),
@@ -374,10 +391,13 @@ def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, mode
     ticket_id = item["ticket_id"]
     ctx = prepare_anton(db, team, tasks, ticket_id)
     merged: dict = {"gruppen": [], "gruppen_en": [], "anzeigen": [], "zahlenpruefung": {},
-                    "anzeigen_gesamt": ctx["avg"].get("anzeigen")}
+                    "anzeigen_gesamt": ctx["avg"].get("anzeigen"), "umfang": ctx["avg"].get("umfang", "laufend")}
     all_wrong: list[str] = []
     rounds = anton_rounds(ctx)
     log(f"  Anton: {len(ctx['ads'])} Anzeigen in {len(rounds)} Runden")
+    sc_de, sc_en = anton.SCOPE_TEXT[ctx["avg"].get("umfang", "laufend")]
+    progress(db, "anton", ticket_id, f"Beginnt: {len(ctx['ads'])} Anzeigen in {len(rounds)} Runden – {sc_de}",
+             f"Starting: {len(ctx['ads'])} ads in {len(rounds)} rounds – {sc_en}", "ki")
     for n_round, (group, batch) in enumerate(rounds, 1):
         messages, ads, block = anton_messages(db, ctx, group, batch)
         for attempt in (1, 2):
@@ -400,6 +420,8 @@ def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, mode
             if not wrong or attempt == 2:
                 break
             log(f"  Zahlenprüfung ({group}): {len(wrong)} Zahl(en) nicht in den Daten – Anton bekommt die Antwort zurück")
+            progress(db, "anton", ticket_id, f"Zahlenprüfung Runde {n_round}: {', '.join(wrong)} steht nicht in den Daten – Anton korrigiert",
+                     f"Number check round {n_round}: {', '.join(wrong)} is not in the data – Anton corrects it", "ki")
             messages, ads, block = anton_messages(db, ctx, group, batch, wrong)
         all_wrong += wrong
         merged["zahlenpruefung"].setdefault(group, []).extend(wrong)
@@ -417,6 +439,9 @@ def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, mode
         merged["gruppen_en"].append((group, answer.get("zusammenfassung_en") or ""))
         merged["anzeigen"] += answer["anzeigen"]
         log(f"  Runde {n_round}/{len(rounds)} ({group}): {len(answer['anzeigen'])} Anzeigen bewertet")
+        g_de, g_en = ("mit Verkäufer-Leads", "with seller leads") if group == "mit_lead" else ("ohne Verkäufer-Lead", "without seller lead")
+        progress(db, "anton", ticket_id, f"Runde {n_round}/{len(rounds)}: {len(answer['anzeigen'])} Anzeigen {g_de} bewertet",
+                 f"Round {n_round}/{len(rounds)}: {len(answer['anzeigen'])} ads {g_en} reviewed", "ki")
         touch_claim(db, ticket_id)
     body = anton.render(merged, ctx["ads"], all_wrong)
     db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": "anton", "p_message": "fertig", "p_body": body})
@@ -434,6 +459,9 @@ def work(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str
         return  # inzwischen von jemand anderem bearbeitet
     started = time.time()
     usage, outcome, error, text = {}, "fehler", None, ""
+    step_de = {"ki": "schreibt", "pruefung": "prüft"}.get(item["step"], item["step"])
+    step_en = {"ki": "writing", "pruefung": "checking"}.get(item["step"], item["step"])
+    progress(db, agent, ticket_id, f"Übernimmt {item['ticket_key']} ({step_de})", f"Takes {item['ticket_key']} ({step_en})", item["step"])
     try:
         if agent == "anton":
             outcome = work_anton(db, team, tasks, item, key, model, usage)
@@ -463,9 +491,19 @@ def work(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str
         error = f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}"
     except Exception as e:  # ein Fehler hält die anderen Aufgaben nicht auf
         error = str(e)[:300]
+    secs = int(time.time() - started)
+    took = f"{secs // 60} Min. {secs % 60} s" if secs >= 60 else f"{secs} s"
+    took_en = f"{secs // 60} min {secs % 60} s" if secs >= 60 else f"{secs} s"
+    tokens = int(usage.get("prompt_tokens") or 0) + int(usage.get("completion_tokens") or 0)
+    cost = float(usage.get("cost") or 0)
     if error:
         log(f"  FEHLER {item['ticket_key']} ({agent}): {error}")
         db.rpc("ki_work_release", {"p_ticket": ticket_id})
+        progress(db, agent, ticket_id, f"Fehler nach {took}: {error[:200]} – neuer Versuch in einer Minute (höchstens 3 je Stunde)",
+                 f"Error after {took_en}: {error[:200]} – new attempt in a minute (at most 3 per hour)", item["step"])
+    else:
+        progress(db, agent, ticket_id, f"Fertig in {took}: {outcome} · {f'{tokens:,}'.replace(',', '.')} Tokens · {eur(cost)}",
+                 f"Done in {took_en}: {outcome} · {tokens:,} tokens · {eur(cost)}", item["step"])
     db.rpc("ki_run_log", {
         "p_agent": agent, "p_ticket": ticket_id, "p_step": item["step"], "p_model": model,
         "p_tokens_in": int(usage.get("prompt_tokens") or 0), "p_tokens_out": int(usage.get("completion_tokens") or 0),
@@ -529,7 +567,7 @@ def main() -> int:
 
     if args.anton_woche:
         try:
-            res = db.rpc("anton_anzeigen_start", {})
+            res = db.rpc("anton_anzeigen_start", {"p_umfang": "laufend"})
         except urllib.error.HTTPError as e:
             log(f"Anton Wochenlauf nicht gestartet: {e.read().decode('utf-8', 'replace')[:300]}")
             return 1
