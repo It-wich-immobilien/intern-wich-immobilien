@@ -38,7 +38,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -318,7 +318,7 @@ def prepare(db: Supabase, team: dict, tasks: dict, ticket_id: str, agent_id: str
     return ticket, role, messages
 
 
-ANTON_MAX_TOKENS = 16000  # per round (up to 6 ads); 10 ads in one answer were cut off on 04.12.2026
+ANTON_MAX_TOKENS = 16000  # per round (anton.BATCH = 6 ads); 10 ads in one answer were cut off on 04.12.2026
 
 
 def add_usage(total: dict, usage: dict) -> None:
@@ -345,9 +345,23 @@ def prepare_anton(db: Supabase, team: dict, tasks: dict, ticket_id: str) -> dict
             "examples": anton.examples_text(db), "card": card_text(team["anton"])}
 
 
-def anton_messages(db: Supabase, ctx: dict, group: str, wrong: list[str] | None = None) -> tuple[list[dict], list[dict], str]:
-    """Messages for one round (one group of ads). Returns (messages, ads of the group, data block)."""
-    ads = [r for r in ctx["ads"] if r.get("gruppe") == group]
+def anton_rounds(ctx: dict) -> list[tuple[str, list[dict]]]:
+    """All rounds of one run: each group in batches of anton.BATCH ads (e.g. 14 ads with leads → 6 + 6 + 2)."""
+    rounds = []
+    for group in ("mit_lead", "ohne_lead"):
+        ads = [r for r in ctx["ads"] if r.get("gruppe") == group]
+        rounds += [(group, ads[i:i + anton.BATCH]) for i in range(0, len(ads), anton.BATCH)]
+    return rounds
+
+
+def touch_claim(db: Supabase, ticket_id: str) -> None:
+    """A run over all ads can take longer than the 10-minute claim (0053) – renew it after every round."""
+    http("PATCH", f"{db.url}/rest/v1/it_tickets?id=eq.{ticket_id}", {**db.headers, "Prefer": "return=minimal"},
+         {"route_claimed_at": datetime.now(timezone.utc).isoformat()})
+
+
+def anton_messages(db: Supabase, ctx: dict, group: str, ads: list[dict], wrong: list[str] | None = None) -> tuple[list[dict], list[dict], str]:
+    """Messages for one round (one batch of one group). Returns (messages, ads of the round, data block)."""
     pictures = anton.picture_parts(db.url, db.headers["apikey"], ads, USER_AGENT)
     messages = anton.build_messages(ctx["card"], ctx["task"], ctx["ticket"], ctx["versions"], ctx["knowledge"],
                                     ads, ctx["avg"], pictures, ctx["lessons"], ctx["examples"], wrong, group)
@@ -361,10 +375,10 @@ def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, mode
     ctx = prepare_anton(db, team, tasks, ticket_id)
     merged: dict = {"gruppen": [], "anzeigen": [], "zahlenpruefung": {}, "anzeigen_gesamt": ctx["avg"].get("anzeigen")}
     all_wrong: list[str] = []
-    for group in ("mit_lead", "ohne_lead"):
-        messages, ads, block = anton_messages(db, ctx, group)
-        if not ads:
-            continue
+    rounds = anton_rounds(ctx)
+    log(f"  Anton: {len(ctx['ads'])} Anzeigen in {len(rounds)} Runden")
+    for n_round, (group, batch) in enumerate(rounds, 1):
+        messages, ads, block = anton_messages(db, ctx, group, batch)
         for attempt in (1, 2):
             try:
                 text, usage = ask_ai(messages, key, model, 0.2, max_tokens=ANTON_MAX_TOKENS)
@@ -385,12 +399,13 @@ def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, mode
             if not wrong or attempt == 2:
                 break
             log(f"  Zahlenprüfung ({group}): {len(wrong)} Zahl(en) nicht in den Daten – Anton bekommt die Antwort zurück")
-            messages, ads, block = anton_messages(db, ctx, group, wrong)
+            messages, ads, block = anton_messages(db, ctx, group, batch, wrong)
         all_wrong += wrong
-        merged["zahlenpruefung"][group] = wrong
+        merged["zahlenpruefung"].setdefault(group, []).extend(wrong)
         merged["gruppen"].append((group, answer.get("zusammenfassung") or ""))
         merged["anzeigen"] += answer["anzeigen"]
-        log(f"  Runde {group}: {len(answer['anzeigen'])} Anzeigen bewertet")
+        log(f"  Runde {n_round}/{len(rounds)} ({group}): {len(answer['anzeigen'])} Anzeigen bewertet")
+        touch_claim(db, ticket_id)
     body = anton.render(merged, ctx["ads"], all_wrong)
     db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": "anton", "p_message": "fertig", "p_body": body})
     nr = db.select("it_ticket_versions", {"ticket_id": f"eq.{ticket_id}", "select": "nr", "order": "nr.desc", "limit": "1"})[0]["nr"]
@@ -518,8 +533,8 @@ def main() -> int:
         agent = t["route_writer"] if t["route_step"] == "ki" else t["route_checker"]
         if agent == "anton":
             ctx = prepare_anton(db, team, tasks, t["id"])
-            for group in ("mit_lead", "ohne_lead"):
-                print(anton.show(anton_messages(db, ctx, group)[0]))
+            for group, batch in anton_rounds(ctx):
+                print(anton.show(anton_messages(db, ctx, group, batch)[0]))
             return 0
         _, role, messages = prepare(db, team, tasks, t["id"], agent)
         for m in messages:

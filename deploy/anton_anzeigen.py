@@ -23,9 +23,8 @@ import urllib.request
 from datetime import date, timedelta
 
 DAYS = 90
-TOP_SELLER = 6
-TOP_NO_LEAD = 4
-MIN_SPEND = 20.0
+BATCH = 6          # ads per answer – 10 in one answer were cut off (04.12.2026)
+MIN_SPEND = 0.01   # every ad that cost money (Caleb 07.12.2026: Anton reviews all of them, not a top 10)
 VERDICTS = {"laufen_lassen": "Laufen lassen", "mehr_budget": "Mehr Budget", "einschalten": "Wieder einschalten",
             "aendern": "Ändern", "ersetzen": "Ersetzen", "zu_frueh": "Zu früh für ein Urteil"}
 # Anton works in two rounds (07.12.2026): one answer for all 10 ads was cut off. Each group is its own answer.
@@ -67,13 +66,14 @@ def _num(n) -> str:
 
 
 def select_ads(db) -> tuple[list[dict], dict]:
-    """The ads Anton reviews, labelled A1…A10, and the average over all recent ads."""
+    """ALL ads that cost money and ran in the last DAYS days, labelled A1…An, and the average over them.
+    Order: ads with seller leads (most leads first, then cheapest), then ads without (most expensive first)."""
     since = (date.today() - timedelta(days=DAYS)).isoformat()
     rows = db.select("kennzahlen_anzeigen", {
         "select": "ad_id,ad_name,campaign_name,status,title,body,link_url,cta,format,bilder_anzahl,bild_pfad,"
                   "erster_tag,letzter_tag,ausgaben,impressionen,link_klicks,klickrate_prozent,"
                   "verkaeufer_leads,kaeufer_leads,kosten_je_verkaeufer_lead",
-        "letzter_tag": f"gte.{since}", "ausgaben": f"gte.{MIN_SPEND}", "limit": "2000",
+        "letzter_tag": f"gte.{since}", "ausgaben": "gt.0", "limit": "2000",
     })
     spend = sum(float(r["ausgaben"] or 0) for r in rows)
     leads = sum(int(r["verkaeufer_leads"] or 0) for r in rows)
@@ -83,8 +83,8 @@ def select_ads(db) -> tuple[list[dict], dict]:
            "kosten_je_verkaeufer_lead": round(spend / leads, 2) if leads else None,
            "klickrate_prozent": round(100 * clicks / impr, 2) if impr else None}
     best = sorted([r for r in rows if (r["verkaeufer_leads"] or 0) > 0],
-                  key=lambda r: (-(r["verkaeufer_leads"] or 0), float(r["kosten_je_verkaeufer_lead"] or 0)))[:TOP_SELLER]
-    none = sorted([r for r in rows if not r["verkaeufer_leads"]], key=lambda r: -float(r["ausgaben"] or 0))[:TOP_NO_LEAD]
+                  key=lambda r: (-(r["verkaeufer_leads"] or 0), float(r["kosten_je_verkaeufer_lead"] or 0)))
+    none = sorted([r for r in rows if not r["verkaeufer_leads"]], key=lambda r: -float(r["ausgaben"] or 0))
     for r in best:
         r["gruppe"] = "mit_lead"
     for r in none:
@@ -102,7 +102,7 @@ def select_ads(db) -> tuple[list[dict], dict]:
 
 def data_block(ads: list[dict], avg: dict) -> str:
     lines = [f"# Datenblock (Meta + VibeTrack, Anzeigen aktiv in den letzten {DAYS} Tagen, Stand {date.today():%d.%m.%Y})",
-             f"Durchschnitt aller {avg['anzeigen']} Anzeigen mit mindestens {_num(MIN_SPEND)} € Ausgaben: "
+             f"Durchschnitt aller {avg['anzeigen']} Anzeigen mit Ausgaben: "
              f"Ausgaben {_num(avg['ausgaben'])} €, Verkäufer-Leads {_num(avg['verkaeufer_leads'])}, "
              f"Kosten je Verkäufer-Lead {_num(avg['kosten_je_verkaeufer_lead'])} €, Klickrate {_num(avg['klickrate_prozent'])} %",
              "Werte gelten für die gesamte Laufzeit der Anzeige (erster bis letzter Tag).",
@@ -282,12 +282,14 @@ def render(answer: dict, ads: list[dict], warning: list[str]) -> str:
     out = []
     n_all = answer.get("anzeigen_gesamt")
     if n_all:
-        out.append(f"Bewertet: {len(answer['anzeigen'])} von {n_all} Anzeigen (aktiv in den letzten {DAYS} Tagen, "
-                   f"mindestens {_num(MIN_SPEND)} € Ausgaben) – die mit den meisten Verkäufer-Leads und die teuersten ohne.")
+        out.append(f"Bewertet: {len(answer['anzeigen'])} von {n_all} Anzeigen – alle mit Ausgaben in den letzten {DAYS} Tagen.")
     if warning:
         out.append("**Hinweis Zahlenprüfung:** Diese Zahlen stehen nicht in den Daten – bitte prüfen: " + ", ".join(warning))
+    summaries: dict[str, list[str]] = {}
     for group, summary in answer.get("gruppen") or []:
-        out.append(f"## {GROUPS[group][0]}\n{summary or ''}".strip())
+        summaries.setdefault(group, []).append(summary or "")
+    for group, parts in summaries.items():
+        out.append(f"## {GROUPS[group][0]}\n{' '.join(p for p in parts if p)}".strip())
         for a in answer["anzeigen"]:
             r = by_ref[a["ref"]]
             if r.get("gruppe") != group:
@@ -305,7 +307,9 @@ def item_rows(ticket_id: str, version_nr: int, answer: dict, ads: list[dict], av
     """One row per reviewed ad. Besides Anton's review it carries what the ticket cards show: the summary and the
     number-check result of the round (answer["gruppen"] / answer["zahlenpruefung"]) and how many ads were eligible."""
     by_ref = {r["ref"]: r for r in ads}
-    summaries = dict(answer.get("gruppen") or [])
+    summaries: dict[str, str] = {}
+    for group, summary in answer.get("gruppen") or []:
+        summaries[group] = (summaries.get(group, "") + " " + (summary or "")).strip()
     wrong = answer.get("zahlenpruefung") or {}
     rows = []
     for a in answer["anzeigen"]:

@@ -1,5 +1,11 @@
 # Changelog
 
+## Anton bewertet alle Anzeigen mit Ausgaben (07.12.2026, Branch `dev`)
+- `anton_anzeigen.py`: keine Begrenzung auf 6 + 4 mehr; alle Anzeigen mit Ausgaben > 0 in 90 Tagen; `BATCH = 6`.
+- `ki_team_dienst.py`: `anton_rounds` (Gruppen in Runden zu je 6), `touch_claim` nach jeder Runde (Lauf kann länger als 10 Minuten dauern).
+- Sprachdateien, `AntonPunkte.tsx`: Kopfzeile „X von Y Anzeigen – alle mit Ausgaben“.
+- Doku `doku-updates/2026-12-07c.json`.
+
 ## Antons Bewertung farbig und lesbar, Summen je Runde (07.12.2026, Branch `dev`)
 - `anton_anzeigen.py`: Summe je Runde im Datenblock (aus den aktuellen Daten); Punkte enthalten Runden-Zusammenfassung, Zahlenprüfung, Anzahl aller Anzeigen; Text nennt „X von Y Anzeigen“.
 - `ki_team_dienst.py`: gibt Zahlenprüfung je Runde und Durchschnitt an die Punkte weiter.

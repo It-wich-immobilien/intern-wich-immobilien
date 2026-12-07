@@ -2070,7 +2070,7 @@
     "offHeading": "Switched-off and discarded lessons ({n})",
     "latestHeading": "Latest feedback",
     "noFeedback": "No feedback yet. Start Anton in the KPIs tab (section ads).",
-    "scope": "Anton reviewed {n} of {all} ads – all that ran in the last {days} days and spent at least {min}, picked by impact: those with the most seller leads and the most expensive ones without.",
+    "scope": "Anton reviewed {n} of {all} ads – every ad that cost money in the last {days} days. First those with seller leads (most first), then those without (most expensive first).",
     "legend": {
       "gruen": "Green: going well – keep running, more budget, switch on again",
       "gelb": "Yellow: improve or wait",

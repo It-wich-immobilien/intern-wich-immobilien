@@ -2070,7 +2070,7 @@
     "offHeading": "Ausgeschaltete und verworfene Lehren ({n})",
     "latestHeading": "Letzte Rückmeldungen",
     "noFeedback": "Noch keine Rückmeldung. Starte Anton im Reiter Kennzahlen (Abschnitt Anzeigen).",
-    "scope": "Anton hat {n} von {all} Anzeigen bewertet – alle, die in den letzten {days} Tagen liefen und mindestens {min} ausgegeben haben, sortiert nach Wirkung: die mit den meisten Verkäufer-Leads und die teuersten ohne.",
+    "scope": "Anton hat {n} von {all} Anzeigen bewertet – alle, die in den letzten {days} Tagen Geld gekostet haben. Zuerst die mit Verkäufer-Leads (die meisten zuerst), dann die ohne (die teuersten zuerst).",
     "legend": {
       "gruen": "Grün: läuft gut – laufen lassen, mehr Budget, wieder einschalten",
       "gelb": "Gelb: verbessern oder abwarten",

@@ -96,7 +96,7 @@ export async function AntonPunkte({ ticketId, ticketKey }: { ticketId: string; t
           <p className="text-sm text-neutral-700">
             {ta.scope
               .replace("{n}", String(punkte.length)).replace("{all}", String(first.anzeigen_gesamt))
-              .replace("{days}", String(first.tage ?? 90)).replace("{min}", eur(first.mindestausgaben ?? 20))}
+              .replace("{days}", String(first.tage ?? 90))}
           </p>
         ) : null}
         <p className="text-sm text-neutral-600">{ta.feedbackIntro}</p>
