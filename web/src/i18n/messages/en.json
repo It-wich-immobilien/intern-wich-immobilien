@@ -2024,7 +2024,37 @@
       },
       "story": "How to read the chain: of {leads} leads, {termin} got an appointment ({p1}). Of those, {angenommen} appointments were accepted ({p2}). That led to {auftrag} mandates ({p3}) and {verkauft} houses sold ({p4}). Overall, {pAll} of the leads end in a sale.",
       "worst": "This is where most are lost: between \"{from}\" and \"{to}\", {p} drop out ({n} people). Responsible for this step: {role}.",
-      "planTeaser": "How many leads and how much budget for my goal? Click to open."
+      "planTeaser": "How many leads and how much budget for my goal? Click to open.",
+      "ergebnis": {
+        "heading": "What became of the mandates",
+        "sub": "From onOffice: all sales mandates that started in the period (\"Auftrag von\")",
+        "stand": "as of {day}",
+        "noData": "No data from onOffice yet. It is fetched every night; after the first run this shows what became of the mandates.",
+        "empty": "No sales mandate started in this period.",
+        "groups": {
+          "verkauft": "Sold",
+          "notartermin": "Notary planned",
+          "in_vermarktung": "On the market",
+          "beendet": "Ended without sale"
+        },
+        "explain": {
+          "verkauft": "notary appointment took place (or status \"Verkauft\")",
+          "notartermin": "reserved or notary date set – almost sold",
+          "in_vermarktung": "still running, outcome open",
+          "beendet": "rejected or archived without notary date"
+        },
+        "detailSold": "{sum} sales total · {commission} commission",
+        "detailOffer": "{sum} asking price",
+        "story": "Of {total} mandates, {sold} are sold, {open} are still open (at the notary or on the market) and {ended} ended without a sale.",
+        "closing": "Closing rate {p}",
+        "closingHow": "= sold ÷ (sold + ended). Open mandates do not count, because their outcome is not known yet.",
+        "potential": "Still open: {n} mandates with a total asking price of {sum}.",
+        "duration": "From mandate to notary takes {days} days on average (median).",
+        "unassigned": "Not assigned to a group yet: {list}. We will clarify these statuses with Niclas; until then they are not counted above.",
+        "note": "All sales mandates in onOffice, from every source. Per lead and per Meta campaign this only works once Akquise has moved into Wich Intern (WICH-18).",
+        "noteMeta": "Note: this box shows all sales mandates, not only Meta. Per Meta campaign this only works once Akquise has moved into Wich Intern (WICH-18).",
+        "withoutDate": "{n} sold or ended estates have no \"Auftrag von\" in onOffice and are not counted."
+      }
     }
   },
   "anton": {

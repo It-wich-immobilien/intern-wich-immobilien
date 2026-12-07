@@ -2024,7 +2024,37 @@
       },
       "story": "So liest du die Kette: Von {leads} Leads bekamen {termin} einen Termin ({p1}). Davon wurden {angenommen} Termine angenommen ({p2}). Daraus wurden {auftrag} Aufträge ({p3}) und {verkauft} verkaufte Häuser ({p4}). Unterm Strich wird aus {pAll} der Leads ein Verkauf.",
       "worst": "Hier gehen die meisten verloren: zwischen „{from}“ und „{to}“ steigen {p} aus ({n} Personen). Zuständig für diesen Schritt: {role}.",
-      "planTeaser": "Wie viele Leads und wie viel Budget für mein Ziel? Zum Öffnen klicken."
+      "planTeaser": "Wie viele Leads und wie viel Budget für mein Ziel? Zum Öffnen klicken.",
+      "ergebnis": {
+        "heading": "Was aus den Aufträgen wurde",
+        "sub": "Aus onOffice: alle Verkaufsaufträge, die im Zeitraum begonnen haben („Auftrag von“)",
+        "stand": "Stand {day}",
+        "noData": "Noch keine Daten aus onOffice. Der Abruf läuft jede Nacht; nach dem ersten Lauf steht hier, was aus den Aufträgen wurde.",
+        "empty": "In diesem Zeitraum hat kein Verkaufsauftrag begonnen.",
+        "groups": {
+          "verkauft": "Verkauft",
+          "notartermin": "Notartermin geplant",
+          "in_vermarktung": "In Vermarktung",
+          "beendet": "Beendet ohne Verkauf"
+        },
+        "explain": {
+          "verkauft": "Notartermin war (oder Status „Verkauft“)",
+          "notartermin": "Reserviert oder Notartermin steht – fast verkauft",
+          "in_vermarktung": "läuft noch, Ausgang offen",
+          "beendet": "Absage oder archiviert ohne Notartermin"
+        },
+        "detailSold": "{sum} Verkaufssumme · {commission} Provision",
+        "detailOffer": "{sum} Angebotspreis",
+        "story": "Von {total} Aufträgen sind {sold} verkauft, {open} noch offen (beim Notar oder in Vermarktung) und {ended} ohne Verkauf beendet.",
+        "closing": "Abschlussquote {p}",
+        "closingHow": "= verkauft ÷ (verkauft + beendet). Offene Aufträge zählen nicht mit, weil ihr Ausgang noch nicht feststeht.",
+        "potential": "Noch offen: {n} Aufträge mit zusammen {sum} Angebotspreis.",
+        "duration": "Vom Auftrag bis zum Notar dauert es im Mittel {days} Tage.",
+        "unassigned": "Noch keiner Gruppe zugeordnet: {list}. Diese Status klären wir mit Niclas; bis dahin zählen sie oben nicht mit.",
+        "note": "Alle Verkaufsaufträge in onOffice, aus jeder Quelle. Je Lead und je Meta-Kampagne geht das erst, wenn Akquise in Wich Intern übernommen ist (WICH-18).",
+        "noteMeta": "Achtung: Dieser Kasten zeigt alle Verkaufsaufträge, nicht nur Meta. Je Meta-Kampagne geht das erst, wenn Akquise in Wich Intern übernommen ist (WICH-18).",
+        "withoutDate": "{n} verkaufte oder beendete Objekte haben in onOffice kein „Auftrag von“ und sind nicht gezählt."
+      }
     }
   },
   "anton": {

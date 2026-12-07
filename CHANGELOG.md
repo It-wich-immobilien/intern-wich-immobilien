@@ -1,5 +1,11 @@
 # Changelog
 
+## Was aus den Aufträgen wurde (07.12.2026, Branch `dev`, WICH-7.5)
+- Migration **0067**: Tabelle `onoffice_auftraege` (Status, „Auftrag von“, Notartermin, Preise, Provision; nur über Funktion lesbar); `onoffice_auftrag_gruppe()` (Regel an einer Stelle); `kennzahlen_auftraege(von, bis)` (vier Gruppen, nicht zugeordnete Status, Median Auftrag → Notar, Objekte ohne „Auftrag von“).
+- `deploy/onoffice_auftraege.py` (neu, Python, nur lesend): liest alle Objekte aus onOffice, speichert die Felder, entfernt gelöschte; `--probe` zeigt nur Zählungen. Nachts 04:50.
+- App: `AuftragsErgebnis.tsx` unter der Trichter-Kette (Balken, vier Kästen, Abschlussquote, offener Wert, Dauer); Sprachdateien `kennzahlen.trichter.ergebnis`.
+- Doku `doku-updates/2026-12-07g.json` (inkl. WICH-18 im Entscheidungslog).
+
 ## Antons Lauf robust (07.12.2026, Branch `dev`)
 - `anton_anzeigen.py`: `clean()` behält gültige Bewertungen der Runde, meldet fehlende und verworfene; Regel für fehlende Anzeigen beim zweiten Versuch.
 - `ki_team_dienst.py`: je Runde höchstens 2 Versuche (Zahlenprüfung + fehlende Anzeigen zusammen); unlesbare oder abgeschnittene Antwort → zweiter Versuch; Runde ohne gültige Antwort wird übersprungen statt den Lauf abzubrechen.

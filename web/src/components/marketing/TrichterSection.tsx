@@ -3,11 +3,13 @@
 // Steps count cumulatively (a later step implies the earlier ones), so no step shows more than 100 %.
 // The goal planner works backwards: houses wanted × (leads, appointments, … , spend per house sold in the period).
 // No names – the import holds none. Nothing here goes to an AI.
+// Below the chain: "Was aus den Aufträgen wurde" (AuftragsErgebnis, onOffice, 0067).
 import Link from "next/link";
 import { ArrowDown, ArrowRight, CalendarCheck, Calculator, ChevronDown, FileSignature, Home, Info, Megaphone, PhoneCall, TriangleAlert, Users } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { Alert } from "@/components/ui/Alert";
+import { AuftragsErgebnis } from "./AuftragsErgebnis";
 
 export type TrichterParams = { q?: string; zr?: string; von?: string; bis?: string; ziel?: string; plan?: string };
 
@@ -219,6 +221,9 @@ export async function TrichterSection({ params }: { params: TrichterParams }) {
           {tf.rejections}: {a.absagen.map((r) => `${r.grund} (${num(r.anzahl)})`).join(" · ")}
         </p>
       )}
+
+      {/* what became of the mandates (onOffice, 0067) – sold / notary / on the market / ended */}
+      <AuftragsErgebnis von={von} bis={bis} nurMeta={nurMeta} />
 
       {/* goal planner (Meta) */}
       {nurMeta && (
