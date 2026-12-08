@@ -2152,7 +2152,7 @@
         "month": "{month} · onOffice („Auftrag von“) · laufender Monat bisher {n}",
         "akquise": "Jahr {year} · Akquise, alle Quellen",
         "meta": "Jahr {year} · Meta + VibeTrack, Leads aus Meta-Anzeigen",
-        "campaigns": "Meta-Kampagnen, deren Leads in Akquise zum Auftrag wurden · gesamter Zeitraum"
+        "metaMandates": "Jahr {year} · alle Meta-Ausgaben ÷ {n} Aufträge aus Meta-Leads (Regel wie „Nur Meta“)"
       },
       "onTarget": "im Ziel",
       "close": "knapp",

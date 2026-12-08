@@ -20,8 +20,8 @@ type Antwort = {
     auftraege: number;
     meta_ausgaben_jahr: number;
     meta_verkaeufer_leads_jahr: number;
-    kampagnen_ausgaben: number;
-    kampagnen_auftraege: number;
+    meta_auftraege_jahr: number;
+    meta_leads_akquise_jahr: number;
   };
   wochen: { woche: string; leads: number }[];
   stand: { akquise: string | null; onoffice: string | null; vibetrack: string | null; meta: string | null };
@@ -73,7 +73,7 @@ export async function ZieleUeberblick() {
     { k: "termin_auftrag", ist: div(i.auftraege, i.termine, 100), hoch: true, f: pct, basis: tz.basis.akquise.replace("{year}", String(year)) },
     { k: "lead_auftrag", ist: div(i.auftraege, i.leads, 100), hoch: true, f: pct, basis: tz.basis.akquise.replace("{year}", String(year)) },
     { k: "kosten_lead", ist: div(i.meta_ausgaben_jahr, i.meta_verkaeufer_leads_jahr), hoch: false, f: eur, basis: tz.basis.meta.replace("{year}", String(year)) },
-    { k: "kosten_auftrag", ist: div(i.kampagnen_ausgaben, i.kampagnen_auftraege), hoch: false, f: eur, basis: tz.basis.campaigns },
+    { k: "kosten_auftrag", ist: div(i.meta_ausgaben_jahr, i.meta_auftraege_jahr), hoch: false, f: eur, basis: tz.basis.metaMandates.replace("{year}", String(year)).replace("{n}", String(i.meta_auftraege_jahr)) },
   ];
 
   // leads per week: the running week is drawn, but left out of the averages (it is not over yet)

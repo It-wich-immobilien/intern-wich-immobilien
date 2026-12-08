@@ -2152,7 +2152,7 @@
         "month": "{month} · onOffice (\"Auftrag von\") · running month so far {n}",
         "akquise": "Year {year} · Akquise, all sources",
         "meta": "Year {year} · Meta + VibeTrack, leads from Meta ads",
-        "campaigns": "Meta campaigns whose leads became a mandate in Akquise · whole period"
+        "metaMandates": "Year {year} · all Meta spend ÷ {n} mandates from Meta leads (same rule as \"Meta only\")"
       },
       "onTarget": "on target",
       "close": "close",

@@ -1,5 +1,9 @@
 # Changelog
 
+## Überblick: Werbekosten je Auftrag richtig gezählt (08.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0072**: `kennzahlen_ueberblick` – Werbekosten je Auftrag = Meta-Ausgaben des Jahres ÷ Aufträge aus Meta-Leads des Jahres (Regel „Nur Meta“); vorher nur Kontakte mit E-Mail-Abgleich (6.038 €, zu hoch).
+- `ZieleUeberblick.tsx`, Sprachdateien (`basis.metaMandates`). Doku `doku-updates/2026-12-08c.json`.
+
 ## Kennzahlen-Überblick: Ziele mit Ampel (08.12.2026, Branch `dev`, WICH-7.5)
 - Migration **0071**: `kennzahlen_ziele` (sechs Ziele, Startwerte aus Niclas' Akquise-Tool), `kennzahlen_ziel_set` (Admins), `kennzahlen_ueberblick()` (Ist-Werte aus onOffice, Akquise, Meta/VibeTrack; Verkäufer-Leads je Woche, 26 Wochen).
 - App: `ZieleUeberblick.tsx` oben im Reiter Kennzahlen (Ampel-Kacheln, „Ziele ändern“, Wochen-Kurve mit „Das heißt“), `lib/marketing/zielActions.ts`; Sprachdateien `kennzahlen.ziele`.
