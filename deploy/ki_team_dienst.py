@@ -350,7 +350,7 @@ def prepare_anton(db: Supabase, team: dict, tasks: dict, ticket_id: str) -> dict
     """Everything Anton's run needs, loaded once for both rounds."""
     ticket, versions = load_ticket(db, ticket_id)
     if ticket["team_task"] != ANTON_TASK:
-        raise RuntimeError(f"Anton bearbeitet hier nur Aufgabe {ANTON_TASK}")
+        raise RuntimeError(f"Diese Runden gelten nur für Aufgabe {ANTON_TASK}")
     task = tasks[ANTON_TASK]
     umfang = (ticket.get("route_details") or {}).get("umfang") or "laufend"
     ads, avg = anton.select_ads(db, umfang)
@@ -482,6 +482,11 @@ def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, mode
     return outcome
 
 
+def ticket_task(db: Supabase, ticket_id: str) -> int | None:
+    rows = db.select("it_tickets", {"id": f"eq.{ticket_id}", "select": "team_task"})
+    return rows[0]["team_task"] if rows else None
+
+
 def work(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str) -> None:
     agent, ticket_id = item["agent"], item["ticket_id"]
     if not db.rpc("ki_work_claim", {"p_ticket": ticket_id, "p_agent": agent}):
@@ -492,7 +497,9 @@ def work(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str
     step_en = {"ki": "writing", "pruefung": "checking"}.get(item["step"], item["step"])
     progress(db, agent, ticket_id, f"Übernimmt {item['ticket_key']} ({step_de})", f"Takes {item['ticket_key']} ({step_en})", item["step"])
     try:
-        if agent == "anton":
+        # Anton's ad review (task 9) has its own rounds; his other tasks (e.g. 14 "Kampagnen-Entscheidung
+        # vorbereiten", started from the KPI suggestions, 0074) run the normal way below
+        if agent == "anton" and ticket_task(db, ticket_id) == ANTON_TASK:
             outcome = work_anton(db, team, tasks, item, key, model, usage)
             raise _Done()
         ticket, role, messages = prepare(db, team, tasks, ticket_id, agent)

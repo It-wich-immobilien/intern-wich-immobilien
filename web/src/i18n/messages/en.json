@@ -2223,8 +2223,8 @@
         "quelle_schwach": {
           "titel": "Campaign \"{quelle}\": many leads, few mandates",
           "satz": "{auftrag} mandates from {leads} leads ({rate} %). For comparison \"{b_quelle}\": {b_auftrag} from {b_leads} ({b_rate} %).",
-          "knopf": "Prepare the decision",
-          "danach": "After that a task is with you: keep running, change or move budget – Niclas decides.",
+          "knopf": "Anton prepares the decision",
+          "danach": "After that Anton (AI) writes a recommendation – keep running, change or move budget – and you approve it. Niclas decides.",
           "warum": [
             "Rule: a certain Meta source with at least 20 leads this year where fewer leads become a mandate than the target ({ziel} %).",
             "Compared with the best Meta source this year."
@@ -2238,7 +2238,8 @@
           "warum": [
             "Rule: a running ad (spend in the last 30 days) of the categories search order or first consultation costs more than twice the category average per seller lead – or has spent that much without a lead.",
             "Campaign: {kampagne}."
-          ]
+          ],
+          "satzOhne": "{ausgaben} spent and no seller lead yet – more than twice what a lead in the {kategorie} category costs on average ({avg_kpl})."
         },
         "cpm_haus": {
           "titel": "House ads \"{kampagne}\": CPM {cpm} above the limit",

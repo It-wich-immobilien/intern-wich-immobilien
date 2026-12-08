@@ -1,5 +1,10 @@
 # Changelog
 
+## Anton bereitet Kampagnen-Entscheidungen vor (08.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0074**: `anton_entscheidung_start(vorschlag)` – KI-Ticket Aufgabe 14 mit den Zahlen als Angaben (eine offene Entscheidung je Quelle); `de_zahl()` für deutsche Zahlen im Text.
+- `ki_team_dienst.py`: Anton nutzt die Runden nur für Aufgabe 9; andere Aufgaben (14) laufen über den normalen Weg.
+- `vorschlagActions.ts`: Regel `quelle_schwach` startet Anton; `VorschlaegeSection.tsx`: bei 0 Leads „noch kein Verkäufer-Lead“ statt „0,00 € je Lead“. Sprachdateien. Doku `doku-updates/2026-12-08f.json`.
+
 ## Vorschläge aus den Zahlen (08.12.2026, Branch `dev`, WICH-7.8)
 - Migration **0073**: `kennzahlen_vorschlaege()` (acht Regeln, liefert nur Fakten), `kennzahlen_vorschlag_status` + `kennzahlen_vorschlag_merken` (Nicht jetzt 14 Tage, gestartet 30 Tage, Ticket gemerkt).
 - App: `VorschlaegeSection.tsx` unter den Zielen (Karte je Vorschlag mit Knopf, „Warum?“, „Nicht jetzt“); `lib/marketing/vorschlagActions.ts` (Aufgabe über `it_task`, Anton über `anton_anzeigen_start`); Sprachdateien `kennzahlen.vorschlaege`.

@@ -74,6 +74,13 @@ export async function startVorschlag(formData: FormData) {
     await supabase.rpc("kennzahlen_vorschlag_merken", { p_id: id, p_status: "gestartet", p_ticket: t.key });
     redirect(`/tickets/${t.key}`);
   }
+  // weak Meta source: Anton prepares the decision (task 14, 0074); the clicking admin approves, Niclas decides
+  if (v.regel === "quelle_schwach") {
+    const { data: t, error: e } = await supabase.rpc("anton_entscheidung_start", { p_vorschlag: id });
+    if (e || !t?.key) redirect(`${BACK}&fehler=generic#vorschlaege`);
+    await supabase.rpc("kennzahlen_vorschlag_merken", { p_id: id, p_status: "gestartet", p_ticket: t.key });
+    redirect(`/tickets/${t.key}`);
+  }
   // categories are assigned on the same page
   if (v.regel === "kategorie") redirect(`${BACK}#kategorien`);
 

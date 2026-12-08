@@ -79,7 +79,9 @@ export async function VorschlaegeSection() {
                   <Icon className="mt-0.5 h-5 w-5 shrink-0 text-neutral-500" aria-hidden />
                   <div className="min-w-0 flex-1 space-y-2">
                     <p className="font-semibold">{fill(tx.titel, v.z)}</p>
-                    <p className="text-sm text-neutral-700 dark:text-neutral-300">{fill(tx.satz, v.z)}</p>
+                    <p className="text-sm text-neutral-700 dark:text-neutral-300">
+                      {fill(v.regel === "anzeige_teuer" && Number(v.z.leads) === 0 ? tv.rules.anzeige_teuer.satzOhne : tx.satz, v.z)}
+                    </p>
                     <div className="flex flex-wrap items-center gap-2">
                       <form action={startVorschlag}>
                         <input type="hidden" name="id" value={v.id} />

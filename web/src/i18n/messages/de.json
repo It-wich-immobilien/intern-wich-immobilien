@@ -2223,8 +2223,8 @@
         "quelle_schwach": {
           "titel": "Kampagne „{quelle}“: viele Leads, wenige Aufträge",
           "satz": "{auftrag} Aufträge aus {leads} Leads ({rate} %). Zum Vergleich „{b_quelle}“: {b_auftrag} aus {b_leads} ({b_rate} %).",
-          "knopf": "Entscheidung vorbereiten",
-          "danach": "Danach liegt eine Aufgabe bei dir: Weiterlaufen, ändern oder Budget umschichten – entscheiden tut Niclas.",
+          "knopf": "Anton bereitet die Entscheidung vor",
+          "danach": "Danach schreibt Anton (KI) eine Empfehlung – weiterlaufen, ändern oder umschichten – und du gibst sie frei. Entscheiden tut Niclas.",
           "warum": [
             "Regel: eine sichere Meta-Quelle mit mindestens 20 Leads dieses Jahr, bei der weniger Leads zum Auftrag werden als das Ziel ({ziel} %).",
             "Verglichen mit der besten Meta-Quelle dieses Jahr."
@@ -2238,7 +2238,8 @@
           "warum": [
             "Regel: eine laufende Anzeige (Ausgaben in den letzten 30 Tagen) der Kategorien Suchauftrag oder Erstgespräch kostet je Verkäufer-Lead mehr als das Doppelte des Kategorie-Schnitts – oder hat so viel ohne einen Lead ausgegeben.",
             "Kampagne: {kampagne}."
-          ]
+          ],
+          "satzOhne": "{ausgaben} ausgegeben und noch kein Verkäufer-Lead – mehr als doppelt so viel, wie ein Lead in der Kategorie {kategorie} im Schnitt kostet ({avg_kpl})."
         },
         "cpm_haus": {
           "titel": "Haus-Werbung „{kampagne}“: CPM {cpm} über der Grenze",
