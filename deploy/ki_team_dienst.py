@@ -510,6 +510,19 @@ def decision_body(a: dict) -> str:
     return "\n".join(lines).strip()
 
 
+DECISIONS_EN = {"weiterlaufen": "Keep running", "aendern": "Change", "umschichten": "Move budget", "pausieren": "Pause"}
+
+
+def decision_body_en(empfehlung: str, en: dict) -> str:
+    lines = [f"Recommendation: {DECISIONS_EN[empfehlung]}", "", str(en.get("kurz", "")).strip(), "", "Reasons:"]
+    lines += [f"• {g}" for g in (en.get("gruende") or [])]
+    lines += ["", f"Uncertain: {str(en.get('unsicherheit', '')).strip()}"]
+    if en.get("fehlt"):
+        lines += ["", "Still missing:"] + [f"• {f}" for f in en["fehlt"]]
+    lines += ["", f"Next step: {str(en.get('naechster_schritt', '')).strip()}"]
+    return "\n".join(lines).strip()
+
+
 def check_decision(a: dict) -> None:
     if a.get("empfehlung") not in DECISIONS:
         raise FormatError(f"ungültige Empfehlung: {a.get('empfehlung')}")
@@ -549,17 +562,68 @@ def work_decision(db: Supabase, team: dict, tasks: dict, item: dict, key: str, m
         return args["p_message"]
     db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": "anton", "p_message": "fertig", "p_body": decision_body(answer)})
     nr = db.select("it_ticket_versions", {"ticket_id": f"eq.{ticket_id}", "select": "nr", "order": "nr.desc", "limit": "1"})[0]["nr"]
+    en = translate_fields({k: answer.get(k) for k in ("kurz", "gruende", "unsicherheit", "fehlt", "naechster_schritt")}, key, model, total)
+    if en.get("kurz"):
+        save_english(db, ticket_id, {"body_en": decision_body_en(answer["empfehlung"], en)})
     details = ticket.get("route_details") or {}
     http("POST", f"{db.url}/rest/v1/ki_ergebnis_punkte", {**db.headers, "Prefer": "return=minimal"}, [{
         "ticket_id": ticket_id, "version_nr": nr, "agent": "anton", "ref": "E1", "ad_id": None,
         "titel": ticket["title"][:200], "urteil": answer["empfehlung"],
         "inhalt": {"art": "entscheidung", "kurz": answer["kurz"], "gruende": answer["gruende"],
                    "unsicherheit": answer.get("unsicherheit", ""), "fehlt": answer["fehlt"],
-                   "naechster_schritt": answer.get("naechster_schritt", ""), "werte": details.get("werte") or {}},
+                   "naechster_schritt": answer.get("naechster_schritt", ""), "werte": details.get("werte") or {}, "en": en},
     }])
     progress(db, "anton", ticket_id, f"Empfehlung: {DECISIONS[answer['empfehlung']]}",
              f"Recommendation: {answer['empfehlung']}", "ki")
     return f"fertig ({DECISIONS[answer['empfehlung']]})"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# English next to German (Caleb 08.12.2026, 0076): every result is translated right after it is written.
+# A failed translation never stops the work – the German result stands, English is only missing.
+# ---------------------------------------------------------------------------------------------------------
+TRANSLATE_RULES = ("Translate from German to English. Keep numbers exactly as written (e.g. 1.234,56 € and 6,1 %), "
+                   "names, place names, campaign names in quotation marks, URLs and rule references like \"KS 6\" or "
+                   "\"FA 18\" unchanged. Plain, short business English. Keep line breaks, bullet points and labels "
+                   "like \"Gründe:\" (as \"Reasons:\").")
+
+
+def translate_text(text: str, key: str, model: str, total: dict) -> str | None:
+    if not (text or "").strip():
+        return None
+    try:
+        out, usage = ask_ai([{"role": "system", "content": TRANSLATE_RULES + " Answer ONLY with the translation."},
+                             {"role": "user", "content": text}], key, model, 0.0, 4000)
+        add_usage(total, usage)
+        return out.strip() or None
+    except Exception as e:  # noqa: BLE001
+        log(f"  Englische Fassung nicht möglich: {str(e)[:120]}")
+        return None
+
+
+def translate_fields(fields: dict, key: str, model: str, total: dict) -> dict:
+    """Same JSON structure, texts in English (for decision cards)."""
+    try:
+        out, usage = ask_ai([{"role": "system", "content": TRANSLATE_RULES + " Translate every text value of this JSON; "
+                                                            "keep the keys. Answer ONLY with the JSON object."},
+                             {"role": "user", "content": json.dumps(fields, ensure_ascii=False)}], key, model, 0.0, 4000)
+        add_usage(total, usage)
+        start, end = out.find("{"), out.rfind("}")
+        return json.loads(out[start:end + 1], strict=False) if start >= 0 else {}
+    except Exception as e:  # noqa: BLE001
+        log(f"  Englische Fassung nicht möglich: {str(e)[:120]}")
+        return {}
+
+
+def save_english(db: Supabase, ticket_id: str, values: dict) -> None:
+    """Writes body_en / check_note_en on the newest version of the ticket."""
+    values = {k: v for k, v in values.items() if v}
+    if not values:
+        return
+    nr = db.select("it_ticket_versions", {"ticket_id": f"eq.{ticket_id}", "select": "nr", "order": "nr.desc", "limit": "1"})
+    if nr:
+        http("PATCH", f"{db.url}/rest/v1/it_ticket_versions?ticket_id=eq.{ticket_id}&nr=eq.{nr[0]['nr']}",
+             {**db.headers, "Prefer": "return=minimal"}, values)
 
 
 def ticket_task(db: Supabase, ticket_id: str) -> int | None:
@@ -600,6 +664,11 @@ def work(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str
             args = {"p_message": "fertig", "p_body": text}
             log("  → als Entwurf übernommen (ohne JSON-Form)")
         db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": agent, **args})
+        # English next to German (0076): the writer's text, or the checker's note
+        if args.get("p_body"):
+            save_english(db, ticket_id, {"body_en": translate_text(args["p_body"], key, model, usage)})
+        elif args.get("p_note") and role == "checker":
+            save_english(db, ticket_id, {"check_note_en": translate_text(args["p_note"], key, model, usage)})
         outcome = args["p_message"] + (f" ({args['p_result']})" if args.get("p_result") else "")
         log(f"  {item['ticket_key']}: {agent} meldet {outcome}")
     except _Done:

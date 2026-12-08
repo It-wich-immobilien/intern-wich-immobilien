@@ -1,5 +1,10 @@
 # Changelog
 
+## KI-Ergebnisse zweisprachig, KI-Tickets lesbarer (08.12.2026, Branch `dev`, WICH-7.2, WICH-7.8)
+- Migration **0076**: `it_ticket_versions.body_en`, `check_note_en`.
+- `ki_team_dienst.py`: `translate_text`, `translate_fields`, `save_english` – jede Fassung/Prüfung/Empfehlung wird nach dem Schreiben übersetzt; Entscheidungen mit `inhalt.en`.
+- App: `FormattedText.tsx` (Absätze, Listen, fette Überschriften); `RouteBox.tsx` (Entscheidungs-Karte, Fassungen als Text eingeklappt, interne Angaben ausgeblendet, Beschriftungen, Englisch); `EntscheidungKarte.tsx` (Englisch); Marketing-Seite (Englisch, formatiert); Sprachdateien. Doku `doku-updates/2026-12-08h.json`.
+
 ## Antons Entscheidung als Karte, Neuestes oben (08.12.2026, Branch `dev`, WICH-7.8)
 - Migration **0075**: `anton_entscheidung_start` – Beschreibung in kurzen Zeilen, Zahlen zusätzlich als `route_details.werte`.
 - `ki_team_dienst.py`: Aufgaben der Art „entscheidung“ (14) antworten in Feldern (`ANSWER_DECISION`), Prüfung der Form mit einem zweiten Versuch, Text-Fassung + Ergebniszeile „E1“.

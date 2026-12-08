@@ -1769,7 +1769,21 @@
     "wayApprove": "a person approves",
     "wayImplement": "a person carries it out",
     "working": "{name} is working … this page updates by itself.",
-    "antonVersionsBelow": "Anton wrote {n} version(s) – shown below per ad with picture and feedback, the latest one is open."
+    "antonVersionsBelow": "Anton wrote {n} version(s) – shown below per ad with picture and feedback, the latest one is open.",
+    "detailLabels": {
+      "auftrag": "Brief",
+      "gestartet": "Started",
+      "thema": "Topic",
+      "zielgruppe": "Audience",
+      "kanal": "Channel",
+      "umfang": "Scope",
+      "text": "Text",
+      "ziel": "Goal",
+      "objekt": "Property",
+      "ton": "Tone"
+    },
+    "versionsAsText": "All versions as text ({n})",
+    "onlyGerman": "Only available in German (created before the English version)."
   },
   "agentLog": {
     "title": "Log of all AI assistants",
@@ -2404,7 +2418,8 @@
       "uncertainty": "Uncertain",
       "missing": "Still missing for the decision",
       "next": "Next step",
-      "footer": "Figures: Akquise export, this year. Anton only recommends – Niclas decides. Anton's texts are in German."
+      "footer": "Figures: Akquise export, this year. Anton only recommends – Niclas decides. German is binding.",
+      "footerGerman": "Figures: Akquise export, this year. Anton only recommends – Niclas decides. This recommendation is only in German (created before the English version)."
     }
   }
 }

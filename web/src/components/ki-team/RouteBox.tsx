@@ -14,6 +14,8 @@ import { RouteAutoRefresh } from "@/components/ki-team/RouteAutoRefresh";
 import { routeAnswer, routeApprove, routeChange, routeDone, routeSetApprover, routeSubmit, routeTestReport } from "@/lib/ki-team/routeActions";
 
 import { GermanHint } from "@/components/ui/GermanHint";
+import { FormattedText } from "@/components/ui/FormattedText";
+import { EntscheidungKarte } from "@/components/ki-team/EntscheidungKarte";
 type Person = { id: string; full_name: string | null; email: string } | null;
 type RouteRow = {
   id: string;
@@ -40,6 +42,8 @@ type Version = {
   request: string | null;
   check_result: "frei" | "nicht_frei" | null;
   check_note: string | null;
+  body_en?: string | null;
+  check_note_en?: string | null;
   created_at: string;
 };
 
@@ -61,7 +65,7 @@ export async function RouteBox({ ticketId, viewer }: { ticketId: string; viewer:
       .maybeSingle(),
     supabase
       .from("it_ticket_versions")
-      .select("id, nr, body, author_agent, request, check_result, check_note, created_at, author:profiles!it_ticket_versions_author_user_fkey(id, full_name, email)")
+      .select("id, nr, body, body_en, author_agent, request, check_result, check_note, check_note_en, created_at, author:profiles!it_ticket_versions_author_user_fkey(id, full_name, email)")
       .eq("ticket_id", ticketId)
       .order("nr", { ascending: false }),
   ]);
@@ -93,7 +97,15 @@ export async function RouteBox({ ticketId, viewer }: { ticketId: string; viewer:
   const current = steps.indexOf(r.route_step);
   const prepared = [writer, checker].filter(Boolean).join(` ${tr.and} `);
   const people = canAct ? await getPeople(viewer) : [];
-  const details = Object.entries(r.route_details ?? {}).filter(([k, v]) => typeof v === "string" && !k.startsWith("pending_")) as [string, string][];
+  // internal keys (ids, the figures text written for the AI) are not shown; the decision card shows the figures
+  const HIDDEN = new Set(["vorschlag", "zahlen", "werte", "auftrag"]);
+  const details = Object.entries(r.route_details ?? {}).filter(
+    ([k, v]) => typeof v === "string" && !k.startsWith("pending_") && !(r.team_task === 14 && HIDDEN.has(k)) && k !== "vorschlag",
+  ) as [string, string][];
+  const label = (k: string) => (tr.detailLabels as Record<string, string>)[k] ?? k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, " ");
+  const isEn = locale === "en";
+  const bodyOf = (v: Version) => (isEn && v.body_en) || v.body;
+  const noteOf = (v: Version) => (isEn && v.check_note_en) || v.check_note;
   const answers = (Array.isArray(r.route_details?.answers) ? r.route_details.answers : []) as { question: string | null; answer: string }[];
   const { data: liveRows } = await supabase.rpc("ki_fortschritt_get", { p_ticket: r.id, p_limit: 6 });
   const live = (liveRows ?? []) as { agent: string; detail: { text?: string; text_en?: string }; created_at: string }[];
@@ -263,8 +275,8 @@ export async function RouteBox({ ticketId, viewer }: { ticketId: string; viewer:
           <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[10rem_1fr]">
             {details.map(([k, v]) => (
               <div key={k} className="contents">
-                <dt className="text-neutral-500">{k}</dt>
-                <dd className="whitespace-pre-wrap">{v}</dd>
+                <dt className="text-neutral-500">{label(k)}</dt>
+                <dd><FormattedText text={v} /></dd>
               </div>
             ))}
             {answers.map((a, i) => (
@@ -282,9 +294,13 @@ export async function RouteBox({ ticketId, viewer }: { ticketId: string; viewer:
       {versions.length > 0 && r.team_task === 9 && (
         <p className="text-sm text-neutral-600">{tr.antonVersionsBelow.replace("{n}", String(versions.length))}</p>
       )}
+      {/* Anton's campaign decision (task 14): the newest as a card, like on the marketing page */}
+      {versions.length > 0 && r.team_task === 14 && <EntscheidungKarte ticketId={r.id} />}
       {versions.length > 0 && r.team_task !== 9 && (
-        <div className="space-y-3">
-          <p className="label-sm">{tr.versions.replace("{n}", String(versions.length))}</p>
+        <details className="group space-y-3" open={r.team_task !== 14}>
+          <summary className="label-sm cursor-pointer list-none">
+            {r.team_task === 14 ? tr.versionsAsText.replace("{n}", String(versions.length)) : tr.versions.replace("{n}", String(versions.length))}
+          </summary>
           {versions.map((v, i) => (
             <article key={v.id} className={`rounded-lg border p-3 text-sm ${i === 0 ? "border-neutral-300" : "border-neutral-200 opacity-80"}`}>
               <p className="mb-1 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
@@ -296,19 +312,20 @@ export async function RouteBox({ ticketId, viewer }: { ticketId: string; viewer:
                 · {fmt(v.created_at)}
               </p>
               {v.request && <p className="mb-2 rounded bg-neutral-50 px-2 py-1 text-xs text-neutral-600">{tr.onRequest.replace("{text}", v.request)}</p>}
-              <p className="whitespace-pre-wrap">{v.body}</p>
+              <FormattedText text={bodyOf(v)} />
+              {isEn && !v.body_en && <p className="mt-1 text-xs text-neutral-500">{tr.onlyGerman}</p>}
               {v.check_result && (
                 <p className={`mt-2 flex items-start gap-1.5 rounded px-2 py-1 text-xs ${v.check_result === "frei" ? "bg-green-50 text-green-900" : "bg-amber-50 text-amber-900"}`}>
                   {v.check_result === "frei" ? <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden /> : <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />}
                   <span>
                     <b>{checker ?? tr.check}: {v.check_result === "frei" ? tr.free : tr.notFree}</b>
-                    {v.check_note && <> · {v.check_note}</>}
+                    {noteOf(v) && <> · {noteOf(v)}</>}
                   </span>
                 </p>
               )}
             </article>
           ))}
-        </div>
+        </details>
       )}
 
       {/* Freigabe an jemand anderen (Vertretung) */}

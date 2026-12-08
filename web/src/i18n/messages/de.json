@@ -1769,7 +1769,21 @@
     "wayApprove": "ein Mensch gibt frei",
     "wayImplement": "ein Mensch setzt um",
     "working": "{name} arbeitet gerade … die Seite aktualisiert sich von selbst.",
-    "antonVersionsBelow": "Anton hat {n} Fassung(en) geschrieben – unten je Anzeige mit Bild und Rückmeldung, die neueste ist geöffnet."
+    "antonVersionsBelow": "Anton hat {n} Fassung(en) geschrieben – unten je Anzeige mit Bild und Rückmeldung, die neueste ist geöffnet.",
+    "detailLabels": {
+      "auftrag": "Auftrag",
+      "gestartet": "Gestartet",
+      "thema": "Thema",
+      "zielgruppe": "Zielgruppe",
+      "kanal": "Kanal",
+      "umfang": "Umfang",
+      "text": "Text",
+      "ziel": "Ziel",
+      "objekt": "Objekt",
+      "ton": "Ton"
+    },
+    "versionsAsText": "Alle Fassungen als Text ({n})",
+    "onlyGerman": "Nur auf Deutsch vorhanden (vor der englischen Fassung entstanden)."
   },
   "agentLog": {
     "title": "Protokoll aller KI-Assistenten",
@@ -2404,7 +2418,8 @@
       "uncertainty": "Unsicher",
       "missing": "Fehlt noch für die Entscheidung",
       "next": "Nächster Schritt",
-      "footer": "Zahlen: Akquise-Export, dieses Jahr. Anton empfiehlt nur – entscheiden tut Niclas."
+      "footer": "Zahlen: Akquise-Export, dieses Jahr. Anton empfiehlt nur – entscheiden tut Niclas.",
+      "footerGerman": "Zahlen: Akquise-Export, dieses Jahr. Anton empfiehlt nur – entscheiden tut Niclas."
     }
   }
 }

@@ -14,6 +14,7 @@ type Inhalt = {
   unsicherheit?: string;
   fehlt?: string[];
   naechster_schritt?: string;
+  en?: { kurz?: string; gruende?: string[]; unsicherheit?: string; fehlt?: string[]; naechster_schritt?: string };
   werte?: { quelle?: Zeile; vergleich?: Zeile; ziel?: number };
 };
 type Punkt = { version_nr: number; ref: string; urteil: string | null; inhalt: Inhalt };
@@ -37,7 +38,9 @@ export async function EntscheidungKarte({ ticketId, compact = false, fallback = 
   const punkte = ((data as Punkt[] | null) ?? []).filter((p) => p.ref === "E1" && p.inhalt?.art === "entscheidung");
   if (punkte.length === 0) return <>{fallback}</>; // older runs (before 0075) have only the text version
   const p = punkte.sort((a, b) => b.version_nr - a.version_nr)[0]; // newest version
-  const i = p.inhalt;
+  // English when the interface is English and Anton's run has the translation (0076); German stays binding
+  const useEn = locale === "en" && !!p.inhalt.en?.kurz;
+  const i = useEn ? { ...p.inhalt, ...p.inhalt.en } : p.inhalt;
   const u = p.urteil ?? "aendern";
   const loc = locale === "en" ? "en-GB" : "de-DE";
   const num = (n: number | null | undefined, d = 0) => (n == null ? "–" : Number(n).toLocaleString(loc, { maximumFractionDigits: d }));
@@ -128,7 +131,7 @@ export async function EntscheidungKarte({ ticketId, compact = false, fallback = 
           <span><b>{te.next}:</b> {i.naechster_schritt}</span>
         </p>
       )}
-      <p className="text-xs text-neutral-500">{te.footer}</p>
+      <p className="text-xs text-neutral-500">{useEn || locale !== "en" ? te.footer : te.footerGerman}</p>
     </section>
   );
 }

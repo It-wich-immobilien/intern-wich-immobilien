@@ -15,6 +15,7 @@ import { AD_VIEWS, KennzahlenSection, KPI_SORTS, type AdView, type KpiSort } fro
 import { AntonTraining } from "@/components/marketing/AntonTraining";
 import { AntonUebersicht } from "@/components/ki-team/AntonUebersicht";
 import { EntscheidungKarte } from "@/components/ki-team/EntscheidungKarte";
+import { FormattedText } from "@/components/ui/FormattedText";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
@@ -41,7 +42,7 @@ type Task = {
   route_first_pass: boolean | null;
   updated_at: string;
 };
-type Version = { ticket_id: string; nr: number; body: string; author_agent: string | null; check_result: "frei" | "nicht_frei" | null; check_note: string | null; request: string | null };
+type Version = { ticket_id: string; nr: number; body: string; body_en?: string | null; author_agent: string | null; check_result: "frei" | "nicht_frei" | null; check_note: string | null; check_note_en?: string | null; request: string | null };
 
 const COLS = "id, key, title, team_task, route_step, route_writer, route_checker, route_details, route_waiting, route_question, route_first_pass, updated_at";
 
@@ -125,7 +126,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
   const waits = (wait ?? []) as Task[];
   const withVersions = [...approvals, ...waits];
   const { data: vs } = withVersions.length
-    ? await supabase.from("it_ticket_versions").select("ticket_id, nr, body, author_agent, check_result, check_note, request").in("ticket_id", withVersions.map((x) => x.id)).order("nr", { ascending: false })
+    ? await supabase.from("it_ticket_versions").select("ticket_id, nr, body, body_en, author_agent, check_result, check_note, check_note_en, request").in("ticket_id", withVersions.map((x) => x.id)).order("nr", { ascending: false })
     : { data: [] };
   const latest = new Map<string, Version>();
   for (const v of (vs ?? []) as Version[]) if (!latest.has(v.ticket_id)) latest.set(v.ticket_id, v);
@@ -204,7 +205,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
                     {v.check_result === "frei" ? <ShieldCheck className="h-4 w-4" aria-hidden /> : <ShieldAlert className="h-4 w-4" aria-hidden />}
                     {ai(x.route_checker)}: {v.check_result === "frei" ? tr.free : tr.notFree}
                   </summary>
-                  {v.check_note && <p className="mt-1 whitespace-pre-wrap text-xs">{v.check_note}</p>}
+                  {v.check_note && <p className="mt-1 whitespace-pre-wrap text-xs">{(en && v.check_note_en) || v.check_note}</p>}
                 </details>
               )}
               {/* Anton's ad review (task 9): colour overview instead of the long text (07.12.2026) */}
@@ -213,14 +214,14 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
               ) : v && x.team_task === 14 && viewer.isAdmin ? (
                 <EntscheidungKarte
                   ticketId={x.id}
-                  fallback={<p className="whitespace-pre-wrap rounded-lg border border-neutral-200 p-3 text-sm">{v.body}</p>}
+                  fallback={<FormattedText text={(en && v.body_en) || v.body} className="rounded-lg border border-neutral-200 p-3" />}
                 />
               ) : v ? (
                 <div className="rounded-lg border border-neutral-200 p-3">
                   <p className="mb-1 text-xs text-neutral-500">
                     {tr.version.replace("{nr}", String(v.nr))} · {v.author_agent ? ai(v.author_agent) : tm.byPerson}
                   </p>
-                  <p className="whitespace-pre-wrap text-sm">{v.body}</p>
+                  <FormattedText text={(en && v.body_en) || v.body} />
                 </div>
               ) : null}
               <div className="flex flex-wrap items-start gap-2">
