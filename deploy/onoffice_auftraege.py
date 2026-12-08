@@ -9,7 +9,7 @@ Reads every estate from onOffice with the fields that say how a mandate ended:
   kaufpreis                     asking price
   ind_2814_Feld_ObjPreise310    actual sale price
   ind_2880_Feld_ObjPreise314    total commission (net)
-  vermarktungsart, benutzer
+  vermarktungsart, benutzer, plz, ort (the property's postcode and town – for the districts, 0078)
 and saves them in the table onoffice_auftraege. The grouping (sold / notary / on the market / ended) happens in the
 database (function onoffice_auftrag_gruppe), so a rule change needs no new script.
 The same field names have been used by the Akquise app since 02.10.2026 (checked there against 50 sales).
@@ -54,7 +54,7 @@ READ = "urn:onoffice-de-ns:smart:2.5:smartml:action:read"
 GET = "urn:onoffice-de-ns:smart:2.5:smartml:action:get"
 PAGE = 500
 FIELDS = ["Id", "vermarktungsart", "status2", "kaufpreis", "ind_2814_Feld_ObjPreise310",
-          "ind_2880_Feld_ObjPreise314", "auftragvon", "verkauft_am", "benutzer"]
+          "ind_2880_Feld_ObjPreise314", "auftragvon", "verkauft_am", "benutzer", "plz", "ort"]
 
 
 def log(msg: str) -> None:
@@ -225,6 +225,8 @@ def fetch(oo: OnOffice) -> list[dict]:
                 "verkaufspreis": amount(e.get("ind_2814_Feld_ObjPreise310")),
                 "provision_netto": amount(e.get("ind_2880_Feld_ObjPreise314")),
                 "user_id": text(e.get("benutzer")),
+                "plz": text(e.get("plz")),   # location of the property only (no street, no owner) – for the districts (0078)
+                "ort": text(e.get("ort")),
                 "synced_at": now,
             })
         if len(records) < PAGE:

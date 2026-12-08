@@ -1,5 +1,10 @@
 # Changelog
 
+## Landkreise: was die Werbung je Landkreis bringt (08.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0078**: `plz_landkreis` (440 PLZ aus dem Akquise-Tool), `onoffice_auftraege.plz/ort`, `meta_kampagnen_kreis` + `meta_kreis_vorschlag/_set/_vorschlaege_uebernehmen`, `wich_kreise()`, `kennzahlen_landkreise(von, bis)`.
+- `deploy/onoffice_auftraege.py`: liest zusätzlich PLZ und Ort der Immobilie.
+- App: `LandkreiseSection.tsx` (Tabelle, Balken, „Das heißt“, Zuordnung je Kampagne mit Häkchen), `lib/marketing/kreisActions.ts`; `KennzahlenSection.tsx`/`marketing/page.tsx` (`?lk=jahr|12m`); Sprachdateien. Doku `doku-updates/2026-12-08k.json`.
+
 ## Übersetzen nur, wo nötig (08.12.2026, Branch `dev`, WICH-16)
 - `TextActions.tsx`: erkennt die Sprache des Textes (häufige Wörter, Umlaute); ist der Text schon in der Sprache der Oberfläche, gibt es nur „Kopieren“. Übersetzt wird immer aus der erkannten Sprache.
 

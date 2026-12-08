@@ -2296,6 +2296,40 @@
           ]
         }
       }
+    },
+    "landkreise": {
+      "heading": "Was die Werbung je Landkreis bringt",
+      "intro": "Meta-Ausgaben und Verkäufer-Leads je Landkreis, dazu Aufträge, Verkäufe und Provision aus onOffice – {von} bis {bis}.",
+      "period": "Zeitraum",
+      "periods": {
+        "jahr": "Dieses Jahr",
+        "12m": "Letzte 12 Monate"
+      },
+      "cols": {
+        "district": "Landkreis",
+        "spend": "Meta-Ausgaben",
+        "leads": "Verkäufer-Leads",
+        "perLead": "je Lead",
+        "mandates": "Aufträge",
+        "sold": "Verkauft",
+        "commission": "Provision (netto)",
+        "perEuro": "Provision je Werbe-Euro"
+      },
+      "allOberfranken": "Ganz Oberfranken (übergreifend)",
+      "best": "Am meisten je Werbe-Euro bringt {kreis}: {eur} Provision je Euro ({prov} Provision bei {spend} Meta-Ausgaben).",
+      "noReturn": "Werbung ohne Verkauf im Zeitraum: {list}.",
+      "assignHeading": "Kampagnen den Landkreisen zuordnen",
+      "withoutDistrict": "{n} Kampagnen mit {eur} ohne Landkreis",
+      "openSuggestions": "{n} Vorschläge warten auf Bestätigung",
+      "allAssigned": "alle zugeordnet",
+      "acceptAll": "Alle {n} Vorschläge übernehmen",
+      "suggested": "Vorschlag",
+      "save": "Speichern",
+      "leadsShort": "{n} Leads",
+      "noCampaigns": "Keine Kampagne mit Ausgaben im Zeitraum.",
+      "note": "Näherung: Die Provision kommt aus onOffice und zählt jede Quelle, die Ausgaben nur Meta. Landkreis aus der PLZ der Immobilie (amtliche Liste aus dem Akquise-Tool). Eine Kampagne für mehrere Landkreise wird gleichmäßig aufgeteilt. Genau je Lead geht es erst mit WICH-18.",
+      "unknown": "Ohne bekannte PLZ: {a} Aufträge, {v} Verkäufe (nicht in der Tabelle).",
+      "plzMissing": "Einige Objekte haben noch keine PLZ – sie kommt mit dem nächsten nächtlichen Abruf."
     }
   },
   "anton": {

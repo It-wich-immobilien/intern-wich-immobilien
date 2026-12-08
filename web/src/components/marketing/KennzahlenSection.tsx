@@ -20,6 +20,7 @@ import { KategorienSection } from "@/components/marketing/KategorienSection";
 import { VideoAbspielen } from "@/components/marketing/VideoAbspielen";
 import { ZieleUeberblick } from "@/components/marketing/ZieleUeberblick";
 import { VorschlaegeSection } from "@/components/marketing/VorschlaegeSection";
+import { LandkreiseSection, type LkZeitraum } from "@/components/marketing/LandkreiseSection";
 
 type Monat = {
   monat: string;
@@ -116,7 +117,7 @@ function host(url: string) {
 }
 
 // Only render for admins (the marketing page checks; the database function checks again).
-export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer" }: { sort: KpiSort; trichter?: TrichterParams; kat?: AdView }) {
+export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer", lk = "jahr" }: { sort: KpiSort; trichter?: TrichterParams; kat?: AdView; lk?: LkZeitraum }) {
   const { t, locale } = await getMessages();
   const tk = t.kennzahlen;
   const supabase = await createClient();
@@ -222,6 +223,9 @@ export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer
           ))}
         </div>
       </section>
+
+      {/* per district: spend, leads, mandates, commission per ad euro (Fassung 6, 0078) */}
+      <LandkreiseSection zeitraum={lk} />
 
       {/* per category, each with its own measure (Niclas 07.12.2026, 0069) */}
       <KategorienSection />

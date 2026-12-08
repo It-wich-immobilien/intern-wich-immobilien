@@ -2300,6 +2300,40 @@
           ]
         }
       }
+    },
+    "landkreise": {
+      "heading": "What advertising returns per district",
+      "intro": "Meta spend and seller leads per district, plus mandates, sales and commission from onOffice – {von} to {bis}.",
+      "period": "Period",
+      "periods": {
+        "jahr": "This year",
+        "12m": "Last 12 months"
+      },
+      "cols": {
+        "district": "District",
+        "spend": "Meta spend",
+        "leads": "Seller leads",
+        "perLead": "per lead",
+        "mandates": "Mandates",
+        "sold": "Sold",
+        "commission": "Commission (net)",
+        "perEuro": "Commission per ad euro"
+      },
+      "allOberfranken": "All of Upper Franconia (cross-district)",
+      "best": "{kreis} returns the most per ad euro: {eur} commission per euro ({prov} commission at {spend} Meta spend).",
+      "noReturn": "Advertising without a sale in the period: {list}.",
+      "assignHeading": "Assign campaigns to districts",
+      "withoutDistrict": "{n} campaigns with {eur} without district",
+      "openSuggestions": "{n} suggestions waiting for confirmation",
+      "allAssigned": "all assigned",
+      "acceptAll": "Accept all {n} suggestions",
+      "suggested": "Suggestion",
+      "save": "Save",
+      "leadsShort": "{n} leads",
+      "noCampaigns": "No campaign with spend in the period.",
+      "note": "Approximation: commission comes from onOffice and counts every source, the spend only Meta. District from the property's postcode (official list from the Akquise tool). A campaign for several districts is split equally. Exact per lead only with WICH-18.",
+      "unknown": "Without a known postcode: {a} mandates, {v} sales (not in the table).",
+      "plzMissing": "Some properties have no postcode yet – it comes with the next nightly fetch."
     }
   },
   "anton": {
