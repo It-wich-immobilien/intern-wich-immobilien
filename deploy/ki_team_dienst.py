@@ -560,9 +560,10 @@ def work_decision(db: Supabase, team: dict, tasks: dict, item: dict, key: str, m
         args = report_args("writer", answer)
         db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": "anton", **args})
         return args["p_message"]
+    # translate first, then report and store everything at once (see generic path)
+    en = translate_fields({k: answer.get(k) for k in ("kurz", "gruende", "unsicherheit", "fehlt", "naechster_schritt")}, key, model, total)
     db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": "anton", "p_message": "fertig", "p_body": decision_body(answer)})
     nr = db.select("it_ticket_versions", {"ticket_id": f"eq.{ticket_id}", "select": "nr", "order": "nr.desc", "limit": "1"})[0]["nr"]
-    en = translate_fields({k: answer.get(k) for k in ("kurz", "gruende", "unsicherheit", "fehlt", "naechster_schritt")}, key, model, total)
     if en.get("kurz"):
         save_english(db, ticket_id, {"body_en": decision_body_en(answer["empfehlung"], en)})
     details = ticket.get("route_details") or {}
@@ -582,17 +583,22 @@ def work_decision(db: Supabase, team: dict, tasks: dict, item: dict, key: str, m
 # English next to German (Caleb 08.12.2026, 0076): every result is translated right after it is written.
 # A failed translation never stops the work – the German result stands, English is only missing.
 # ---------------------------------------------------------------------------------------------------------
+GLOSSARY = ("Real-estate terms: Auftrag/Aufträge = mandate(s) (never \"order\"), Lead = lead, Termin = appointment, "
+            "Provision = commission, Kampagne = campaign, Anzeige = ad, Verkäufer = seller, Makler = broker, "
+            "Suchauftrag = search order, Erstgespräch = first consultation.")
 TRANSLATE_RULES = ("Translate from German to English. Keep numbers exactly as written (e.g. 1.234,56 € and 6,1 %), "
                    "names, place names, campaign names in quotation marks, URLs and rule references like \"KS 6\" or "
-                   "\"FA 18\" unchanged. Plain, short business English. Keep line breaks, bullet points and labels "
-                   "like \"Gründe:\" (as \"Reasons:\").")
+                   "\"FA 18\" unchanged. Plain, short business English. " + GLOSSARY)
+TEXT_RULES = TRANSLATE_RULES + " Keep line breaks, bullet points and labels like \"Gründe:\" (as \"Reasons:\")."
+JSON_RULES = (TRANSLATE_RULES + " Translate every text value of this JSON; keep the keys and the number of list items "
+              "exactly the same – do not add headings or extra items. Answer ONLY with the JSON object.")
 
 
 def translate_text(text: str, key: str, model: str, total: dict) -> str | None:
     if not (text or "").strip():
         return None
     try:
-        out, usage = ask_ai([{"role": "system", "content": TRANSLATE_RULES + " Answer ONLY with the translation."},
+        out, usage = ask_ai([{"role": "system", "content": TEXT_RULES + " Answer ONLY with the translation."},
                              {"role": "user", "content": text}], key, model, 0.0, 4000)
         add_usage(total, usage)
         return out.strip() or None
@@ -604,12 +610,17 @@ def translate_text(text: str, key: str, model: str, total: dict) -> str | None:
 def translate_fields(fields: dict, key: str, model: str, total: dict) -> dict:
     """Same JSON structure, texts in English (for decision cards)."""
     try:
-        out, usage = ask_ai([{"role": "system", "content": TRANSLATE_RULES + " Translate every text value of this JSON; "
-                                                            "keep the keys. Answer ONLY with the JSON object."},
+        out, usage = ask_ai([{"role": "system", "content": JSON_RULES},
                              {"role": "user", "content": json.dumps(fields, ensure_ascii=False)}], key, model, 0.0, 4000)
         add_usage(total, usage)
         start, end = out.find("{"), out.rfind("}")
-        return json.loads(out[start:end + 1], strict=False) if start >= 0 else {}
+        en = json.loads(out[start:end + 1], strict=False) if start >= 0 else {}
+        # safety net: drop list items that are only a heading ("Reasons:") and keep lists as long as the German ones
+        for k, v in list(en.items()):
+            if isinstance(v, list) and isinstance(fields.get(k), list):
+                items = [x for x in v if not (isinstance(x, str) and x.strip().endswith(":") and len(x) < 30)]
+                en[k] = items[:len(fields[k])]
+        return en
     except Exception as e:  # noqa: BLE001
         log(f"  Englische Fassung nicht möglich: {str(e)[:120]}")
         return {}
@@ -663,12 +674,15 @@ def work(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str
             # Sicherheitsnetz für den Schreiber: reiner Text ist sein Entwurf. Paula prüft ihn, ein Mensch gibt frei.
             args = {"p_message": "fertig", "p_body": text}
             log("  → als Entwurf übernommen (ohne JSON-Form)")
-        db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": agent, **args})
-        # English next to German (0076): the writer's text, or the checker's note
+        # English next to German (0076), translated BEFORE the report: the ticket page stops refreshing once the
+        # step changes, so both languages must be there in the same moment (Caleb 08.12.2026)
+        english = {}
         if args.get("p_body"):
-            save_english(db, ticket_id, {"body_en": translate_text(args["p_body"], key, model, usage)})
+            english = {"body_en": translate_text(args["p_body"], key, model, usage)}
         elif args.get("p_note") and role == "checker":
-            save_english(db, ticket_id, {"check_note_en": translate_text(args["p_note"], key, model, usage)})
+            english = {"check_note_en": translate_text(args["p_note"], key, model, usage)}
+        db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": agent, **args})
+        save_english(db, ticket_id, english)
         outcome = args["p_message"] + (f" ({args['p_result']})" if args.get("p_result") else "")
         log(f"  {item['ticket_key']}: {agent} meldet {outcome}")
     except _Done:

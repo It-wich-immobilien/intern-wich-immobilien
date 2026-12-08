@@ -276,7 +276,7 @@ export async function RouteBox({ ticketId, viewer }: { ticketId: string; viewer:
             {details.map(([k, v]) => (
               <div key={k} className="contents">
                 <dt className="text-neutral-500">{label(k)}</dt>
-                <dd><FormattedText text={v} /></dd>
+                <dd><FormattedText text={(tr.detailValues as Record<string, string>)[v] ?? v} /></dd>
               </div>
             ))}
             {answers.map((a, i) => (

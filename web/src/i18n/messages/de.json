@@ -1783,7 +1783,8 @@
       "ton": "Ton"
     },
     "versionsAsText": "Alle Fassungen als Text ({n})",
-    "onlyGerman": "Nur auf Deutsch vorhanden (vor der englischen Fassung entstanden)."
+    "onlyGerman": "Nur auf Deutsch vorhanden (vor der englischen Fassung entstanden).",
+    "detailValues": {}
   },
   "agentLog": {
     "title": "Protokoll aller KI-Assistenten",

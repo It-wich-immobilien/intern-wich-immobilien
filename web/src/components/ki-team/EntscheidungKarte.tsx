@@ -40,7 +40,10 @@ export async function EntscheidungKarte({ ticketId, compact = false, fallback = 
   const p = punkte.sort((a, b) => b.version_nr - a.version_nr)[0]; // newest version
   // English when the interface is English and Anton's run has the translation (0076); German stays binding
   const useEn = locale === "en" && !!p.inhalt.en?.kurz;
-  const i = useEn ? { ...p.inhalt, ...p.inhalt.en } : p.inhalt;
+  const merged = useEn ? { ...p.inhalt, ...p.inhalt.en } : p.inhalt;
+  // items that are only a heading ("Reasons:") came from an early translation – not shown
+  const clean = (xs?: string[]) => (xs ?? []).filter((x) => !(x.trim().endsWith(":") && x.length < 30));
+  const i = { ...merged, gruende: clean(merged.gruende), fehlt: clean(merged.fehlt) };
   const u = p.urteil ?? "aendern";
   const loc = locale === "en" ? "en-GB" : "de-DE";
   const num = (n: number | null | undefined, d = 0) => (n == null ? "–" : Number(n).toLocaleString(loc, { maximumFractionDigits: d }));

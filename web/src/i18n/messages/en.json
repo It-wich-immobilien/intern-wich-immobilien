@@ -1783,7 +1783,12 @@
       "ton": "Tone"
     },
     "versionsAsText": "All versions as text ({n})",
-    "onlyGerman": "Only available in German (created before the English version)."
+    "onlyGerman": "Only available in German (created before the English version).",
+    "detailValues": {
+      "aus „Vorschläge aus den Zahlen“": "from “Suggestions from the numbers”",
+      "per Knopf": "by button",
+      "automatisch (Montag)": "automatically (Monday)"
+    }
   },
   "agentLog": {
     "title": "Log of all AI assistants",

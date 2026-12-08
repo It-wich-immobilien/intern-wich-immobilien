@@ -1,5 +1,9 @@
 # Changelog
 
+## Englisch sofort sichtbar, bessere Übersetzung (08.12.2026, Branch `dev`, WICH-7.2, WICH-7.8)
+- `ki_team_dienst.py`: Übersetzung VOR der Meldung, damit die Seite beide Sprachen auf einmal zeigt (sie lädt nach dem Schrittwechsel nicht mehr nach); Fachbegriffe (Auftrag = mandate, nicht order); bei Listen keine zusätzlichen Überschriften.
+- App: `EntscheidungKarte.tsx` blendet Überschrift-Punkte („Reasons:“) aus; `RouteBox.tsx` übersetzt bekannte Angaben („aus Vorschläge aus den Zahlen“). Doku unverändert (2026-12-08i).
+
 ## KI-Ergebnisse zweisprachig, KI-Tickets lesbarer (08.12.2026, Branch `dev`, WICH-7.2, WICH-7.8)
 - Migration **0076**: `it_ticket_versions.body_en`, `check_note_en`.
 - `ki_team_dienst.py`: `translate_text`, `translate_fields`, `save_english` – jede Fassung/Prüfung/Empfehlung wird nach dem Schreiben übersetzt; Entscheidungen mit `inhalt.en`.
