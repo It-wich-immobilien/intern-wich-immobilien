@@ -1,10 +1,11 @@
 "use client";
 // Pop-up notifications (Caleb, 02.12.2026): when something new arrives (e.g. "Bitte freigeben"), a wide bar
-// appears at the bottom of every page (it was too small on the right). Clicking opens the target and marks the
-// notification as read. Checks every 15 seconds (only while the tab is visible); bell and page are refreshed too.
-// Bars disappear after 20 seconds or with the X.
-// Since 03.12.2026 (WICH-16.4): a short chime plays for new notifications; on/off with the speaker button
-// (here and on the notifications page), stored per browser.
+// appears at the bottom of every page. Since 03.12.2026 (WICH-16.4) a short chime plays for new ones (on/off with
+// the speaker button, stored per browser).
+// Since 08.12.2026 (0077): a pop-up STAYS – also after reloading the page – until it is closed with the X or opened.
+// Closed = never again (stored in the database, so also on other devices). The server decides what is shown
+// (unread, not closed, last 3 days); this component only asks every 15 seconds while the tab is visible.
+// The chime plays only for pop-ups this browser has not seen yet (remembered locally), not on every reload.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Bell, X } from "lucide-react";
@@ -12,6 +13,23 @@ import { playChime, unlockAudio } from "@/lib/notify/sound";
 import { SoundToggle } from "@/components/shell/SoundToggle";
 
 type Item = { id: string; kind: string; title: string; created_at: string; href: string };
+const SEEN_KEY = "wi-popups-seen";
+
+function seenIds(): Set<string> {
+  try {
+    return new Set(JSON.parse(window.localStorage.getItem(SEEN_KEY) ?? "[]") as string[]);
+  } catch {
+    return new Set();
+  }
+}
+function rememberSeen(ids: string[]) {
+  try {
+    const all = [...seenIds(), ...ids].slice(-200);
+    window.localStorage.setItem(SEEN_KEY, JSON.stringify(all));
+  } catch {
+    /* storage blocked – the chime may then play again, nothing else */
+  }
+}
 
 export function NotificationToasts({
   unread,
@@ -30,46 +48,57 @@ export function NotificationToasts({
 }) {
   const router = useRouter();
   const [toasts, setToasts] = useState<Item[]>([]);
-  const since = useRef(new Date().toISOString()); // only what is new since the app was opened
+  const gone = useRef(new Set<string>()); // closed or opened in this tab – never shown again, even before the server knows
   const lastUnread = useRef(unread);
   lastUnread.current = unread;
 
-  const dismiss = useCallback((id: string) => setToasts((all) => all.filter((x) => x.id !== id)), []);
-
   useEffect(() => unlockAudio(), []); // browsers allow sound only after a first click or key press
 
-  useEffect(() => {
-    const check = async () => {
-      if (document.visibilityState !== "visible") return;
-      try {
-        const res = await fetch(`/api/notifications/unread?since=${encodeURIComponent(since.current)}`, { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as { unread: number; items: Item[] };
-        if (data.items.length) {
-          since.current = data.items[0].created_at;
-          setToasts((all) => [...data.items.filter((n) => !all.some((x) => x.id === n.id)).reverse(), ...all].slice(0, 4));
-          playChime(); // once per check, even if several notifications came at the same time
-          data.items.forEach((n) => window.setTimeout(() => dismiss(n.id), 20_000));
-        }
-        if (data.unread !== lastUnread.current) {
-          lastUnread.current = data.unread;
-          router.refresh(); // rebuild bell and current page
-        }
-      } catch {
-        /* offline – next try in 15 seconds */
+  const check = useCallback(async () => {
+    if (document.visibilityState !== "visible") return;
+    try {
+      const res = await fetch("/api/notifications/unread", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as { unread: number; items: Item[] };
+      const items = data.items.filter((n) => !gone.current.has(n.id));
+      setToasts(items);
+      const seen = seenIds();
+      const fresh = items.filter((n) => !seen.has(n.id)).map((n) => n.id);
+      if (fresh.length) {
+        playChime(); // once per check, even if several arrived together
+        rememberSeen(fresh);
       }
-    };
+      if (data.unread !== lastUnread.current) {
+        lastUnread.current = data.unread;
+        router.refresh(); // rebuild bell and current page
+      }
+    } catch {
+      /* offline – next try in 15 seconds */
+    }
+  }, [router]);
+
+  useEffect(() => {
+    check(); // at once after loading, so open pop-ups are back right after a reload
     const id = window.setInterval(check, 15_000);
     document.addEventListener("visibilitychange", check);
     return () => {
       window.clearInterval(id);
       document.removeEventListener("visibilitychange", check);
     };
-  }, [router, dismiss]);
+  }, [check]);
 
+  const post = (id: string, action?: "close") =>
+    fetch("/api/notifications/unread", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, action }) }).catch(() => {});
+
+  const close = (n: Item) => {
+    gone.current.add(n.id);
+    setToasts((all) => all.filter((x) => x.id !== n.id));
+    post(n.id, "close");
+  };
   const open = (n: Item) => {
-    dismiss(n.id);
-    fetch("/api/notifications/unread", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: n.id }) }).catch(() => {});
+    gone.current.add(n.id);
+    setToasts((all) => all.filter((x) => x.id !== n.id));
+    post(n.id);
     router.push(n.href);
   };
 
@@ -92,7 +121,7 @@ export function NotificationToasts({
             {openLabel} <ArrowRight className="h-4 w-4" aria-hidden />
           </button>
           <SoundToggle onLabel={soundOnLabel} offLabel={soundOffLabel} />
-          <button type="button" onClick={() => dismiss(n.id)} aria-label={closeLabel} className="shrink-0 rounded p-1.5 text-neutral-400 hover:text-neutral-700">
+          <button type="button" onClick={() => close(n)} aria-label={closeLabel} className="shrink-0 rounded p-1.5 text-neutral-400 hover:text-neutral-700">
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>

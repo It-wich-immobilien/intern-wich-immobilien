@@ -24,6 +24,7 @@ import { Alert } from "@/components/ui/Alert";
 import { LAST_LIST_COOKIE } from "@/lib/shell/lastList";
 import { RouteBox } from "@/components/ki-team/RouteBox";
 import { AntonPunkte } from "@/components/ki-team/AntonPunkte";
+import { TextActions } from "@/components/ui/TextActions";
 import { agentName } from "@/lib/ki-team/route";
 import { agentLabel } from "@/lib/ai/agents";
 import { ArrowLeft, ArrowRight, Bug, Check, ChevronRight, Eye, FileText, Wrench, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X, Languages } from "lucide-react";
@@ -386,7 +387,10 @@ export default async function TicketPage({
               </dl>
             )}
             {ticket.description ? (
-              <p className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed">{ticket.description}</p>
+              <>
+                <p className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed">{ticket.description}</p>
+                <TextActions text={ticket.description} target={locale === "en" ? "en" : "de"} labels={t.textActions} />
+              </>
             ) : (
               answers.length === 0 && <p className="mt-3 text-sm text-neutral-400">–</p>
             )}
@@ -592,6 +596,7 @@ export default async function TicketPage({
                       ) : (
                         <>
                           {item.comment.body && <p className="mt-1 whitespace-pre-wrap text-sm">{withMentions(item.comment.body, mentionPeople)}</p>}
+                          {item.comment.body && <TextActions text={item.comment.body} target={locale === "en" ? "en" : "de"} labels={t.textActions} />}
                           {filesOf(item.comment.id).length > 0 && (
                             <div className="mt-2">
                               <FileList files={filesOf(item.comment.id)} small />

@@ -1,5 +1,11 @@
 # Changelog
 
+## Pop-ups bleiben bis zum Schließen; Kopieren und Übersetzen in Tickets (08.12.2026, Branch `dev`, WICH-16)
+- Migration **0077**: `notifications.popup_closed_at`, `notifications_popup_close(id)`.
+- `api/notifications/unread`: Pop-ups = ungelesen, nicht geschlossen, letzte 3 Tage (höchstens 4); POST mit `action: "close"`.
+- `NotificationToasts.tsx`: kein Verschwinden nach 20 s, keine Schleife, X schließt für immer; Ton nur für noch nicht gesehene.
+- `TextActions.tsx`: „Kopieren“ und „Übersetzen“ (Browser-Übersetzer auf dem Gerät) unter Ticket-Beschreibung und Kommentaren; Sprachdateien `textActions`. Doku `doku-updates/2026-12-08j.json`.
+
 ## Englisch sofort sichtbar, bessere Übersetzung (08.12.2026, Branch `dev`, WICH-7.2, WICH-7.8)
 - `ki_team_dienst.py`: Übersetzung VOR der Meldung, damit die Seite beide Sprachen auf einmal zeigt (sie lädt nach dem Schrittwechsel nicht mehr nach); Fachbegriffe (Auftrag = mandate, nicht order); bei Listen keine zusätzlichen Überschriften.
 - App: `EntscheidungKarte.tsx` blendet Überschrift-Punkte („Reasons:“) aus; `RouteBox.tsx` übersetzt bekannte Angaben („aus Vorschläge aus den Zahlen“). Doku unverändert (2026-12-08i).

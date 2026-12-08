@@ -2422,5 +2422,15 @@
       "footer": "Zahlen: Akquise-Export, dieses Jahr. Anton empfiehlt nur – entscheiden tut Niclas.",
       "footerGerman": "Zahlen: Akquise-Export, dieses Jahr. Anton empfiehlt nur – entscheiden tut Niclas."
     }
+  },
+  "textActions": {
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "translate": "Übersetzen",
+    "translating": "Übersetzt …",
+    "hide": "Übersetzung ausblenden",
+    "note": "Auf diesem Gerät übersetzt (Browser) – der Text hat den Rechner nicht verlassen. Verbindlich bleibt das Original.",
+    "unavailable": "Dieser Browser kann nicht selbst übersetzen – Text kopieren und z. B. mit Rechtsklick › Übersetzen.",
+    "failed": "Übersetzung hat nicht geklappt – bitte noch einmal."
   }
 }

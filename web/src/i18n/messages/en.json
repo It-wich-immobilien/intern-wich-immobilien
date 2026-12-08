@@ -2426,5 +2426,15 @@
       "footer": "Figures: Akquise export, this year. Anton only recommends – Niclas decides. German is binding.",
       "footerGerman": "Figures: Akquise export, this year. Anton only recommends – Niclas decides. This recommendation is only in German (created before the English version)."
     }
+  },
+  "textActions": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "translate": "Translate",
+    "translating": "Translating …",
+    "hide": "Hide translation",
+    "note": "Translated on this device (browser) – the text did not leave the computer. The original is binding.",
+    "unavailable": "This browser cannot translate by itself – copy the text and e.g. right-click › Translate.",
+    "failed": "Translation did not work – please try again."
   }
 }
