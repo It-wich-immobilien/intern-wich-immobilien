@@ -1,5 +1,8 @@
 # Changelog
 
+## Anton: am Ende zählen Verkäufer-Leads (08.12.2026, Branch `dev`, WICH-7.5)
+- `anton_anzeigen.py`: neue Regel – jede Kategorie ist ein Schritt zum Verkäufer-Lead; Leads aus Traffic-/Bekanntheits-Anzeigen sind ein Plus, jede Änderung fragt nach mehr Verkäufer-Leads. Doku `doku-updates/2026-12-08d.json`.
+
 ## Überblick: Werbekosten je Auftrag richtig gezählt (08.12.2026, Branch `dev`, WICH-7.8)
 - Migration **0072**: `kennzahlen_ueberblick` – Werbekosten je Auftrag = Meta-Ausgaben des Jahres ÷ Aufträge aus Meta-Leads des Jahres (Regel „Nur Meta“); vorher nur Kontakte mit E-Mail-Abgleich (6.038 €, zu hoch).
 - `ZieleUeberblick.tsx`, Sprachdateien (`basis.metaMandates`). Doku `doku-updates/2026-12-08c.json`.

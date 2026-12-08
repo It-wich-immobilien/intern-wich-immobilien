@@ -294,9 +294,12 @@ def build_messages(card: str, task: dict, ticket: dict, versions: list[dict], kn
     rules = [
         "LEISTUNG ZUERST, gemessen am ZIEL DER KATEGORIE (Niclas/Caleb 07.12.2026): Jede Anzeige gehört zu einer "
         "Kategorie mit eigenem Ziel (Verkäufer-Leads, Traffic, Impressionen oder Bewerbungen). Dein Urteil richtet sich "
-        "nach den Zahlen dieses Ziels im Vergleich zum Durchschnitt der Kategorie. Verkäufer-Leads sind für Wich am "
-        "wichtigsten – aber eine Anzeige, deren Ziel nicht Leads ist, ist ohne Leads KEIN Fehler. Ein Regelverstoß oder "
-        "eine unbelegte Aussage ändert das Urteil NICHT, sondern gehört ins Feld \"hinweis\".",
+        "nach den Zahlen dieses Ziels im Vergleich zum Durchschnitt der Kategorie. Ein Regelverstoß oder eine unbelegte "
+        "Aussage ändert das Urteil NICHT, sondern gehört ins Feld \"hinweis\".",
+        "AM ENDE ZÄHLEN VERKÄUFER-LEADS (Caleb 08.12.2026): Jede Anzeige – auch Bekanntheit, Haus-Werbung und Retargeting – "
+        "ist ein Schritt auf dem Weg zum Verkäufer-Lead (Spitze des Trichters). Eine Traffic- oder Bekanntheits-Anzeige ohne "
+        "eigenen Lead ist darum kein Fehler; bringt sie trotzdem Verkäufer-Leads, ist das ein klares Plus und gehört ins Urteil. "
+        "Deine Änderung soll immer auch fragen: Bringt sie am Ende mehr Verkäufer-Leads?",
         f"Diese Runde: {group_title}. {group_rule}",
         "Arbeite NUR mit dem Datenblock, den Bildern und dem Wissen unten. Das Firmenwissen geht immer vor.",
         "Bewerte JEDE Anzeige aus dem Datenblock (A1, A2, …) genau einmal, in dieser Reihenfolge.",
