@@ -1,5 +1,10 @@
 # Changelog
 
+## Antons Entscheidung als Karte, Neuestes oben (08.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0075**: `anton_entscheidung_start` – Beschreibung in kurzen Zeilen, Zahlen zusätzlich als `route_details.werte`.
+- `ki_team_dienst.py`: Aufgaben der Art „entscheidung“ (14) antworten in Feldern (`ANSWER_DECISION`), Prüfung der Form mit einem zweiten Versuch, Text-Fassung + Ergebniszeile „E1“.
+- App: `EntscheidungKarte.tsx` (Freigabe-Karte im Marketing und im Ticket); `marketing/page.tsx`: alle Listen neuestes zuerst; Sprachdateien `anton.decision`. Doku `doku-updates/2026-12-08g.json`.
+
 ## Anton bereitet Kampagnen-Entscheidungen vor (08.12.2026, Branch `dev`, WICH-7.8)
 - Migration **0074**: `anton_entscheidung_start(vorschlag)` – KI-Ticket Aufgabe 14 mit den Zahlen als Angaben (eine offene Entscheidung je Quelle); `de_zahl()` für deutsche Zahlen im Text.
 - `ki_team_dienst.py`: Anton nutzt die Runden nur für Aufgabe 9; andere Aufgaben (14) laufen über den normalen Weg.

@@ -14,6 +14,7 @@ import { Bot, Check, CircleHelp, GraduationCap, ExternalLink, Megaphone, Pencil,
 import { AD_VIEWS, KennzahlenSection, KPI_SORTS, type AdView, type KpiSort } from "@/components/marketing/KennzahlenSection";
 import { AntonTraining } from "@/components/marketing/AntonTraining";
 import { AntonUebersicht } from "@/components/ki-team/AntonUebersicht";
+import { EntscheidungKarte } from "@/components/ki-team/EntscheidungKarte";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
@@ -110,13 +111,13 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
   const supabase = await createClient();
   const base = () => supabase.from("it_tickets").select(COLS).not("team_task", "is", null).is("deleted_at", null).is("parent_id", null);
 
-  let approvalsQ = base().eq("route_step", "freigabe").is("route_waiting", null).order("updated_at");
+  let approvalsQ = base().eq("route_step", "freigabe").is("route_waiting", null).order("updated_at", { ascending: false }); // newest on top (Caleb 08.12.2026)
   if (!all) approvalsQ = approvalsQ.eq("route_approver", viewer.id);
   const [{ data: a }, { data: impl }, { data: wait }, { data: work }, { data: done }, stats] = await Promise.all([
     approvalsQ,
-    base().eq("route_step", "umsetzen").eq("assignee", viewer.id).order("updated_at"),
-    base().not("route_waiting", "is", null).eq("assignee", viewer.id).order("updated_at"),
-    base().in("route_step", ["ki", "pruefung"]).is("route_waiting", null).order("updated_at").limit(20),
+    base().eq("route_step", "umsetzen").eq("assignee", viewer.id).order("updated_at", { ascending: false }),
+    base().not("route_waiting", "is", null).eq("assignee", viewer.id).order("updated_at", { ascending: false }),
+    base().in("route_step", ["ki", "pruefung"]).is("route_waiting", null).order("updated_at", { ascending: false }).limit(20),
     base().eq("route_step", "erledigt").order("updated_at", { ascending: false }).limit(5),
     routeStats(),
   ]);
@@ -133,7 +134,9 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
   const taskName = (nr: number) => (en ? TASKS_EN[nr]?.[0] : null) ?? routeTask(nr)?.name ?? `#${nr}`;
   const ai = (id: string | null) => (id ? agentLabel({ name: agentName(id) ?? id }) : "");
   const details = (x: Task) =>
-    Object.entries(x.route_details ?? {})
+    x.team_task === 14
+      ? x.title // the decision card shows the figures; the long brief stays in the ticket
+      : Object.entries(x.route_details ?? {})
       .filter(([k, v]) => typeof v === "string" && !k.startsWith("pending_"))
       .map(([, v]) => v as string)
       .join(" · ");
@@ -207,6 +210,11 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
               {/* Anton's ad review (task 9): colour overview instead of the long text (07.12.2026) */}
               {v && x.team_task === 9 && viewer.isAdmin ? (
                 <AntonUebersicht ticketId={x.id} ticketKey={x.key} />
+              ) : v && x.team_task === 14 && viewer.isAdmin ? (
+                <EntscheidungKarte
+                  ticketId={x.id}
+                  fallback={<p className="whitespace-pre-wrap rounded-lg border border-neutral-200 p-3 text-sm">{v.body}</p>}
+                />
               ) : v ? (
                 <div className="rounded-lg border border-neutral-200 p-3">
                   <p className="mb-1 text-xs text-neutral-500">

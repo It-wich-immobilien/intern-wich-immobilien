@@ -24,6 +24,7 @@ import { Alert } from "@/components/ui/Alert";
 import { LAST_LIST_COOKIE } from "@/lib/shell/lastList";
 import { RouteBox } from "@/components/ki-team/RouteBox";
 import { AntonPunkte } from "@/components/ki-team/AntonPunkte";
+import { EntscheidungKarte } from "@/components/ki-team/EntscheidungKarte";
 import { agentName } from "@/lib/ki-team/route";
 import { agentLabel } from "@/lib/ai/agents";
 import { ArrowLeft, ArrowRight, Bug, Check, ChevronRight, Eye, FileText, Wrench, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X, Languages } from "lucide-react";
@@ -325,6 +326,7 @@ export default async function TicketPage({
           {isRoute && <RouteBox ticketId={ticket.id} viewer={viewer} />}
           {/* Anton's ad review: feedback per ad for admins (0064) */}
           {admin && ticket.team_task === 9 && <AntonPunkte ticketId={ticket.id} ticketKey={ticket.key} />}
+          {admin && ticket.team_task === 14 && <EntscheidungKarte ticketId={ticket.id} />}
           {/* Lösung (WICH-6.4): für alle sichtbar, die das Ticket sehen – so sieht auch die meldende Person, was geholfen hat */}
           {isSupport(ticket.series) && ticket.solution && (
             <section className="card space-y-2 border-green-200 bg-green-50/40 p-4 md:p-5">

@@ -2381,6 +2381,30 @@
       "gelb": "verbessern",
       "rot": "ersetzen"
     },
-    "openCards": "Mit Bildern ansehen und Rückmeldung geben"
+    "openCards": "Mit Bildern ansehen und Rückmeldung geben",
+    "decision": {
+      "verdicts": {
+        "weiterlaufen": "Weiterlaufen",
+        "aendern": "Ändern",
+        "umschichten": "Budget umschichten",
+        "pausieren": "Pausieren"
+      },
+      "byAnton": "Empfehlung von Anton (KI) · Fassung {nr}",
+      "compare": "Vergleich: {name}",
+      "target": "Ziel mind. {v} %",
+      "rows": {
+        "leads": "Leads",
+        "appointments": "Termine",
+        "mandates": "Aufträge",
+        "rate": "Aus Lead wird Auftrag",
+        "sold": "Verkauft",
+        "commission": "Provision (netto)"
+      },
+      "reasons": "Warum",
+      "uncertainty": "Unsicher",
+      "missing": "Fehlt noch für die Entscheidung",
+      "next": "Nächster Schritt",
+      "footer": "Zahlen: Akquise-Export, dieses Jahr. Anton empfiehlt nur – entscheiden tut Niclas."
+    }
   }
 }

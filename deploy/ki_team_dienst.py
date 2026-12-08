@@ -482,6 +482,86 @@ def work_anton(db: Supabase, team: dict, tasks: dict, item: dict, key: str, mode
     return outcome
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Decisions (task kind "entscheidung", e.g. 14 "Kampagnen-Entscheidung vorbereiten") – Caleb 08.12.2026
+# ---------------------------------------------------------------------------------------------------------
+DECISIONS = {"weiterlaufen": "Weiterlaufen", "aendern": "Ändern", "umschichten": "Budget umschichten", "pausieren": "Pausieren"}
+ANSWER_DECISION = """Antworte NUR mit einem JSON-Objekt, ohne weiteren Text, in genau einer dieser Formen:
+{"meldung": "fertig",
+ "empfehlung": "weiterlaufen | aendern | umschichten | pausieren",
+ "kurz": "<EIN Satz: deine Empfehlung und der wichtigste Grund, mit einer Zahl aus den Angaben>",
+ "gruende": ["<2 bis 4 kurze Gründe, jeder mit einer Zahl aus den Angaben oder einer Regel aus dem Wissen>"],
+ "unsicherheit": "<die wichtigste Unsicherheit, ein Satz>",
+ "fehlt": ["<was zur Entscheidung noch fehlt, höchstens 3 Punkte>"],
+ "naechster_schritt": "<genau EIN konkreter nächster Schritt, den ein Mensch tun kann>"}
+{"meldung": "angabe_fehlt", "frage": "<genau eine Frage an die Person>"}
+{"meldung": "wissen_fehlt", "was": "<was im Wissen fehlt>"}
+{"meldung": "nicht_meine", "grund": "<kurz, warum das nicht deine Aufgabe ist>"}"""
+
+
+def decision_body(a: dict) -> str:
+    """The recommendation as readable text (ticket version, approval history)."""
+    lines = [f"Empfehlung: {DECISIONS[a['empfehlung']]}", "", a["kurz"].strip(), "", "Gründe:"]
+    lines += [f"• {g}" for g in a["gruende"]]
+    lines += ["", f"Unsicherheit: {a.get('unsicherheit', '').strip()}"]
+    if a.get("fehlt"):
+        lines += ["", "Fehlt noch:"] + [f"• {f}" for f in a["fehlt"]]
+    lines += ["", f"Nächster Schritt: {a.get('naechster_schritt', '').strip()}"]
+    return "\n".join(lines).strip()
+
+
+def check_decision(a: dict) -> None:
+    if a.get("empfehlung") not in DECISIONS:
+        raise FormatError(f"ungültige Empfehlung: {a.get('empfehlung')}")
+    if not str(a.get("kurz", "")).strip():
+        raise FormatError("Empfehlung ohne Satz")
+    if not isinstance(a.get("gruende"), list) or not a["gruende"]:
+        raise FormatError("Empfehlung ohne Gründe")
+    a["gruende"] = [str(g).strip() for g in a["gruende"] if str(g).strip()][:4]
+    a["fehlt"] = [str(f).strip() for f in (a.get("fehlt") or []) if str(f).strip()][:3]
+
+
+def work_decision(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str, total: dict) -> str:
+    """One answer with fields (recommendation, reasons, uncertainty, missing, next step); one retry if the form is wrong.
+    Stores the readable text as the version and the fields as a result row (ref "E1") for the decision card."""
+    ticket_id = item["ticket_id"]
+    ticket, role, messages = prepare(db, team, tasks, ticket_id, "anton")
+    messages[0]["content"] = messages[0]["content"].replace(ANSWER_WRITER, ANSWER_DECISION)
+    answer = None
+    for attempt in (1, 2):
+        text, usage = ask_ai(messages, key, model, 0.3)
+        add_usage(total, usage)
+        try:
+            answer = parse_answer(text)
+            if answer["meldung"] == "fertig":
+                check_decision(answer)
+            break
+        except FormatError as e:
+            log(f"  Entscheidung, Versuch {attempt}: {e}")
+            if attempt == 2:
+                raise
+            messages = messages + [{"role": "assistant", "content": text},
+                                   {"role": "user", "content": f"Die Antwort hatte nicht die verlangte Form ({e}). "
+                                                               "Antworte NUR mit dem JSON-Objekt wie oben beschrieben."}]
+    if answer["meldung"] != "fertig":
+        args = report_args("writer", answer)
+        db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": "anton", **args})
+        return args["p_message"]
+    db.rpc("ki_route_report", {"p_ticket": ticket_id, "p_agent": "anton", "p_message": "fertig", "p_body": decision_body(answer)})
+    nr = db.select("it_ticket_versions", {"ticket_id": f"eq.{ticket_id}", "select": "nr", "order": "nr.desc", "limit": "1"})[0]["nr"]
+    details = ticket.get("route_details") or {}
+    http("POST", f"{db.url}/rest/v1/ki_ergebnis_punkte", {**db.headers, "Prefer": "return=minimal"}, [{
+        "ticket_id": ticket_id, "version_nr": nr, "agent": "anton", "ref": "E1", "ad_id": None,
+        "titel": ticket["title"][:200], "urteil": answer["empfehlung"],
+        "inhalt": {"art": "entscheidung", "kurz": answer["kurz"], "gruende": answer["gruende"],
+                   "unsicherheit": answer.get("unsicherheit", ""), "fehlt": answer["fehlt"],
+                   "naechster_schritt": answer.get("naechster_schritt", ""), "werte": details.get("werte") or {}},
+    }])
+    progress(db, "anton", ticket_id, f"Empfehlung: {DECISIONS[answer['empfehlung']]}",
+             f"Recommendation: {answer['empfehlung']}", "ki")
+    return f"fertig ({DECISIONS[answer['empfehlung']]})"
+
+
 def ticket_task(db: Supabase, ticket_id: str) -> int | None:
     rows = db.select("it_tickets", {"id": f"eq.{ticket_id}", "select": "team_task"})
     return rows[0]["team_task"] if rows else None
@@ -499,8 +579,13 @@ def work(db: Supabase, team: dict, tasks: dict, item: dict, key: str, model: str
     try:
         # Anton's ad review (task 9) has its own rounds; his other tasks (e.g. 14 "Kampagnen-Entscheidung
         # vorbereiten", started from the KPI suggestions, 0074) run the normal way below
-        if agent == "anton" and ticket_task(db, ticket_id) == ANTON_TASK:
+        nr_task = ticket_task(db, ticket_id) if agent == "anton" else None
+        if nr_task == ANTON_TASK:
             outcome = work_anton(db, team, tasks, item, key, model, usage)
+            raise _Done()
+        # a decision (task kind "entscheidung", e.g. 14): fields instead of free text → readable card (0075)
+        if item["step"] == "ki" and nr_task and tasks.get(nr_task, {}).get("kind") == "entscheidung":
+            outcome = work_decision(db, team, tasks, item, key, model, usage)
             raise _Done()
         ticket, role, messages = prepare(db, team, tasks, ticket_id, agent)
         text, usage = ask_ai(messages, key, model, 0.4 if role == "writer" else 0.0)

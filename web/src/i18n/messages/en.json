@@ -2381,6 +2381,30 @@
       "gelb": "improve",
       "rot": "replace"
     },
-    "openCards": "See with pictures and give feedback"
+    "openCards": "See with pictures and give feedback",
+    "decision": {
+      "verdicts": {
+        "weiterlaufen": "Keep running",
+        "aendern": "Change",
+        "umschichten": "Move budget",
+        "pausieren": "Pause"
+      },
+      "byAnton": "Recommendation by Anton (AI) · version {nr}",
+      "compare": "Compared: {name}",
+      "target": "target at least {v} %",
+      "rows": {
+        "leads": "Leads",
+        "appointments": "Appointments",
+        "mandates": "Mandates",
+        "rate": "Lead becomes mandate",
+        "sold": "Sold",
+        "commission": "Commission (net)"
+      },
+      "reasons": "Why",
+      "uncertainty": "Uncertain",
+      "missing": "Still missing for the decision",
+      "next": "Next step",
+      "footer": "Figures: Akquise export, this year. Anton only recommends – Niclas decides. Anton's texts are in German."
+    }
   }
 }
