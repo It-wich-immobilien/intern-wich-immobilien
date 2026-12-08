@@ -1919,7 +1919,7 @@
     "running": "Läuft ohne dich",
     "runningAi": "{n} Aufgaben sind beim KI-Team",
     "runningAi1": "Eine Aufgabe ist beim KI-Team",
-    "runningNone": "Gerade arbeitet das KI-Team an nichts",
+    "runningNone": "Das KI-Team ist gerade frei.",
     "colleagues": ", {n} bei Kollegen",
     "colleagues1": ", eine bei Kollegen",
     "called": "Du wirst geholt, sobald du dran bist.",
@@ -1983,7 +1983,9 @@
         "satz": "",
         "danach": "Danach liegt eine Aufgabe bei dir – meist ein Fall für die IT."
       }
-    }
+    },
+    "colleaguesAlone": "{n} Aufgaben liegen bei Kollegen.",
+    "colleaguesAlone1": "Eine Aufgabe liegt bei Kollegen."
   },
   "kennzahlen": {
     "title": "Kennzahlen",

@@ -301,8 +301,9 @@ export async function HeuteSection({ zeit, viewerId, viewerName, isAdmin }: { ze
           <Bot className="h-6 w-6 shrink-0 text-violet-700" aria-hidden />
           <span className="min-w-0 flex-1">
             <b className="block">
-              {h.laeuft.ki === 0 ? th.runningNone : h.laeuft.ki === 1 ? th.runningAi1 : th.runningAi.replace("{n}", String(h.laeuft.ki))}
-              {h.laeuft.kollegen > 0 && (h.laeuft.kollegen === 1 ? th.colleagues1 : th.colleagues.replace("{n}", String(h.laeuft.kollegen)))}
+              {h.laeuft.ki === 0
+                ? `${th.runningNone}${h.laeuft.kollegen === 0 ? "" : ` ${h.laeuft.kollegen === 1 ? th.colleaguesAlone1 : th.colleaguesAlone.replace("{n}", String(h.laeuft.kollegen))}`}`
+                : `${h.laeuft.ki === 1 ? th.runningAi1 : th.runningAi.replace("{n}", String(h.laeuft.ki))}${h.laeuft.kollegen === 0 ? "." : h.laeuft.kollegen === 1 ? `${th.colleagues1}.` : `${th.colleagues.replace("{n}", String(h.laeuft.kollegen))}.`}`}
             </b>
             <small className="block text-neutral-600">
               {h.laeuft.agenten.length > 0 && `${h.laeuft.agenten.join(", ")} · `}

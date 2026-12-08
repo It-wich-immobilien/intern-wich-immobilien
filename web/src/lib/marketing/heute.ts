@@ -124,7 +124,13 @@ export async function ladeHeute({ viewerId, t, locale }: { viewerId: string; t: 
           .filter(([k, v]) => typeof v === "string" && !k.startsWith("pending_"))
           .map(([, v]) => v as string)
           .join(" · ");
+  const scopes = t.kennzahlen.ads.scopes as Record<string, { label: string }>;
   const titel = (x: Row) => {
+    // Anton's ad review: the brief is long German text – show the task name and the chosen scope instead
+    if (x.team_task === 9) {
+      const u = String(x.route_details?.umfang ?? "");
+      return scopes[u]?.label ? `${taskName(9)}: ${scopes[u].label}` : taskName(9);
+    }
     const d = details(x);
     return x.team_task === 14 ? d : d ? `${taskName(x.team_task)}: ${d}` : taskName(x.team_task);
   };

@@ -1923,9 +1923,9 @@
     "running": "Running without you",
     "runningAi": "{n} tasks are with the AI team",
     "runningAi1": "One task is with the AI team",
-    "runningNone": "The AI team is not working on anything right now",
+    "runningNone": "The AI team is free right now.",
     "colleagues": ", {n} with colleagues",
-    "colleagues1": ", one with colleagues",
+    "colleagues1": ", 1 with colleagues",
     "called": "You are called as soon as it is your turn.",
     "hebel": {
       "heading": "Adjust impact and duration",
@@ -1987,7 +1987,9 @@
         "satz": "",
         "danach": "After that a task is with you – usually a case for IT."
       }
-    }
+    },
+    "colleaguesAlone": "{n} tasks are with colleagues.",
+    "colleaguesAlone1": "1 task is with colleagues."
   },
   "kennzahlen": {
     "title": "KPIs",

@@ -1,5 +1,9 @@
 # Changelog
 
+## Heute: zwei kleine Korrekturen (08.12.2026, Branch `dev`, WICH-7.8)
+- Antons Anzeigen-Bewertung heißt in der Liste jetzt „Anzeigen bewerten: Laufende Anzeigen“ (Aufgabe + Umfang) statt des langen deutschen Auftragstexts – auch auf Englisch richtig.
+- „Läuft ohne dich“: klarer Satz („Das KI-Team ist gerade frei. Eine Aufgabe liegt bei Kollegen.“). Sprachdateien.
+
 ## Marketing „Heute“ – was mich heute braucht (08.12.2026, Branch `dev`, WICH-7.8)
 - Migration **0080**: `marketing_hebel` (Hebel und Minuten je Art, Niclas’ Vorschlag aus Fassung 6), `marketing_heute_basis()` (Hebel, heute erledigt, meine Aufgaben aus Vorschlägen), `marketing_hebel_set()` (nur Admins).
 - App: neuer erster Reiter „Heute“ (`components/marketing/HeuteSection.tsx`, `lib/marketing/heute.ts` – wiederverwendbar für WICH-11, `lib/marketing/hebelActions.ts`); „KI bei der Arbeit“ jetzt unter `?tab=team` (Sprungmarke `#t-<Ticket>` je Karte, Freigabe-Benachrichtigung führt direkt dorthin).
