@@ -226,7 +226,9 @@ def data_block(ads: list[dict], avg: dict) -> str:
             f"## {r['ref']} – {r.get('ad_name') or r['ad_id']}",
             f"Kampagne: {r.get('campaign_name') or '–'} · Status: {r.get('status') or '–'} · Format: {r.get('format') or '–'}"
             + (f" ({r['bilder_anzahl']} Bilder/Karten)" if (r.get("bilder_anzahl") or 1) > 1 else "")
-            + f" · Bild: {'siehe Bild ' + r['ref'] if r.get('bild_pfad') else 'kein Bild vorhanden'}",
+            + (f" · Bild: NUR das Titelbild (Standbild) des Videos – siehe Bild {r['ref']}; den Film selbst siehst du NICHT"
+               if r.get("format") == "video" and r.get("bild_pfad") else
+               f" · Bild: {'siehe Bild ' + r['ref'] if r.get('bild_pfad') else 'kein Bild vorhanden'}"),
             f"Laufzeit: {r.get('erster_tag')} bis {r.get('letzter_tag')}",
             f"Ausgaben {_num(r['ausgaben'])} € · Impressionen {_num(r['impressionen'])} · {cpm_line}",
             f"Link-Klicks {_num(r['link_klicks'])} · Kosten je Klick {_num(r['kosten_je_klick'])} € "
@@ -304,6 +306,9 @@ def build_messages(card: str, task: dict, ticket: dict, versions: list[dict], kn
         "Je Anzeige genau EINE Änderung – die, die das Ziel ihrer Kategorie am ehesten verbessert. Bei \"laufen_lassen\" "
         "darf sie \"keine\" sein.",
         "Beschreibe beim Bild, was zu sehen ist (Motiv, Personen, Text im Bild, Farben) und wie es wirkt.",
+        "VIDEOS (Format: video): Du siehst nur das Titelbild, nicht den Film. Beginne das Feld \"bild\" mit "
+        "\"Video (nur Titelbild gesehen):\" und beurteile nur das Titelbild als ersten Eindruck. Behaupte nichts über "
+        "Inhalt, Länge, Ton oder Ablauf des Videos. Ein Untertitel im Titelbild ist nur ein Ausschnitt.",
         "Du entscheidest nichts und schaltest nichts: ein Mensch prüft deine Bewertung.",
         "Schreibe auf Deutsch, sachlich und KURZ: \"zahlen\" höchstens eine Zeile, \"bild\", \"text\" und "
         "\"aenderung\" je höchstens 2 Sätze, die Zusammenfassung höchstens 3 Sätze. Keine Emojis.",

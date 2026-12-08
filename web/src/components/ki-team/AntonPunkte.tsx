@@ -7,6 +7,7 @@ import { Check, ChevronDown, CircleAlert, GraduationCap, ImageOff, Lightbulb, Tr
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { setFeedback } from "@/lib/ki-team/antonActions";
+import { VideoAbspielen } from "@/components/marketing/VideoAbspielen";
 
 // categories (Niclas 07.12.2026, 0069/0070) in review order; mit_lead/ohne_lead = runs before that evening
 const GRUPPEN = ["suchauftrag", "erstgespraech", "retargeting", "haus", "vertrauen", "personal", "ohne", "mit_lead", "ohne_lead"] as const;
@@ -48,6 +49,7 @@ type Punkt = {
   urteil: string | null;
   inhalt: Inhalt;
   bild_pfad: string | null;
+  format?: "bild" | "video" | "karussell" | "dynamisch" | null;
   bewertung: "richtig" | "teilweise" | "falsch" | null;
   grund: string | null;
   korrektur: string | null;
@@ -188,6 +190,12 @@ export async function AntonPunkte({ ticketId, ticketKey }: { ticketId: string; t
                               ) : (
                                 <div className="flex aspect-square items-center justify-center rounded-md border border-dashed border-neutral-300 text-neutral-400">
                                   <ImageOff className="h-6 w-6" aria-label={t.kennzahlen.ads.noPicture} />
+                                </div>
+                              )}
+                              {p.format === "video" && p.ad_id && (
+                                <div className="mt-2 space-y-1">
+                                  <p className="text-xs text-neutral-500">{t.kennzahlen.ads.video.cover}</p>
+                                  <VideoAbspielen adId={p.ad_id} label={t.kennzahlen.ads.video.play} close={t.kennzahlen.ads.video.close} note={t.kennzahlen.ads.video.note} />
                                 </div>
                               )}
                             </div>

@@ -1,5 +1,11 @@
 # Changelog
 
+## Video-Anzeigen ansehen (08.12.2026, Branch `dev`, WICH-7.5)
+- Route `marketing/anzeigenvideo/[adId]` (nur Admins mit aal2): holt bei Meta einen frischen Vorschau-Link und leitet den Player dorthin; der Meta-Schlüssel bleibt auf dem Server.
+- `VideoAbspielen.tsx`: Knopf „Video ansehen“, lädt den Meta-Player erst nach dem Klick; in der Anzeigen-Galerie und auf Antons Karten.
+- `anton_anzeigen.py`: bei Videos steht im Datenblock „nur Titelbild“, Regel: nichts über den Film behaupten.
+- Server: ffmpeg 8.0 installiert (für die Einzelbilder, sobald Meta die Videodateien freigibt). Doku `doku-updates/2026-12-08a.json`.
+
 ## Anton bewertet jede Anzeige am Ziel ihrer Kategorie (07.12.2026, Branch `dev`, WICH-7.5)
 - Migration **0070**: `meta_kategorien_alle()` (Kategorie je Kampagne, bestätigt oder vorgeschlagen; nur Server); `kennzahlen_anzeigen_kategorie(kat)` (Galerie je Kategorie, Admins).
 - `anton_anzeigen.py`: `GROUP_ORDER`/`GROUPS` = Kategorien (Verkäufer-Leads zuerst) mit eigener Regel; `select_ads` ordnet je Kategorie, rechnet CPM, Kosten je Klick, Conversions und Vergleiche gegen den Kategorie-Durchschnitt; Datenblock mit CPM-Grenze 20 € bei Haus-Werbung; Regel „Leistung zuerst, gemessen am Ziel der Kategorie“.

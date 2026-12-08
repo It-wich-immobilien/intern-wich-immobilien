@@ -1948,6 +1948,12 @@
         "impressions": "Impressions",
         "conversions": "Applications",
         "perConversion": "Cost per application"
+      },
+      "video": {
+        "play": "Watch video",
+        "close": "Close player",
+        "note": "Played in Meta's own player (loads from Facebook only after the click).",
+        "cover": "Video – above is only the cover. So far Anton only sees this still."
       }
     },
     "cols": {

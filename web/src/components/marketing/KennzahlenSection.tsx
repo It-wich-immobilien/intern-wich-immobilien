@@ -17,6 +17,7 @@ import { Alert } from "@/components/ui/Alert";
 import { startAntonReview } from "@/lib/ki-team/antonActions";
 import { TrichterSection, type TrichterParams } from "@/components/marketing/TrichterSection";
 import { KategorienSection } from "@/components/marketing/KategorienSection";
+import { VideoAbspielen } from "@/components/marketing/VideoAbspielen";
 
 type Monat = {
   monat: string;
@@ -415,6 +416,9 @@ export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer
                     {a.format === "video" ? <Video className="h-3.5 w-3.5" aria-hidden /> : a.format === "bild" ? <ImageIcon className="h-3.5 w-3.5" aria-hidden /> : <GalleryHorizontal className="h-3.5 w-3.5" aria-hidden />}
                     {tk.ads.formats[a.format].replace("{n}", String(a.bilder_anzahl ?? ""))}
                   </figcaption>
+                )}
+                {a.format === "video" && (
+                  <VideoAbspielen adId={a.ad_id} label={tk.ads.video.play} close={tk.ads.video.close} note={tk.ads.video.note} />
                 )}
               </figure>
               <div className="min-w-0 space-y-2">

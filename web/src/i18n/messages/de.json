@@ -1948,6 +1948,12 @@
         "impressions": "Impressionen",
         "conversions": "Bewerbungen",
         "perConversion": "Kosten je Bewerbung"
+      },
+      "video": {
+        "play": "Video ansehen",
+        "close": "Player schließen",
+        "note": "Abgespielt im Player von Meta (lädt erst nach dem Klick von Facebook).",
+        "cover": "Video – oben nur das Titelbild. Anton sieht bisher nur dieses Standbild."
       }
     },
     "cols": {
