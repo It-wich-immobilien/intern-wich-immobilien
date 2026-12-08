@@ -18,6 +18,7 @@ import { startAntonReview } from "@/lib/ki-team/antonActions";
 import { TrichterSection, type TrichterParams } from "@/components/marketing/TrichterSection";
 import { KategorienSection } from "@/components/marketing/KategorienSection";
 import { VideoAbspielen } from "@/components/marketing/VideoAbspielen";
+import { ZieleUeberblick } from "@/components/marketing/ZieleUeberblick";
 
 type Monat = {
   monat: string;
@@ -200,6 +201,9 @@ export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer
             .replace("{vt}", answer.stand?.vibetrack ? day(answer.stand.vibetrack) : "–")}
         </p>
       </header>
+
+      {/* overview after Niclas's prototype (Fassung 6): targets with traffic lights, leads per week (0071) */}
+      <ZieleUeberblick />
 
       {/* tiles */}
       <section className="space-y-2">

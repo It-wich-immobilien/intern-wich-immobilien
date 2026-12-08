@@ -2136,6 +2136,43 @@
       "lastDay": "zuletzt {day}",
       "empty": "Keine Kampagne mit Ausgaben in den letzten 90 Tagen.",
       "note": "Vorschläge kommen aus dem Kampagnennamen; erst gespeichert gilt die Kategorie fest. Leads = Verkäufer-Leads aus VibeTrack (der echte Lead); Conversions bei Personal = Bewerbungen aus VibeTrack, sonst die Leads, die Meta zählt."
+    },
+    "ziele": {
+      "heading": "Überblick: Ziele",
+      "intro": "Sechs Ziele mit Ampel – grün im Ziel, gelb bis 25 % daneben, rot weiter weg. Stand: Akquise {akquise}, onOffice {onoffice}, Meta {meta}.",
+      "names": {
+        "auftraege_monat": "Aufträge im Monat",
+        "lead_termin": "Aus Lead wird Termin",
+        "termin_auftrag": "Aus Termin wird Auftrag",
+        "lead_auftrag": "Aus Lead wird Auftrag",
+        "kosten_lead": "Werbekosten je Verkäufer-Lead",
+        "kosten_auftrag": "Werbekosten je Auftrag"
+      },
+      "basis": {
+        "month": "{month} · onOffice („Auftrag von“) · laufender Monat bisher {n}",
+        "akquise": "Jahr {year} · Akquise, alle Quellen",
+        "meta": "Jahr {year} · Meta + VibeTrack, Leads aus Meta-Anzeigen",
+        "campaigns": "Meta-Kampagnen, deren Leads in Akquise zum Auftrag wurden · gesamter Zeitraum"
+      },
+      "onTarget": "im Ziel",
+      "close": "knapp",
+      "below": "unter Ziel",
+      "above": "über Ziel",
+      "noData": "keine Daten",
+      "targetMin": "Ziel mindestens {v}",
+      "targetMax": "Ziel höchstens {v}",
+      "change": "Ziele ändern",
+      "min": "mindestens",
+      "max": "höchstens",
+      "save": "Ziele speichern",
+      "origin": "Startwerte = Ziele aus Niclas' Akquise-Tool (30.11.2026).",
+      "weeksHeading": "Verkäufer-Leads je Woche",
+      "weeksSub": "letzte 26 Wochen · Website (VibeTrack), alle Quellen",
+      "week": "KW {n}",
+      "running": "läuft noch",
+      "means": "Das heißt:",
+      "weeksSentence": "In den letzten vier abgeschlossenen Wochen kamen im Schnitt {last} Verkäufer-Leads je Woche, in den vier Wochen davor {prev}.",
+      "note": "Aufträge je Monat kommen aus onOffice, die Quoten aus Akquise (Stand des letzten Exports, bis WICH-18), Kosten aus Meta. Eine Ampel ist nur so gut wie die Zahl dahinter – „keine Daten“ heißt: die Zahl fehlt, nicht: schlecht."
     }
   },
   "anton": {

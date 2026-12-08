@@ -1,5 +1,10 @@
 # Changelog
 
+## Kennzahlen-Überblick: Ziele mit Ampel (08.12.2026, Branch `dev`, WICH-7.5)
+- Migration **0071**: `kennzahlen_ziele` (sechs Ziele, Startwerte aus Niclas' Akquise-Tool), `kennzahlen_ziel_set` (Admins), `kennzahlen_ueberblick()` (Ist-Werte aus onOffice, Akquise, Meta/VibeTrack; Verkäufer-Leads je Woche, 26 Wochen).
+- App: `ZieleUeberblick.tsx` oben im Reiter Kennzahlen (Ampel-Kacheln, „Ziele ändern“, Wochen-Kurve mit „Das heißt“), `lib/marketing/zielActions.ts`; Sprachdateien `kennzahlen.ziele`.
+- Doku `doku-updates/2026-12-08b.json`.
+
 ## Video-Anzeigen ansehen (08.12.2026, Branch `dev`, WICH-7.5)
 - Route `marketing/anzeigenvideo/[adId]` (nur Admins mit aal2): holt bei Meta einen frischen Vorschau-Link und leitet den Player dorthin; der Meta-Schlüssel bleibt auf dem Server.
 - `VideoAbspielen.tsx`: Knopf „Video ansehen“, lädt den Meta-Player erst nach dem Klick; in der Anzeigen-Galerie und auf Antons Karten.

@@ -2136,6 +2136,43 @@
       "lastDay": "last {day}",
       "empty": "No campaign with spend in the last 90 days.",
       "note": "Suggestions come from the campaign name; a category is fixed only once saved. Leads = seller leads from VibeTrack (the real lead); conversions for recruiting = applications from VibeTrack, otherwise the leads Meta counts."
+    },
+    "ziele": {
+      "heading": "Overview: targets",
+      "intro": "Six targets with a traffic light – green on target, yellow up to 25 % off, red further off. As of: Akquise {akquise}, onOffice {onoffice}, Meta {meta}.",
+      "names": {
+        "auftraege_monat": "Mandates in the month",
+        "lead_termin": "Lead becomes appointment",
+        "termin_auftrag": "Appointment becomes mandate",
+        "lead_auftrag": "Lead becomes mandate",
+        "kosten_lead": "Ad spend per seller lead",
+        "kosten_auftrag": "Ad spend per mandate"
+      },
+      "basis": {
+        "month": "{month} · onOffice (\"Auftrag von\") · running month so far {n}",
+        "akquise": "Year {year} · Akquise, all sources",
+        "meta": "Year {year} · Meta + VibeTrack, leads from Meta ads",
+        "campaigns": "Meta campaigns whose leads became a mandate in Akquise · whole period"
+      },
+      "onTarget": "on target",
+      "close": "close",
+      "below": "below target",
+      "above": "above target",
+      "noData": "no data",
+      "targetMin": "Target at least {v}",
+      "targetMax": "Target at most {v}",
+      "change": "Change targets",
+      "min": "at least",
+      "max": "at most",
+      "save": "Save targets",
+      "origin": "Starting values = targets from Niclas's Akquise tool (30 Nov 2026).",
+      "weeksHeading": "Seller leads per week",
+      "weeksSub": "last 26 weeks · website (VibeTrack), all sources",
+      "week": "Wk {n}",
+      "running": "running",
+      "means": "This means:",
+      "weeksSentence": "Over the last four completed weeks there were {last} seller leads per week on average, in the four weeks before {prev}.",
+      "note": "Mandates per month come from onOffice, the rates from Akquise (last export, until WICH-18), costs from Meta. A traffic light is only as good as the number behind it – \"no data\" means the number is missing, not that it is bad."
     }
   },
   "anton": {
