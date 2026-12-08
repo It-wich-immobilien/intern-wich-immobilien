@@ -2173,6 +2173,113 @@
       "means": "This means:",
       "weeksSentence": "Over the last four completed weeks there were {last} seller leads per week on average, in the four weeks before {prev}.",
       "note": "Mandates per month come from onOffice, the rates from Akquise (last export, until WICH-18), costs from Meta. A traffic light is only as good as the number behind it – \"no data\" means the number is missing, not that it is bad."
+    },
+    "vorschlaege": {
+      "heading": "Suggestions from the numbers",
+      "none": "No suggestion right now – nothing urgent in the numbers.",
+      "notNow": "Not now",
+      "why": "Why?",
+      "showHidden": "Show {n} hidden again",
+      "never": "never",
+      "started": "Created from suggestions (last 30 days):",
+      "legend": "The suggestions come from the real numbers by fixed rules. Nothing starts by itself. \"Not now\" hides a suggestion for 14 days.",
+      "more": "{weitere} more running ads are just as expensive.",
+      "steps": {
+        "lead_termin": "lead → appointment",
+        "termin_auftrag": "appointment → mandate",
+        "lead_auftrag": "lead → mandate"
+      },
+      "feeds": {
+        "meta": "Meta",
+        "vibetrack": "VibeTrack",
+        "onoffice": "onOffice mandates"
+      },
+      "sources": {
+        "akquise": "Source: Akquise (last export), targets from \"Overview: targets\".",
+        "meta": "Source: Meta ad account and VibeTrack, nightly fetch."
+      },
+      "rules": {
+        "engpass": {
+          "titel": "Bottleneck {schritt}: {ist} % instead of at least {ziel} %",
+          "satz": "This year: {nach} of {von} made it – the target is missed.",
+          "knopf": "Create a task",
+          "danach": "After that a task is with you. You can hand it over.",
+          "warum": [
+            "Rule: a funnel step (this year, all sources, at least 20 cases) is below its target.",
+            "{schritt}: {nach} of {von} = {ist} %. Target: at least {ziel} %."
+          ]
+        },
+        "engpass_meta": {
+          "titel": "Meta leads: only {ist} % get an appointment",
+          "satz": "Of {leads} leads from Meta ads this year, {termin} got an appointment. This is where most ad money is lost.",
+          "knopf": "Create a task",
+          "danach": "After that a task is with you – meant for the appointment-setting role.",
+          "warum": [
+            "Rule: lead → appointment for Meta leads (same rule as \"Meta only\") is below target.",
+            "{termin} of {leads} = {ist} %. Target: at least {ziel} %.",
+            "Meta spend this year: {ausgaben}."
+          ]
+        },
+        "quelle_schwach": {
+          "titel": "Campaign \"{quelle}\": many leads, few mandates",
+          "satz": "{auftrag} mandates from {leads} leads ({rate} %). For comparison \"{b_quelle}\": {b_auftrag} from {b_leads} ({b_rate} %).",
+          "knopf": "Prepare the decision",
+          "danach": "After that a task is with you: keep running, change or move budget – Niclas decides.",
+          "warum": [
+            "Rule: a certain Meta source with at least 20 leads this year where fewer leads become a mandate than the target ({ziel} %).",
+            "Compared with the best Meta source this year."
+          ]
+        },
+        "anzeige_teuer": {
+          "titel": "Ad \"{titel}\" is too expensive",
+          "satz": "{ausgaben} spent, {leads} seller leads ({kpl} per lead) – more than twice the {kategorie} average ({avg_kpl}).",
+          "knopf": "Let Anton review",
+          "danach": "After that Anton reviews the running ads. You then decide yourself.",
+          "warum": [
+            "Rule: a running ad (spend in the last 30 days) of the categories search order or first consultation costs more than twice the category average per seller lead – or has spent that much without a lead.",
+            "Campaign: {kampagne}."
+          ]
+        },
+        "cpm_haus": {
+          "titel": "House ads \"{kampagne}\": CPM {cpm} above the limit",
+          "satz": "In the last 30 days {ausgaben} spent at a CPM of {cpm}. Limit per Niclas: {grenze}.",
+          "knopf": "Create a task",
+          "danach": "After that a task is with you.",
+          "warum": [
+            "Rule: a house-ad campaign with at least €50 spend in 30 days is above the CPM of €20.",
+            "House ads should build reach for retargeting cheaply (Niclas, 7 Dec 2026)."
+          ]
+        },
+        "chance": {
+          "titel": "Tip-givers and referrals bring the most mandates per lead",
+          "satz": "{auftrag} mandates from {leads} leads ({rate} %) – without any ad spend. Across all sources it is {schnitt} %.",
+          "knopf": "Create a task",
+          "danach": "After that a task is with you: how we grow tip-givers and referrals.",
+          "warum": [
+            "Rule: sources without ad spend (tip-givers, referrals) with at least 5 leads this year become a mandate more than twice as often as the average.",
+            "Sources: {quellen}."
+          ]
+        },
+        "luecke": {
+          "titel": "Data missing: {feed} since {stand}",
+          "satz": "The nightly fetch has delivered nothing new for more than two days. Numbers based on it are out of date.",
+          "knopf": "Create a task",
+          "danach": "After that a task is with you – usually a job for IT.",
+          "warum": [
+            "Rule: a nightly fetch (Meta, VibeTrack, onOffice mandates) is older than two days.",
+            "Last update: {stand}."
+          ]
+        },
+        "kategorie": {
+          "titel": "{n} campaigns without category",
+          "satz": "Together {ausgaben} spend in the last 90 days counts in no category, and Anton reviews them without a fitting goal.",
+          "knopf": "Assign now",
+          "danach": "Takes you to \"Assign campaigns\" further down this page.",
+          "warum": [
+            "Rule: campaigns with spend in the last 90 days without a confirmed or suggested category."
+          ]
+        }
+      }
     }
   },
   "anton": {

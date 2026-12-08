@@ -2173,6 +2173,113 @@
       "means": "Das heißt:",
       "weeksSentence": "In den letzten vier abgeschlossenen Wochen kamen im Schnitt {last} Verkäufer-Leads je Woche, in den vier Wochen davor {prev}.",
       "note": "Aufträge je Monat kommen aus onOffice, die Quoten aus Akquise (Stand des letzten Exports, bis WICH-18), Kosten aus Meta. Eine Ampel ist nur so gut wie die Zahl dahinter – „keine Daten“ heißt: die Zahl fehlt, nicht: schlecht."
+    },
+    "vorschlaege": {
+      "heading": "Vorschläge aus den Zahlen",
+      "none": "Gerade kein Vorschlag – die Zahlen geben nichts Dringendes her.",
+      "notNow": "Nicht jetzt",
+      "why": "Warum?",
+      "showHidden": "{n} ausgeblendete wieder zeigen",
+      "never": "nie",
+      "started": "Aus Vorschlägen angelegt (letzte 30 Tage):",
+      "legend": "Die Vorschläge entstehen nach festen Regeln aus den echten Zahlen. Es startet nichts von selbst. „Nicht jetzt“ blendet einen Vorschlag 14 Tage aus.",
+      "more": "{weitere} weitere laufende Anzeigen sind ebenfalls so teuer.",
+      "steps": {
+        "lead_termin": "Lead → Termin",
+        "termin_auftrag": "Termin → Auftrag",
+        "lead_auftrag": "Lead → Auftrag"
+      },
+      "feeds": {
+        "meta": "Meta",
+        "vibetrack": "VibeTrack",
+        "onoffice": "onOffice-Aufträge"
+      },
+      "sources": {
+        "akquise": "Quelle: Akquise (Stand des letzten Exports), Ziele aus „Überblick: Ziele“.",
+        "meta": "Quelle: Meta-Werbekonto und VibeTrack, nächtlicher Abruf."
+      },
+      "rules": {
+        "engpass": {
+          "titel": "Engpass {schritt}: {ist} % statt mindestens {ziel} %",
+          "satz": "Dieses Jahr: {nach} von {von} geschafft – das Ziel wird verfehlt.",
+          "knopf": "Als Aufgabe anlegen",
+          "danach": "Danach liegt eine Aufgabe bei dir. Du kannst sie übergeben.",
+          "warum": [
+            "Regel: ein Schritt im Trichter (dieses Jahr, alle Quellen, mindestens 20 Fälle) liegt unter seinem Ziel.",
+            "{schritt}: {nach} von {von} = {ist} %. Ziel: mindestens {ziel} %."
+          ]
+        },
+        "engpass_meta": {
+          "titel": "Meta-Leads: nur {ist} % bekommen einen Termin",
+          "satz": "Von {leads} Leads aus Meta-Anzeigen dieses Jahr bekamen {termin} einen Termin. Hier geht das meiste Werbegeld verloren.",
+          "knopf": "Als Aufgabe anlegen",
+          "danach": "Danach liegt eine Aufgabe bei dir – gedacht für die Rolle Terminierung.",
+          "warum": [
+            "Regel: Lead → Termin bei Meta-Leads (Regel wie „Nur Meta“) liegt unter dem Ziel.",
+            "{termin} von {leads} = {ist} %. Ziel: mindestens {ziel} %.",
+            "Meta-Ausgaben dieses Jahr: {ausgaben}."
+          ]
+        },
+        "quelle_schwach": {
+          "titel": "Kampagne „{quelle}“: viele Leads, wenige Aufträge",
+          "satz": "{auftrag} Aufträge aus {leads} Leads ({rate} %). Zum Vergleich „{b_quelle}“: {b_auftrag} aus {b_leads} ({b_rate} %).",
+          "knopf": "Entscheidung vorbereiten",
+          "danach": "Danach liegt eine Aufgabe bei dir: Weiterlaufen, ändern oder Budget umschichten – entscheiden tut Niclas.",
+          "warum": [
+            "Regel: eine sichere Meta-Quelle mit mindestens 20 Leads dieses Jahr, bei der weniger Leads zum Auftrag werden als das Ziel ({ziel} %).",
+            "Verglichen mit der besten Meta-Quelle dieses Jahr."
+          ]
+        },
+        "anzeige_teuer": {
+          "titel": "Anzeige „{titel}“ ist zu teuer",
+          "satz": "{ausgaben} Ausgaben, {leads} Verkäufer-Leads ({kpl} je Lead) – mehr als doppelt so viel wie der Schnitt der Kategorie {kategorie} ({avg_kpl}).",
+          "knopf": "Anton bewerten lassen",
+          "danach": "Danach bewertet Anton die laufenden Anzeigen. Du entscheidest dann selbst.",
+          "warum": [
+            "Regel: eine laufende Anzeige (Ausgaben in den letzten 30 Tagen) der Kategorien Suchauftrag oder Erstgespräch kostet je Verkäufer-Lead mehr als das Doppelte des Kategorie-Schnitts – oder hat so viel ohne einen Lead ausgegeben.",
+            "Kampagne: {kampagne}."
+          ]
+        },
+        "cpm_haus": {
+          "titel": "Haus-Werbung „{kampagne}“: CPM {cpm} über der Grenze",
+          "satz": "In den letzten 30 Tagen {ausgaben} Ausgaben bei einem CPM von {cpm}. Grenze laut Niclas: {grenze}.",
+          "knopf": "Als Aufgabe anlegen",
+          "danach": "Danach liegt eine Aufgabe bei dir.",
+          "warum": [
+            "Regel: eine Kampagne der Kategorie Haus-Werbung mit mindestens 50 € Ausgaben in 30 Tagen liegt über dem CPM von 20 €.",
+            "Haus-Werbung soll günstig Reichweite für das Retargeting aufbauen (Niclas, 07.12.2026)."
+          ]
+        },
+        "chance": {
+          "titel": "Tippgeber und Empfehlungen bringen die meisten Aufträge je Lead",
+          "satz": "{auftrag} Aufträge aus {leads} Leads ({rate} %) – ganz ohne Werbekosten. Über alle Quellen sind es {schnitt} %.",
+          "knopf": "Als Aufgabe anlegen",
+          "danach": "Danach liegt eine Aufgabe bei dir: wie wir Tippgeber und Empfehlungen ausbauen.",
+          "warum": [
+            "Regel: Quellen ohne Werbekosten (Tippgeber, Empfehlung) mit mindestens 5 Leads dieses Jahr werden mehr als doppelt so oft zum Auftrag wie der Schnitt.",
+            "Quellen: {quellen}."
+          ]
+        },
+        "luecke": {
+          "titel": "Daten fehlen: {feed} seit {stand}",
+          "satz": "Der nächtliche Abruf hat seit mehr als zwei Tagen nichts Neues geliefert. Zahlen, die darauf beruhen, sind veraltet.",
+          "knopf": "Als Aufgabe anlegen",
+          "danach": "Danach liegt eine Aufgabe bei dir – meist ein Fall für die IT.",
+          "warum": [
+            "Regel: ein nächtlicher Abruf (Meta, VibeTrack, onOffice-Aufträge) ist älter als zwei Tage.",
+            "Letzter Stand: {stand}."
+          ]
+        },
+        "kategorie": {
+          "titel": "{n} Kampagnen ohne Kategorie",
+          "satz": "Zusammen {ausgaben} Ausgaben in den letzten 90 Tagen zählen in keiner Kategorie, und Anton bewertet sie ohne passendes Ziel.",
+          "knopf": "Jetzt zuordnen",
+          "danach": "Führt zu „Kampagnen zuordnen“ weiter unten auf dieser Seite.",
+          "warum": [
+            "Regel: Kampagnen mit Ausgaben in den letzten 90 Tagen ohne bestätigte oder vorgeschlagene Kategorie."
+          ]
+        }
+      }
     }
   },
   "anton": {

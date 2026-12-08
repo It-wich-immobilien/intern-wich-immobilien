@@ -19,6 +19,7 @@ import { TrichterSection, type TrichterParams } from "@/components/marketing/Tri
 import { KategorienSection } from "@/components/marketing/KategorienSection";
 import { VideoAbspielen } from "@/components/marketing/VideoAbspielen";
 import { ZieleUeberblick } from "@/components/marketing/ZieleUeberblick";
+import { VorschlaegeSection } from "@/components/marketing/VorschlaegeSection";
 
 type Monat = {
   monat: string;
@@ -204,6 +205,9 @@ export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer
 
       {/* overview after Niclas's prototype (Fassung 6): targets with traffic lights, leads per week (0071) */}
       <ZieleUeberblick />
+
+      {/* suggestions from the numbers: fixed rules, one action each, nothing starts by itself (0073) */}
+      <VorschlaegeSection />
 
       {/* tiles */}
       <section className="space-y-2">

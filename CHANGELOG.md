@@ -1,5 +1,10 @@
 # Changelog
 
+## Vorschläge aus den Zahlen (08.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0073**: `kennzahlen_vorschlaege()` (acht Regeln, liefert nur Fakten), `kennzahlen_vorschlag_status` + `kennzahlen_vorschlag_merken` (Nicht jetzt 14 Tage, gestartet 30 Tage, Ticket gemerkt).
+- App: `VorschlaegeSection.tsx` unter den Zielen (Karte je Vorschlag mit Knopf, „Warum?“, „Nicht jetzt“); `lib/marketing/vorschlagActions.ts` (Aufgabe über `it_task`, Anton über `anton_anzeigen_start`); Sprachdateien `kennzahlen.vorschlaege`.
+- Doku `doku-updates/2026-12-08e.json`.
+
 ## Anton: am Ende zählen Verkäufer-Leads (08.12.2026, Branch `dev`, WICH-7.5)
 - `anton_anzeigen.py`: neue Regel – jede Kategorie ist ein Schritt zum Verkäufer-Lead; Leads aus Traffic-/Bekanntheits-Anzeigen sind ein Plus, jede Änderung fragt nach mehr Verkäufer-Leads. Doku `doku-updates/2026-12-08d.json`.
 
