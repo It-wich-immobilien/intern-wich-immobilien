@@ -6,10 +6,11 @@ import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { Alert } from "@/components/ui/Alert";
 import { setZiele } from "@/lib/marketing/zielActions";
+import { AMPEL_BADGE, AMPEL_BAR, ampel } from "@/lib/marketing/ampel";
 
-type Key = "auftraege_monat" | "lead_termin" | "termin_auftrag" | "lead_auftrag" | "kosten_lead" | "kosten_auftrag";
-type Antwort = {
-  ziele: Record<Key, { wert: number; geaendert_am: string }>;
+export type ZielKey = "auftraege_monat" | "lead_termin" | "termin_auftrag" | "lead_auftrag" | "kosten_lead" | "kosten_auftrag";
+export type UeberblickAntwort = {
+  ziele: Record<ZielKey, { wert: number; geaendert_am: string }>;
   monat: string;
   jahr: string;
   ist: {
@@ -26,23 +27,8 @@ type Antwort = {
   wochen: { woche: string; leads: number }[];
   stand: { akquise: string | null; onoffice: string | null; vibetrack: string | null; meta: string | null };
 };
-type Ampel = "gruen" | "gelb" | "rot" | "grau";
-
-const AMPEL_BAR: Record<Ampel, string> = { gruen: "bg-green-600", gelb: "bg-amber-400", rot: "bg-red-500", grau: "bg-neutral-300" };
-const AMPEL_BADGE: Record<Ampel, string> = {
-  gruen: "bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-300",
-  gelb: "bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200",
-  rot: "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300",
-  grau: "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400",
-};
-
-function ampel(ist: number | null, ziel: number, hoch: boolean): Ampel {
-  if (ist == null || !Number.isFinite(ist)) return "grau";
-  return hoch ? (ist >= ziel ? "gruen" : ist >= ziel * 0.75 ? "gelb" : "rot") : ist <= ziel ? "gruen" : ist <= ziel / 0.75 ? "gelb" : "rot";
-}
-
 // ISO week number of a date (Monday-based), for the chart axis
-function kw(d: string) {
+export function kw(d: string) {
   const t = new Date(d);
   const x = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + 4 - (t.getUTCDay() || 7)));
   return Math.ceil(((x.getTime() - Date.UTC(x.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
@@ -54,7 +40,7 @@ export async function ZieleUeberblick() {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("kennzahlen_ueberblick");
   if (error || !data) return <Alert kind="error">{t.kennzahlen.loadError}{error?.message ? ` (${error.message})` : ""}</Alert>;
-  const a = data as Antwort;
+  const a = data as UeberblickAntwort;
 
   const loc = locale === "en" ? "en-GB" : "de-DE";
   const eur = (n: number | null) => (n == null || !Number.isFinite(n) ? "–" : n.toLocaleString(loc, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }));
@@ -67,7 +53,7 @@ export async function ZieleUeberblick() {
   const i = a.ist;
 
   // the six targets: actual value, direction (hoch = higher is better), format and where the number comes from
-  const rows: { k: Key; ist: number | null; hoch: boolean; f: (n: number | null) => string; basis: string }[] = [
+  const rows: { k: ZielKey; ist: number | null; hoch: boolean; f: (n: number | null) => string; basis: string }[] = [
     { k: "auftraege_monat", ist: i.auftraege_monat, hoch: true, f: num, basis: tz.basis.month.replace("{month}", monthName).replace("{n}", String(i.auftraege_laufend)) },
     { k: "lead_termin", ist: div(i.termine, i.leads, 100), hoch: true, f: pct, basis: tz.basis.akquise.replace("{year}", String(year)) },
     { k: "termin_auftrag", ist: div(i.auftraege, i.termine, 100), hoch: true, f: pct, basis: tz.basis.akquise.replace("{year}", String(year)) },

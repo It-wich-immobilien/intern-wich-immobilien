@@ -69,7 +69,8 @@ export async function startTeamTask(formData: FormData) {
 async function run(formData: FormData, fn: string, args: Record<string, unknown>) {
   const key = String(formData.get("key") ?? "");
   // zurück zum Marketing-Dashboard, wenn dort geklickt wurde – sonst zum Ticket
-  const back = formData.get("back") === "marketing" ? "/marketing" : `/tickets/${key}`;
+  // the AI team view is the tab "team" since "Heute" became the first tab (08.12.2026)
+  const back = formData.get("back") === "marketing" ? "/marketing?tab=team" : `/tickets/${key}`;
   const sep = back.includes("?") ? "&" : "?";
   const { as, blocked } = await actingFor();
   if (blocked) redirect(`${back}${sep}fehler=previewOnly`);
@@ -79,7 +80,7 @@ async function run(formData: FormData, fn: string, args: Record<string, unknown>
   if (error) redirect(`${back}${sep}fehler=${code(error.message)}`);
   // Sprungmarke auf dem Dashboard: zurück zu den Freigaben oder zu „Wartet auf deine Antwort“
   const anchor = formData.get("anchor") === "antworten" ? "antworten" : "freigaben";
-  redirect(back === "/marketing" ? `/marketing?ok=${encodeURIComponent(key)}#${anchor}` : back);
+  redirect(back === "/marketing?tab=team" ? `/marketing?tab=team&ok=${encodeURIComponent(key)}#${anchor}` : back);
 }
 
 export async function routeApprove(formData: FormData) {

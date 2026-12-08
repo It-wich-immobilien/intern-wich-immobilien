@@ -7,12 +7,15 @@
 // 04.12.2026 (Caleb): two tabs for admins – "KI-Team" (everything above) and "Kennzahlen" (marketing KPIs from
 // Meta + VibeTrack, components/marketing/KennzahlenSection.tsx). Others see only the AI team view, without tabs.
 // 04.12.2026 (Caleb): third tab "Anton lernt" (components/marketing/AntonTraining.tsx, 0064).
+// 08.12.2026 (Caleb, WICH-7.8): new first tab "Heute" for admins (components/marketing/HeuteSection.tsx, 0080) –
+// what needs me today, biggest impact first. The AI team view moved to ?tab=team. Others see only the AI team view.
 // Daten: it_tickets / it_ticket_versions mit dem Login der Person (Zeilenschutz), Aktionen: lib/ki-team/routeActions.ts.
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bot, Check, CircleHelp, GraduationCap, ExternalLink, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, TrendingUp, Wrench } from "lucide-react";
+import { Bot, CalendarCheck, Check, CircleHelp, GraduationCap, ExternalLink, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, TrendingUp, Wrench } from "lucide-react";
 import { AD_VIEWS, KennzahlenSection, KPI_SORTS, type AdView, type KpiSort } from "@/components/marketing/KennzahlenSection";
 import { AntonTraining } from "@/components/marketing/AntonTraining";
+import { HeuteSection, ZEITEN } from "@/components/marketing/HeuteSection";
 import { AntonUebersicht } from "@/components/ki-team/AntonUebersicht";
 import { EntscheidungKarte } from "@/components/ki-team/EntscheidungKarte";
 import { FormattedText } from "@/components/ui/FormattedText";
@@ -46,22 +49,23 @@ type Version = { ticket_id: string; nr: number; body: string; body_en?: string |
 
 const COLS = "id, key, title, team_task, route_step, route_writer, route_checker, route_details, route_waiting, route_question, route_first_pass, updated_at";
 
-export default async function MarketingDashboard({ searchParams }: { searchParams: Promise<{ ok?: string; fehler?: string; alle?: string; tab?: string; sort?: string; q?: string; zr?: string; von?: string; bis?: string; ziel?: string; plan?: string; kat?: string; lk?: string }> }) {
+export default async function MarketingDashboard({ searchParams }: { searchParams: Promise<{ ok?: string; fehler?: string; alle?: string; tab?: string; sort?: string; q?: string; zr?: string; von?: string; bis?: string; ziel?: string; plan?: string; kat?: string; lk?: string; zeit?: string }> }) {
   const { t, locale } = await getMessages();
   const tm = t.marketing_dash;
   const tr = t.route;
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
-  const { ok, fehler, alle, tab, sort, q, zr, von, bis, ziel, plan, kat, lk } = await searchParams;
+  const { ok, fehler, alle, tab, sort, q, zr, von, bis, ziel, plan, kat, lk, zeit } = await searchParams;
   const all = viewer.isAdmin && alle === "1"; // Admins: auch Freigaben anderer sehen
   const isAdmin = viewer.isAdmin && viewer.viewAdmin;
 
   // tabs (admins only): link styled as active/inactive
-  const tabs = (active: "team" | "kennzahlen" | "training") =>
+  const tabs = (active: "heute" | "team" | "kennzahlen" | "training") =>
     isAdmin ? (
       <nav className="flex gap-2 border-b border-neutral-200 dark:border-neutral-800" aria-label={tm.title}>
         {([
-          ["team", "/marketing", Bot, tm.tabTeam],
+          ["heute", "/marketing", CalendarCheck, tm.tabToday],
+          ["team", "/marketing?tab=team", Bot, tm.tabTeam],
           ["kennzahlen", "/marketing?tab=kennzahlen", TrendingUp, tm.tabKpi],
           ["training", "/marketing?tab=training", GraduationCap, tm.tabTraining],
         ] as const).map(([key, href, Icon, label]) => (
@@ -79,6 +83,23 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
       </nav>
     ) : null;
 
+  // "Heute" is the first tab for admins (also without ?tab)
+  if (isAdmin && (!tab || tab === "heute")) {
+    const z = Number(zeit);
+    return (
+      <div className="mx-auto max-w-4xl space-y-6">
+        <header>
+          <h1 className="flex items-center gap-2 text-2xl font-bold">
+            <Megaphone className="h-6 w-6 text-brand" aria-hidden /> {tm.title}
+          </h1>
+        </header>
+        {tabs("heute")}
+        {ok === "hebel" && <Alert kind="success">{t.marketing_heute.hebel.saved}</Alert>}
+        {fehler && <Alert kind="error">{t.tickets.errors[fehler as keyof typeof t.tickets.errors] ?? t.tickets.errors.generic}</Alert>}
+        <HeuteSection zeit={(ZEITEN as readonly number[]).includes(z) ? z : null} viewerId={viewer.id} viewerName={viewer.name} isAdmin={isAdmin} />
+      </div>
+    );
+  }
   if (isAdmin && tab === "kennzahlen") {
     const kpiSort: KpiSort = KPI_SORTS.includes(sort as KpiSort) ? (sort as KpiSort) : "ausgaben";
     return (
@@ -182,7 +203,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
             {tm.approvals} <span className="ml-1 rounded-full bg-brand px-2 py-0.5 text-sm text-white">{approvals.length}</span>
           </h2>
           {viewer.isAdmin && (
-            <Link href={all ? "/marketing" : "/marketing?alle=1"} className="text-sm text-brand hover:underline">
+            <Link href={all ? "/marketing?tab=team" : "/marketing?tab=team&alle=1"} className="text-sm text-brand hover:underline">
               {all ? tm.onlyMine : tm.showAll}
             </Link>
           )}
@@ -191,7 +212,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
         {approvals.map((x) => {
           const v = latest.get(x.id);
           return (
-            <article key={x.id} className="card space-y-3 p-4">
+            <article key={x.id} id={`t-${x.key}`} className="card scroll-mt-20 space-y-3 p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-semibold">{taskName(x.team_task)}</p>
@@ -271,7 +292,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
           </h2>
           <ul className="divide-y divide-neutral-100">
             {(impl as Task[]).map((x) => (
-              <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+              <li key={x.id} id={`t-${x.key}`} className="flex scroll-mt-20 flex-wrap items-center justify-between gap-2 py-2 text-sm">
                 <Link href={`/tickets/${x.key}`} className="min-w-0 hover:underline">
                   <b>{taskName(x.team_task)}</b> <span className="text-neutral-600">{details(x)}</span>
                 </Link>
@@ -298,7 +319,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
           const v = latest.get(x.id);
           const writeSelf = !x.route_writer && x.route_step === "ki"; // Aufgabe ohne KI-Schreiber: Mensch schreibt die neue Fassung
           return (
-            <article key={x.id} className="card space-y-3 border-amber-300 p-4">
+            <article key={x.id} id={`t-${x.key}`} className="card scroll-mt-20 space-y-3 border-amber-300 p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-semibold">{taskName(x.team_task)}</p>

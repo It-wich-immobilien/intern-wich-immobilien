@@ -1,6 +1,6 @@
 // "Vorschläge aus den Zahlen" after Niclas's prototype (Fassung 6), WICH-7.8, migration 0073.
 // Fixed rules over the real numbers; each card: what, a short sentence, one action, "Warum?" (rule + figures +
-// source) and "Nicht jetzt". Nothing starts by itself. Admins only (inside the KPIs tab).
+// source) and "Nicht jetzt". Nothing starts by itself. Admins only (KPIs tab; on "Heute" the top 2 without housekeeping).
 import Link from "next/link";
 import { Bot, CalendarX, CircleCheck, DatabaseZap, EyeOff, Gauge, MapPin, Sparkles, Tags, Target } from "lucide-react";
 import { getMessages } from "@/i18n/server";
@@ -8,9 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Alert } from "@/components/ui/Alert";
 import { hideVorschlag, showHiddenVorschlaege, startVorschlag } from "@/lib/marketing/vorschlagActions";
 
-type Regel = "engpass" | "engpass_meta" | "quelle_schwach" | "anzeige_teuer" | "cpm_haus" | "chance" | "luecke" | "kategorie" | "landkreis";
-type Vorschlag = { id: string; regel: Regel; z: Record<string, string | number | null> };
-type Antwort = { vorschlaege: Vorschlag[]; versteckt: number; gestartet: { id: string; ticket: string | null; am: string }[] };
+import { HAUSHALT, vorschlagFill, type Regel, type VorschlaegeAntwort } from "@/lib/marketing/vorschlagText";
 
 const ICON: Record<Regel, typeof Target> = {
   engpass: Target, engpass_meta: CalendarX, quelle_schwach: Target, anzeige_teuer: Bot,
@@ -22,38 +20,30 @@ const EDGE: Record<Regel, string> = {
   cpm_haus: "border-l-amber-400", chance: "border-l-green-600", luecke: "border-l-neutral-400", kategorie: "border-l-neutral-400", landkreis: "border-l-neutral-400",
 };
 
-export async function VorschlaegeSection() {
+// heute: only the first `limit` ideas (housekeeping is shown as alert / task there), actions come back to "Heute"
+export async function VorschlaegeSection({ heute, limit }: { heute?: boolean; limit?: number } = {}) {
   const { t, locale } = await getMessages();
   const tv = t.kennzahlen.vorschlaege;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("kennzahlen_vorschlaege");
   if (error || !data) return <Alert kind="error">{t.kennzahlen.loadError}{error?.message ? ` (${error.message})` : ""}</Alert>;
-  const a = data as Antwort;
-
-  const loc = locale === "en" ? "en-GB" : "de-DE";
-  const num = (n: unknown, d = 1) => Number(n ?? 0).toLocaleString(loc, { maximumFractionDigits: d });
-  const eur = (n: unknown) => Number(n ?? 0).toLocaleString(loc, { style: "currency", currency: "EUR", maximumFractionDigits: Number(n) < 100 ? 2 : 0 });
-  const day = (d: unknown) => (d ? new Date(String(d)).toLocaleDateString(loc, { dateStyle: "medium", timeZone: "Europe/Berlin" }) : tv.never);
-  // fill {name} placeholders: numbers as numbers, *_eur as euros, everything else as text
-  const fill = (s: string, z: Record<string, string | number | null>) =>
-    s.replace(/\{(\w+)\}/g, (_, k: string) => {
-      if (k === "schritt") return tv.steps[String(z.schritt) as keyof typeof tv.steps] ?? String(z.schritt);
-      if (k === "feed") return tv.feeds[String(z.feed) as keyof typeof tv.feeds] ?? String(z.feed);
-      if (k === "kategorie") return t.kennzahlen.kategorien.names[String(z.kategorie) as keyof typeof t.kennzahlen.kategorien.names] ?? String(z.kategorie);
-      if (k === "stand") return day(z.stand);
-      if (["ausgaben", "kpl", "avg_kpl", "cpm", "grenze"].includes(k)) return eur(z[k]);
-      const v = z[k];
-      return typeof v === "number" ? num(v) : String(v ?? "–");
-    });
+  const a = data as VorschlaegeAntwort;
+  const fill = vorschlagFill(t, locale);
+  const alle = heute ? a.vorschlaege.filter((v) => !HAUSHALT.includes(v.regel)) : a.vorschlaege;
+  const liste = limit ? alle.slice(0, limit) : alle;
 
   return (
     <section id="vorschlaege" className="scroll-mt-20 space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold">
           {tv.heading}
-          {a.vorschlaege.length > 0 && <span className="ml-2 rounded-full bg-brand px-2 py-0.5 text-xs font-medium text-white">{a.vorschlaege.length}</span>}
+          {alle.length > 0 && <span className="ml-2 rounded-full bg-brand px-2 py-0.5 text-xs font-medium text-white">{alle.length}</span>}
         </h2>
-        {a.versteckt > 0 && (
+        {heute && alle.length > liste.length ? (
+          <Link href="/marketing?tab=kennzahlen#vorschlaege" className="text-sm text-brand hover:underline">
+            {tv.seeAll.replace("{n}", String(alle.length))}
+          </Link>
+        ) : !heute && a.versteckt > 0 && (
           <form action={showHiddenVorschlaege}>
             <button className="text-sm text-neutral-600 underline decoration-dotted underline-offset-2 hover:text-neutral-900">
               {tv.showHidden.replace("{n}", String(a.versteckt))}
@@ -62,13 +52,13 @@ export async function VorschlaegeSection() {
         )}
       </div>
 
-      {a.vorschlaege.length === 0 ? (
+      {liste.length === 0 ? (
         <p className="card flex items-center gap-2 p-4 text-sm text-neutral-600">
           <CircleCheck className="h-4 w-4 text-green-600" aria-hidden /> {tv.none}
         </p>
       ) : (
         <ul className="space-y-3">
-          {a.vorschlaege.map((v) => {
+          {liste.map((v) => {
             const tx = tv.rules[v.regel];
             const Icon = ICON[v.regel];
             const warum = [...tx.warum.map((w: string) => fill(w, v.z))];
@@ -85,10 +75,12 @@ export async function VorschlaegeSection() {
                     <div className="flex flex-wrap items-center gap-2">
                       <form action={startVorschlag}>
                         <input type="hidden" name="id" value={v.id} />
+                        {heute && <input type="hidden" name="zurueck" value="heute" />}
                         <button className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-700">{tx.knopf}</button>
                       </form>
                       <form action={hideVorschlag}>
                         <input type="hidden" name="id" value={v.id} />
+                        {heute && <input type="hidden" name="zurueck" value="heute" />}
                         <button className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-sm text-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-800">
                           <EyeOff className="h-4 w-4" aria-hidden /> {tv.notNow}
                         </button>
@@ -110,7 +102,7 @@ export async function VorschlaegeSection() {
         </ul>
       )}
 
-      {a.gestartet.length > 0 && (
+      {!heute && a.gestartet.length > 0 && (
         <p className="text-xs text-neutral-500">
           {tv.started}{" "}
           {a.gestartet.filter((g) => g.ticket).map((g, n) => (
@@ -121,7 +113,7 @@ export async function VorschlaegeSection() {
           ))}
         </p>
       )}
-      <p className="text-xs text-neutral-500">{tv.legend}</p>
+      {!heute && <p className="text-xs text-neutral-500">{tv.legend}</p>}
     </section>
   );
 }

@@ -1869,7 +1869,121 @@
     "lastVersion": "Letzte Fassung",
     "tabTeam": "KI bei der Arbeit",
     "tabKpi": "Kennzahlen",
-    "tabTraining": "Anton lernt"
+    "tabTraining": "Anton lernt",
+    "tabToday": "Heute"
+  },
+  "marketing_heute": {
+    "greeting": {
+      "morning": "Guten Morgen",
+      "day": "Guten Tag",
+      "evening": "Guten Abend"
+    },
+    "needs1": "Eine Sache braucht dich.",
+    "needsN": "{n} Dinge brauchen dich.",
+    "about": "Etwa {min} Minuten.",
+    "nothing": "Nichts wartet auf dich. Alles läuft.",
+    "doneToday": "heute erledigt",
+    "urgent": "Dringend",
+    "oneThing": "Wenn du heute nur eins machst",
+    "firstIn": "In deinen {n} Minuten zuerst",
+    "startNow": "Jetzt starten",
+    "impact": "Hebel: {s}",
+    "levels": {
+      "1": "klein",
+      "2": "mittel",
+      "3": "groß"
+    },
+    "aboutMin": "etwa {n} Min.",
+    "minShort": "{n} Min.",
+    "iHave": "Ich habe",
+    "minChip": "{n} Min.",
+    "showAll": "Alle zeigen",
+    "fit": "In {zeit} Minuten passen {k} von {m} Aufgaben, zusammen etwa {min} Minuten. Der größte Hebel steht vorn.",
+    "fit1": "In {zeit} Minuten passt eine von {m} Aufgaben, etwa {min} Minuten.",
+    "fitNone": "In {zeit} Minuten passt keine deiner Aufgaben. Die kürzeste dauert etwa {min} Minuten.",
+    "yourTasks": "Deine Aufgaben",
+    "order": "Größter Hebel zuerst. Bei gleichem Hebel steht das Fällige vorn, dann was am längsten wartet.",
+    "allDone": "Alles erledigt. Das Team arbeitet weiter.",
+    "overdue": "überfällig",
+    "dueToday": "heute fällig",
+    "due": "fällig {d}",
+    "waitingSince": "wartet seit {d}",
+    "startNew": "Etwas Neues starten",
+    "startNewText": "Eine Aufgabe für das KI-Team starten, zum Beispiel einen Anzeigentext.",
+    "startNewButton": "Aufgabe starten",
+    "situation": "Die Lage",
+    "leadsWeek": "Verkäufer-Leads in KW {n}",
+    "prevWeek": "Vorwoche: {n}",
+    "mandatesMonth": "Aufträge im {month}",
+    "of": "von",
+    "running": "Läuft ohne dich",
+    "runningAi": "{n} Aufgaben sind beim KI-Team",
+    "runningAi1": "Eine Aufgabe ist beim KI-Team",
+    "runningNone": "Gerade arbeitet das KI-Team an nichts",
+    "colleagues": ", {n} bei Kollegen",
+    "colleagues1": ", eine bei Kollegen",
+    "called": "Du wirst geholt, sobald du dran bist.",
+    "hebel": {
+      "heading": "Hebel und Dauer anpassen",
+      "intro": "Jede Art von Aufgabe hat einen festen Hebel (groß, mittel, klein) und eine Dauer. Nichts wird gerechnet. Die Werte sind Niclas' Vorschlag aus Fassung 6 und lassen sich hier ändern.",
+      "colKind": "Art der Aufgabe",
+      "colImpact": "Hebel",
+      "colMin": "Dauer",
+      "colProposal": "Vorschlag Niclas",
+      "save": "Speichern",
+      "reset": "Alle auf Niclas' Vorschlag zurücksetzen",
+      "saved": "Hebel und Dauer gespeichert."
+    },
+    "arten": {
+      "antwort": {
+        "name": "Frage eines KI-Assistenten beantworten",
+        "kurz": "Antwort",
+        "satz": "Ein KI-Assistent wartet auf eine Angabe von dir.",
+        "danach": "Danach arbeitet der KI-Assistent weiter."
+      },
+      "freigabe": {
+        "name": "KI-Ergebnis freigeben",
+        "kurz": "Freigabe",
+        "satz": "Ergebnis lesen, dann freigeben oder ändern lassen.",
+        "danach": "Danach geht es an die Person, die es umsetzt."
+      },
+      "entscheidung": {
+        "name": "Entscheidung zu einer Kampagne",
+        "kurz": "Entscheidung",
+        "satz": "Antons Empfehlung lesen und entscheiden: weiterlaufen, ändern, umschichten oder pausieren.",
+        "danach": "Danach liegt die Umsetzung bei der verantwortlichen Person."
+      },
+      "umsetzen": {
+        "name": "Freigegebenes umsetzen",
+        "kurz": "Umsetzen",
+        "satz": "Ist freigegeben. Jetzt umsetzen, dann „Erledigt“ klicken.",
+        "danach": "Danach ist die Aufgabe abgeschlossen."
+      },
+      "bericht": {
+        "name": "Antons Anzeigen-Bewertung freigeben",
+        "kurz": "Bewertung",
+        "satz": "Farbübersicht ansehen: was gut läuft, was zu viel kostet.",
+        "danach": "Danach geht es an die Person, die es umsetzt."
+      },
+      "aufgabe": {
+        "name": "Aufgabe aus einem Vorschlag",
+        "kurz": "Aufgabe",
+        "satz": "Aus „Vorschläge aus den Zahlen“.",
+        "danach": "Danach öffnet sich das Ticket mit allen Zahlen."
+      },
+      "zuordnen": {
+        "name": "Kampagnen zuordnen (Kategorie, Landkreis)",
+        "kurz": "Zuordnen",
+        "satz": "",
+        "danach": "Danach bist du auf der Seite Kennzahlen an der richtigen Stelle."
+      },
+      "luecke": {
+        "name": "Daten fehlen (Warnung oben)",
+        "kurz": "Dringend",
+        "satz": "",
+        "danach": "Danach liegt eine Aufgabe bei dir – meist ein Fall für die IT."
+      }
+    }
   },
   "kennzahlen": {
     "title": "Kennzahlen",
@@ -2307,7 +2421,8 @@
             "Kampagnen: {namen}."
           ]
         }
-      }
+      },
+      "seeAll": "Alle {n} ansehen"
     },
     "landkreise": {
       "heading": "Was die Werbung je Landkreis bringt",

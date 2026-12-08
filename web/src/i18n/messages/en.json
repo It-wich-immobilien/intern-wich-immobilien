@@ -1873,7 +1873,121 @@
     "lastVersion": "Latest version",
     "tabTeam": "AI at work",
     "tabKpi": "KPIs",
-    "tabTraining": "Anton learns"
+    "tabTraining": "Anton learns",
+    "tabToday": "Today"
+  },
+  "marketing_heute": {
+    "greeting": {
+      "morning": "Good morning",
+      "day": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "needs1": "One thing needs you.",
+    "needsN": "{n} things need you.",
+    "about": "About {min} minutes.",
+    "nothing": "Nothing is waiting for you. Everything is moving.",
+    "doneToday": "done today",
+    "urgent": "Urgent",
+    "oneThing": "If you do only one thing today",
+    "firstIn": "First in your {n} minutes",
+    "startNow": "Start now",
+    "impact": "Impact: {s}",
+    "levels": {
+      "1": "small",
+      "2": "medium",
+      "3": "big"
+    },
+    "aboutMin": "about {n} min",
+    "minShort": "{n} min",
+    "iHave": "I have",
+    "minChip": "{n} min",
+    "showAll": "Show all",
+    "fit": "In {zeit} minutes {k} of {m} tasks fit, about {min} minutes in total. The biggest impact comes first.",
+    "fit1": "In {zeit} minutes one of {m} tasks fits, about {min} minutes.",
+    "fitNone": "None of your tasks fits into {zeit} minutes. The shortest takes about {min} minutes.",
+    "yourTasks": "Your tasks",
+    "order": "Biggest impact first. With equal impact, what is due comes first, then what has waited longest.",
+    "allDone": "All done. The team keeps working.",
+    "overdue": "overdue",
+    "dueToday": "due today",
+    "due": "due {d}",
+    "waitingSince": "waiting since {d}",
+    "startNew": "Start something new",
+    "startNewText": "Start a task for the AI team, for example an ad text.",
+    "startNewButton": "Start a task",
+    "situation": "At a glance",
+    "leadsWeek": "Seller leads in week {n}",
+    "prevWeek": "Previous week: {n}",
+    "mandatesMonth": "Mandates in {month}",
+    "of": "of",
+    "running": "Running without you",
+    "runningAi": "{n} tasks are with the AI team",
+    "runningAi1": "One task is with the AI team",
+    "runningNone": "The AI team is not working on anything right now",
+    "colleagues": ", {n} with colleagues",
+    "colleagues1": ", one with colleagues",
+    "called": "You are called as soon as it is your turn.",
+    "hebel": {
+      "heading": "Adjust impact and duration",
+      "intro": "Each kind of task has a fixed impact (big, medium, small) and a duration. Nothing is calculated. The values are Niclas's proposal from version 6 and can be changed here.",
+      "colKind": "Kind of task",
+      "colImpact": "Impact",
+      "colMin": "Duration",
+      "colProposal": "Niclas's proposal",
+      "save": "Save",
+      "reset": "Reset all to Niclas's proposal",
+      "saved": "Impact and duration saved."
+    },
+    "arten": {
+      "antwort": {
+        "name": "Answer a question from an AI assistant",
+        "kurz": "Answer",
+        "satz": "An AI assistant is waiting for information from you.",
+        "danach": "After that the AI assistant continues."
+      },
+      "freigabe": {
+        "name": "Approve an AI result",
+        "kurz": "Approval",
+        "satz": "Read the result, then approve it or ask for changes.",
+        "danach": "After that it goes to the person who implements it."
+      },
+      "entscheidung": {
+        "name": "Decision on a campaign",
+        "kurz": "Decision",
+        "satz": "Read Anton's recommendation and decide: keep running, change, shift budget or pause.",
+        "danach": "After that the implementation is with the responsible person."
+      },
+      "umsetzen": {
+        "name": "Implement what was approved",
+        "kurz": "Implement",
+        "satz": "It is approved. Implement it now, then click “Done”.",
+        "danach": "After that the task is closed."
+      },
+      "bericht": {
+        "name": "Approve Anton's ad review",
+        "kurz": "Review",
+        "satz": "Look at the colour overview: what works well, what costs too much.",
+        "danach": "After that it goes to the person who implements it."
+      },
+      "aufgabe": {
+        "name": "Task from a suggestion",
+        "kurz": "Task",
+        "satz": "From “Suggestions from the numbers”.",
+        "danach": "After that the ticket opens with all the figures."
+      },
+      "zuordnen": {
+        "name": "Assign campaigns (category, district)",
+        "kurz": "Assign",
+        "satz": "",
+        "danach": "After that you are in the right place on the KPIs page."
+      },
+      "luecke": {
+        "name": "Data missing (alert at the top)",
+        "kurz": "Urgent",
+        "satz": "",
+        "danach": "After that a task is with you – usually a case for IT."
+      }
+    }
   },
   "kennzahlen": {
     "title": "KPIs",
@@ -2311,7 +2425,8 @@
             "Campaigns: {namen}."
           ]
         }
-      }
+      },
+      "seeAll": "See all {n}"
     },
     "landkreise": {
       "heading": "What advertising returns per district",

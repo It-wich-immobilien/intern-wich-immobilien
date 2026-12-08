@@ -7,6 +7,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 const BACK = "/marketing?tab=kennzahlen";
+// clicked on "Heute" (hidden field zurueck=heute): come back there, otherwise to the KPIs tab
+const backOf = (formData: FormData) => (formData.get("zurueck") === "heute" ? "/marketing?tab=heute" : BACK);
 type Vorschlag = { id: string; regel: string; z: Record<string, string | number | null> };
 
 const de = (n: unknown, d = 1) => Number(n ?? 0).toLocaleString("de-DE", { maximumFractionDigits: d });
@@ -61,23 +63,24 @@ function aufgabe(v: Vorschlag): { title: string; description: string } | null {
 
 export async function startVorschlag(formData: FormData) {
   const id = String(formData.get("id") ?? "").slice(0, 200);
+  const back = backOf(formData);
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("kennzahlen_vorschlaege");
-  if (error || !data) redirect(`${BACK}&fehler=generic#vorschlaege`);
+  if (error || !data) redirect(`${back}&fehler=generic#vorschlaege`);
   const v = ((data as { vorschlaege: Vorschlag[] }).vorschlaege ?? []).find((x) => x.id === id);
-  if (!v) redirect(`${BACK}#vorschlaege`);
+  if (!v) redirect(`${back}#vorschlaege`);
 
   // Anton reviews the running ads; the ticket is his
   if (v.regel === "anzeige_teuer") {
     const { data: t, error: e } = await supabase.rpc("anton_anzeigen_start", { p_umfang: "laufend" });
-    if (e || !t?.key) redirect(`${BACK}&fehler=generic#vorschlaege`);
+    if (e || !t?.key) redirect(`${back}&fehler=generic#vorschlaege`);
     await supabase.rpc("kennzahlen_vorschlag_merken", { p_id: id, p_status: "gestartet", p_ticket: t.key });
     redirect(`/tickets/${t.key}`);
   }
   // weak Meta source: Anton prepares the decision (task 14, 0074); the clicking admin approves, Niclas decides
   if (v.regel === "quelle_schwach") {
     const { data: t, error: e } = await supabase.rpc("anton_entscheidung_start", { p_vorschlag: id });
-    if (e || !t?.key) redirect(`${BACK}&fehler=generic#vorschlaege`);
+    if (e || !t?.key) redirect(`${back}&fehler=generic#vorschlaege`);
     await supabase.rpc("kennzahlen_vorschlag_merken", { p_id: id, p_status: "gestartet", p_ticket: t.key });
     redirect(`/tickets/${t.key}`);
   }
@@ -86,7 +89,7 @@ export async function startVorschlag(formData: FormData) {
   if (v.regel === "landkreis") redirect(`${BACK}#landkreise`);
 
   const a = aufgabe(v);
-  if (!a) redirect(`${BACK}#vorschlaege`);
+  if (!a) redirect(`${back}#vorschlaege`);
   const { data: t, error: e } = await supabase.rpc("it_task", {
     p_title: a.title.slice(0, 200),
     p_description: a.description.slice(0, 10000),
@@ -98,7 +101,7 @@ export async function startVorschlag(formData: FormData) {
     p_reviewer: null,
     p_confidential: false,
   });
-  if (e || !t) redirect(`${BACK}&fehler=generic#vorschlaege`);
+  if (e || !t) redirect(`${back}&fehler=generic#vorschlaege`);
   const key = (t as { key: string }).key;
   await supabase.rpc("kennzahlen_vorschlag_merken", { p_id: id, p_status: "gestartet", p_ticket: key });
   revalidatePath("/", "layout");
@@ -110,7 +113,7 @@ export async function hideVorschlag(formData: FormData) {
   const supabase = await createClient();
   await supabase.rpc("kennzahlen_vorschlag_merken", { p_id: id, p_status: "weg" });
   revalidatePath("/marketing");
-  redirect(`${BACK}#vorschlaege`);
+  redirect(`${backOf(formData)}#vorschlaege`);
 }
 
 export async function showHiddenVorschlaege() {
