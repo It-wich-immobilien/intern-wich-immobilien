@@ -352,7 +352,8 @@
       "route_approve": "Bitte freigeben",
       "route_question": "Rückfrage vom KI-Team",
       "route_implement": "Freigegeben – bitte umsetzen",
-      "route_knowledge": "Wissen fehlt – bitte ergänzen"
+      "route_knowledge": "Wissen fehlt – bitte ergänzen",
+      "kampagne_neu": "Neue Kampagne zuordnen"
     },
     "close": "Schließen",
     "open": "Öffnen",
@@ -2287,12 +2288,23 @@
           ]
         },
         "kategorie": {
-          "titel": "{n} Kampagnen ohne Kategorie",
-          "satz": "Zusammen {ausgaben} Ausgaben in den letzten 90 Tagen zählen in keiner Kategorie, und Anton bewertet sie ohne passendes Ziel.",
+          "titel": "{n} Kampagnen ohne bestätigte Kategorie",
+          "satz": "Zusammen {ausgaben} Ausgaben in den letzten 90 Tagen – meist neue Kampagnen. Bitte Kategorie prüfen und speichern, damit Anton sie am richtigen Ziel misst.",
           "knopf": "Jetzt zuordnen",
           "danach": "Führt zu „Kampagnen zuordnen“ weiter unten auf dieser Seite.",
           "warum": [
-            "Regel: Kampagnen mit Ausgaben in den letzten 90 Tagen ohne bestätigte oder vorgeschlagene Kategorie."
+            "Regel: Kampagnen mit Ausgaben in den letzten 90 Tagen, deren Kategorie noch niemand gespeichert hat.",
+            "Kampagnen: {namen}."
+          ]
+        },
+        "landkreis": {
+          "titel": "{n} Kampagnen ohne bestätigten Landkreis",
+          "satz": "Zusammen {ausgaben} Ausgaben in den letzten 90 Tagen. Ohne bestätigten Landkreis stimmt „Provision je Werbe-Euro“ nur ungefähr.",
+          "knopf": "Jetzt zuordnen",
+          "danach": "Führt zu „Kampagnen den Landkreisen zuordnen“ auf dieser Seite.",
+          "warum": [
+            "Regel: Kampagnen mit Ausgaben in den letzten 90 Tagen, deren Landkreis noch niemand gespeichert hat.",
+            "Kampagnen: {namen}."
           ]
         }
       }

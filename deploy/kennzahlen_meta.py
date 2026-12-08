@@ -179,6 +179,14 @@ class Supabase:
                 raise SystemExit(f"FEHLER beim Speichern in {table}: HTTP {e.code} {e.read().decode('utf-8', 'replace')[:300]}")
 
 
+    def rpc(self, name: str, args: dict):
+        """Call a database function (POST /rpc/name) and return its result."""
+        req = urllib.request.Request(f"{self.rest}rpc/{name}", data=json.dumps(args).encode("utf-8"), method="POST",
+                                     headers={**self.headers, "Prefer": "return=representation"})
+        with urllib.request.urlopen(req, timeout=60) as res:
+            body = res.read().decode("utf-8")
+        return json.loads(body) if body else None
+
     def select(self, table: str, query: str) -> list[dict]:
         """GET rows (PostgREST query string), 1000 per page."""
         out, start = [], 0
@@ -438,6 +446,13 @@ def main() -> int:
             log(f"FEHLER bei den Tageszahlen: {e}")
             return 1
         log(f"  {rows} Tageszeilen, Ausgaben {spend:.2f} EUR, Leads {leads}")
+        # new campaigns ask to be assigned to a district and a category (one notification to the admins, 0079)
+        try:
+            n = db.rpc("meta_neue_kampagnen_melden", {})
+            if n:
+                log(f"  Neue Kampagnen gemeldet (Landkreis/Kategorie zuordnen): {n}")
+        except Exception as e:  # noqa: BLE001 – a notification never stops the figures
+            log(f"  Meldung neuer Kampagnen nicht möglich: {str(e)[:150]}")
     if candidates and not args.ohne_bilder:
         try:  # pictures last: they are the least important part, an error here never stops the figures
             new, same, failed = fetch_pictures(meta, db, account, candidates)

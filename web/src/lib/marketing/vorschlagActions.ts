@@ -83,6 +83,7 @@ export async function startVorschlag(formData: FormData) {
   }
   // categories are assigned on the same page
   if (v.regel === "kategorie") redirect(`${BACK}#kategorien`);
+  if (v.regel === "landkreis") redirect(`${BACK}#landkreise`);
 
   const a = aufgabe(v);
   if (!a) redirect(`${BACK}#vorschlaege`);

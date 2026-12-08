@@ -352,7 +352,8 @@
       "route_approve": "Please approve",
       "route_question": "Question from the AI team",
       "route_implement": "Approved – please carry out",
-      "route_knowledge": "Knowledge missing – please add"
+      "route_knowledge": "Knowledge missing – please add",
+      "kampagne_neu": "Assign new campaign"
     },
     "close": "Close",
     "open": "Open",
@@ -2291,12 +2292,23 @@
           ]
         },
         "kategorie": {
-          "titel": "{n} campaigns without category",
-          "satz": "Together {ausgaben} spend in the last 90 days counts in no category, and Anton reviews them without a fitting goal.",
+          "titel": "{n} campaigns without confirmed category",
+          "satz": "Together {ausgaben} spend in the last 90 days – mostly new campaigns. Please check and save the category so Anton measures them against the right goal.",
           "knopf": "Assign now",
           "danach": "Takes you to \"Assign campaigns\" further down this page.",
           "warum": [
-            "Rule: campaigns with spend in the last 90 days without a confirmed or suggested category."
+            "Rule: campaigns with spend in the last 90 days whose category nobody has saved yet.",
+            "Campaigns: {namen}."
+          ]
+        },
+        "landkreis": {
+          "titel": "{n} campaigns without confirmed district",
+          "satz": "Together {ausgaben} spend in the last 90 days. Without a confirmed district, \"commission per ad euro\" is only approximate.",
+          "knopf": "Assign now",
+          "danach": "Takes you to \"Assign campaigns to districts\" on this page.",
+          "warum": [
+            "Rule: campaigns with spend in the last 90 days whose district nobody has saved yet.",
+            "Campaigns: {namen}."
           ]
         }
       }

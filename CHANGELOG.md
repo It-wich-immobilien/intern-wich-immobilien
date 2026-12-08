@@ -1,5 +1,10 @@
 # Changelog
 
+## Neue Kampagnen fragen nach Landkreis und Kategorie (08.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0079**: Benachrichtigungsart `kampagne_neu`, `meta_kampagnen_gemeldet` (heutige Kampagnen vorbelegt), `meta_neue_kampagnen_melden()`; `kennzahlen_vorschlaege`: Regel „kategorie“ = nicht bestätigt, neue Regel „landkreis“.
+- `kennzahlen_meta.py`: ruft nach den Tageszahlen `meta_neue_kampagnen_melden` auf.
+- App: Link der Benachrichtigung zur Landkreis-Zuordnung, Vorschlags-Karte „landkreis“, Sprachdateien. Doku `doku-updates/2026-12-08l.json`.
+
 ## Landkreise: was die Werbung je Landkreis bringt (08.12.2026, Branch `dev`, WICH-7.8)
 - Migration **0078**: `plz_landkreis` (440 PLZ aus dem Akquise-Tool), `onoffice_auftraege.plz/ort`, `meta_kampagnen_kreis` + `meta_kreis_vorschlag/_set/_vorschlaege_uebernehmen`, `wich_kreise()`, `kennzahlen_landkreise(von, bis)`.
 - `deploy/onoffice_auftraege.py`: liest zusätzlich PLZ und Ort der Immobilie.

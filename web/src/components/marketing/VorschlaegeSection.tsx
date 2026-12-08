@@ -2,24 +2,24 @@
 // Fixed rules over the real numbers; each card: what, a short sentence, one action, "Warum?" (rule + figures +
 // source) and "Nicht jetzt". Nothing starts by itself. Admins only (inside the KPIs tab).
 import Link from "next/link";
-import { Bot, CalendarX, CircleCheck, DatabaseZap, EyeOff, Gauge, Sparkles, Tags, Target } from "lucide-react";
+import { Bot, CalendarX, CircleCheck, DatabaseZap, EyeOff, Gauge, MapPin, Sparkles, Tags, Target } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { Alert } from "@/components/ui/Alert";
 import { hideVorschlag, showHiddenVorschlaege, startVorschlag } from "@/lib/marketing/vorschlagActions";
 
-type Regel = "engpass" | "engpass_meta" | "quelle_schwach" | "anzeige_teuer" | "cpm_haus" | "chance" | "luecke" | "kategorie";
+type Regel = "engpass" | "engpass_meta" | "quelle_schwach" | "anzeige_teuer" | "cpm_haus" | "chance" | "luecke" | "kategorie" | "landkreis";
 type Vorschlag = { id: string; regel: Regel; z: Record<string, string | number | null> };
 type Antwort = { vorschlaege: Vorschlag[]; versteckt: number; gestartet: { id: string; ticket: string | null; am: string }[] };
 
 const ICON: Record<Regel, typeof Target> = {
   engpass: Target, engpass_meta: CalendarX, quelle_schwach: Target, anzeige_teuer: Bot,
-  cpm_haus: Gauge, chance: Sparkles, luecke: DatabaseZap, kategorie: Tags,
+  cpm_haus: Gauge, chance: Sparkles, luecke: DatabaseZap, kategorie: Tags, landkreis: MapPin,
 };
 // colour of the left edge: problem (red), money/cost (amber), chance (green), housekeeping (grey)
 const EDGE: Record<Regel, string> = {
   engpass: "border-l-red-500", engpass_meta: "border-l-red-500", quelle_schwach: "border-l-amber-400", anzeige_teuer: "border-l-amber-400",
-  cpm_haus: "border-l-amber-400", chance: "border-l-green-600", luecke: "border-l-neutral-400", kategorie: "border-l-neutral-400",
+  cpm_haus: "border-l-amber-400", chance: "border-l-green-600", luecke: "border-l-neutral-400", kategorie: "border-l-neutral-400", landkreis: "border-l-neutral-400",
 };
 
 export async function VorschlaegeSection() {
@@ -100,7 +100,7 @@ export async function VorschlaegeSection() {
                       <ul className="mt-1 list-disc space-y-1 pl-5 text-neutral-700 dark:text-neutral-300">
                         {warum.map((w) => <li key={w}>{w}</li>)}
                       </ul>
-                      <p className="mt-1 text-xs text-neutral-500">{tv.sources[v.regel === "luecke" || v.regel === "kategorie" || v.regel === "cpm_haus" || v.regel === "anzeige_teuer" ? "meta" : "akquise"]}</p>
+                      <p className="mt-1 text-xs text-neutral-500">{tv.sources[v.regel === "luecke" || v.regel === "kategorie" || v.regel === "landkreis" || v.regel === "cpm_haus" || v.regel === "anzeige_teuer" ? "meta" : "akquise"]}</p>
                     </details>
                   </div>
                 </div>

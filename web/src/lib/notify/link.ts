@@ -2,6 +2,8 @@
 export function notificationHref(kind: string, ticketKey: string | null, pagePath: string | null): string {
   // „Bitte freigeben“ (KI-Team) öffnet das Marketing-Dashboard – dort gibt Niclas frei (Wunsch 01.12.2026)
   if (kind === "route_approve") return "/marketing#freigaben";
+  // a new Meta campaign asks to be assigned (0079): KPIs page, at the districts
+  if (kind === "kampagne_neu") return "/marketing?tab=kennzahlen#landkreise";
   if (kind.startsWith("ticket_") || kind.startsWith("idea_") || kind.startsWith("route_") || kind === "task_new" || kind === "reviewer_removed" || kind === "mention")
     return ticketKey ? `/tickets/${ticketKey}` : "/tickets";
   if (kind === "note_reminder") return "/#notizen";
