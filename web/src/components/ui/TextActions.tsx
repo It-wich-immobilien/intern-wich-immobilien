@@ -6,6 +6,16 @@
 import { useState } from "react";
 import { Check, Copy, Languages, X } from "lucide-react";
 
+// Which language is the text in? A simple count of common words and German letters – good enough to decide
+// whether a translation makes sense at all (Caleb 08.12.2026: no "translate" on German text in the German view).
+const DE = /\b(der|die|das|und|nicht|ist|mit|für|auf|eine?n?|wird|von|zu|im|bei|aus|noch|auch|bitte|wir|ich)\b|[äöüß]/gi;
+const EN = /\b(the|and|is|not|with|for|on|an?|will|from|to|in|at|of|also|please|we|this|that)\b/gi;
+export function languageOf(text: string): "de" | "en" {
+  const de = (text.match(DE) ?? []).length;
+  const en = (text.match(EN) ?? []).length;
+  return en > de ? "en" : "de";
+}
+
 type Labels = { copy: string; copied: string; translate: string; translating: string; hide: string; note: string; unavailable: string; failed: string };
 type TranslatorLike = { translate: (t: string) => Promise<string> };
 type TranslatorApi = {
@@ -17,7 +27,7 @@ export function TextActions({ text, target, labels }: { text: string; target: "d
   const [copied, setCopied] = useState(false);
   const [state, setState] = useState<"idle" | "busy" | "done" | "unavailable" | "failed">("idle");
   const [result, setResult] = useState("");
-  const source = target === "en" ? "de" : "en";
+  const source = languageOf(text);
 
   const copy = async () => {
     try {
@@ -46,6 +56,8 @@ export function TextActions({ text, target, labels }: { text: string; target: "d
     }
   };
 
+  // the text is already in the language of the interface → nothing to translate, only "copy"
+  const needed = source !== target;
   const btn = "inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:hover:bg-neutral-800 dark:hover:text-neutral-200";
   return (
     <div className="mt-1 space-y-1">
@@ -53,7 +65,7 @@ export function TextActions({ text, target, labels }: { text: string; target: "d
         <button type="button" onClick={copy} className={btn}>
           {copied ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />} {copied ? labels.copied : labels.copy}
         </button>
-        {state === "done" ? (
+        {!needed ? null : state === "done" ? (
           <button type="button" onClick={() => setState("idle")} className={btn}>
             <X className="h-3.5 w-3.5" aria-hidden /> {labels.hide}
           </button>

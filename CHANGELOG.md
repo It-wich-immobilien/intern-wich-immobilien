@@ -1,5 +1,8 @@
 # Changelog
 
+## Übersetzen nur, wo nötig (08.12.2026, Branch `dev`, WICH-16)
+- `TextActions.tsx`: erkennt die Sprache des Textes (häufige Wörter, Umlaute); ist der Text schon in der Sprache der Oberfläche, gibt es nur „Kopieren“. Übersetzt wird immer aus der erkannten Sprache.
+
 ## Pop-ups bleiben bis zum Schließen; Kopieren und Übersetzen in Tickets (08.12.2026, Branch `dev`, WICH-16)
 - Migration **0077**: `notifications.popup_closed_at`, `notifications_popup_close(id)`.
 - `api/notifications/unread`: Pop-ups = ungelesen, nicht geschlossen, letzte 3 Tage (höchstens 4); POST mit `action: "close"`.
