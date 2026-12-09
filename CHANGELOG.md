@@ -1,5 +1,10 @@
 # Changelog
 
+## „Sind wir auf Kurs?“: zwei Monate, klarere Quelle (09.12.2026, Branch `dev`, WICH-21)
+- Balken: dieselben Tage der zwei Monate davor + jetzt; „Üblich“ = Schnitt der zwei ganzen Monate davor.
+- Kachel „Verkäufer-Leads (Website, VibeTrack)“; Erklärung, warum die Akquise-Quoten andere Lead-Zahlen haben.
+- Euro-Kacheln mit kleinerer Schrift (passt in eine Zeile), Ziel als „≤ 375 €“.
+
 ## „Sind wir auf Kurs?“ kompakter, Zahlen beim Zeigen (09.12.2026, Branch `dev`, WICH-21)
 - `KursSection.tsx` neu: je Kachel Jetzt · Bei diesem Tempo · Ziel/üblich, eine Markierung, Balken mit Zahlen bei Maus/Tippen, Jahr in einer Zeile, Erklärungen ausklappbar. Wenige Meta-Leads (< 5) → grau.
 - `kurs.ts`: Jahr und laufender Monat zählen ab dem ersten Tag mit Daten (Website-Leads gab es im Jahr 0 statt richtig); `zielJahr`.

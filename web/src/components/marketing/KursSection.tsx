@@ -49,10 +49,10 @@ export async function KursSection() {
   const kosten = leadsMeta.sofar > 0 ? ausgaben.sofar / leadsMeta.sofar : null;
   const kostenPrognose = leadsMeta.prognose && ausgaben.prognose != null ? ausgaben.prognose / leadsMeta.prognose : null;
 
-  // the usual month = average of the three full months before
+  // the usual month = average of the two full months before (Caleb 09.12.: two months, like the bars)
   const ueblich = (x: Kurs) => {
-    const w = x.vergleiche.slice(0, 3).map((v) => v.ganzerMonat);
-    return w.every((v) => v != null) ? (w as number[]).reduce((s, v) => s + v, 0) / 3 : null;
+    const w = x.vergleiche.slice(0, 2).map((v) => v.ganzerMonat);
+    return w.every((v) => v != null) ? (w as number[]).reduce((s, v) => s + v, 0) / 2 : null;
   };
   const verlauf = (x: Kurs, u: number | null): { f: Ampel; text: string } => {
     if (x.zuFrueh || x.prognose == null) return { f: "grau", text: tk.tooEarly };
@@ -61,10 +61,10 @@ export async function KursSection() {
     return r > 1.1 ? { f: "gruen", text: tk.aboveUsualShort } : r < 0.9 ? { f: "gelb", text: tk.belowUsualShort } : { f: "grau", text: tk.likeUsualShort };
   };
 
-  // small bars: same days in the last three months + this month; hover/tap shows the numbers
+  // small bars: same days in the last two months + this month; hover/tap shows the numbers
   const balken = (x: Kurs, f: (n: number | null) => string, current: number | null, wert?: (i: number) => number | null): Balken[] => [
-    ...x.vergleiche.slice(0, 3).reverse().map((v, i) => {
-      const w = wert ? wert(2 - i) : v.wert;
+    ...x.vergleiche.slice(0, 2).reverse().map((v, i) => {
+      const w = wert ? wert(1 - i) : v.wert;
       return {
         label: mon(v.monat),
         wert: w,
@@ -114,21 +114,22 @@ export async function KursSection() {
     badge: { f: Ampel; text: string };
     bars: Balken[];
     fuss: string;
+    klein?: boolean; // euro amounts: smaller so they stay on one line
   }) => (
     <li className="card flex flex-col p-4">
       <p className="text-sm text-neutral-600">{p.titel}</p>
-      <dl className="mt-1 grid grid-cols-3 gap-2">
+      <dl className="mt-1 grid grid-cols-3 gap-x-3 gap-y-1">
         <div>
           <dt className="text-[11px] uppercase tracking-wide text-neutral-500">{tk.now}</dt>
-          <dd className="text-2xl font-bold tabular-nums">{p.jetzt}</dd>
+          <dd className={`whitespace-nowrap font-bold tabular-nums ${p.klein ? "text-lg" : "text-2xl"}`}>{p.jetzt}</dd>
         </div>
         <div>
-          <dt className="text-[11px] uppercase tracking-wide text-neutral-500">{tk.atThisPace}</dt>
-          <dd className="text-2xl font-bold tabular-nums text-brand">{p.tempo}</dd>
+          <dt className="whitespace-nowrap text-[11px] uppercase tracking-wide text-neutral-500">{tk.atThisPace}</dt>
+          <dd className={`whitespace-nowrap font-bold tabular-nums text-brand ${p.klein ? "text-lg" : "text-2xl"}`}>{p.tempo}</dd>
         </div>
         <div>
-          <dt className="text-[11px] uppercase tracking-wide text-neutral-500">{p.zielLabel}</dt>
-          <dd className="text-2xl font-bold tabular-nums text-neutral-500">{p.ziel}</dd>
+          <dt className="whitespace-nowrap text-[11px] uppercase tracking-wide text-neutral-500">{p.zielLabel}</dt>
+          <dd className={`whitespace-nowrap font-bold tabular-nums text-neutral-500 ${p.klein ? "text-lg" : "text-2xl"}`}>{p.ziel}</dd>
         </div>
       </dl>
       <p className="mt-1">
@@ -184,6 +185,7 @@ export async function KursSection() {
           titel={tk.spend}
           jetzt={eur(ausgaben.sofar)}
           tempo={ausgaben.prognose == null ? "–" : `≈ ${eur(ausgaben.prognose)}`}
+          klein
           zielLabel={tk.usual}
           ziel={eur(ueblich(ausgaben))}
           badge={ausgaben.zuFrueh ? { f: "grau", text: tk.tooEarly } : { ...verlauf(ausgaben, ueblich(ausgaben)), f: "grau" }}
@@ -194,8 +196,9 @@ export async function KursSection() {
           titel={tk.costPerInquiry}
           jetzt={eur(kosten)}
           tempo={wenige || kostenPrognose == null ? "–" : `≈ ${eur(kostenPrognose)}`}
-          zielLabel={tk.goalMax}
-          ziel={eur(zielK)}
+          zielLabel={tk.goal}
+          ziel={`≤ ${eur(zielK)}`}
+          klein
           badge={{
             f: fK,
             text: ausgaben.zuFrueh
@@ -223,6 +226,7 @@ export async function KursSection() {
           <li>{tk.explainCompare}</li>
           <li>{tk.explainLight}</li>
           <li>{tk.explainCost}</li>
+          <li>{tk.explainSource}</li>
           {k.erste.leads && k.erste.leads > `${Number(k.heute.slice(0, 4)) - 1}-01-01` && <li>{tk.noDataBefore.replace("{d}", tagTxt(k.erste.leads))}</li>}
           <li>{tk.note}</li>
         </ul>

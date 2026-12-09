@@ -2676,7 +2676,7 @@
       "heading": "Are we on track? – {month}",
       "intro": "The running month up to yesterday ({d}): what we have so far, what we would need by today for the target, where it is heading – and where we stood on the same days in recent months and last year.",
       "mandates": "Mandates (onOffice)",
-      "leads": "Seller leads (website)",
+      "leads": "Seller leads (website, VibeTrack)",
       "spend": "Ad spend (Meta)",
       "costPerInquiry": "Ad spend per inquiry from Meta",
       "soFar": "by {d}",
@@ -2724,9 +2724,10 @@
       "howCalculated": "How it's calculated",
       "explainPace": "“At this pace” = so far ÷ days passed × days in the month. That is where we end up if the rest of the month goes like it has so far.",
       "explainDays": "Mandates count by working days without weekends and Bavarian public holidays ({n} of {m} passed), leads and ad spend by calendar days. Up to yesterday, because the fetches run at night. In the first days of a month: “too early to tell”.",
-      "explainCompare": "The bars show the same days (1st to yesterday's date) in the three months before and now – tap or hover over them for the numbers. Bottom right: the same month last year.",
-      "explainLight": "Mandates: green if the pace reaches the goal (average of the last three months, never below Niclas's minimum), yellow if it only reaches the minimum, red below. Leads and ad spend have no goal – they are compared with the usual month (average of the last three).",
-      "explainCost": "Ad spend per inquiry = Meta ad spend ÷ seller leads from Meta. Preliminary until “qualified” can be measured with the Akquise data; grey with fewer than five leads, because the number says little then."
+      "explainCompare": "The bars show the same days (1st to yesterday's date) in the two months before and now – not the whole month. Hover or tap for the numbers, including the whole month. Bottom right: the same month last year.",
+      "explainLight": "Mandates: green if the pace reaches the goal (average of the last three months, never below Niclas's minimum), yellow if it only reaches the minimum, red below. Leads and ad spend have no goal – “Usual” is the average of the two whole months before; more than 10 % above = “more than usual”, more than 10 % below = “less than usual”.",
+      "explainCost": "Ad spend per inquiry = Meta ad spend ÷ seller leads from Meta. Preliminary until “qualified” can be measured with the Akquise data; grey with fewer than five leads, because the number says little then.",
+      "explainSource": "Seller leads = seller forms submitted on the website, counted by VibeTrack. The rates further down come from Akquise – which also counts calls, the mail import and “new contact”, so the numbers differ."
     }
   },
   "anton": {

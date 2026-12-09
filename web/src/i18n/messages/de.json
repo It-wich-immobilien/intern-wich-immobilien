@@ -2672,7 +2672,7 @@
       "heading": "Sind wir auf Kurs? – {month}",
       "intro": "Der laufende Monat bis gestern ({d}): was bisher da ist, was wir bis heute fürs Ziel bräuchten, wohin es läuft – und wo wir an denselben Tagen in den letzten Monaten und im Vorjahr standen.",
       "mandates": "Aufträge (onOffice)",
-      "leads": "Verkäufer-Leads (Website)",
+      "leads": "Verkäufer-Leads (Website, VibeTrack)",
       "spend": "Werbekosten (Meta)",
       "costPerInquiry": "Werbekosten je Anfrage aus Meta",
       "soFar": "bis {d}",
@@ -2720,9 +2720,10 @@
       "howCalculated": "So wird gerechnet",
       "explainPace": "„Bei diesem Tempo“ = Stand ÷ vergangene Tage × Tage im Monat. So viel kommt heraus, wenn der Rest des Monats so läuft wie bisher.",
       "explainDays": "Aufträge zählen nach Arbeitstagen ohne Wochenenden und bayerische Feiertage ({n} von {m} vorbei), Leads und Werbekosten nach Kalendertagen. Stand bis gestern, weil die Abrufe nachts laufen. In den ersten Tagen eines Monats: „noch zu früh“.",
-      "explainCompare": "Die Balken zeigen dieselben Tage (1. bis gestriges Datum) in den drei Monaten davor und jetzt – darauf tippen oder mit der Maus darüber zeigt die Zahlen. Unten rechts: derselbe Monat im Vorjahr.",
-      "explainLight": "Aufträge: grün, wenn das Tempo fürs Ziel reicht (Schnitt der letzten drei Monate, nie unter Niclas’ Minimum), gelb, wenn es nur fürs Minimum reicht, rot darunter. Leads und Werbekosten haben kein Ziel – verglichen wird mit dem üblichen Monat (Schnitt der letzten drei).",
-      "explainCost": "Werbekosten je Anfrage = Meta-Werbekosten ÷ Verkäufer-Leads aus Meta. Vorläufig, bis „qualifiziert“ mit den Akquise-Daten messbar ist; bei weniger als fünf Leads grau, weil die Zahl dann wenig sagt."
+      "explainCompare": "Die Balken zeigen dieselben Tage (1. bis gestriges Datum) in den zwei Monaten davor und jetzt – nicht den ganzen Monat. Mit der Maus darüber oder per Tippen erscheinen die Zahlen, dort auch der ganze Monat. Unten rechts: derselbe Monat im Vorjahr.",
+      "explainLight": "Aufträge: grün, wenn das Tempo fürs Ziel reicht (Schnitt der letzten drei Monate, nie unter Niclas’ Minimum), gelb, wenn es nur fürs Minimum reicht, rot darunter. Leads und Werbekosten haben kein Ziel – „Üblich“ ist der Schnitt der zwei ganzen Monate davor; mehr als 10 % darüber = „mehr als üblich“, mehr als 10 % darunter = „weniger als üblich“.",
+      "explainCost": "Werbekosten je Anfrage = Meta-Werbekosten ÷ Verkäufer-Leads aus Meta. Vorläufig, bis „qualifiziert“ mit den Akquise-Daten messbar ist; bei weniger als fünf Leads grau, weil die Zahl dann wenig sagt.",
+      "explainSource": "Verkäufer-Leads = abgeschickte Verkäufer-Formulare auf der Website, gezählt von VibeTrack. Die Quoten weiter unten kommen aus der Akquise – dort zählen auch Anrufe, Mail-Import und „Neuer Kontakt“, darum weichen die Zahlen ab."
     }
   },
   "anton": {
