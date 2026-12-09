@@ -1,5 +1,9 @@
 # Changelog
 
+## „Sind wir auf Kurs?“ im laufenden Monat und Jahr (09.12.2026, Branch `dev`, WICH-21)
+- Migration **0086**: `kennzahlen_kurs()` (Tageszahlen seit 1.1. des Vorjahres bis gestern: Aufträge, Verkäufer-Leads, davon Meta, Werbekosten; erster Tag je Quelle; nur Admins).
+- App: `lib/marketing/kurs.ts` (Arbeitstage mit bayerischen Feiertagen, Soll bis heute, Hochrechnung, Vergleiche), `KursSection.tsx` oben im Reiter Kennzahlen, Aufträge-Kachel auf „Heute“ mit dem laufenden Monat. Sprachdateien. Doku `doku-updates/2026-12-09h.json`.
+
 ## Morgen-Check: laufen die automatischen Abläufe? (09.12.2026, Branch `dev`)
 - Migration **0085**: `morgen_check_liste()` (sechs Prüfungen), `morgen_check()` (Admins), `morgen_check_abo()`, `morgen_check_melden()` (nur Dienst), Tabelle `morgen_check_abo`, Benachrichtigungsart `morgen_check`.
 - `deploy/morgen_check.py` (neu): 06:50, schickt nur bei gelb/rot eine Benachrichtigung an Admins, die es eingeschaltet haben.

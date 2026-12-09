@@ -2107,7 +2107,8 @@
       }
     },
     "colleaguesAlone": "{n} tasks are with colleagues.",
-    "colleaguesAlone1": "1 task is with colleagues."
+    "colleaguesAlone1": "1 task is with colleagues.",
+    "forecastShort": "forecast about {v}"
   },
   "marketing_plan": {
     "title": "Plan",
@@ -2667,6 +2668,38 @@
       "note": "Approximation: commission comes from onOffice and counts every source, the spend only Meta. District from the property's postcode (official list from the Akquise tool). A campaign for several districts is split equally. Exact per lead only with WICH-18.",
       "unknown": "Without a known postcode: {a} mandates, {v} sales (not in the table).",
       "plzMissing": "Some properties have no postcode yet – it comes with the next nightly fetch."
+    },
+    "kurs": {
+      "heading": "Are we on track? – {month}",
+      "intro": "The running month up to yesterday ({d}): what we have so far, what we would need by today for the target, where it is heading – and where we stood on the same days in recent months and last year.",
+      "mandates": "Mandates (onOffice)",
+      "leads": "Seller leads (website)",
+      "spend": "Ad spend (Meta)",
+      "costPerInquiry": "Ad spend per inquiry from Meta",
+      "soFar": "by {d}",
+      "tooEarly": "too early to tell",
+      "onTrack": "on track for the target",
+      "onlyMinimum": "only enough for the minimum",
+      "offTrack": "not on track",
+      "neededByNow": "For the target of {ziel} we would need {v} by today.",
+      "forecast": "If it continues like this: about {v} by the end of the month.",
+      "workdays": "{n} of {m} working days have passed (without weekends and public holidays in Bavaria).",
+      "untilDay": "{month} until {d}",
+      "wholeMonth": "whole month {v}",
+      "aboveUsual": "more than usual (otherwise avg. {v} a month)",
+      "belowUsual": "less than usual (otherwise avg. {v} a month)",
+      "likeUsual": "as usual (avg. {v} a month)",
+      "noTarget": "No target set – compared with the last three months.",
+      "noBudget": "No budget set – compared with the last three months.",
+      "costLine": "{s} ÷ {n} seller leads from Meta. Target at most {ziel}.",
+      "preliminary": "Preliminary: counts every seller lead from Meta until “qualified” can be measured with the Akquise data.",
+      "yearHeading": "The year {y} up to {d}",
+      "neededYear": "needed by today {v}",
+      "forecastYear": "Forecast to 31 Dec: about {v}",
+      "lastYear": "Last year by today: {v} · whole last year: {all}",
+      "lastYearSame": "Last year by today: {v}",
+      "note": "Mandates count by working days, leads and ad spend by calendar days. Appointments and rates are added once the Akquise data is in Wich Intern.",
+      "noDataBefore": "Website leads exist only since {d} – before that it shows “–”."
     }
   },
   "anton": {

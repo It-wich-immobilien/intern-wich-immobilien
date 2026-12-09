@@ -2103,7 +2103,8 @@
       }
     },
     "colleaguesAlone": "{n} Aufgaben liegen bei Kollegen.",
-    "colleaguesAlone1": "Eine Aufgabe liegt bei Kollegen."
+    "colleaguesAlone1": "Eine Aufgabe liegt bei Kollegen.",
+    "forecastShort": "Hochrechnung etwa {v}"
   },
   "marketing_plan": {
     "title": "Plan",
@@ -2663,6 +2664,38 @@
       "note": "Näherung: Die Provision kommt aus onOffice und zählt jede Quelle, die Ausgaben nur Meta. Landkreis aus der PLZ der Immobilie (amtliche Liste aus dem Akquise-Tool). Eine Kampagne für mehrere Landkreise wird gleichmäßig aufgeteilt. Genau je Lead geht es erst mit WICH-18.",
       "unknown": "Ohne bekannte PLZ: {a} Aufträge, {v} Verkäufe (nicht in der Tabelle).",
       "plzMissing": "Einige Objekte haben noch keine PLZ – sie kommt mit dem nächsten nächtlichen Abruf."
+    },
+    "kurs": {
+      "heading": "Sind wir auf Kurs? – {month}",
+      "intro": "Der laufende Monat bis gestern ({d}): was bisher da ist, was wir bis heute fürs Ziel bräuchten, wohin es läuft – und wo wir an denselben Tagen in den letzten Monaten und im Vorjahr standen.",
+      "mandates": "Aufträge (onOffice)",
+      "leads": "Verkäufer-Leads (Website)",
+      "spend": "Werbekosten (Meta)",
+      "costPerInquiry": "Werbekosten je Anfrage aus Meta",
+      "soFar": "bis {d}",
+      "tooEarly": "noch zu früh",
+      "onTrack": "auf Kurs zum Ziel",
+      "onlyMinimum": "reicht nur fürs Minimum",
+      "offTrack": "nicht auf Kurs",
+      "neededByNow": "Fürs Ziel {ziel} bräuchten wir bis heute {v}.",
+      "forecast": "Wenn es so weiterläuft: etwa {v} bis Monatsende.",
+      "workdays": "{n} von {m} Arbeitstagen vorbei (ohne Wochenenden und Feiertage in Bayern).",
+      "untilDay": "{month} bis {d}",
+      "wholeMonth": "ganzer Monat {v}",
+      "aboveUsual": "mehr als üblich (sonst Ø {v} im Monat)",
+      "belowUsual": "weniger als üblich (sonst Ø {v} im Monat)",
+      "likeUsual": "wie üblich (Ø {v} im Monat)",
+      "noTarget": "Kein Ziel festgelegt – Vergleich mit den letzten drei Monaten.",
+      "noBudget": "Kein Budget festgelegt – Vergleich mit den letzten drei Monaten.",
+      "costLine": "{s} ÷ {n} Verkäufer-Leads aus Meta. Ziel höchstens {ziel}.",
+      "preliminary": "Vorläufig: zählt jeden Verkäufer-Lead aus Meta, bis „qualifiziert“ mit den Akquise-Daten messbar ist.",
+      "yearHeading": "Das Jahr {y} bis {d}",
+      "neededYear": "Soll bis heute {v}",
+      "forecastYear": "Hochrechnung bis 31.12.: etwa {v}",
+      "lastYear": "Vorjahr bis heute: {v} · ganzes Vorjahr: {all}",
+      "lastYearSame": "Vorjahr bis heute: {v}",
+      "note": "Aufträge zählen nach Arbeitstagen, Leads und Werbekosten nach Kalendertagen. Termine und Quoten kommen dazu, sobald die Akquise-Daten in Wich Intern sind.",
+      "noDataBefore": "Website-Leads gibt es erst seit {d} – davor steht „–“."
     }
   },
   "anton": {

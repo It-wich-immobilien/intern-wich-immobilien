@@ -19,6 +19,7 @@ import { TrichterSection, type TrichterParams } from "@/components/marketing/Tri
 import { KategorienSection } from "@/components/marketing/KategorienSection";
 import { VideoAbspielen } from "@/components/marketing/VideoAbspielen";
 import { ZieleUeberblick } from "@/components/marketing/ZieleUeberblick";
+import { KursSection } from "@/components/marketing/KursSection";
 import { VorschlaegeSection } from "@/components/marketing/VorschlaegeSection";
 import { LandkreiseSection, type LkZeitraum } from "@/components/marketing/LandkreiseSection";
 
@@ -205,6 +206,8 @@ export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer
       </header>
 
       {/* overview after Niclas's prototype (Fassung 6): targets with traffic lights, leads per week (0071) */}
+      {/* WICH-21: are we on track in the running month and year? */}
+      <KursSection />
       <ZieleUeberblick />
 
       {/* suggestions from the numbers: fixed rules, one action each, nothing starts by itself (0073) */}

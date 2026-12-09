@@ -12,6 +12,7 @@ import { VorschlaegeSection } from "@/components/marketing/VorschlaegeSection";
 import { kw, type UeberblickAntwort } from "@/components/marketing/ZieleUeberblick";
 import { AMPEL_BADGE, AMPEL_BAR, ampelZiel } from "@/lib/marketing/ampel";
 import { monatsWert, zielInfo } from "@/lib/marketing/ziele";
+import { kursAmpel, monatsAnfang, monatsKurs, type KursDaten } from "@/lib/marketing/kurs";
 import { HEUTE_ARTEN, heuteDatum, ladeHeute, passend, type HeuteAufgabe, type HeuteArt } from "@/lib/marketing/heute";
 import { resetHebel, setHebel } from "@/lib/marketing/hebelActions";
 import { startVorschlag } from "@/lib/marketing/vorschlagActions";
@@ -38,7 +39,11 @@ export async function HeuteSection({ zeit, viewerId, viewerName, isAdmin }: { ze
   const tz = t.kennzahlen.ziele;
   const loc = locale === "en" ? "en-GB" : "de-DE";
   const supabase = await createClient();
-  const [h, { data: ue }] = await Promise.all([ladeHeute({ viewerId, t, locale }), supabase.rpc("kennzahlen_ueberblick")]);
+  const [h, { data: ue }, { data: kd }] = await Promise.all([
+    ladeHeute({ viewerId, t, locale }),
+    supabase.rpc("kennzahlen_ueberblick"),
+    supabase.rpc("kennzahlen_kurs"), // WICH-21: running month on track?
+  ]);
 
   const alle = h.aufgaben;
   const liste = zeit ? passend(alle, zeit) : alle;
@@ -111,6 +116,18 @@ export async function HeuteSection({ zeit, viewerId, viewerName, isAdmin }: { ze
     f === "gruen" ? tz.onTarget : f === "gelb" ? (hoch ? tz.aboveMinimum : tz.overTarget) : f === "grau" ? tz.noData : hoch ? tz.belowMinimum : tz.overLimit.replace("{v}", eur(lage?.gelbK ?? null));
   // the mandates tile shows the last full month (same as the KPI overview), so name that month
   const monat = a ? new Date(a.monat).toLocaleDateString(loc, { month: "long", timeZone: "UTC" }) : "";
+  // WICH-21: mandates in the running month against the target (forecast by working days)
+  const kurs = (() => {
+    if (!kd || !lage || !a) return null;
+    const k = kd as KursDaten;
+    const minA = Number(a.ziele.auftraege_monat?.minimum ?? a.ziele.auftraege_monat?.wert ?? 0);
+    const mk = monatsKurs(k, "auftraege", true, lage.zielA);
+    return {
+      k: mk,
+      f: mk.zuFrueh ? ("grau" as const) : kursAmpel(mk, lage.zielA, minA),
+      monat: new Date(`${monatsAnfang(k.heute)}T12:00:00Z`).toLocaleDateString(loc, { month: "long", timeZone: "UTC" }),
+    };
+  })();
 
   const eins = liste[0];
   return (
@@ -281,16 +298,35 @@ export async function HeuteSection({ zeit, viewerId, viewerName, isAdmin }: { ze
               </svg>
               <p className="text-xs text-neutral-500">{th.prevWeek.replace("{n}", String(lage.prev))}</p>
             </Link>
-            <Link href="/marketing?tab=kennzahlen#ueberblick" className="card space-y-1 p-4 hover:border-brand">
-              <p className="text-sm text-neutral-600">{th.mandatesMonth.replace("{month}", monat)}</p>
-              <p className="text-3xl font-bold tabular-nums">
-                {lage.istA} <span className="text-base font-normal text-neutral-500">{th.of} {lage.zielA.toLocaleString(loc, { maximumFractionDigits: 1 })}</span>
-              </p>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800" aria-hidden>
-                <div className={`h-full ${AMPEL_BAR[lage.fa]}`} style={{ width: `${Math.max(4, Math.min(100, lage.zielA ? (lage.istA / lage.zielA) * 100 : 0)).toFixed(0)}%` }} />
-              </div>
-              <p className="text-xs"><span className={`rounded-full px-2 py-0.5 font-medium ${AMPEL_BADGE[lage.fa]}`}>{ampelText(lage.fa, true)}</span></p>
-            </Link>
+            {kurs ? (
+              // WICH-21: running month – so far, forecast, on track (falls back to the last full month without data)
+              <Link href="/marketing?tab=kennzahlen#kurs" className="card space-y-1 p-4 hover:border-brand">
+                <p className="text-sm text-neutral-600">{th.mandatesMonth.replace("{month}", kurs.monat)}</p>
+                <p className="text-3xl font-bold tabular-nums">
+                  {kurs.k.sofar} <span className="text-base font-normal text-neutral-500">{th.of} {lage.zielA.toLocaleString(loc, { maximumFractionDigits: 1 })}</span>
+                </p>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800" aria-hidden>
+                  <div className={`h-full ${AMPEL_BAR[kurs.f]}`} style={{ width: `${Math.max(4, Math.min(100, lage.zielA ? ((kurs.k.prognose ?? kurs.k.sofar) / lage.zielA) * 100 : 0)).toFixed(0)}%` }} />
+                </div>
+                <p className="flex flex-wrap items-center gap-2 text-xs text-neutral-600">
+                  <span className={`rounded-full px-2 py-0.5 font-medium ${AMPEL_BADGE[kurs.f]}`}>
+                    {kurs.k.zuFrueh ? t.kennzahlen.kurs.tooEarly : kurs.f === "gruen" ? t.kennzahlen.kurs.onTrack : kurs.f === "gelb" ? t.kennzahlen.kurs.onlyMinimum : t.kennzahlen.kurs.offTrack}
+                  </span>
+                  {kurs.k.prognose != null && th.forecastShort.replace("{v}", String(Math.round(kurs.k.prognose)))}
+                </p>
+              </Link>
+            ) : (
+              <Link href="/marketing?tab=kennzahlen#ueberblick" className="card space-y-1 p-4 hover:border-brand">
+                <p className="text-sm text-neutral-600">{th.mandatesMonth.replace("{month}", monat)}</p>
+                <p className="text-3xl font-bold tabular-nums">
+                  {lage.istA} <span className="text-base font-normal text-neutral-500">{th.of} {lage.zielA.toLocaleString(loc, { maximumFractionDigits: 1 })}</span>
+                </p>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800" aria-hidden>
+                  <div className={`h-full ${AMPEL_BAR[lage.fa]}`} style={{ width: `${Math.max(4, Math.min(100, lage.zielA ? (lage.istA / lage.zielA) * 100 : 0)).toFixed(0)}%` }} />
+                </div>
+                <p className="text-xs"><span className={`rounded-full px-2 py-0.5 font-medium ${AMPEL_BADGE[lage.fa]}`}>{ampelText(lage.fa, true)}</span></p>
+              </Link>
+            )}
             <Link href="/marketing?tab=kennzahlen#ueberblick" className="card space-y-1 p-4 hover:border-brand">
               <p className="text-sm text-neutral-600">{tz.names.kosten_lead}</p>
               <p className="text-3xl font-bold tabular-nums">{eur(lage.istK)}</p>
