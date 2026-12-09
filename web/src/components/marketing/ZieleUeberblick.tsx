@@ -8,6 +8,7 @@ import { Pencil, Info } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { Alert } from "@/components/ui/Alert";
+import { HoverZonen } from "@/components/ui/HoverZonen";
 import { setZiele } from "@/lib/marketing/zielActions";
 import { AMPEL_BADGE, AMPEL_BAR, ampelZiel } from "@/lib/marketing/ampel";
 import { monatsWert, zielInfo, type MonatsWerte } from "@/lib/marketing/ziele";
@@ -94,14 +95,15 @@ export async function ZieleUeberblick() {
   return (
     <section id="ueberblick" className="scroll-mt-20 space-y-3">
       <div>
-        <h2 className="text-lg font-semibold">{tz.heading}</h2>
+        <h2 className="text-lg font-semibold">{tz.ratesHeading.replace("{month}", monthName)}</h2>
         <p className="text-sm text-neutral-600">
-          {tz.intro.replace("{akquise}", day(a.stand.akquise)).replace("{onoffice}", day(a.stand.onoffice)).replace("{meta}", day(a.stand.meta))}
+          {tz.ratesIntro.replace("{akquise}", day(a.stand.akquise))}
         </p>
       </div>
 
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {rows.map((r) => {
+      {/* mandates and ad spend per inquiry are in "Are we on track?" above (WICH-21) – here only the rates and ROAS */}
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {rows.filter((r) => r.k !== "auftraege_monat" && r.k !== "kosten_lead").map((r) => {
           const z = a.ziele[r.k];
           const minimum = Number(z?.minimum ?? z?.wert ?? 0);
           const gelbBis = z?.gelb_bis != null ? Number(z.gelb_bis) : null;
@@ -175,10 +177,14 @@ export async function ZieleUeberblick() {
           <h3 className="font-semibold">{tz.weeksHeading}</h3>
           <span className="text-xs text-neutral-500">{tz.weeksSub}</span>
         </div>
+        <div className="relative">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="h-40 w-full" role="img" aria-label={tz.weeksHeading}>
           <polygon points={`0,${H} ${pts} ${W},${H}`} className="fill-brand/10" />
           <polyline points={pts} fill="none" strokeWidth="2" className="stroke-brand" vectorEffect="non-scaling-stroke" />
         </svg>
+          {/* hover or tap a week for its number */}
+          <HoverZonen tips={a.wochen.map((x, n) => `${tz.week.replace("{n}", String(kw(x.woche)))}${n === a.wochen.length - 1 ? ` (${tz.running})` : ""}: ${x.leads}`)} />
+        </div>
         <div className="flex justify-between text-xs text-neutral-500">
           <span>{first ? tz.week.replace("{n}", String(kw(first))) : ""}</span>
           <span>{mid ? tz.week.replace("{n}", String(kw(mid))) : ""}</span>

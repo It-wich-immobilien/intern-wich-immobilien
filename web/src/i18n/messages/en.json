@@ -2108,7 +2108,8 @@
     },
     "colleaguesAlone": "{n} tasks are with colleagues.",
     "colleaguesAlone1": "1 task is with colleagues.",
-    "forecastShort": "forecast about {v}"
+    "forecastShort": "forecast about {v}",
+    "weekTip": "Week {w}: {n} seller leads"
   },
   "marketing_plan": {
     "title": "Plan",
@@ -2513,7 +2514,9 @@
       "targetIsMinimum": "Target {v} (= minimum, less than three months of data)",
       "targetValue": "Target {v}",
       "maximum": "at most {v}",
-      "formMaximum": "at most"
+      "formMaximum": "at most",
+      "ratesHeading": "Rates – last completed month ({month})",
+      "ratesIntro": "From Akquise (as of {akquise}). Goal = average of the last three months, never below the minimum. Green from the goal, yellow from the minimum, red below."
     },
     "vorschlaege": {
       "heading": "Suggestions from the numbers",
@@ -2699,7 +2702,31 @@
       "lastYear": "Last year by today: {v} · whole last year: {all}",
       "lastYearSame": "Last year by today: {v}",
       "note": "Mandates count by working days, leads and ad spend by calendar days. Appointments and rates are added once the Akquise data is in Wich Intern.",
-      "noDataBefore": "Website leads exist only since {d} – before that it shows “–”."
+      "noDataBefore": "Website leads exist only since {d} – before that it shows “–”.",
+      "upTo": "As of yesterday ({d})",
+      "now": "Now",
+      "atThisPace": "At this pace",
+      "goal": "Goal",
+      "goalMax": "Goal at most",
+      "usual": "Usual",
+      "noCompare": "no comparison",
+      "aboveUsualShort": "more than usual",
+      "belowUsualShort": "less than usual",
+      "likeUsualShort": "as usual",
+      "barTip": "{month} 1–{d}: {v}",
+      "barTipNow": "now, 1–{d}: {v}",
+      "lastYearMonth": "{month}: {v}",
+      "yearShort": "Year {v} of {ziel}",
+      "yearPace": "pace to 31 Dec ≈ {v}",
+      "yearOnly": "Year {v}",
+      "fewLeads": "only {n} leads – says little yet",
+      "preliminaryShort": "preliminary",
+      "howCalculated": "How it's calculated",
+      "explainPace": "“At this pace” = so far ÷ days passed × days in the month. That is where we end up if the rest of the month goes like it has so far.",
+      "explainDays": "Mandates count by working days without weekends and Bavarian public holidays ({n} of {m} passed), leads and ad spend by calendar days. Up to yesterday, because the fetches run at night. In the first days of a month: “too early to tell”.",
+      "explainCompare": "The bars show the same days (1st to yesterday's date) in the three months before and now – tap or hover over them for the numbers. Bottom right: the same month last year.",
+      "explainLight": "Mandates: green if the pace reaches the goal (average of the last three months, never below Niclas's minimum), yellow if it only reaches the minimum, red below. Leads and ad spend have no goal – they are compared with the usual month (average of the last three).",
+      "explainCost": "Ad spend per inquiry = Meta ad spend ÷ seller leads from Meta. Preliminary until “qualified” can be measured with the Akquise data; grey with fewer than five leads, because the number says little then."
     }
   },
   "anton": {

@@ -61,10 +61,12 @@ export function tage(von: string, bis: string, arbeitstage: boolean) {
   return n;
 }
 
-// sum of one figure from `von` to `bis` (null if the source has no data for the whole period yet)
-export function summe(k: KursDaten, m: Metrik, von: string, bis: string) {
+// sum of one figure from `von` to `bis`. streng (comparisons): null if the source has no data for the whole period;
+// not streng (our own month / year so far): counts from the first day with data (e.g. website leads since 21 Jan)
+export function summe(k: KursDaten, m: Metrik, von: string, bis: string, streng = true) {
   const erste = m === "auftraege" ? k.erste.auftraege : m === "ausgaben" ? k.erste.ausgaben : k.erste.leads;
-  if (!erste || erste > von) return null;
+  if (!erste || erste > bis) return streng ? null : 0;
+  if (streng && erste > von) return null;
   let s = 0;
   for (const t of k.tage) if (t.tag >= von && t.tag <= bis) s += Number(t[m]);
   return s;
@@ -89,7 +91,7 @@ export function monatsKurs(k: KursDaten, m: Metrik, arbeitstage: boolean, ziel: 
   const bis = k.bis < m0 ? plus(m0, -1) : k.bis; // on the 1st nothing of this month has passed yet
   const vergangen = tage(m0, bis, arbeitstage);
   const gesamt = tage(m0, monatsEnde(m0), arbeitstage);
-  const sofar = summe(k, m, m0, bis) ?? 0;
+  const sofar = summe(k, m, m0, bis, false) ?? 0;
   const zuFrueh = vergangen < MIN_TAGE;
   const tagNr = Number(bis.slice(8, 10)) || 0; // compare day 1 … tagNr of earlier months
   const vergleiche: Vergleich[] = ([["m1", -1], ["m2", -2], ["m3", -3], ["vj", -12]] as const).map(([label, off]) => {
@@ -114,9 +116,12 @@ export function jahresKurs(k: KursDaten, m: Metrik, arbeitstage: boolean, zielMo
   const j0 = `${k.heute.slice(0, 4)}-01-01`;
   const jEnde = `${k.heute.slice(0, 4)}-12-31`;
   const bis = k.bis < j0 ? plus(j0, -1) : k.bis;
-  const vergangen = tage(j0, bis, arbeitstage);
-  const gesamt = tage(j0, jEnde, arbeitstage);
-  const sofar = summe(k, m, j0, bis) ?? 0;
+  // the year starts with the first day of data if a source started later (forecast then on the days with data)
+  const erste = m === "auftraege" ? k.erste.auftraege : m === "ausgaben" ? k.erste.ausgaben : k.erste.leads;
+  const start = erste && erste > j0 ? erste : j0;
+  const vergangen = tage(start, bis, arbeitstage);
+  const gesamt = tage(start, jEnde, arbeitstage);
+  const sofar = summe(k, m, j0, bis, false) ?? 0;
   const vj0 = plus(j0, 0).replace(/^\d{4}/, String(Number(k.heute.slice(0, 4)) - 1));
   const vjBis = bis.replace(/^\d{4}/, String(Number(k.heute.slice(0, 4)) - 1));
   const vjEnde = jEnde.replace(/^\d{4}/, String(Number(k.heute.slice(0, 4)) - 1));
@@ -125,6 +130,7 @@ export function jahresKurs(k: KursDaten, m: Metrik, arbeitstage: boolean, zielMo
     vergangen,
     gesamt,
     prognose: vergangen < MIN_TAGE ? null : (sofar / vergangen) * gesamt,
+    zielJahr: zielMonat == null ? null : zielMonat * 12,
     sollBisHeute: zielMonat == null || !gesamt ? null : (zielMonat * 12 * vergangen) / gesamt,
     vorjahrBisHeute: summe(k, m, vj0, vjBis),
     vorjahrGanz: summe(k, m, vj0, vjEnde),

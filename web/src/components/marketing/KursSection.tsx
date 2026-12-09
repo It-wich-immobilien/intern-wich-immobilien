@@ -1,16 +1,21 @@
-// "Are we on track?" (Niclas 09.12.2026, WICH-21) – first section of the KPIs tab.
-// Running month: mandates (working days, against the target), seller leads and ad spend (calendar days, against
-// what is usual), ad spend per inquiry from Meta (against 375 € / 500 €). Each with: so far, forecast to the month's
-// end, and the same days in the last three months and in the same month last year. Below: the running year.
+// "Are we on track?" (Niclas 09.12.2026, WICH-21) – first section of the KPIs tab, compact (Caleb 09.12.: less noise).
+// One tile per figure for the running month: NOW · AT THIS PACE (forecast to the month's end) · GOAL (or the usual
+// month), one badge, small bars for the same days in the last three months and this month (hover or tap a bar for the
+// exact numbers), and one footer line for the year. The explanations are folded away at the bottom.
 // Arithmetic: lib/marketing/kurs.ts; daily numbers: kennzahlen_kurs() (0086); targets: kennzahlen_ueberblick (0083).
-import { TrendingDown, TrendingUp, Minus, Hourglass } from "lucide-react";
+import { Info } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { Alert } from "@/components/ui/Alert";
 import type { UeberblickAntwort } from "@/components/marketing/ZieleUeberblick";
 import { AMPEL_BADGE, ampelZiel, type Ampel } from "@/lib/marketing/ampel";
 import { zielInfo } from "@/lib/marketing/ziele";
-import { jahresKurs, kursAmpel, monatsAnfang, monatsKurs, summe, type Kurs, type KursDaten } from "@/lib/marketing/kurs";
+import { jahresKurs, kursAmpel, monatsAnfang, monatsKurs, type Kurs, type KursDaten } from "@/lib/marketing/kurs";
+
+// a cost per inquiry from fewer leads than this says little – shown grey instead of red
+const WENIG_LEADS = 5;
+
+type Balken = { label: string; wert: number | null; ganz: number | null; aktuell?: boolean; tip: string };
 
 export async function KursSection() {
   const { t, locale } = await getMessages();
@@ -24,184 +29,204 @@ export async function KursSection() {
 
   const num = (n: number | null, d = 0) => (n == null || !Number.isFinite(n) ? "–" : n.toLocaleString(loc, { maximumFractionDigits: d }));
   const eur = (n: number | null) => (n == null || !Number.isFinite(n) ? "–" : n.toLocaleString(loc, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }));
-  const mon = (iso: string, year = false) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(loc, { month: "short", ...(year ? { year: "numeric" } : {}), timeZone: "UTC" });
+  const mon = (iso: string, year = false) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(loc, { month: "short", ...(year ? { year: "2-digit" } : {}), timeZone: "UTC" });
   const tagTxt = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(loc, { day: "numeric", month: "short", timeZone: "UTC" });
+  const tagNr = (iso: string) => Number(iso.slice(8, 10));
   const monatName = new Date(`${monatsAnfang(k.heute)}T12:00:00Z`).toLocaleDateString(loc, { month: "long", timeZone: "UTC" });
-  const jahr = k.heute.slice(0, 4);
+  const bisTxt = tagTxt(k.bis);
 
-  // mandates: target = average of three months, never below the minimum (0083)
+  // targets: mandates = average of three months (never below the minimum); cost per inquiry = at most 375 €, yellow to 500 €
   const minA = Number(a.ziele.auftraege_monat?.minimum ?? a.ziele.auftraege_monat?.wert ?? 0);
   const zielA = zielInfo("auftraege_monat", minA, a.monate ?? [], true).ziel;
+  const minK = Number(a.ziele.kosten_lead?.minimum ?? a.ziele.kosten_lead?.wert ?? 0);
+  const gelbK = a.ziele.kosten_lead?.gelb_bis != null ? Number(a.ziele.kosten_lead.gelb_bis) : null;
+  const zielK = zielInfo("kosten_lead", minK, a.monate ?? [], false).ziel;
+
   const auftraege = monatsKurs(k, "auftraege", true, zielA);
   const leads = monatsKurs(k, "leads", false, null);
   const ausgaben = monatsKurs(k, "ausgaben", false, null);
   const leadsMeta = monatsKurs(k, "leads_meta", false, null);
-
-  // ad spend per inquiry from Meta: same day ranges, spend ÷ Meta seller leads
-  const minK = Number(a.ziele.kosten_lead?.minimum ?? a.ziele.kosten_lead?.wert ?? 0);
-  const gelbK = a.ziele.kosten_lead?.gelb_bis != null ? Number(a.ziele.kosten_lead.gelb_bis) : null;
-  const zielK = zielInfo("kosten_lead", minK, a.monate ?? [], false).ziel;
   const kosten = leadsMeta.sofar > 0 ? ausgaben.sofar / leadsMeta.sofar : null;
-  const kostenVergleich = ausgaben.vergleiche.map((v, i) => {
-    const l = leadsMeta.vergleiche[i];
-    return { ...v, wert: v.wert != null && l.wert ? v.wert / l.wert : null };
-  });
+  const kostenPrognose = leadsMeta.prognose && ausgaben.prognose != null ? ausgaben.prognose / leadsMeta.prognose : null;
 
-  // usual month = average of the three full months before; up/down against the forecast
+  // the usual month = average of the three full months before
   const ueblich = (x: Kurs) => {
     const w = x.vergleiche.slice(0, 3).map((v) => v.ganzerMonat);
     return w.every((v) => v != null) ? (w as number[]).reduce((s, v) => s + v, 0) / 3 : null;
   };
-  const trend = (x: Kurs, mehrIstGut: boolean) => {
-    const u = ueblich(x);
-    if (x.prognose == null || u == null || u === 0) return null;
+  const verlauf = (x: Kurs, u: number | null): { f: Ampel; text: string } => {
+    if (x.zuFrueh || x.prognose == null) return { f: "grau", text: tk.tooEarly };
+    if (u == null || u === 0) return { f: "grau", text: tk.noCompare };
     const r = x.prognose / u;
-    const dir = r > 1.1 ? "up" : r < 0.9 ? "down" : "same";
-    const good = dir === "same" ? null : (dir === "up") === mehrIstGut;
-    return { dir, u, good };
+    return r > 1.1 ? { f: "gruen", text: tk.aboveUsualShort } : r < 0.9 ? { f: "gelb", text: tk.belowUsualShort } : { f: "grau", text: tk.likeUsualShort };
   };
 
-  const badge = (f: Ampel, text: string) => <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${AMPEL_BADGE[f]}`}>{text}</span>;
-  const tooEarly = (
-    <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600 dark:bg-neutral-800">
-      <Hourglass className="h-3 w-3" aria-hidden /> {tk.tooEarly}
-    </span>
-  );
-  const vergleichListe = (vs: { label: string; monat: string; bisTag: string; wert: number | null; ganzerMonat: number | null }[], f: (n: number | null) => string, ganz = true) => (
-    <ul className="space-y-0.5 text-xs text-neutral-600">
-      {vs.map((v) => (
-        <li key={v.label} className="flex justify-between gap-2">
-          <span>{tk.untilDay.replace("{month}", mon(v.monat, v.label === "vj")).replace("{d}", tagTxt(v.bisTag))}</span>
-          <span className="tabular-nums">
-            <b className="text-neutral-800 dark:text-neutral-200">{f(v.wert)}</b>
-            {ganz && v.ganzerMonat != null && <span className="text-neutral-500"> · {tk.wholeMonth.replace("{v}", f(v.ganzerMonat))}</span>}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-  const trendZeile = (x: Kurs, mehrIstGut: boolean, f: (n: number | null) => string) => {
-    const tr = trend(x, mehrIstGut);
-    if (!tr) return null;
-    const Icon = tr.dir === "up" ? TrendingUp : tr.dir === "down" ? TrendingDown : Minus;
-    const tone = tr.good == null ? "text-neutral-600" : tr.good ? "text-green-700 dark:text-green-400" : "text-amber-700 dark:text-amber-400";
+  // small bars: same days in the last three months + this month; hover/tap shows the numbers
+  const balken = (x: Kurs, f: (n: number | null) => string, current: number | null, wert?: (i: number) => number | null): Balken[] => [
+    ...x.vergleiche.slice(0, 3).reverse().map((v, i) => {
+      const w = wert ? wert(2 - i) : v.wert;
+      return {
+        label: mon(v.monat),
+        wert: w,
+        ganz: v.ganzerMonat,
+        tip: tk.barTip.replace("{month}", mon(v.monat, false)).replace("{d}", String(tagNr(v.bisTag))).replace("{v}", f(w)) +
+          (v.ganzerMonat != null && !wert ? ` · ${tk.wholeMonth.replace("{v}", f(v.ganzerMonat))}` : ""),
+      };
+    }),
+    { label: mon(monatsAnfang(k.heute)), wert: current, ganz: null, aktuell: true, tip: tk.barTipNow.replace("{d}", String(tagNr(k.bis))).replace("{v}", f(current)) },
+  ];
+  const vj = (x: Kurs, f: (n: number | null) => string, wert?: number | null) => {
+    const v = x.vergleiche[3];
+    return tk.lastYearMonth.replace("{month}", mon(v.monat, true)).replace("{v}", f(wert !== undefined ? wert : v.wert));
+  };
+
+  const BalkenReihe = ({ items }: { items: Balken[] }) => {
+    const max = Math.max(1, ...items.map((b) => b.wert ?? 0));
     return (
-      <p className={`flex items-center gap-1 text-xs ${tone}`}>
-        <Icon className="h-3.5 w-3.5" aria-hidden />
-        {(tr.dir === "up" ? tk.aboveUsual : tr.dir === "down" ? tk.belowUsual : tk.likeUsual).replace("{v}", f(tr.u))}
-      </p>
+      <div className="mt-2 flex h-14 items-end gap-1.5">
+        {items.map((b, i) => (
+          <div key={i} tabIndex={0} aria-label={b.tip} className="group relative flex h-full flex-1 cursor-default flex-col items-center justify-end outline-none">
+            {/* tooltip: shown on hover and on focus (tap on a phone) */}
+            <span
+              role="tooltip"
+              className="pointer-events-none absolute bottom-full z-10 mb-1 hidden w-max max-w-[14rem] rounded-md bg-neutral-900 px-2 py-1 text-xs text-white shadow group-hover:block group-focus:block dark:bg-neutral-100 dark:text-neutral-900"
+            >
+              {b.tip}
+            </span>
+            <i
+              className={`block w-3/4 rounded-t ${b.aktuell ? "bg-brand" : "bg-neutral-300 group-hover:bg-neutral-400 dark:bg-neutral-700"}`}
+              style={{ height: `${b.wert == null ? 0 : Math.max(3, (b.wert / max) * 36)}px` }}
+            />
+            <span className="mt-0.5 text-[11px] text-neutral-500">{b.label}</span>
+          </div>
+        ))}
+      </div>
     );
   };
-  const fA = kursAmpel(auftraege, zielA, minA);
-  const fK = ampelZiel(kosten, minK, zielK, false, gelbK);
+
+  // one tile: now · at this pace · goal / usual
+  const Kachel = (p: {
+    titel: string;
+    jetzt: string;
+    tempo: string;
+    zielLabel: string;
+    ziel: string;
+    badge: { f: Ampel; text: string };
+    bars: Balken[];
+    fuss: string;
+  }) => (
+    <li className="card flex flex-col p-4">
+      <p className="text-sm text-neutral-600">{p.titel}</p>
+      <dl className="mt-1 grid grid-cols-3 gap-2">
+        <div>
+          <dt className="text-[11px] uppercase tracking-wide text-neutral-500">{tk.now}</dt>
+          <dd className="text-2xl font-bold tabular-nums">{p.jetzt}</dd>
+        </div>
+        <div>
+          <dt className="text-[11px] uppercase tracking-wide text-neutral-500">{tk.atThisPace}</dt>
+          <dd className="text-2xl font-bold tabular-nums text-brand">{p.tempo}</dd>
+        </div>
+        <div>
+          <dt className="text-[11px] uppercase tracking-wide text-neutral-500">{p.zielLabel}</dt>
+          <dd className="text-2xl font-bold tabular-nums text-neutral-500">{p.ziel}</dd>
+        </div>
+      </dl>
+      <p className="mt-1">
+        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${AMPEL_BADGE[p.badge.f]}`}>{p.badge.text}</span>
+      </p>
+      <BalkenReihe items={p.bars} />
+      <p className="mt-2 border-t border-neutral-100 pt-1.5 text-xs text-neutral-500 dark:border-neutral-800">{p.fuss}</p>
+    </li>
+  );
+
+  const fA = auftraege.zuFrueh ? ("grau" as Ampel) : kursAmpel(auftraege, zielA, minA);
+  const wenige = leadsMeta.sofar < WENIG_LEADS;
+  const fK: Ampel = ausgaben.zuFrueh || wenige ? "grau" : ampelZiel(kosten, minK, zielK, false, gelbK);
   const yA = jahresKurs(k, "auftraege", true, zielA);
   const yL = jahresKurs(k, "leads", false, null);
   const yS = jahresKurs(k, "ausgaben", false, null);
   const yLm = jahresKurs(k, "leads_meta", false, null);
-  const bisTxt = tagTxt(k.bis);
+  const kostenVorm = (i: number) => {
+    const s = ausgaben.vergleiche[i]?.wert;
+    const l = leadsMeta.vergleiche[i]?.wert;
+    return s != null && l ? s / l : null;
+  };
 
   return (
     <section id="kurs" className="scroll-mt-20 space-y-3">
-      <div>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold">{tk.heading.replace("{month}", monatName)}</h2>
-        <p className="text-sm text-neutral-600">{tk.intro.replace("{d}", bisTxt)}</p>
+        <span className="text-xs text-neutral-500">{tk.upTo.replace("{d}", bisTxt)}</span>
       </div>
 
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {/* mandates */}
-        <li className="card space-y-2 p-4">
-          <p className="text-sm text-neutral-600">{tk.mandates}</p>
-          <p className="text-3xl font-bold tabular-nums">
-            {num(auftraege.sofar)} <span className="text-base font-normal text-neutral-500">{tk.soFar.replace("{d}", bisTxt)}</span>
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            {auftraege.zuFrueh ? tooEarly : badge(fA, fA === "gruen" ? tk.onTrack : fA === "gelb" ? tk.onlyMinimum : tk.offTrack)}
-          </div>
-          <p className="text-xs text-neutral-700 dark:text-neutral-300">
-            {tk.neededByNow.replace("{v}", num(auftraege.sollBisHeute, 1)).replace("{ziel}", num(zielA, 1))}
-          </p>
-          {auftraege.prognose != null && <p className="text-xs text-neutral-700 dark:text-neutral-300">{tk.forecast.replace("{v}", num(auftraege.prognose))}</p>}
-          <p className="text-xs text-neutral-500">{tk.workdays.replace("{n}", String(auftraege.vergangen)).replace("{m}", String(auftraege.gesamt))}</p>
-          {vergleichListe(auftraege.vergleiche, (n) => num(n))}
-        </li>
-
-        {/* seller leads */}
-        <li className="card space-y-2 p-4">
-          <p className="text-sm text-neutral-600">{tk.leads}</p>
-          <p className="text-3xl font-bold tabular-nums">
-            {num(leads.sofar)} <span className="text-base font-normal text-neutral-500">{tk.soFar.replace("{d}", bisTxt)}</span>
-          </p>
-          {leads.zuFrueh ? <div>{tooEarly}</div> : leads.prognose != null && <p className="text-xs text-neutral-700 dark:text-neutral-300">{tk.forecast.replace("{v}", num(leads.prognose))}</p>}
-          {trendZeile(leads, true, (n) => num(n))}
-          <p className="text-xs text-neutral-500">{tk.noTarget}</p>
-          {vergleichListe(leads.vergleiche, (n) => num(n))}
-        </li>
-
-        {/* ad spend */}
-        <li className="card space-y-2 p-4">
-          <p className="text-sm text-neutral-600">{tk.spend}</p>
-          <p className="text-3xl font-bold tabular-nums">
-            {eur(ausgaben.sofar)} <span className="text-base font-normal text-neutral-500">{tk.soFar.replace("{d}", bisTxt)}</span>
-          </p>
-          {ausgaben.zuFrueh ? <div>{tooEarly}</div> : ausgaben.prognose != null && <p className="text-xs text-neutral-700 dark:text-neutral-300">{tk.forecast.replace("{v}", eur(ausgaben.prognose))}</p>}
-          {trendZeile(ausgaben, false, eur)}
-          <p className="text-xs text-neutral-500">{tk.noBudget}</p>
-          {vergleichListe(ausgaben.vergleiche, eur)}
-        </li>
-
-        {/* ad spend per inquiry from Meta */}
-        <li className="card space-y-2 p-4">
-          <p className="text-sm text-neutral-600">{tk.costPerInquiry}</p>
-          <p className="text-3xl font-bold tabular-nums">
-            {eur(kosten)} <span className="text-base font-normal text-neutral-500">{tk.soFar.replace("{d}", bisTxt)}</span>
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            {ausgaben.zuFrueh ? tooEarly : badge(fK, fK === "gruen" ? t.kennzahlen.ziele.onTarget : fK === "gelb" ? t.kennzahlen.ziele.overTarget : fK === "grau" ? t.kennzahlen.ziele.noData : t.kennzahlen.ziele.overLimit.replace("{v}", eur(gelbK)))}
-          </div>
-          <p className="text-xs text-neutral-700 dark:text-neutral-300">
-            {tk.costLine.replace("{s}", eur(ausgaben.sofar)).replace("{n}", num(leadsMeta.sofar)).replace("{ziel}", eur(zielK))}
-          </p>
-          <p className="text-xs text-neutral-500">{tk.preliminary}</p>
-          {vergleichListe(kostenVergleich, eur, false)}
-        </li>
+        <Kachel
+          titel={tk.mandates}
+          jetzt={num(auftraege.sofar)}
+          tempo={auftraege.prognose == null ? "–" : `≈ ${num(auftraege.prognose)}`}
+          zielLabel={tk.goal}
+          ziel={num(zielA, 1)}
+          badge={{ f: fA, text: auftraege.zuFrueh ? tk.tooEarly : fA === "gruen" ? tk.onTrack : fA === "gelb" ? tk.onlyMinimum : tk.offTrack }}
+          bars={balken(auftraege, (n) => num(n), auftraege.sofar)}
+          fuss={`${tk.yearShort.replace("{v}", num(yA.sofar)).replace("{ziel}", num(yA.zielJahr))} · ${tk.yearPace.replace("{v}", num(yA.prognose))} · ${vj(auftraege, (n) => num(n))}`}
+        />
+        <Kachel
+          titel={tk.leads}
+          jetzt={num(leads.sofar)}
+          tempo={leads.prognose == null ? "–" : `≈ ${num(leads.prognose)}`}
+          zielLabel={tk.usual}
+          ziel={num(ueblich(leads))}
+          badge={verlauf(leads, ueblich(leads))}
+          bars={balken(leads, (n) => num(n), leads.sofar)}
+          fuss={`${tk.yearOnly.replace("{v}", num(yL.sofar))} · ${tk.yearPace.replace("{v}", num(yL.prognose))} · ${vj(leads, (n) => num(n))}`}
+        />
+        <Kachel
+          titel={tk.spend}
+          jetzt={eur(ausgaben.sofar)}
+          tempo={ausgaben.prognose == null ? "–" : `≈ ${eur(ausgaben.prognose)}`}
+          zielLabel={tk.usual}
+          ziel={eur(ueblich(ausgaben))}
+          badge={ausgaben.zuFrueh ? { f: "grau", text: tk.tooEarly } : { ...verlauf(ausgaben, ueblich(ausgaben)), f: "grau" }}
+          bars={balken(ausgaben, eur, ausgaben.sofar)}
+          fuss={`${tk.yearOnly.replace("{v}", eur(yS.sofar))} · ${tk.yearPace.replace("{v}", eur(yS.prognose))} · ${vj(ausgaben, eur)}`}
+        />
+        <Kachel
+          titel={tk.costPerInquiry}
+          jetzt={eur(kosten)}
+          tempo={wenige || kostenPrognose == null ? "–" : `≈ ${eur(kostenPrognose)}`}
+          zielLabel={tk.goalMax}
+          ziel={eur(zielK)}
+          badge={{
+            f: fK,
+            text: ausgaben.zuFrueh
+              ? tk.tooEarly
+              : wenige
+                ? tk.fewLeads.replace("{n}", String(leadsMeta.sofar))
+                : fK === "gruen"
+                  ? t.kennzahlen.ziele.onTarget
+                  : fK === "gelb"
+                    ? t.kennzahlen.ziele.overTarget
+                    : t.kennzahlen.ziele.overLimit.replace("{v}", eur(gelbK)),
+          }}
+          bars={balken(ausgaben, eur, kosten, kostenVorm)}
+          fuss={`${tk.yearOnly.replace("{v}", eur(yLm.sofar ? yS.sofar / yLm.sofar : null))} · ${tk.preliminaryShort} · ${vj(ausgaben, eur, kostenVorm(3))}`}
+        />
       </ul>
 
-      {/* the running year */}
-      <div className="card space-y-2 p-4">
-        <h3 className="font-semibold">{tk.yearHeading.replace("{y}", jahr).replace("{d}", bisTxt)}</h3>
-        <div className="grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
-          <div className="space-y-0.5">
-            <p className="text-neutral-600">{tk.mandates}</p>
-            <p>
-              <b className="text-xl tabular-nums">{num(yA.sofar)}</b> <span className="text-xs text-neutral-500">{tk.neededYear.replace("{v}", num(yA.sollBisHeute))}</span>
-            </p>
-            {yA.prognose != null && <p className="text-xs text-neutral-700 dark:text-neutral-300">{tk.forecastYear.replace("{v}", num(yA.prognose))}</p>}
-            <p className="text-xs text-neutral-600">{tk.lastYear.replace("{v}", num(yA.vorjahrBisHeute)).replace("{all}", num(yA.vorjahrGanz))}</p>
-          </div>
-          <div className="space-y-0.5">
-            <p className="text-neutral-600">{tk.leads}</p>
-            <p><b className="text-xl tabular-nums">{num(yL.sofar)}</b></p>
-            {yL.prognose != null && <p className="text-xs text-neutral-700 dark:text-neutral-300">{tk.forecastYear.replace("{v}", num(yL.prognose))}</p>}
-            <p className="text-xs text-neutral-600">{tk.lastYear.replace("{v}", num(yL.vorjahrBisHeute)).replace("{all}", num(yL.vorjahrGanz))}</p>
-          </div>
-          <div className="space-y-0.5">
-            <p className="text-neutral-600">{tk.spend}</p>
-            <p><b className="text-xl tabular-nums">{eur(yS.sofar)}</b></p>
-            {yS.prognose != null && <p className="text-xs text-neutral-700 dark:text-neutral-300">{tk.forecastYear.replace("{v}", eur(yS.prognose))}</p>}
-            <p className="text-xs text-neutral-600">{tk.lastYear.replace("{v}", eur(yS.vorjahrBisHeute)).replace("{all}", eur(yS.vorjahrGanz))}</p>
-          </div>
-          <div className="space-y-0.5">
-            <p className="text-neutral-600">{tk.costPerInquiry}</p>
-            <p><b className="text-xl tabular-nums">{eur(yLm.sofar ? yS.sofar / yLm.sofar : null)}</b></p>
-            <p className="text-xs text-neutral-600">
-              {tk.lastYearSame.replace("{v}", eur(yLm.vorjahrBisHeute && yS.vorjahrBisHeute != null ? yS.vorjahrBisHeute / yLm.vorjahrBisHeute : null))}
-            </p>
-          </div>
-        </div>
-      </div>
-      <p className="text-xs text-neutral-500">
-        {tk.note} {summe(k, "leads", `${Number(jahr) - 1}-01-01`, `${Number(jahr) - 1}-01-01`) == null && tk.noDataBefore.replace("{d}", k.erste.leads ? tagTxt(k.erste.leads) : "–")}
-      </p>
+      <details className="text-xs text-neutral-500">
+        <summary className="inline-flex cursor-pointer items-center gap-1">
+          <Info className="h-3.5 w-3.5" aria-hidden /> {tk.howCalculated}
+        </summary>
+        <ul className="mt-1 list-disc space-y-0.5 pl-5">
+          <li>{tk.explainPace}</li>
+          <li>{tk.explainDays.replace("{n}", String(auftraege.vergangen)).replace("{m}", String(auftraege.gesamt))}</li>
+          <li>{tk.explainCompare}</li>
+          <li>{tk.explainLight}</li>
+          <li>{tk.explainCost}</li>
+          {k.erste.leads && k.erste.leads > `${Number(k.heute.slice(0, 4)) - 1}-01-01` && <li>{tk.noDataBefore.replace("{d}", tagTxt(k.erste.leads))}</li>}
+          <li>{tk.note}</li>
+        </ul>
+      </details>
     </section>
   );
 }

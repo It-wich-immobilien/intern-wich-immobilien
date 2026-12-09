@@ -1,5 +1,10 @@
 # Changelog
 
+## „Sind wir auf Kurs?“ kompakter, Zahlen beim Zeigen (09.12.2026, Branch `dev`, WICH-21)
+- `KursSection.tsx` neu: je Kachel Jetzt · Bei diesem Tempo · Ziel/üblich, eine Markierung, Balken mit Zahlen bei Maus/Tippen, Jahr in einer Zeile, Erklärungen ausklappbar. Wenige Meta-Leads (< 5) → grau.
+- `kurs.ts`: Jahr und laufender Monat zählen ab dem ersten Tag mit Daten (Website-Leads gab es im Jahr 0 statt richtig); `zielJahr`.
+- `ZieleUeberblick.tsx`: nur noch Quoten und ROAS (Aufträge und Werbekosten je Anfrage oben); Wochen-Diagramm mit Zahlen beim Zeigen. Neu: `components/ui/HoverZonen.tsx`, auch für die Leads-Linie auf „Heute“. Sprachdateien. Doku `doku-updates/2026-12-09i.json`.
+
 ## „Sind wir auf Kurs?“ im laufenden Monat und Jahr (09.12.2026, Branch `dev`, WICH-21)
 - Migration **0086**: `kennzahlen_kurs()` (Tageszahlen seit 1.1. des Vorjahres bis gestern: Aufträge, Verkäufer-Leads, davon Meta, Werbekosten; erster Tag je Quelle; nur Admins).
 - App: `lib/marketing/kurs.ts` (Arbeitstage mit bayerischen Feiertagen, Soll bis heute, Hochrechnung, Vergleiche), `KursSection.tsx` oben im Reiter Kennzahlen, Aufträge-Kachel auf „Heute“ mit dem laufenden Monat. Sprachdateien. Doku `doku-updates/2026-12-09h.json`.

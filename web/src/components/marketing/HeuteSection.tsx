@@ -8,6 +8,7 @@ import { Bot, ChevronRight, CircleCheck, DatabaseZap, Pencil, Play, Plus, Rotate
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { Alert } from "@/components/ui/Alert";
+import { HoverZonen } from "@/components/ui/HoverZonen";
 import { VorschlaegeSection } from "@/components/marketing/VorschlaegeSection";
 import { kw, type UeberblickAntwort } from "@/components/marketing/ZieleUeberblick";
 import { AMPEL_BADGE, AMPEL_BAR, ampelZiel } from "@/lib/marketing/ampel";
@@ -94,6 +95,9 @@ export async function HeuteSection({ zeit, viewerId, viewerName, isAdmin }: { ze
     const prev = voll[voll.length - 2] ?? 0;
     const lastWeek = a.wochen[a.wochen.length - 2]?.woche;
     const spark = voll.slice(-12);
+    // hover/tap labels for the sparkline: "week 49: 6"
+    const sparkWochen = a.wochen.slice(0, -1).slice(-12);
+    const tips = spark.map((x, n) => th.weekTip.replace("{w}", String(kw(sparkWochen[n]?.woche ?? ""))).replace("{n}", String(x)));
     const max = Math.max(1, ...spark);
     const pts = spark.map((x, n) => `${((n / Math.max(1, spark.length - 1)) * 100).toFixed(1)},${(28 - (x / max) * 24).toFixed(1)}`).join(" ");
     // last completed month against the target (Niclas 09.12.: minimum fixed, target = average of three months)
@@ -106,7 +110,7 @@ export async function HeuteSection({ zeit, viewerId, viewerName, isAdmin }: { ze
     const zielK = zielInfo("kosten_lead", minK, a.monate ?? [], false).ziel;
     const istK = monatsWert("kosten_lead", letzter);
     return {
-      last, prev, kwNr: lastWeek ? kw(lastWeek) : null, pts,
+      last, prev, kwNr: lastWeek ? kw(lastWeek) : null, pts, tips,
       zielA: Math.round(zielA * 10) / 10, istA, fa: ampelZiel(istA, minA, zielA, true),
       zielK, istK, fk: ampelZiel(istK, minK, zielK, false, gelbK), gelbK,
     };
@@ -293,9 +297,12 @@ export async function HeuteSection({ zeit, viewerId, viewerName, isAdmin }: { ze
             <Link href="/marketing?tab=kennzahlen#ueberblick" className="card space-y-1 p-4 hover:border-brand">
               <p className="text-sm text-neutral-600">{th.leadsWeek.replace("{n}", String(lage.kwNr ?? "–"))}</p>
               <p className="text-3xl font-bold tabular-nums">{lage.last}</p>
-              <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="h-8 w-full" aria-hidden>
-                <polyline points={lage.pts} fill="none" strokeWidth="2" className="stroke-brand" vectorEffect="non-scaling-stroke" />
-              </svg>
+              <div className="relative">
+                <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="h-8 w-full" aria-hidden>
+                  <polyline points={lage.pts} fill="none" strokeWidth="2" className="stroke-brand" vectorEffect="non-scaling-stroke" />
+                </svg>
+                <HoverZonen tips={lage.tips} fokus={false} />
+              </div>
               <p className="text-xs text-neutral-500">{th.prevWeek.replace("{n}", String(lage.prev))}</p>
             </Link>
             {kurs ? (
