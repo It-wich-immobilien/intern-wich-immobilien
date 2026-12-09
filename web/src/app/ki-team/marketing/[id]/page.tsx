@@ -42,6 +42,10 @@ export default async function TeamAssistantPage({ params }: { params: Promise<{ 
         <ArrowLeft className="h-4 w-4" aria-hidden /> {tm.back}
       </Link>
 
+      {a.photo && (
+        // eslint-disable-next-line @next/next/no-img-element -- static picture from /public (AUF-5, Niclas's portraits)
+        <img src={a.photo} alt={ta.photoAlt.replace("{name}", label)} className="h-56 w-full rounded-xl object-cover object-[50%_30%] sm:h-80" />
+      )}
       <div className="card flex flex-col gap-5 p-5 sm:flex-row">
         <AgentAvatar agent={a} size="lg" label={ta.badge} />
         <div className="min-w-0 flex-1 space-y-2">

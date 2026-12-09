@@ -9,7 +9,6 @@ import type { getMessages } from "@/i18n/server";
 import { addNote, deleteNote, editNote, setNoteColor, setReminder } from "@/lib/notes/actions";
 import { NOTE_COLORS, NOTE_STYLE, type NoteColor } from "@/lib/notes/colors";
 
-import { GermanHint } from "@/components/ui/GermanHint";
 export type Note = { id: string; title: string | null; body: string; updated_at: string; remind_at: string | null; reminded_at: string | null; created_at: string; color: NoteColor | null };
 type M = Awaited<ReturnType<typeof getMessages>>["t"]["today"]["notes"];
 
@@ -37,7 +36,7 @@ export function NotesCard({ notes, t, locale }: { notes: Note[]; t: M; locale: s
         <div className="flex items-start gap-2">
           {/* Enter = new line; save with the + button */}
           <textarea name="body" required maxLength={2000} rows={2} placeholder={t.placeholder} className="field min-w-0 flex-1 py-1.5" />
-          <GermanHint />
+          {/* no "please write in German" hint: notes are private (Caleb, 09.12.2026) */}
           <button type="submit" className="btn btn-primary px-3" aria-label={t.add} title={t.add}>
             <Plus className="h-4 w-4" aria-hidden />
           </button>

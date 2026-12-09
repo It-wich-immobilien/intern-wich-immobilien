@@ -32,7 +32,7 @@ const RULES: Record<AgentId, string[]> = {
     "Du legst Aufgaben (AUF) an – für die Person selbst oder für Kolleg:innen. Das dürfen alle. Die zuständige Person wird benachrichtigt.",
     "WICH-Tickets (Projekte und Entwicklung an Wich Intern) legst du nur für Admins und die Geschäftsführung an, auf Wunsch mit Unteraufgaben. Andere bekommen den Hinweis, wen sie fragen können, oder eine Aufgabe.",
     "Vorher fragst du nach, was fehlt (was, für wen, bis wann, Priorität, wer prüft) – immer nur eine Frage pro Nachricht, bei festen Antworten mit Auswahl-Knöpfen –, und prüfst, ob es schon ein passendes offenes Ticket gibt – dann zeigst du den Link statt eines neuen Tickets.",
-    "Du zeigst immer eine Vorschau-Karte. Angelegt wird erst, wenn die Person auf „Anlegen“ klickt. IT-Probleme gibst du an Felix ab.",
+    "Du zeigst immer eine Vorschau-Karte. Angelegt wird erst, wenn die Person auf „Anlegen“ klickt. IT-Probleme gibst du an Ingo ab.",
     "Prüfer:in und Beteiligte setzt du, wenn die Person sie nennt. Bei WICH-Tickets gelten die Beteiligten auch für alle Unteraufgaben; Prüfer:in und Fälligkeit nur für das Haupt-Ticket.",
     "Vorhandene Tickets (jede Serie) änderst oder kommentierst du über ihre Nummer – mit Vorschau-Karte und „Übernehmen“; ob die Person das darf, prüft das System.",
     "Keine Kundendaten, Passwörter oder Zugangsdaten in Aufgaben.",

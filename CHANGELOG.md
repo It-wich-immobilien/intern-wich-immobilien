@@ -1,5 +1,13 @@
 # Changelog
 
+## KI-Assistenten: Porträts fürs Marketing-Team, Felix → Ingo, Lena → Olivia (09.12.2026, Branch `dev`, AUF-5, AUF-6)
+- AUF-5: Porträts (512 × 512) und Profilbilder (1200 px breit) für Theo, Paula, Anton, Ben, Greta, Carla, Hugo in `web/public/agenten/`; `marketing.ts` (`avatar`, neues `photo`), Profilseite `ki-team/marketing/[id]` zeigt das Bild oben.
+- AUF-6: angezeigte Namen Ingo (KI) und Olivia (KI) – `agents.ts`, Chat-Anweisungen (`api/chat/route.ts`, mit Hinweis auf die alten Namen), `agentProfile.ts`, Sprachdateien, `wiki_uebersetzen.py`; Kennungen `felix`/`lena` bleiben. Bilder `ingo*.jpg`/`olivia*.jpg` vorerst Kopien der alten Porträts, bis die neuen da sind. Alt-Text der Profilbilder geschlechtsneutral.
+- Doku `doku-updates/2026-12-09c.json` (Wiki-Seiten mit den neuen Namen, Neu in Wich Intern, Entscheidungslog).
+
+## Meine Notizen ohne Deutsch-Hinweis (09.12.2026, Branch `dev`)
+- `NotesCard.tsx`: kein „Please write in German“ mehr unter dem Notizfeld – Notizen sieht nur man selbst. Das Textfeld hat dadurch wieder die volle Breite.
+
 ## Ziele nach Niclas, ROAS statt Kosten je Auftrag (09.12.2026, Branch `dev`, WICH-7.8)
 - Migration **0081**: `kennzahlen_ziele.minimum` und `.gelb_bis`, Schlüssel `roas`; Werte von Niclas (10/13, 43/50, 50/60, 21/30, 375 €/500 €, ROAS 6); `kennzahlen_ziel_setzen()`; `kennzahlen_ueberblick()` liefert Minimum und Gelb-Grenze.
 - App: `ZieleUeberblick.tsx` (Minimum als Strich, „unter dem Minimum“, ROAS grau, Formular mit Ziel + Minimum bzw. Gelb-Grenze), `lib/marketing/ampel.ts` (Gelb-Grenze), `zielActions.ts`; „Heute › Die Lage“: Werbekosten je Anfrage statt je Auftrag, Monatsname des gezeigten Monats korrigiert. Sprachdateien. Doku `doku-updates/2026-12-09b.json`.

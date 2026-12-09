@@ -363,7 +363,7 @@
   },
   "chat": {
     "title": "AI assistant",
-    "welcome": "Ask a question – I answer from the wiki and name the sources. For technical problems, Felix (KI), our AI assistant for IT, helps you. Lena (KI) creates tasks and tickets for you. Links open the page, the chat stays open.",
+    "welcome": "Ask a question – I answer from the wiki and name the sources. For technical problems, Ingo (KI), our AI assistant for IT, helps you. Olivia (KI) creates tasks and tickets for you. Links open the page, the chat stays open.",
     "imageHint": "The AI reads attached images to understand the problem (processed in the EU, nothing is stored). Please don't show passwords or customer data on screenshots.",
     "ticket": {
       "title": "Create IT ticket?",
@@ -1131,7 +1131,7 @@
     "commitText": "commit",
     "commitFrom": "from",
     "solutionTitle": "Solution",
-    "solutionHint": "What helped? Required when closing IT tickets. Felix (KI) learns from it and can help by himself next time. No passwords or customer data.",
+    "solutionHint": "What helped? Required when closing IT tickets. Ingo (KI) learns from it and can help by himself next time. No passwords or customer data.",
     "causeLabel": "Cause",
     "solutionLabel": "Solution",
     "causePh": "What was the cause? e.g. “printer driver outdated after Windows update”",
@@ -1177,7 +1177,7 @@
       "title": "In short: what is broken?",
       "titlePh": "e.g. \"Tasks: saving loads forever\"",
       "doing": "What were you trying to do?",
-      "doingPh": "e.g. \"Create a ticket with 5 subtasks via Lena\"",
+      "doingPh": "e.g. \"Create a ticket with 5 subtasks via Olivia\"",
       "happened": "What happened?",
       "happenedPh": "Exactly as you saw it – with the error message, if there was one",
       "expected": "What should have happened?",
@@ -1534,7 +1534,7 @@
     "open": "View profile",
     "back": "Back to the AI team",
     "noPortrait": "Portrait coming",
-    "photoAlt": "{name} at his desk (AI-generated image)",
+    "photoAlt": "Portrait of {name} (AI-generated image)",
     "skills": "What {name} can do",
     "limits": "What {name} doesn't do",
     "howTo": "How to reach {name}",
@@ -1556,7 +1556,7 @@
     },
     "felix": {
       "role": "IT help",
-      "about": "Felix (KI) helps with technical problems – computer, phone, printer, email, onOffice, sign-in and Wich Intern. He looks for a solution in the wiki and in already solved IT tickets first and only then suggests a new IT ticket.",
+      "about": "Ingo (KI) helps with technical problems – computer, phone, printer, email, onOffice, sign-in and Wich Intern. He looks for a solution in the wiki and in already solved IT tickets first and only then suggests a new IT ticket.",
       "skills": [
         "Finds solutions in the wiki and in solved IT tickets and explains them step by step – with a link",
         "Asks for what a ticket still needs (what, since when, error message)",
@@ -1569,7 +1569,7 @@
         "Doesn't read PDFs and never repeats passwords or customer data from screenshots",
         "Never asks for passwords or codes"
       ],
-      "howToText": "Open the AI assistant at the bottom right and describe your technical problem – Felix (KI) takes over automatically."
+      "howToText": "Open the AI assistant at the bottom right and describe your technical problem – Ingo (KI) takes over automatically."
     },
     "standup": {
       "title": "Daily stand-up",
@@ -1610,7 +1610,7 @@
     },
     "lena": {
       "role": "Tasks & tickets",
-      "about": "Lena (KI) creates tasks for you or colleagues in the AI chat – and for admins and management also WICH tickets with subtasks. She asks for what's missing, checks whether a matching ticket already exists and shows you a proposal to create.",
+      "about": "Olivia (KI) creates tasks for you or colleagues in the AI chat – and for admins and management also WICH tickets with subtasks. She asks for what's missing, checks whether a matching ticket already exists and shows you a proposal to create.",
       "skills": [
         "Creates tasks (AUF) for you or colleagues – the responsible person is notified",
         "Asks for what's missing: what exactly, for whom, by when, how important",
@@ -1623,10 +1623,10 @@
       "limits": [
         "Never creates anything by herself – only when you click “Create”",
         "WICH tickets only for admins and management (as in the form)",
-        "No IT problems – that's what Felix (KI) is for",
+        "No IT problems – that's what Ingo (KI) is for",
         "No customer data, passwords or credentials in tasks"
       ],
-      "howToText": "Open the AI assistant at the bottom right and write what needs to be done – e.g. “Remind Sandra to check the exposé by Friday”. Lena (KI) takes over automatically. To change a ticket just name its number, e.g. “Set AUF-12 to done and comment: contract has been sent”."
+      "howToText": "Open the AI assistant at the bottom right and write what needs to be done – e.g. “Remind Sandra to check the exposé by Friday”. Olivia (KI) takes over automatically. To change a ticket just name its number, e.g. “Set AUF-12 to done and comment: contract has been sent”."
     },
     "team": {
       "title": "AI team marketing",
@@ -1793,7 +1793,7 @@
   },
   "agentLog": {
     "title": "Log of all AI assistants",
-    "intro": "What Felix (AI), Lena (AI) and the marketing AI team have done – newest first. Actions only, no conversation content. Only admins see this.",
+    "intro": "What Ingo (AI), Olivia (AI) and the marketing AI team have done – newest first. Actions only, no conversation content. Only admins see this.",
     "assistant": "Assistant",
     "all": "All",
     "period": "Period",

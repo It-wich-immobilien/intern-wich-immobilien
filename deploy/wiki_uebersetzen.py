@@ -60,7 +60,7 @@ Rules:
   from the glossary.
 - Template pages: translate the headings, table headers and example rows too. Keep placeholders such as "..." as they are.
 - Never change URLs, file paths, code, commands, ticket numbers (e.g. WICH-7, IT-1, AUF-5), e-mail addresses or numbers.
-- Keep names of people, products and the company unchanged (e.g. Wich Intern, onOffice, Niclas, Felix (KI)).
+- Keep names of people, products and the company unchanged (e.g. Wich Intern, onOffice, Niclas, Ingo (KI)).
 - Keep German menu and button names of the app in German, followed by the English meaning in brackets the first time,
   e.g. „Aufgaben & Tickets“ (Tasks & tickets). Wiki page names are NOT menu names: translate them (glossary).
 - Answer with the translation only."""

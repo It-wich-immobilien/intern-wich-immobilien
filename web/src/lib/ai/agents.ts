@@ -10,6 +10,8 @@
 // Im Chat: Antwortet die KI als Agent, beginnt ihre Antwort mit einer Markierung wie [[felix]].
 // Der Chat blendet sie aus und zeigt stattdessen Porträt und Name (siehe lib/ai/ticketDraft.ts).
 
+// AUF-6 (09.12.2026): Felix is now called Ingo (KI), Lena is Olivia (KI). The technical ids stay "felix" / "lena"
+// (database, protocol, chat markers [[felix]] / [[lena]], addresses) – only the name and the pictures changed.
 export const AGENT_IDS = ["felix", "lena"] as const;
 export type AgentId = (typeof AGENT_IDS)[number];
 
@@ -23,8 +25,8 @@ export type Agent = {
 };
 
 export const AGENTS: Record<AgentId, Agent> = {
-  felix: { id: "felix", name: "Felix", avatar: "/agenten/felix.jpg", photo: "/agenten/felix-buero.jpg", since: "2026-11-27", ticket: "WICH-6" },
-  lena: { id: "lena", name: "Lena", avatar: "/agenten/lena.jpg", photo: "/agenten/lena-buero.jpg", since: "2026-11-27", ticket: "WICH-8" },
+  felix: { id: "felix", name: "Ingo", avatar: "/agenten/ingo.jpg", photo: "/agenten/ingo-buero.jpg", since: "2026-11-27", ticket: "WICH-6" },
+  lena: { id: "lena", name: "Olivia", avatar: "/agenten/olivia.jpg", photo: "/agenten/olivia-buero.jpg", since: "2026-11-27", ticket: "WICH-8" },
 };
 
 // Name mit Zusatz „(KI)“ – überall, wo ein KI-Assistent genannt wird (Vorgabe Niclas 30.11.2026: niemand soll ihn für einen Menschen halten)

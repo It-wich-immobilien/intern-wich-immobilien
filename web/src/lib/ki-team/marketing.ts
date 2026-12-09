@@ -33,6 +33,7 @@ export type TeamAssistant = {
   edgeTests: string[];
   tasks: number[];
   avatar: string | null; // KI-Porträt unter /public/agenten, null = Platzhalter
+  photo?: string | null; // Querformat-Bild von Niclas (mit Name und Rolle) oben auf dem Profil (AUF-5)
 };
 
 export const MARKETING_SOURCE = { cards: "29.11.2026", tasks: "30.11.2026" };
@@ -108,7 +109,8 @@ export const MARKETING_TEAM: TeamAssistant[] = [
       109,
       110
     ],
-    "avatar": null
+    "avatar": "/agenten/theo.jpg",
+    "photo": "/agenten/theo-buero.jpg"
   },
   {
     "id": "paula",
@@ -160,7 +162,8 @@ export const MARKETING_TEAM: TeamAssistant[] = [
       105,
       111
     ],
-    "avatar": null
+    "avatar": "/agenten/paula.jpg",
+    "photo": "/agenten/paula-buero.jpg"
   },
   {
     "id": "anton",
@@ -219,7 +222,8 @@ export const MARKETING_TEAM: TeamAssistant[] = [
       99,
       106
     ],
-    "avatar": null
+    "avatar": "/agenten/anton.jpg",
+    "photo": "/agenten/anton-buero.jpg"
   },
   {
     "id": "ben",
@@ -264,7 +268,8 @@ export const MARKETING_TEAM: TeamAssistant[] = [
       98,
       108
     ],
-    "avatar": null
+    "avatar": "/agenten/ben.jpg",
+    "photo": "/agenten/ben-buero.jpg"
   },
   {
     "id": "greta",
@@ -307,7 +312,8 @@ export const MARKETING_TEAM: TeamAssistant[] = [
       70,
       77
     ],
-    "avatar": null
+    "avatar": "/agenten/greta.jpg",
+    "photo": "/agenten/greta-buero.jpg"
   },
   {
     "id": "carla",
@@ -347,7 +353,8 @@ export const MARKETING_TEAM: TeamAssistant[] = [
       75,
       76
     ],
-    "avatar": null
+    "avatar": "/agenten/carla.jpg",
+    "photo": "/agenten/carla-buero.jpg"
   },
   {
     "id": "hugo",
@@ -391,7 +398,8 @@ export const MARKETING_TEAM: TeamAssistant[] = [
       64,
       72
     ],
-    "avatar": null
+    "avatar": "/agenten/hugo.jpg",
+    "photo": "/agenten/hugo-buero.jpg"
   }
 ];
 
