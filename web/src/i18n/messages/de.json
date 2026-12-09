@@ -898,7 +898,8 @@
       "text": "Verbindung zum Server ist gerade schwach – Inhalte konnten nicht geladen werden. Du bist weiterhin angemeldet.",
       "reload": "Neu laden"
     },
-    "testStage": "Testversion – Daten aus wich-dev, werden jede Nacht zurückgesetzt. Echte Arbeit bitte auf intern.wich-immobilien.de."
+    "testStage": "Testversion – Daten aus wich-dev, werden jede Nacht zurückgesetzt. Echte Arbeit bitte auf intern.wich-immobilien.de.",
+    "back": "Zurück"
   },
   "today": {
     "morning": "Guten Morgen",

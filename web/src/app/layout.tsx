@@ -15,6 +15,7 @@ import { getViewer, OfflineError, type Viewer } from "@/lib/shell/viewer";
 import { OfflineBar, RememberViewer } from "@/components/shell/OfflineBar";
 import { menuFor } from "@/lib/shell/nav";
 import { Sidebar, MenuButton } from "@/components/shell/Sidebar";
+import { BackButton } from "@/components/shell/BackButton";
 import { ThemeToggle, THEME_COOKIE } from "@/components/shell/ThemeToggle";
 import { ViewAsBanner } from "@/components/shell/ViewAsBanner";
 import { BrandLogo } from "@/components/shell/BrandLogo";
@@ -140,6 +141,7 @@ export default async function RootLayout({
               <header className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-white px-3 py-2.5 md:gap-4 md:px-8">
                 <div className="flex min-w-0 items-center gap-1.5">
                   <MenuButton label={t.shell.menu} />
+                  <BackButton label={t.shell.back} />
                   <Link href="/" className="md:hidden" aria-label={t.app.name}>
                     <BrandLogo variant="symbol" />
                   </Link>

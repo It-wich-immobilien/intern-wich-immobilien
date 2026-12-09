@@ -1,5 +1,8 @@
 # Changelog
 
+## Zurück-Knopf in der oberen Leiste (09.12.2026, Branch `dev`)
+- `components/shell/BackButton.tsx` (neu) in `app/layout.tsx`: einen Schritt zurück in der App, sonst eine Ebene höher; auf dem Dashboard ausgeblendet. Sprachdateien. Doku `doku-updates/2026-12-09l.json`.
+
 ## Karussells: alle Karten für uns und Anton (09.12.2026, Branch `dev`, WICH-7.5)
 - Migration **0088**: `meta_ads.karten`, `karten_bild_pfad`, `karten_quelle`; Ansicht `kennzahlen_anzeigen` mit `karten_bild_pfad`, `karten`.
 - `kennzahlen_meta.py`: je Karussell alle Kartenbilder in den Speicher, alle Karten als ein Bild (ffmpeg xstack), Überschrift/Text je Karte; höchstens 40 je Nacht.

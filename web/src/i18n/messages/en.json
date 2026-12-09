@@ -898,7 +898,8 @@
       "text": "The connection to the server is weak right now – content couldn't be loaded. You are still signed in.",
       "reload": "Reload"
     },
-    "testStage": "Test version – data from wich-dev, reset every night. Real work please on intern.wich-immobilien.de."
+    "testStage": "Test version – data from wich-dev, reset every night. Real work please on intern.wich-immobilien.de.",
+    "back": "Back"
   },
   "today": {
     "morning": "Good morning",
