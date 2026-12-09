@@ -2275,20 +2275,22 @@
     },
     "ziele": {
       "heading": "Overview: targets",
-      "intro": "Six targets with a traffic light – green on target, yellow up to 25 % off, red further off. As of: Akquise {akquise}, onOffice {onoffice}, Meta {meta}.",
+      "intro": "Six targets with a traffic light – green from the target, yellow from three quarters of it, otherwise red (ad spend: green up to the target, yellow up to the limit). The black mark on the bar is the minimum. As of: Akquise {akquise}, onOffice {onoffice}, Meta {meta}.",
       "names": {
         "auftraege_monat": "Mandates in the month",
         "lead_termin": "Lead becomes appointment",
         "termin_auftrag": "Appointment becomes mandate",
         "lead_auftrag": "Lead becomes mandate",
-        "kosten_lead": "Ad spend per seller lead",
-        "kosten_auftrag": "Ad spend per mandate"
+        "kosten_lead": "Ad spend per inquiry from ads",
+        "kosten_auftrag": "Ad spend per mandate",
+        "roas": "ROAS (commission per ad euro)"
       },
       "basis": {
         "month": "{month} · onOffice (\"Auftrag von\") · running month so far {n}",
         "akquise": "Year {year} · Akquise, all sources",
-        "meta": "Year {year} · Meta + VibeTrack, leads from Meta ads",
-        "metaMandates": "Year {year} · all Meta spend ÷ {n} mandates from Meta leads (same rule as \"Meta only\")"
+        "meta": "Year {year} · all Meta spend ÷ seller leads from Meta ads (VibeTrack), same period. Whether only qualified inquiries count is still being clarified with Niclas.",
+        "metaMandates": "Year {year} · all Meta spend ÷ {n} mandates from Meta leads (same rule as \"Meta only\")",
+        "roasLater": "Expected commission of mandates from ads ÷ ad spend, per whole month. Comes with the Akquise data (WICH-18) – no estimate until then."
       },
       "onTarget": "on target",
       "close": "close",
@@ -2301,14 +2303,20 @@
       "min": "at least",
       "max": "at most",
       "save": "Save targets",
-      "origin": "Starting values = targets from Niclas's Akquise tool (30 Nov 2026).",
+      "origin": "Values from Niclas (e-mail 9 Dec 2026). Open: by which rule the targets grow.",
       "weeksHeading": "Seller leads per week",
       "weeksSub": "last 26 weeks · website (VibeTrack), all sources",
       "week": "Wk {n}",
       "running": "running",
       "means": "This means:",
       "weeksSentence": "Over the last four completed weeks there were {last} seller leads per week on average, in the four weeks before {prev}.",
-      "note": "Mandates per month come from onOffice, the rates from Akquise (last export, until WICH-18), costs from Meta. A traffic light is only as good as the number behind it – \"no data\" means the number is missing, not that it is bad."
+      "note": "Mandates per month come from onOffice, the rates from Akquise (last export, until WICH-18), costs from Meta. A traffic light is only as good as the number behind it – \"no data\" means the number is missing, not that it is bad.",
+      "minimum": "Minimum {v}",
+      "yellowUntil": "yellow up to {v}",
+      "belowMinimum": "below the minimum",
+      "formTarget": "Target",
+      "formMinimum": "Minimum",
+      "formYellow": "yellow up to"
     },
     "vorschlaege": {
       "heading": "Suggestions from the numbers",

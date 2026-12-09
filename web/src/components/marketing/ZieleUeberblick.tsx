@@ -1,6 +1,7 @@
-// KPI overview after Niclas's prototype (Fassung 6, "Zahlen › Überblick"), WICH-7.5, migration 0071:
+// KPI overview after Niclas's prototype (Fassung 6, "Zahlen › Überblick"), WICH-7.5, migrations 0071/0081:
 // six targets with a traffic light, and seller leads per week. Admins only (inside the KPIs tab).
-// Traffic light as in the prototype: green = on target, yellow = within 25 %, red = further off.
+// Targets of 09.12.2026 (Niclas): minimum + target for the rates and mandates, 375 € / 500 € for costs, ROAS ≥ 6
+// instead of ad spend per mandate. Light: green from the target, yellow from three quarters, otherwise red.
 import { Pencil, Info } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -8,9 +9,9 @@ import { Alert } from "@/components/ui/Alert";
 import { setZiele } from "@/lib/marketing/zielActions";
 import { AMPEL_BADGE, AMPEL_BAR, ampel } from "@/lib/marketing/ampel";
 
-export type ZielKey = "auftraege_monat" | "lead_termin" | "termin_auftrag" | "lead_auftrag" | "kosten_lead" | "kosten_auftrag";
+export type ZielKey = "auftraege_monat" | "lead_termin" | "termin_auftrag" | "lead_auftrag" | "kosten_lead" | "roas";
 export type UeberblickAntwort = {
-  ziele: Record<ZielKey, { wert: number; geaendert_am: string }>;
+  ziele: Record<ZielKey | "kosten_auftrag", { wert: number; minimum: number | null; gelb_bis: number | null; geaendert_am: string }>;
   monat: string;
   jahr: string;
   ist: {
@@ -59,7 +60,8 @@ export async function ZieleUeberblick() {
     { k: "termin_auftrag", ist: div(i.auftraege, i.termine, 100), hoch: true, f: pct, basis: tz.basis.akquise.replace("{year}", String(year)) },
     { k: "lead_auftrag", ist: div(i.auftraege, i.leads, 100), hoch: true, f: pct, basis: tz.basis.akquise.replace("{year}", String(year)) },
     { k: "kosten_lead", ist: div(i.meta_ausgaben_jahr, i.meta_verkaeufer_leads_jahr), hoch: false, f: eur, basis: tz.basis.meta.replace("{year}", String(year)) },
-    { k: "kosten_auftrag", ist: div(i.meta_ausgaben_jahr, i.meta_auftraege_jahr), hoch: false, f: eur, basis: tz.basis.metaMandates.replace("{year}", String(year)).replace("{n}", String(i.meta_auftraege_jahr)) },
+    // ROAS needs commission rate, origin and withdrawals from the Akquise data (WICH-18): grey until then, no estimate
+    { k: "roas", ist: null, hoch: true, f: num, basis: tz.basis.roasLater },
   ];
 
   // leads per week: the running week is drawn, but left out of the averages (it is not over yet)
@@ -87,22 +89,33 @@ export async function ZieleUeberblick() {
 
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map((r) => {
-          const ziel = Number(a.ziele[r.k]?.wert ?? 0);
-          const f = ampel(r.ist, ziel, r.hoch);
+          const z = a.ziele[r.k];
+          const ziel = Number(z?.wert ?? 0);
+          const minimum = z?.minimum != null ? Number(z.minimum) : null;
+          const gelbBis = z?.gelb_bis != null ? Number(z.gelb_bis) : null;
+          const f = ampel(r.ist, ziel, r.hoch, gelbBis);
           const share = r.ist == null ? 0 : Math.max(4, Math.min(100, r.hoch ? (r.ist / ziel) * 100 : (ziel / r.ist) * 100));
+          const unterMin = minimum != null && r.ist != null && r.ist < minimum;
           return (
             <li key={r.k} className="card space-y-2 p-4">
               <p className="text-sm text-neutral-600">{tz.names[r.k]}</p>
               <p className="text-3xl font-bold tabular-nums">{r.f(r.ist)}</p>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800" aria-hidden>
-                <div className={`h-full ${AMPEL_BAR[f]}`} style={{ width: `${share.toFixed(0)}%` }} />
+              <div className="relative h-2 w-full rounded-full bg-neutral-100 dark:bg-neutral-800" aria-hidden>
+                <div className={`h-full rounded-full ${AMPEL_BAR[f]}`} style={{ width: `${share.toFixed(0)}%` }} />
+                {/* the minimum as a thin mark on the bar (the bar is full at the target) */}
+                {minimum != null && ziel > 0 && (
+                  <span className="absolute -top-1 h-4 w-0.5 bg-neutral-700 dark:bg-neutral-300" style={{ left: `${Math.min(100, (minimum / ziel) * 100).toFixed(0)}%` }} />
+                )}
               </div>
               <p className="flex flex-wrap items-center gap-2 text-xs text-neutral-600">
                 <span className={`rounded-full px-2 py-0.5 font-medium ${AMPEL_BADGE[f]}`}>
                   {f === "gruen" ? tz.onTarget : f === "gelb" ? tz.close : f === "grau" ? tz.noData : r.hoch ? tz.below : tz.above}
                 </span>
                 {(r.hoch ? tz.targetMin : tz.targetMax).replace("{v}", r.f(ziel))}
+                {minimum != null && <span>· {tz.minimum.replace("{v}", r.f(minimum))}</span>}
+                {gelbBis != null && <span>· {tz.yellowUntil.replace("{v}", r.f(gelbBis))}</span>}
               </p>
+              {unterMin && <p className="text-xs font-medium text-red-700 dark:text-red-400">{tz.belowMinimum}</p>}
               <p className="text-xs text-neutral-500">{r.basis}</p>
             </li>
           );
@@ -114,20 +127,37 @@ export async function ZieleUeberblick() {
           <Pencil className="h-4 w-4" aria-hidden /> {tz.change}
         </summary>
         <form action={setZiele} className="grid gap-3 border-t border-neutral-200 p-3 sm:grid-cols-2 lg:grid-cols-3 dark:border-neutral-800">
-          {rows.map((r) => (
-            <label key={r.k} className="space-y-1 text-sm">
-              <span className="block text-neutral-600">{tz.names[r.k]} ({r.hoch ? tz.min : tz.max})</span>
-              <input
-                name={r.k}
-                type="number"
-                min="0.1"
-                step="0.1"
-                inputMode="decimal"
-                defaultValue={Number(a.ziele[r.k]?.wert ?? "")}
-                className="w-full rounded-md border border-neutral-300 px-2 py-1 dark:border-neutral-700 dark:bg-neutral-950"
-              />
-            </label>
-          ))}
+          {rows.map((r) => {
+            const z = a.ziele[r.k];
+            const field = "w-full rounded-md border border-neutral-300 px-2 py-1 dark:border-neutral-700 dark:bg-neutral-950";
+            // second field: minimum for the rates and mandates, yellow limit for the cost per inquiry
+            const zweit = r.k === "kosten_lead" ? "gelb" : r.k === "roas" ? null : "min";
+            return (
+              <fieldset key={r.k} className="space-y-1 text-sm">
+                <legend className="text-neutral-600">{tz.names[r.k]}</legend>
+                <div className="flex gap-2">
+                  <label className="flex-1 space-y-0.5">
+                    <span className="block text-xs text-neutral-500">{tz.formTarget} ({r.hoch ? tz.min : tz.max})</span>
+                    <input name={r.k} type="number" min="0.1" step="0.1" inputMode="decimal" defaultValue={Number(z?.wert ?? "")} className={field} />
+                  </label>
+                  {zweit && (
+                    <label className="flex-1 space-y-0.5">
+                      <span className="block text-xs text-neutral-500">{zweit === "min" ? tz.formMinimum : tz.formYellow}</span>
+                      <input
+                        name={`${r.k}_${zweit}`}
+                        type="number"
+                        min="0.1"
+                        step="0.1"
+                        inputMode="decimal"
+                        defaultValue={(zweit === "min" ? z?.minimum : z?.gelb_bis) ?? ""}
+                        className={field}
+                      />
+                    </label>
+                  )}
+                </div>
+              </fieldset>
+            );
+          })}
           <div className="sm:col-span-2 lg:col-span-3">
             <button className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-700">{tz.save}</button>
             <span className="ml-3 text-xs text-neutral-500">{tz.origin}</span>

@@ -2271,20 +2271,22 @@
     },
     "ziele": {
       "heading": "Überblick: Ziele",
-      "intro": "Sechs Ziele mit Ampel – grün im Ziel, gelb bis 25 % daneben, rot weiter weg. Stand: Akquise {akquise}, onOffice {onoffice}, Meta {meta}.",
+      "intro": "Sechs Ziele mit Ampel – grün ab dem Ziel, gelb ab drei Vierteln davon, sonst rot (Werbekosten: grün bis zum Ziel, gelb bis zur Grenze). Der schwarze Strich auf dem Balken ist das Minimum. Stand: Akquise {akquise}, onOffice {onoffice}, Meta {meta}.",
       "names": {
         "auftraege_monat": "Aufträge im Monat",
         "lead_termin": "Aus Lead wird Termin",
         "termin_auftrag": "Aus Termin wird Auftrag",
         "lead_auftrag": "Aus Lead wird Auftrag",
-        "kosten_lead": "Werbekosten je Verkäufer-Lead",
-        "kosten_auftrag": "Werbekosten je Auftrag"
+        "kosten_lead": "Werbekosten je Anfrage aus Werbung",
+        "kosten_auftrag": "Werbekosten je Auftrag",
+        "roas": "ROAS (Provision je Werbe-Euro)"
       },
       "basis": {
         "month": "{month} · onOffice („Auftrag von“) · laufender Monat bisher {n}",
         "akquise": "Jahr {year} · Akquise, alle Quellen",
-        "meta": "Jahr {year} · Meta + VibeTrack, Leads aus Meta-Anzeigen",
-        "metaMandates": "Jahr {year} · alle Meta-Ausgaben ÷ {n} Aufträge aus Meta-Leads (Regel wie „Nur Meta“)"
+        "meta": "Jahr {year} · alle Meta-Ausgaben ÷ Verkäufer-Leads aus Meta-Anzeigen (VibeTrack), gleicher Zeitraum. Ob nur qualifizierte Anfragen zählen, klärt Niclas noch.",
+        "metaMandates": "Jahr {year} · alle Meta-Ausgaben ÷ {n} Aufträge aus Meta-Leads (Regel wie „Nur Meta“)",
+        "roasLater": "Erwartete Provision der Aufträge aus Werbung ÷ Werbekosten, je ganzer Monat. Kommt mit den Akquise-Daten (WICH-18) – bis dahin keine Schätzung."
       },
       "onTarget": "im Ziel",
       "close": "knapp",
@@ -2297,14 +2299,20 @@
       "min": "mindestens",
       "max": "höchstens",
       "save": "Ziele speichern",
-      "origin": "Startwerte = Ziele aus Niclas' Akquise-Tool (30.11.2026).",
+      "origin": "Werte von Niclas (E-Mail 09.12.2026). Offen: nach welcher Regel die Ziele mitwachsen.",
       "weeksHeading": "Verkäufer-Leads je Woche",
       "weeksSub": "letzte 26 Wochen · Website (VibeTrack), alle Quellen",
       "week": "KW {n}",
       "running": "läuft noch",
       "means": "Das heißt:",
       "weeksSentence": "In den letzten vier abgeschlossenen Wochen kamen im Schnitt {last} Verkäufer-Leads je Woche, in den vier Wochen davor {prev}.",
-      "note": "Aufträge je Monat kommen aus onOffice, die Quoten aus Akquise (Stand des letzten Exports, bis WICH-18), Kosten aus Meta. Eine Ampel ist nur so gut wie die Zahl dahinter – „keine Daten“ heißt: die Zahl fehlt, nicht: schlecht."
+      "note": "Aufträge je Monat kommen aus onOffice, die Quoten aus Akquise (Stand des letzten Exports, bis WICH-18), Kosten aus Meta. Eine Ampel ist nur so gut wie die Zahl dahinter – „keine Daten“ heißt: die Zahl fehlt, nicht: schlecht.",
+      "minimum": "Minimum {v}",
+      "yellowUntil": "gelb bis {v}",
+      "belowMinimum": "unter dem Minimum",
+      "formTarget": "Ziel",
+      "formMinimum": "Minimum",
+      "formYellow": "gelb bis"
     },
     "vorschlaege": {
       "heading": "Vorschläge aus den Zahlen",

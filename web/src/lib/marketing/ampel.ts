@@ -1,11 +1,12 @@
-// Traffic light for a target, as in Niclas's prototype (Fassung 6): green = on target, yellow = within 25 %,
-// red = further off, grey = no data. hoch = higher is better (e.g. mandates), otherwise lower is better (costs).
+// Traffic light for a target (Niclas, 09.12.2026): green from the target, yellow from three quarters of it, otherwise red;
+// grey = no data. hoch = higher is better (e.g. mandates), otherwise lower is better (costs): green up to the target,
+// yellow up to gelbBis (e.g. 375 € / 500 €; without gelbBis: target ÷ 0.75), red above.
 // Used by the KPI overview (ZieleUeberblick) and by "Heute" (Die Lage).
 export type Ampel = "gruen" | "gelb" | "rot" | "grau";
 
-export function ampel(ist: number | null, ziel: number, hoch: boolean): Ampel {
+export function ampel(ist: number | null, ziel: number, hoch: boolean, gelbBis?: number | null): Ampel {
   if (ist == null || !Number.isFinite(ist)) return "grau";
-  return hoch ? (ist >= ziel ? "gruen" : ist >= ziel * 0.75 ? "gelb" : "rot") : ist <= ziel ? "gruen" : ist <= ziel / 0.75 ? "gelb" : "rot";
+  return hoch ? (ist >= ziel ? "gruen" : ist >= ziel * 0.75 ? "gelb" : "rot") : ist <= ziel ? "gruen" : ist <= (gelbBis ?? ziel / 0.75) ? "gelb" : "rot";
 }
 
 export const AMPEL_BAR: Record<Ampel, string> = { gruen: "bg-green-600", gelb: "bg-amber-400", rot: "bg-red-500", grau: "bg-neutral-300" };

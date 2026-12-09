@@ -1,5 +1,9 @@
 # Changelog
 
+## Ziele nach Niclas, ROAS statt Kosten je Auftrag (09.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0081**: `kennzahlen_ziele.minimum` und `.gelb_bis`, Schlüssel `roas`; Werte von Niclas (10/13, 43/50, 50/60, 21/30, 375 €/500 €, ROAS 6); `kennzahlen_ziel_setzen()`; `kennzahlen_ueberblick()` liefert Minimum und Gelb-Grenze.
+- App: `ZieleUeberblick.tsx` (Minimum als Strich, „unter dem Minimum“, ROAS grau, Formular mit Ziel + Minimum bzw. Gelb-Grenze), `lib/marketing/ampel.ts` (Gelb-Grenze), `zielActions.ts`; „Heute › Die Lage“: Werbekosten je Anfrage statt je Auftrag, Monatsname des gezeigten Monats korrigiert. Sprachdateien. Doku `doku-updates/2026-12-09b.json`.
+
 ## WICH-18: Akquise-Schnittstelle ansehen (09.12.2026, Branch `dev`, WICH-18)
 - `deploy/akquise_probe.py` (neu, nur Standardbibliothek): ruft nur die Übersicht der Lese-Schnittstelle ab und zeigt Tabellen, Spalten und Zeilenzahl – keine Zeilen, keine Dokumente, keine Kundendaten.
 - Doku `doku-updates/2026-12-09a.json` (Entscheidungslog: Schnittstelle statt Turso/Vercel, Finanzen ziehen nicht um, Antworten von Niclas).

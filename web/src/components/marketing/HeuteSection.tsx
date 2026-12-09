@@ -92,13 +92,16 @@ export async function HeuteSection({ zeit, viewerId, viewerName, isAdmin }: { ze
     const pts = spark.map((x, n) => `${((n / Math.max(1, spark.length - 1)) * 100).toFixed(1)},${(28 - (x / max) * 24).toFixed(1)}`).join(" ");
     const zielA = Number(a.ziele.auftraege_monat?.wert ?? 0);
     const istA = Number(a.ist.auftraege_monat ?? 0);
-    const zielK = Number(a.ziele.kosten_auftrag?.wert ?? 0);
-    const istK = a.ist.meta_auftraege_jahr > 0 ? a.ist.meta_ausgaben_jahr / a.ist.meta_auftraege_jahr : null;
-    return { last, prev, kwNr: lastWeek ? kw(lastWeek) : null, pts, zielA, istA, fa: ampel(istA, zielA, true), zielK, istK, fk: ampel(istK, zielK, false) };
+    // cost per inquiry from ads (Niclas 09.12.: at most 375 €, yellow up to 500 €); ROAS stays on the KPIs tab (grey until WICH-18)
+    const zielK = Number(a.ziele.kosten_lead?.wert ?? 0);
+    const gelbK = a.ziele.kosten_lead?.gelb_bis != null ? Number(a.ziele.kosten_lead.gelb_bis) : null;
+    const istK = a.ist.meta_verkaeufer_leads_jahr > 0 ? a.ist.meta_ausgaben_jahr / a.ist.meta_verkaeufer_leads_jahr : null;
+    return { last, prev, kwNr: lastWeek ? kw(lastWeek) : null, pts, zielA, istA, fa: ampel(istA, zielA, true), zielK, istK, fk: ampel(istK, zielK, false, gelbK) };
   })();
   const eur = (n: number | null) => (n == null || !Number.isFinite(n) ? "–" : n.toLocaleString(loc, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }));
   const ampelText = (f: string, hoch: boolean) => (f === "gruen" ? tz.onTarget : f === "gelb" ? tz.close : f === "grau" ? tz.noData : hoch ? tz.below : tz.above);
-  const monat = new Date().toLocaleDateString(loc, { month: "long", timeZone: "Europe/Berlin" });
+  // the mandates tile shows the last full month (same as the KPI overview), so name that month
+  const monat = a ? new Date(a.monat).toLocaleDateString(loc, { month: "long", timeZone: "UTC" }) : "";
 
   const eins = liste[0];
   return (
@@ -280,7 +283,7 @@ export async function HeuteSection({ zeit, viewerId, viewerName, isAdmin }: { ze
               <p className="text-xs"><span className={`rounded-full px-2 py-0.5 font-medium ${AMPEL_BADGE[lage.fa]}`}>{ampelText(lage.fa, true)}</span></p>
             </Link>
             <Link href="/marketing?tab=kennzahlen#ueberblick" className="card space-y-1 p-4 hover:border-brand">
-              <p className="text-sm text-neutral-600">{tz.names.kosten_auftrag}</p>
+              <p className="text-sm text-neutral-600">{tz.names.kosten_lead}</p>
               <p className="text-3xl font-bold tabular-nums">{eur(lage.istK)}</p>
               <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800" aria-hidden>
                 <div className={`h-full ${AMPEL_BAR[lage.fk]}`} style={{ width: `${Math.max(4, Math.min(100, lage.istK ? (lage.zielK / lage.istK) * 100 : 0)).toFixed(0)}%` }} />
