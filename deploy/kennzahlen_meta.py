@@ -287,8 +287,12 @@ def fetch_ads(meta: Meta, db: Supabase, account: str) -> list[dict]:
         cr = a.get("creative") or {}
         spec = cr.get("object_story_spec") or {}
         video_id = (cr.get("video_id") or (spec.get("video_data") or {}).get("video_id")) if fmt == "video" else None
+        # carousel: every card with its picture and texts (0088), at most 10
+        karten = [{"hash": k.get("image_hash"), "url": k.get("picture") or k.get("image_url"),
+                   "titel": (k.get("name") or "")[:200], "text": (k.get("description") or "")[:300]}
+                  for k in ((spec.get("link_data") or {}).get("child_attachments") or [])[:10]] if fmt == "karussell" else []
         candidates.append({"ad_id": a["id"], "creative_id": cr.get("id"), "url": pic_url, "hash": pic_hash,
-                           "thumb": cr.get("thumbnail_url"), "video_id": video_id, "page": spec.get("page_id")})
+                           "thumb": cr.get("thumbnail_url"), "video_id": video_id, "page": spec.get("page_id"), "karten": karten})
         rows.append({
             "format": fmt, "bilder_anzahl": count, "cta": cr.get("call_to_action_type"),
             "ad_id": a["id"], "ad_name": a.get("name"), "status": a.get("status"), "created_time": a.get("created_time"),
@@ -388,6 +392,91 @@ def fetch_videos(meta: Meta, db: Supabase, candidates: list[dict]) -> tuple[int,
             if failed <= 5:
                 log(f"  Video für Anzeige {c['ad_id']} nicht verarbeitet: {str(e)[:150]}")
         time.sleep(0.5)
+    return new, same, failed
+
+
+MAX_KARUSSELLE = 40                 # new/changed carousels per night
+
+
+def karten_bild(paths: list[str], out: str, size: int = 320, gap: int = 6) -> None:
+    """All cards of a carousel side by side as ONE picture (rows from top left, in card order) with ffmpeg."""
+    n = len(paths)
+    cols = 1 if n == 1 else 2 if n in (2, 4) else 3 if n in (3, 5, 6, 9) else 4
+    args = ["ffmpeg", "-v", "error", "-y"]
+    for p in paths:
+        args += ["-i", p]
+    parts = [f"[{i}:v]scale={size}:{size}:force_original_aspect_ratio=decrease,"
+             f"pad={size}:{size}:(ow-iw)/2:(oh-ih)/2:white,setsar=1[v{i}]" for i in range(n)]
+    if n == 1:
+        graph, label = parts[0], "[v0]"
+    else:
+        layout = "|".join(f"{(i % cols) * (size + gap)}_{(i // cols) * (size + gap)}" for i in range(n))
+        graph = ";".join(parts) + ";" + "".join(f"[v{i}]" for i in range(n)) + f"xstack=inputs={n}:layout={layout}:fill=white[o]"
+        label = "[o]"
+    subprocess.run(args + ["-filter_complex", graph, "-map", label, "-frames:v", "1", "-q:v", "4", out],
+                   check=True, timeout=180, stdin=subprocess.DEVNULL)
+
+
+def fetch_carousels(meta: Meta, db: Supabase, account: str, candidates: list[dict]) -> tuple[int, int, int]:
+    """Carousels (0088): every card picture into the bucket (for "show all cards" in the app) and all cards as ONE
+    picture for Anton. Card headlines and texts go into meta_ads.karten. Returns (new, unchanged, failed)."""
+    todo = [c for c in candidates if len(c.get("karten") or []) > 1]
+    if not todo:
+        return 0, 0, 0
+    stored = {r["ad_id"]: r.get("karten_quelle") for r in db.select("meta_ads", "select=ad_id,karten_quelle")}
+    keyed = []
+    for c in todo:
+        key = hashlib.sha1("|".join((k["hash"] or (k["url"] or "").split("?")[0]) for k in c["karten"]).encode()).hexdigest()[:16]
+        keyed.append((c, key))
+    same = sum(1 for c, key in keyed if stored.get(c["ad_id"]) == key)
+    keyed = [(c, key) for c, key in keyed if stored.get(c["ad_id"]) != key]
+    if len(keyed) > MAX_KARUSSELLE:
+        log(f"  Hinweis: {len(keyed)} neue Karussells, heute nur {MAX_KARUSSELLE} – der Rest folgt in den nächsten Nächten")
+        keyed = keyed[:MAX_KARUSSELLE]
+    # card pictures given only as image hash → full-size URLs from the account's image library
+    hashes = sorted({k["hash"] for c, _ in keyed for k in c["karten"] if k["hash"] and not k["url"]})
+    by_hash: dict[str, str] = {}
+    for i in range(0, len(hashes), 50):
+        try:
+            res = meta.get(f"{account}/adimages", {"hashes": json.dumps(hashes[i:i + 50]), "fields": "hash,url"})
+            by_hash.update({x["hash"]: x["url"] for x in res.get("data") or [] if x.get("url")})
+        except MetaError as e:
+            log(f"  Hinweis: Bildbibliothek nicht lesbar ({e})")
+            break
+    have_ffmpeg = bool(shutil.which("ffmpeg"))
+    new = failed = 0
+    for c, key in keyed:
+        try:
+            with tempfile.TemporaryDirectory(prefix="karussell-") as tmp:
+                karten, paths = [], []
+                for i, k in enumerate(c["karten"]):
+                    url = k["url"] or by_hash.get(k["hash"] or "")
+                    got = download(url) if url else None
+                    if not got:
+                        karten.append({"pfad": None, "titel": k["titel"], "text": k["text"]})
+                        continue
+                    data, ctype = got
+                    name = f"{c['ad_id']}-{hashlib.sha1(f'karte:{key}:{i}'.encode()).hexdigest()[:8]}.{IMAGE_TYPES[ctype]}"
+                    db.upload(BUCKET, name, data, ctype)
+                    path = os.path.join(tmp, f"{i:02d}.{IMAGE_TYPES[ctype]}")
+                    with open(path, "wb") as f:
+                        f.write(data)
+                    paths.append(path)
+                    karten.append({"pfad": name, "titel": k["titel"], "text": k["text"]})
+                    time.sleep(0.1)
+                bild = None
+                if have_ffmpeg and len(paths) > 1:
+                    out = os.path.join(tmp, "alle.jpg")
+                    karten_bild(paths, out)
+                    with open(out, "rb") as f:
+                        bild = f"{c['ad_id']}-{hashlib.sha1(f'karten:{key}'.encode()).hexdigest()[:8]}.jpg"
+                        db.upload(BUCKET, bild, f.read(), "image/jpeg")
+            db.upsert("meta_ads", "ad_id", [{"ad_id": c["ad_id"], "karten": karten, "karten_bild_pfad": bild, "karten_quelle": key}])
+            new += 1
+        except (urllib.error.URLError, TimeoutError, RuntimeError, subprocess.SubprocessError, OSError) as e:
+            failed += 1
+            if failed <= 5:
+                log(f"  Karussell für Anzeige {c['ad_id']} nicht verarbeitet: {str(e)[:150]}")
     return new, same, failed
 
 
@@ -541,6 +630,11 @@ def main() -> int:
             log(f"  Anzeigenbilder: {new} neu, {same} unverändert, {failed} ohne Bild")
         except Exception as e:  # noqa: BLE001 – log and finish normally
             log(f"  FEHLER bei den Anzeigenbildern (Zahlen sind gespeichert): {e}")
+        try:  # carousel cards (0088) – like the pictures, never stops the figures
+            new, same, failed = fetch_carousels(meta, db, account, candidates)
+            log(f"  Karussell-Karten: {new} neu, {same} unverändert, {failed} nicht möglich")
+        except Exception as e:  # noqa: BLE001
+            log(f"  FEHLER bei den Karussell-Karten (Zahlen sind gespeichert): {e}")
         try:  # video frames for Anton (0087) – like the pictures, never stops the figures
             new, same, failed = fetch_videos(meta, db, candidates)
             log(f"  Video-Standbilder: {new} neu, {same} unverändert, {failed} nicht möglich")

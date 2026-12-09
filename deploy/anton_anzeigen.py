@@ -153,7 +153,7 @@ def select_ads(db, umfang: str = "laufend") -> tuple[list[dict], dict]:
     since = (date.today() - timedelta(days=DAYS)).isoformat()
     rows = db.select("kennzahlen_anzeigen", {
         "select": "ad_id,ad_name,campaign_id,campaign_name,status,title,body,link_url,cta,format,bilder_anzahl,bild_pfad,"
-                  "video_bild_pfad,video_laenge,"
+                  "video_bild_pfad,video_laenge,karten_bild_pfad,karten,"
                   "erster_tag,letzter_tag,ausgaben,impressionen,link_klicks,klickrate_prozent,meta_leads,"
                   "verkaeufer_leads,kaeufer_leads,bewerbungen,kosten_je_verkaeufer_lead",
         "letzter_tag": f"gte.{since}", "ausgaben": "gt.0", "limit": "1000",
@@ -230,6 +230,9 @@ def data_block(ads: list[dict], avg: dict) -> str:
             + (f" · Video ({_num(r.get('video_laenge'))} Sekunden): 4 Standbilder aus dem Film (2 × 2: oben links Anfang, "
                f"oben rechts ¼, unten links ½, unten rechts ¾) – siehe Bild {r['ref']}; Ton hörst du nicht"
                if r.get("format") == "video" and r.get("video_bild_pfad") else
+               f" · Karussell: ALLE {len(r.get('karten') or [])} Karten in einem Bild (von links oben nach rechts unten in "
+               f"Reihenfolge) – siehe Bild {r['ref']}"
+               if r.get("format") == "karussell" and r.get("karten_bild_pfad") else
                f" · Bild: NUR das Titelbild (Standbild) des Videos – siehe Bild {r['ref']}; den Film selbst siehst du NICHT"
                if r.get("format") == "video" and r.get("bild_pfad") else
                f" · Bild: {'siehe Bild ' + r['ref'] if r.get('bild_pfad') else 'kein Bild vorhanden'}"),
@@ -245,7 +248,10 @@ def data_block(ads: list[dict], avg: dict) -> str:
                if group == "personal" else ""),
             f"Knopf: {r.get('cta') or '–'} · Zielseite: {r.get('link_url') or '–'}",
             f"Überschrift: {r.get('title') or '–'}",
-            f"Text:\n{(r.get('body') or '–')[:3000]}", "",
+            f"Text:\n{(r.get('body') or '–')[:3000]}",
+            *([f"Karte {i + 1}: {(k.get('titel') or '–')}" + (f" – {k['text']}" if k.get("text") else "")
+               for i, k in enumerate(r.get("karten") or [])] if r.get("format") == "karussell" else []),
+            "",
         ]
     return "\n".join(lines)
 
@@ -254,8 +260,9 @@ def picture_parts(db_url: str, secret: str, ads: list[dict], user_agent: str) ->
     """The ad pictures as image parts for the AI (base64; the bucket is private)."""
     parts = []
     for r in ads:
-        # video ads: the 2 × 2 still frames (0087) instead of the cover, if they exist
-        pfad = r.get("video_bild_pfad") if r.get("format") == "video" and r.get("video_bild_pfad") else r.get("bild_pfad")
+        # video ads: the 2 × 2 still frames (0087); carousels: all cards in one picture (0088); else the picture
+        pfad = (r.get("video_bild_pfad") if r.get("format") == "video" and r.get("video_bild_pfad") else
+                r.get("karten_bild_pfad") if r.get("format") == "karussell" and r.get("karten_bild_pfad") else r.get("bild_pfad"))
         if not pfad:
             continue
         url = f"{db_url}/storage/v1/object/meta-anzeigen/{urllib.parse.quote(pfad)}"
@@ -321,6 +328,11 @@ def build_messages(card: str, task: dict, ticket: dict, versions: list[dict], kn
         "entscheiden, ob jemand stehen bleibt), was sich ändert, ob Text im Bild lesbar ist und ob am Ende klar ist, was "
         "man tun soll. Ton hörst du nicht – behaupte nichts über Sprache oder Musik; was zwischen den Standbildern "
         "passiert, weißt du nicht.",
+        "KARUSSELLS (im Datenblock steht \"ALLE … Karten in einem Bild\"): Du siehst alle Karten nebeneinander, in "
+        "Reihenfolge von links oben nach rechts unten; Überschrift und Text je Karte stehen im Datenblock. Beginne das "
+        "Feld \"bild\" mit \"Karussell (N Karten):\" und beurteile die Geschichte: ob die erste Karte zum Weiterwischen "
+        "bringt, ob die Karten aufeinander aufbauen und ob die letzte Karte klar zum nächsten Schritt führt. Nenne "
+        "Karten mit ihrer Nummer (\"Karte 3\").",
         "VIDEOS ohne Standbilder (im Datenblock steht \"NUR das Titelbild\"): Du siehst nur das Titelbild. Beginne das "
         "Feld \"bild\" mit \"Video (nur Titelbild gesehen):\" und behaupte nichts über Inhalt, Länge, Ton oder Ablauf.",
         "Du entscheidest nichts und schaltest nichts: ein Mensch prüft deine Bewertung.",

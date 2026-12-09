@@ -7,6 +7,7 @@ import { Check, ChevronDown, CircleAlert, GraduationCap, ImageOff, Lightbulb, Tr
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { setFeedback } from "@/lib/ki-team/antonActions";
+import { KartenAnsehen } from "@/components/marketing/KartenAnsehen";
 import { VideoAbspielen } from "@/components/marketing/VideoAbspielen";
 
 // categories (Niclas 07.12.2026, 0069/0070) in review order; mit_lead/ohne_lead = runs before that evening
@@ -190,6 +191,11 @@ export async function AntonPunkte({ ticketId, ticketKey }: { ticketId: string; t
                               ) : (
                                 <div className="flex aspect-square items-center justify-center rounded-md border border-dashed border-neutral-300 text-neutral-400">
                                   <ImageOff className="h-6 w-6" aria-label={t.kennzahlen.ads.noPicture} />
+                                </div>
+                              )}
+                              {p.format === "karussell" && p.ad_id && (
+                                <div className="mt-2">
+                                  <KartenAnsehen adId={p.ad_id} label={t.kennzahlen.ads.cards.showAll} close={t.kennzahlen.ads.cards.close} card={t.kennzahlen.ads.cards.card} empty={t.kennzahlen.ads.cards.empty} />
                                 </div>
                               )}
                               {p.format === "video" && p.ad_id && (

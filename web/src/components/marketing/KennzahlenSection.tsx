@@ -17,6 +17,7 @@ import { Alert } from "@/components/ui/Alert";
 import { startAntonReview } from "@/lib/ki-team/antonActions";
 import { TrichterSection, type TrichterParams } from "@/components/marketing/TrichterSection";
 import { KategorienSection } from "@/components/marketing/KategorienSection";
+import { KartenAnsehen } from "@/components/marketing/KartenAnsehen";
 import { VideoAbspielen } from "@/components/marketing/VideoAbspielen";
 import { ZieleUeberblick } from "@/components/marketing/ZieleUeberblick";
 import { KursSection } from "@/components/marketing/KursSection";
@@ -434,6 +435,9 @@ export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer
                 )}
                 {a.format === "video" && (
                   <VideoAbspielen adId={a.ad_id} label={tk.ads.video.play} close={tk.ads.video.close} note={tk.ads.video.note} noteFallback={tk.ads.video.noteFallback} />
+                )}
+                {a.format === "karussell" && (a.bilder_anzahl ?? 0) > 1 && (
+                  <KartenAnsehen adId={a.ad_id} label={tk.ads.cards.show.replace("{n}", String(a.bilder_anzahl))} close={tk.ads.cards.close} card={tk.ads.cards.card} empty={tk.ads.cards.empty} />
                 )}
               </figure>
               <div className="min-w-0 space-y-2">

@@ -1,5 +1,11 @@
 # Changelog
 
+## Karussells: alle Karten für uns und Anton (09.12.2026, Branch `dev`, WICH-7.5)
+- Migration **0088**: `meta_ads.karten`, `karten_bild_pfad`, `karten_quelle`; Ansicht `kennzahlen_anzeigen` mit `karten_bild_pfad`, `karten`.
+- `kennzahlen_meta.py`: je Karussell alle Kartenbilder in den Speicher, alle Karten als ein Bild (ffmpeg xstack), Überschrift/Text je Karte; höchstens 40 je Nacht.
+- `anton_anzeigen.py`: Karussells mit allen Karten (Bild + „Karte N: …“ im Datenblock), Regel „Karussell (N Karten):“.
+- App: „Alle Karten ansehen“ (`KartenAnsehen.tsx`, Route `/marketing/anzeigenkarten/<adId>`) in Galerie und auf Antons Karten. Sprachdateien. Doku `doku-updates/2026-12-09k.json`.
+
 ## Anton sieht die Videos, echter Video-Player (09.12.2026, Branch `dev`, WICH-7.5)
 - Migration **0087**: `meta_ads.video_id`, `video_seite`, `video_laenge`, `video_bild_pfad`, `video_quelle`, `video_geladen_am`; Ansicht `kennzahlen_anzeigen` mit `video_bild_pfad`, `video_laenge`.
 - `kennzahlen_meta.py`: merkt sich Video und Seite; neue Videos → Seitenschlüssel → Videodatei → 4 Standbilder (ffmpeg, 2 × 2) in den Speicher, Video gelöscht; höchstens 25 je Nacht.

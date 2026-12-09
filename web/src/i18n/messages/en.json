@@ -2279,6 +2279,13 @@
         "note": "The real video from the ad account – turn on sound in the controls.",
         "cover": "Video – above, the cover. Anton also sees 4 still frames from the film once they have been loaded at night.",
         "noteFallback": "Played in Meta's player (the video file could not be fetched just now)."
+      },
+      "cards": {
+        "show": "Show all {n} cards",
+        "close": "Close cards",
+        "card": "Card",
+        "empty": "The cards are loaded during the next night.",
+        "showAll": "Show all cards"
       }
     },
     "cols": {
