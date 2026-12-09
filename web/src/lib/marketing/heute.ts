@@ -41,7 +41,7 @@ export type Heute = {
   fehler: string | null;
 };
 
-type Row = {
+export type Row = {
   id: string;
   key: string;
   title: string;
@@ -62,7 +62,7 @@ type Basis = {
   aufgaben: { id: string; key: string; title: string; due_date: string | null; updated_at: string }[];
 };
 
-const COLS = "id, key, title, team_task, route_step, route_writer, route_checker, route_details, route_waiting, route_question, route_approver, assignee, updated_at";
+export const COLS = "id, key, title, team_task, route_step, route_writer, route_checker, route_details, route_waiting, route_question, route_approver, assignee, updated_at";
 
 // today in Berlin as YYYY-MM-DD (due dates are plain dates)
 export function heuteDatum() {
@@ -93,28 +93,10 @@ export function passend(l: HeuteAufgabe[], minuten: number) {
   });
 }
 
-export async function ladeHeute({ viewerId, t, locale }: { viewerId: string; t: Messages; locale: Locale }): Promise<Heute> {
-  const th = t.marketing_heute;
+// Title of an AI team ticket for lists: task name + form values; Anton's ad review = task + scope;
+// the decision ticket (task 14) keeps its own title. Shared by "Heute" and "Plan".
+export function aiTitel(t: Messages, locale: Locale) {
   const en = locale === "en";
-  const supabase = await createClient();
-  const [{ data: rows, error: e1 }, { data: basis, error: e2 }, { data: vor, error: e3 }] = await Promise.all([
-    supabase
-      .from("it_tickets")
-      .select(COLS)
-      .not("team_task", "is", null)
-      .is("deleted_at", null)
-      .is("parent_id", null)
-      .neq("route_step", "erledigt")
-      .order("updated_at", { ascending: true })
-      .limit(300),
-    supabase.rpc("marketing_heute_basis"),
-    supabase.rpc("kennzahlen_vorschlaege"),
-  ]);
-  const b = (basis ?? { hebel: {}, erledigt_heute: 0, aufgaben: [] }) as Basis;
-  const hebel = b.hebel;
-  const h = (art: HeuteArt) => hebel[art] ?? { stufe: 2, minuten: 5 };
-  const item = (x: Omit<HeuteAufgabe, "stufe" | "minuten">): HeuteAufgabe => ({ ...x, stufe: h(x.art).stufe, minuten: h(x.art).minuten });
-
   const taskName = (nr: number) => (en ? TASKS_EN[nr]?.[0] : null) ?? routeTask(nr)?.name ?? `#${nr}`;
   // short description of an AI ticket: the decision ticket keeps its title, the others show the form values
   const details = (x: Row) =>
@@ -134,6 +116,31 @@ export async function ladeHeute({ viewerId, t, locale }: { viewerId: string; t: 
     const d = details(x);
     return x.team_task === 14 ? d : d ? `${taskName(x.team_task)}: ${d}` : taskName(x.team_task);
   };
+  return titel;
+}
+
+export async function ladeHeute({ viewerId, t, locale }: { viewerId: string; t: Messages; locale: Locale }): Promise<Heute> {
+  const th = t.marketing_heute;
+  const supabase = await createClient();
+  const [{ data: rows, error: e1 }, { data: basis, error: e2 }, { data: vor, error: e3 }] = await Promise.all([
+    supabase
+      .from("it_tickets")
+      .select(COLS)
+      .not("team_task", "is", null)
+      .is("deleted_at", null)
+      .is("parent_id", null)
+      .neq("route_step", "erledigt")
+      .order("updated_at", { ascending: true })
+      .limit(300),
+    supabase.rpc("marketing_heute_basis"),
+    supabase.rpc("kennzahlen_vorschlaege"),
+  ]);
+  const b = (basis ?? { hebel: {}, erledigt_heute: 0, aufgaben: [] }) as Basis;
+  const hebel = b.hebel;
+  const h = (art: HeuteArt) => hebel[art] ?? { stufe: 2, minuten: 5 };
+  const item = (x: Omit<HeuteAufgabe, "stufe" | "minuten">): HeuteAufgabe => ({ ...x, stufe: h(x.art).stufe, minuten: h(x.art).minuten });
+
+  const titel = aiTitel(t, locale);
   const teamLink = (x: Row) => `/marketing?tab=team#t-${x.key}`;
 
   const aufgaben: HeuteAufgabe[] = [];

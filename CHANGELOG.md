@@ -1,5 +1,9 @@
 # Changelog
 
+## Marketing „Plan“ › Woche und › Wo es hängt (09.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0082**: `marketing_plan_basis()` (Aufgaben aus Vorschlägen aller Personen, „seit“ je offenem KI-Ticket; nur Admins).
+- App: Reiter „Plan“ (`components/marketing/PlanSection.tsx`, `lib/marketing/plan.ts`, `lib/marketing/planActions.ts`), `aiTitel()` aus `heute.ts` gemeinsam genutzt; Sprachdateien. Doku `doku-updates/2026-12-09d.json`.
+
 ## KI-Assistenten: Porträts fürs Marketing-Team, Felix → Ingo, Lena → Olivia (09.12.2026, Branch `dev`, AUF-5, AUF-6)
 - AUF-5: Porträts (512 × 512) und Profilbilder (1200 px breit) für Theo, Paula, Anton, Ben, Greta, Carla, Hugo in `web/public/agenten/`; `marketing.ts` (`avatar`, neues `photo`), Profilseite `ki-team/marketing/[id]` zeigt das Bild oben.
 - AUF-6: angezeigte Namen Ingo (KI) und Olivia (KI) – `agents.ts`, Chat-Anweisungen (`api/chat/route.ts`, mit Hinweis auf die alten Namen), `agentProfile.ts`, Sprachdateien, `wiki_uebersetzen.py`; Kennungen `felix`/`lena` bleiben. Bilder `ingo*.jpg`/`olivia*.jpg` vorerst Kopien der alten Porträts, bis die neuen da sind. Alt-Text der Profilbilder geschlechtsneutral.

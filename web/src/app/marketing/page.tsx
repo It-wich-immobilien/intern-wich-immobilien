@@ -12,10 +12,11 @@
 // Daten: it_tickets / it_ticket_versions mit dem Login der Person (Zeilenschutz), Aktionen: lib/ki-team/routeActions.ts.
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bot, CalendarCheck, Check, CircleHelp, GraduationCap, ExternalLink, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, TrendingUp, Wrench } from "lucide-react";
+import { Bot, CalendarCheck, CalendarRange, Check, CircleHelp, GraduationCap, ExternalLink, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, TrendingUp, Wrench } from "lucide-react";
 import { AD_VIEWS, KennzahlenSection, KPI_SORTS, type AdView, type KpiSort } from "@/components/marketing/KennzahlenSection";
 import { AntonTraining } from "@/components/marketing/AntonTraining";
 import { HeuteSection, ZEITEN } from "@/components/marketing/HeuteSection";
+import { PlanSection } from "@/components/marketing/PlanSection";
 import { AntonUebersicht } from "@/components/ki-team/AntonUebersicht";
 import { EntscheidungKarte } from "@/components/ki-team/EntscheidungKarte";
 import { FormattedText } from "@/components/ui/FormattedText";
@@ -49,22 +50,23 @@ type Version = { ticket_id: string; nr: number; body: string; body_en?: string |
 
 const COLS = "id, key, title, team_task, route_step, route_writer, route_checker, route_details, route_waiting, route_question, route_first_pass, updated_at";
 
-export default async function MarketingDashboard({ searchParams }: { searchParams: Promise<{ ok?: string; fehler?: string; alle?: string; tab?: string; sort?: string; q?: string; zr?: string; von?: string; bis?: string; ziel?: string; plan?: string; kat?: string; lk?: string; zeit?: string }> }) {
+export default async function MarketingDashboard({ searchParams }: { searchParams: Promise<{ ok?: string; fehler?: string; alle?: string; tab?: string; sort?: string; q?: string; zr?: string; von?: string; bis?: string; ziel?: string; plan?: string; kat?: string; lk?: string; zeit?: string; sicht?: string; wer?: string; w?: string }> }) {
   const { t, locale } = await getMessages();
   const tm = t.marketing_dash;
   const tr = t.route;
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
-  const { ok, fehler, alle, tab, sort, q, zr, von, bis, ziel, plan, kat, lk, zeit } = await searchParams;
+  const { ok, fehler, alle, tab, sort, q, zr, von, bis, ziel, plan, kat, lk, zeit, sicht, wer, w } = await searchParams;
   const all = viewer.isAdmin && alle === "1"; // Admins: auch Freigaben anderer sehen
   const isAdmin = viewer.isAdmin && viewer.viewAdmin;
 
   // tabs (admins only): link styled as active/inactive
-  const tabs = (active: "heute" | "team" | "kennzahlen" | "training") =>
+  const tabs = (active: "heute" | "plan" | "team" | "kennzahlen" | "training") =>
     isAdmin ? (
       <nav className="flex gap-2 border-b border-neutral-200 dark:border-neutral-800" aria-label={tm.title}>
         {([
           ["heute", "/marketing", CalendarCheck, tm.tabToday],
+          ["plan", "/marketing?tab=plan", CalendarRange, tm.tabPlan],
           ["team", "/marketing?tab=team", Bot, tm.tabTeam],
           ["kennzahlen", "/marketing?tab=kennzahlen", TrendingUp, tm.tabKpi],
           ["training", "/marketing?tab=training", GraduationCap, tm.tabTraining],
@@ -97,6 +99,27 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
         {ok === "hebel" && <Alert kind="success">{t.marketing_heute.hebel.saved}</Alert>}
         {fehler && <Alert kind="error">{t.tickets.errors[fehler as keyof typeof t.tickets.errors] ?? t.tickets.errors.generic}</Alert>}
         <HeuteSection zeit={(ZEITEN as readonly number[]).includes(z) ? z : null} viewerId={viewer.id} viewerName={viewer.name} isAdmin={isAdmin} />
+      </div>
+    );
+  }
+  // Plan › Woche / › Wo es hängt (WICH-7.8, Fassung 6)
+  if (isAdmin && tab === "plan") {
+    const wn = Number(w ?? 0);
+    return (
+      <div className="mx-auto max-w-6xl space-y-6">
+        <header>
+          <h1 className="flex items-center gap-2 text-2xl font-bold">
+            <Megaphone className="h-6 w-6 text-brand" aria-hidden /> {tm.title}
+          </h1>
+        </header>
+        {tabs("plan")}
+        {fehler && <Alert kind="error">{t.tickets.errors[fehler as keyof typeof t.tickets.errors] ?? t.tickets.errors.generic}</Alert>}
+        <PlanSection
+          sicht={sicht === "haengt" ? "haengt" : "woche"}
+          wer={wer === "alle" ? "alle" : "meine"}
+          w={Number.isInteger(wn) ? Math.max(-8, Math.min(8, wn)) : 0}
+          viewerId={viewer.id}
+        />
       </div>
     );
   }

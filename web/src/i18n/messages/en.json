@@ -1874,7 +1874,8 @@
     "tabTeam": "AI at work",
     "tabKpi": "KPIs",
     "tabTraining": "Anton learns",
-    "tabToday": "Today"
+    "tabToday": "Today",
+    "tabPlan": "Plan"
   },
   "marketing_heute": {
     "greeting": {
@@ -1990,6 +1991,74 @@
     },
     "colleaguesAlone": "{n} tasks are with colleagues.",
     "colleaguesAlone1": "1 task is with colleagues."
+  },
+  "marketing_plan": {
+    "title": "Plan",
+    "week": "Week",
+    "stuck": "Where it is stuck",
+    "year": "Year",
+    "yearLater": "Comes once Niclas provides the occasions and topics per month.",
+    "nobody": "nobody assigned",
+    "steps": {
+      "ki": "AI writing",
+      "pruefung": "AI checking",
+      "freigabe": "Approval",
+      "antwort": "Answer",
+      "umsetzen": "Implement",
+      "aufgabe": "Task"
+    },
+    "dur": {
+      "lt1h": "under 1 h",
+      "hours": "{n} h",
+      "day1": "1 day",
+      "days": "{n} days"
+    },
+    "weekSentence": "Open in marketing: {mine} steps with you, {ai} with the AI team, {others} with colleagues.",
+    "onlyMine": "Only mine",
+    "all": "All",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "This week",
+    "range": "Week from {von} to {bis}",
+    "overdue": "Overdue: {n}",
+    "dueOn": "due {d}",
+    "toToday": "To today",
+    "today": "today",
+    "nothingPlanned": "Nothing planned.",
+    "dayEarlier": "One day earlier",
+    "dayLater": "One day later",
+    "removeDate": "Remove date",
+    "fixed": {
+      "anton": "Anton's ad review (runs by itself on Mondays) – look at it and approve",
+      "approvals": "Approvals in one go (Niclas's proposal)"
+    },
+    "noDate": "Without a date",
+    "noDateHint": "With Mon to Fri you put a task on a day of this week. This sets its due date, as on the ticket page.",
+    "nothingMine": "Nothing is open with you right now.",
+    "allDated": "Everything has a date.",
+    "waitingFor": "waiting for {d}",
+    "putOnDay": "Put on a day",
+    "howBuilt": "How the week is built",
+    "howBuiltText": "Real data: all open tasks of the AI team and the tasks from “Suggestions from the numbers”. A day is the ticket's due date; tasks without a due date are listed under “Without a date”. “Only mine” shows what is waiting for you right now. Fixed times: Monday 6:40 Anton's ad review runs by itself; approvals in one go at 9:00 and 15:00 is Niclas's proposal from version 6.",
+    "stuckSentence": "{n} of {m} open tasks are waiting for {name}, the oldest for {d}.",
+    "stuckNote": "“For” = since the last step (e.g. since the AI finished or since the approval). Traffic light: people yellow from 2, red from 3 days; AI yellow from 2 hours, red from one day.",
+    "perPerson": "Per person",
+    "perAi": "Per AI assistant",
+    "noPerson": "Nothing is waiting for anyone.",
+    "noAi": "No AI assistant has anything open.",
+    "waiting": "{n} waiting for this person, longest {d}",
+    "aiWaiting": "{n} in progress, longest {d}",
+    "showItems": "Show {n}",
+    "longest": "Waiting the longest",
+    "waitsFor": "waiting for {name}",
+    "nothingStuck": "Nothing is stuck. Everything in marketing is done right now.",
+    "tips": {
+      "approvals": "Tip from version 6: bundle approvals twice a day, at 9:00 and 15:00, instead of one by one.",
+      "noDate": "Tip: put tasks without a date on a day under “Week”.",
+      "aiSlow": "An AI normally needs minutes. If it waits longer, check the protocol to see whether the AI service is running.",
+      "aiOk": "Running – you are called when it is your turn.",
+      "protocol": "Open protocol"
+    }
   },
   "kennzahlen": {
     "title": "KPIs",

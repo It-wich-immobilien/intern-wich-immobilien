@@ -1870,7 +1870,8 @@
     "tabTeam": "KI bei der Arbeit",
     "tabKpi": "Kennzahlen",
     "tabTraining": "Anton lernt",
-    "tabToday": "Heute"
+    "tabToday": "Heute",
+    "tabPlan": "Plan"
   },
   "marketing_heute": {
     "greeting": {
@@ -1986,6 +1987,74 @@
     },
     "colleaguesAlone": "{n} Aufgaben liegen bei Kollegen.",
     "colleaguesAlone1": "Eine Aufgabe liegt bei Kollegen."
+  },
+  "marketing_plan": {
+    "title": "Plan",
+    "week": "Woche",
+    "stuck": "Wo es hängt",
+    "year": "Jahr",
+    "yearLater": "Kommt, sobald Niclas die Anlässe und Themen je Monat liefert.",
+    "nobody": "niemand zugewiesen",
+    "steps": {
+      "ki": "KI schreibt",
+      "pruefung": "KI prüft",
+      "freigabe": "Freigabe",
+      "antwort": "Antwort",
+      "umsetzen": "Umsetzen",
+      "aufgabe": "Aufgabe"
+    },
+    "dur": {
+      "lt1h": "unter 1 Std.",
+      "hours": "{n} Std.",
+      "day1": "1 Tag",
+      "days": "{n} Tagen"
+    },
+    "weekSentence": "Offen im Marketing: {mine} Schritte bei dir, {ai} beim KI-Team, {others} bei Kollegen.",
+    "onlyMine": "Nur meine",
+    "all": "Alle",
+    "prevWeek": "Vorige Woche",
+    "nextWeek": "Nächste Woche",
+    "thisWeek": "Diese Woche",
+    "range": "Woche vom {von} bis {bis}",
+    "overdue": "Überfällig: {n}",
+    "dueOn": "fällig {d}",
+    "toToday": "Auf heute",
+    "today": "heute",
+    "nothingPlanned": "Nichts geplant.",
+    "dayEarlier": "Einen Tag früher",
+    "dayLater": "Einen Tag später",
+    "removeDate": "Termin entfernen",
+    "fixed": {
+      "anton": "Antons Anzeigen-Bewertung (läuft montags von selbst) – ansehen und freigeben",
+      "approvals": "Freigaben gebündelt (Vorschlag Niclas)"
+    },
+    "noDate": "Ohne Termin",
+    "noDateHint": "Mit Mo bis Fr legst du eine Aufgabe auf einen Tag dieser Woche. Das setzt ihre Fälligkeit, wie auf der Ticket-Seite.",
+    "nothingMine": "Bei dir ist gerade nichts offen.",
+    "allDated": "Alles hat einen Termin.",
+    "waitingFor": "wartet seit {d}",
+    "putOnDay": "Auf einen Tag legen",
+    "howBuilt": "So ist die Woche gebaut",
+    "howBuiltText": "Echte Daten: alle offenen Aufgaben des KI-Teams und die Aufgaben aus „Vorschläge aus den Zahlen“. Ein Tag ist die Fälligkeit des Tickets; Aufgaben ohne Fälligkeit stehen unter „Ohne Termin“. „Nur meine“ zeigt, was gerade auf dich wartet. Feste Zeiten: Montag 6:40 läuft Antons Anzeigen-Bewertung von selbst; Freigaben gebündelt um 9 und 15 Uhr ist Niclas’ Vorschlag aus Fassung 6.",
+    "stuckSentence": "{n} von {m} offenen Aufgaben warten auf {name}, die älteste seit {d}.",
+    "stuckNote": "„Seit“ = seit dem letzten Schritt (z. B. seit die KI fertig ist oder seit der Freigabe). Ampel: Menschen gelb ab 2, rot ab 3 Tagen; KI gelb ab 2 Stunden, rot ab einem Tag.",
+    "perPerson": "Pro Person",
+    "perAi": "Pro KI-Assistent",
+    "noPerson": "Bei niemandem wartet etwas.",
+    "noAi": "Kein KI-Assistent hat etwas offen.",
+    "waiting": "{n} warten auf diese Person, am längsten {d}",
+    "aiWaiting": "{n} in Arbeit, am längsten {d}",
+    "showItems": "{n} anzeigen",
+    "longest": "Am längsten wartend",
+    "waitsFor": "wartet auf {name}",
+    "nothingStuck": "Nichts hängt. Im Marketing ist gerade alles erledigt.",
+    "tips": {
+      "approvals": "Tipp aus Fassung 6: Freigaben zweimal am Tag bündeln, um 9 und um 15 Uhr, statt einzeln.",
+      "noDate": "Tipp: Aufgaben ohne Termin unter „Woche“ auf einen Tag legen.",
+      "aiSlow": "Eine KI braucht normalerweise Minuten. Wartet es länger, im Protokoll nachsehen, ob der KI-Dienst läuft.",
+      "aiOk": "Läuft – du wirst geholt, wenn du dran bist.",
+      "protocol": "Protokoll öffnen"
+    }
   },
   "kennzahlen": {
     "title": "Kennzahlen",
