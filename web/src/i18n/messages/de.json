@@ -353,7 +353,8 @@
       "route_question": "Rückfrage vom KI-Team",
       "route_implement": "Freigegeben – bitte umsetzen",
       "route_knowledge": "Wissen fehlt – bitte ergänzen",
-      "kampagne_neu": "Neue Kampagne zuordnen"
+      "kampagne_neu": "Neue Kampagne zuordnen",
+      "morgen_check": "Morgen-Check: etwas läuft nicht"
     },
     "close": "Schließen",
     "open": "Öffnen",
@@ -515,7 +516,8 @@
       "activity": "Aktivitäten",
       "views": "Einsicht Kundendaten",
       "trash": "Papierkorb",
-      "akquise": "Akquise-Umzug"
+      "akquise": "Akquise-Umzug",
+      "morningCheck": "Morgen-Check"
     },
     "sections": {
       "people": "Personen",
@@ -779,6 +781,85 @@
         "bewertungen": "Bewertungen (Sterne je Tag)",
         "google_bewertungen": "Google-Bewertungen (Anzahl, Schnitt)",
         "markt_kauffaelle": "Kauffälle je Landkreis und Jahr"
+      }
+    }
+  },
+  "morgenCheck": {
+    "title": "Morgen-Check",
+    "intro": "Ob die automatischen Abläufe gelaufen sind – geprüft an den Daten, die sie hinterlassen. Grün = in Ordnung, gelb = ansehen, rot = läuft nicht. Bei gelb und rot steht, was zu tun ist und welches Log hilft.",
+    "allOk": "Alle {n} Abläufe laufen.",
+    "open": "Öffnen",
+    "never": "noch nie",
+    "last": "zuletzt {when}",
+    "todo": "Was tun:",
+    "logOn": "Log auf dem Server (wich@srv2189737):",
+    "status": {
+      "ok": "in Ordnung",
+      "warn": "ansehen",
+      "fail": "läuft nicht"
+    },
+    "abo": {
+      "on": "Morgens benachrichtigen",
+      "off": "Nicht mehr benachrichtigen",
+      "hintOff": "Aus: Du bekommst keine Morgen-Nachricht, und die Karte erscheint nicht auf deinem Dashboard.",
+      "hintOn": "An: Um 6:50 kommt eine Benachrichtigung, wenn etwas gelb oder rot ist – sonst nichts. Die Karte steht oben auf deinem Dashboard.",
+      "savedOn": "Morgen-Check eingeschaltet.",
+      "savedOff": "Morgen-Check ausgeschaltet."
+    },
+    "jobs": {
+      "meta": {
+        "name": "Meta-Abruf",
+        "when": "jede Nacht 04:20 – Werbekosten und Anzeigen",
+        "ok": "Werbezahlen bis {d}.",
+        "warn": "Lief, aber die Zahlen enden am {d}. Meta liefert manchmal verspätet – morgen noch einmal ansehen.",
+        "fail": "Lief seit über einem Tag nicht.",
+        "todo": "Meist ist der Meta-Schlüssel ungültig oder Meta war nicht erreichbar.",
+        "log": "kennzahlen-meta.log"
+      },
+      "vibetrack": {
+        "name": "VibeTrack-Abruf",
+        "when": "jede Nacht 04:35 – Anfragen von der Website",
+        "ok": "Letzte Anfrage: {d}.",
+        "warn": "Lief mit Hinweis.",
+        "fail": "Lief seit über einem Tag nicht.",
+        "todo": "Meist ist der VibeTrack-Schlüssel ungültig oder VibeTrack war nicht erreichbar.",
+        "log": "kennzahlen-vibetrack.log"
+      },
+      "onoffice": {
+        "name": "onOffice-Aufträge",
+        "when": "jede Nacht 04:50 – Aufträge, Verkäufe, Provision",
+        "ok": "{n} Objekte aktuell.",
+        "warn": "Lief mit Hinweis.",
+        "fail": "Lief seit über einem Tag nicht.",
+        "todo": "Meist fehlen die onOffice-Schlüssel (sie kommen aus der prod-.env) oder onOffice war nicht erreichbar.",
+        "log": "onoffice-auftraege.log"
+      },
+      "akquise": {
+        "name": "Akquise-Kopie",
+        "when": "alle 30 Minuten – Tabellen ohne Kundendaten (WICH-18)",
+        "ok": "Alle Tabellen aktuell.",
+        "warn": "{n} Tabelle(n) mit Hinweis – Details unter Admin › Akquise-Umzug.",
+        "fail": "Lief seit über einer Stunde nicht.",
+        "todo": "Bei „HTTP 401“ ist der Akquise-Schlüssel ungültig; sonst prüfen, ob die Zeile im crontab steht.",
+        "log": "akquise-kopie.log"
+      },
+      "ki": {
+        "name": "KI-Dienst",
+        "when": "jede Minute – das KI-Team arbeitet Aufgaben ab",
+        "ok": "Nichts hängt.",
+        "warn": "{e} Fehler in den letzten 24 Stunden, aber nichts hängt.",
+        "fail": "{n} Aufgabe(n) hängen seit über 30 Minuten.",
+        "todo": "Prüfen, ob die Zeile im crontab steht und OpenRouter noch Guthaben hat (Admin › Überblick).",
+        "log": "ki-team-dienst.log"
+      },
+      "anton": {
+        "name": "Antons Montags-Bewertung",
+        "when": "montags 06:40 – Bewertung der laufenden Anzeigen",
+        "ok": "Zuletzt angelegt am {d}.",
+        "warn": "Lief mit Hinweis.",
+        "fail": "Diese Woche wurde noch keine Bewertung angelegt.",
+        "todo": "Die Zeile mit --anton-woche im crontab prüfen.",
+        "log": "ki-team-dienst.log"
       }
     }
   },

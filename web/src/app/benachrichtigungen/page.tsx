@@ -13,7 +13,7 @@ type Row = {
     | "request_new" | "request_approved" | "request_rejected" | "docsync_conflict" | "ticket_new" | "ticket_status" | "ticket_comment"
     | "task_new" | "ticket_added" | "ticket_review" | "ticket_returned" | "reviewer_removed"
     | "idea_new" | "idea_returned" | "idea_decided" | "note_reminder" | "news" | "mention"
-    | "route_approve" | "route_question" | "route_implement" | "route_knowledge" | "kampagne_neu";
+    | "route_approve" | "route_question" | "route_implement" | "route_knowledge" | "kampagne_neu" | "morgen_check";
   title: string;
   created_at: string;
   read_at: string | null;

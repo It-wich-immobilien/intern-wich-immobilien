@@ -1,5 +1,10 @@
 # Changelog
 
+## Morgen-Check: laufen die automatischen Abläufe? (09.12.2026, Branch `dev`)
+- Migration **0085**: `morgen_check_liste()` (sechs Prüfungen), `morgen_check()` (Admins), `morgen_check_abo()`, `morgen_check_melden()` (nur Dienst), Tabelle `morgen_check_abo`, Benachrichtigungsart `morgen_check`.
+- `deploy/morgen_check.py` (neu): 06:50, schickt nur bei gelb/rot eine Benachrichtigung an Admins, die es eingeschaltet haben.
+- App: `/admin/morgen-check` (Liste, „Was tun“, Log-Befehl, Ein/Aus), Karte oben auf dem Dashboard für eingeschaltete Admins, Reiter im Admin-Bereich, Link der Benachrichtigung. Sprachdateien. Doku `doku-updates/2026-12-09g.json`.
+
 ## Akquise-Umzug Teil 1: Tabellen ohne Kundendaten (09.12.2026, Branch `dev`, WICH-18)
 - Migration **0084**: `akquise_kopie` (nur zehn erlaubte Tabellen, Prüfregel), `akquise_kopie_laeufe`, `akquise_kopie_stand()` (nur Admins).
 - `deploy/akquise_kopie.py` (neu, nur Standardbibliothek): vollständige Kopie je Tabelle alle 30 Minuten, Schutz gegen plötzlich leere Antworten, `--probe`, `--nur`.

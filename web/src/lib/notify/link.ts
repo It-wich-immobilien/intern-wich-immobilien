@@ -4,6 +4,7 @@ export function notificationHref(kind: string, ticketKey: string | null, pagePat
   if (kind === "route_approve") return ticketKey ? `/marketing?tab=team#t-${ticketKey}` : "/marketing?tab=team#freigaben";
   // a new Meta campaign asks to be assigned (0079): KPIs page, at the districts
   if (kind === "kampagne_neu") return "/marketing?tab=kennzahlen#landkreise";
+  if (kind === "morgen_check") return "/admin/morgen-check";
   if (kind.startsWith("ticket_") || kind.startsWith("idea_") || kind.startsWith("route_") || kind === "task_new" || kind === "reviewer_removed" || kind === "mention")
     return ticketKey ? `/tickets/${ticketKey}` : "/tickets";
   if (kind === "note_reminder") return "/#notizen";

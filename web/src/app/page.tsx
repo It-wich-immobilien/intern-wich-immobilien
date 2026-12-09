@@ -26,6 +26,8 @@ import { SalesBoard } from "@/components/dashboard/SalesBoard";
 import { BackofficeBoard } from "@/components/dashboard/BackofficeBoard";
 import { MarketingBoard } from "@/components/dashboard/MarketingBoard";
 import { NotesCard, type Note } from "@/components/dashboard/NotesCard";
+import { MorgenCheckListe } from "@/components/admin/MorgenCheck";
+import { ladeMorgenCheck } from "@/lib/admin/morgenCheck";
 
 const SALES_ROLES = ["sales", "akquise", "management"];
 const OFFICE_ROLES = ["office", "management"];
@@ -169,6 +171,9 @@ export default async function DashboardPage() {
     </Link>
   );
 
+  // morning check card: only for admins viewing their own dashboard (0085)
+  const morgen = viewer.isAdmin && !viewer.actingAs ? await ladeMorgenCheck() : null;
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <RememberList />
@@ -193,6 +198,9 @@ export default async function DashboardPage() {
           <p className="text-sm text-neutral-600">{t.dashboard.noRoles}</p>
         )}
       </section>
+
+      {/* ---------- morning check (admins who switched it on under Admin › Morning check) ---------- */}
+      {morgen?.abo && <MorgenCheckListe checks={morgen.checks} t={t} locale={locale} kompakt />}
 
       {/* ---------- numbers ---------- */}
       <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">

@@ -353,7 +353,8 @@
       "route_question": "Question from the AI team",
       "route_implement": "Approved – please carry out",
       "route_knowledge": "Knowledge missing – please add",
-      "kampagne_neu": "Assign new campaign"
+      "kampagne_neu": "Assign new campaign",
+      "morgen_check": "Morning check: something is not running"
     },
     "close": "Close",
     "open": "Open",
@@ -515,7 +516,8 @@
       "activity": "Activity",
       "views": "Customer data views",
       "trash": "Recycle bin",
-      "akquise": "Akquise move"
+      "akquise": "Akquise move",
+      "morningCheck": "Morning check"
     },
     "sections": {
       "people": "People",
@@ -779,6 +781,85 @@
         "bewertungen": "Reviews (stars per day)",
         "google_bewertungen": "Google reviews (count, average)",
         "markt_kauffaelle": "Purchases per district and year"
+      }
+    }
+  },
+  "morgenCheck": {
+    "title": "Morning check",
+    "intro": "Whether the automatic jobs ran – checked against the data they leave behind. Green = fine, yellow = take a look, red = not running. For yellow and red it says what to do and which log helps.",
+    "allOk": "All {n} jobs are running.",
+    "open": "Open",
+    "never": "never",
+    "last": "last {when}",
+    "todo": "What to do:",
+    "logOn": "Log on the server (wich@srv2189737):",
+    "status": {
+      "ok": "fine",
+      "warn": "take a look",
+      "fail": "not running"
+    },
+    "abo": {
+      "on": "Notify me in the morning",
+      "off": "Stop notifying me",
+      "hintOff": "Off: you get no morning notification, and the card does not appear on your dashboard.",
+      "hintOn": "On: at 6:50 you get a notification if something is yellow or red – otherwise nothing. The card is at the top of your dashboard.",
+      "savedOn": "Morning check switched on.",
+      "savedOff": "Morning check switched off."
+    },
+    "jobs": {
+      "meta": {
+        "name": "Meta fetch",
+        "when": "every night 04:20 – ad spend and ads",
+        "ok": "Ad figures up to {d}.",
+        "warn": "Ran, but the figures end on {d}. Meta is sometimes late – look again tomorrow.",
+        "fail": "Has not run for more than a day.",
+        "todo": "Usually the Meta key is invalid or Meta was not reachable.",
+        "log": "kennzahlen-meta.log"
+      },
+      "vibetrack": {
+        "name": "VibeTrack fetch",
+        "when": "every night 04:35 – inquiries from the website",
+        "ok": "Latest inquiry: {d}.",
+        "warn": "Ran with a note.",
+        "fail": "Has not run for more than a day.",
+        "todo": "Usually the VibeTrack key is invalid or VibeTrack was not reachable.",
+        "log": "kennzahlen-vibetrack.log"
+      },
+      "onoffice": {
+        "name": "onOffice mandates",
+        "when": "every night 04:50 – mandates, sales, commission",
+        "ok": "{n} properties up to date.",
+        "warn": "Ran with a note.",
+        "fail": "Has not run for more than a day.",
+        "todo": "Usually the onOffice keys are missing (they come from the prod .env) or onOffice was not reachable.",
+        "log": "onoffice-auftraege.log"
+      },
+      "akquise": {
+        "name": "Akquise copy",
+        "when": "every 30 minutes – tables without customer data (WICH-18)",
+        "ok": "All tables up to date.",
+        "warn": "{n} table(s) with a note – details under Admin › Akquise move.",
+        "fail": "Has not run for more than an hour.",
+        "todo": "“HTTP 401” means the Akquise key is invalid; otherwise check that the line is in the crontab.",
+        "log": "akquise-kopie.log"
+      },
+      "ki": {
+        "name": "AI service",
+        "when": "every minute – the AI team works through its tasks",
+        "ok": "Nothing is stuck.",
+        "warn": "{e} errors in the last 24 hours, but nothing is stuck.",
+        "fail": "{n} task(s) stuck for more than 30 minutes.",
+        "todo": "Check that the line is in the crontab and that OpenRouter still has credit (Admin › Overview).",
+        "log": "ki-team-dienst.log"
+      },
+      "anton": {
+        "name": "Anton's Monday review",
+        "when": "Mondays 06:40 – review of the running ads",
+        "ok": "Last created on {d}.",
+        "warn": "Ran with a note.",
+        "fail": "No review has been created this week yet.",
+        "todo": "Check the line with --anton-woche in the crontab.",
+        "log": "ki-team-dienst.log"
       }
     }
   },
