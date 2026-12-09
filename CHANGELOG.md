@@ -1,5 +1,11 @@
 # Changelog
 
+## Anton sieht die Videos, echter Video-Player (09.12.2026, Branch `dev`, WICH-7.5)
+- Migration **0087**: `meta_ads.video_id`, `video_seite`, `video_laenge`, `video_bild_pfad`, `video_quelle`, `video_geladen_am`; Ansicht `kennzahlen_anzeigen` mit `video_bild_pfad`, `video_laenge`.
+- `kennzahlen_meta.py`: merkt sich Video und Seite; neue Videos → Seitenschlüssel → Videodatei → 4 Standbilder (ffmpeg, 2 × 2) in den Speicher, Video gelöscht; höchstens 25 je Nacht.
+- `anton_anzeigen.py`: Video-Anzeigen mit Standbildern statt Titelbild; neue Regel „Video (4 Standbilder, X s)“, nichts über Ton.
+- App: Route `/marketing/anzeigenvideo/<adId>/datei` (kurzlebiger Link zur Videodatei), `VideoAbspielen.tsx` mit eigenem Player und Rückfall auf Metas Vorschau. Sprachdateien. Doku `doku-updates/2026-12-09j.json`.
+
 ## „Sind wir auf Kurs?“: 2 × 2, drei Monate, „Schnitt“ (09.12.2026, Branch `dev`, WICH-21)
 - Kacheln 2 × 2 statt 4 nebeneinander; Balken und „Schnitt“ wieder über die drei Monate davor; „üblich“ heißt jetzt „Schnitt“ („über/unter dem Schnitt“); Jahreszeile unter den Kacheln entfernt.
 

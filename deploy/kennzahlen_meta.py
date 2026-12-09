@@ -31,8 +31,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -281,14 +285,17 @@ def fetch_ads(meta: Meta, db: Supabase, account: str) -> list[dict]:
         title, body, link = ad_texts(a.get("creative"))
         fmt, pic_url, pic_hash, count = ad_picture(a.get("creative"))
         cr = a.get("creative") or {}
+        spec = cr.get("object_story_spec") or {}
+        video_id = (cr.get("video_id") or (spec.get("video_data") or {}).get("video_id")) if fmt == "video" else None
         candidates.append({"ad_id": a["id"], "creative_id": cr.get("id"), "url": pic_url, "hash": pic_hash,
-                           "thumb": cr.get("thumbnail_url")})
+                           "thumb": cr.get("thumbnail_url"), "video_id": video_id, "page": spec.get("page_id")})
         rows.append({
             "format": fmt, "bilder_anzahl": count, "cta": cr.get("call_to_action_type"),
             "ad_id": a["id"], "ad_name": a.get("name"), "status": a.get("status"), "created_time": a.get("created_time"),
             "adset_id": a.get("adset_id"), "adset_name": (a.get("adset") or {}).get("name"),
             "campaign_id": a.get("campaign_id"), "campaign_name": (a.get("campaign") or {}).get("name"),
             "title": title, "body": body, "link_url": link, "updated_at": datetime.now(timezone.utc).isoformat(),
+            "video_id": video_id, "video_seite": spec.get("page_id") if video_id else None,
         })
     db.upsert("meta_ads", "ad_id", rows)
     return candidates
@@ -307,6 +314,81 @@ def download(url: str) -> tuple[bytes, str] | None:
     if ctype not in IMAGE_TYPES or len(data) > 5 * 1024 * 1024:
         return None
     return data, ctype
+
+
+MAX_VIDEOS = 25                     # new videos per night (each is downloaded once, then only its frames are kept)
+MAX_VIDEO_BYTES = 300 * 1024 * 1024
+
+
+def video_frames(path: str, length: float | None, out: str) -> None:
+    """4 still frames (beginning, ¼, ½, ¾) side by side as ONE picture (2 × 2) with ffmpeg."""
+    fps = f"4/{max(length, 1.0):.3f}" if length else "1/5"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "0.3", "-i", path,
+                    "-vf", f"fps={fps},scale=480:-2,tile=2x2:padding=6:color=white", "-frames:v", "1", "-q:v", "4", out],
+                   check=True, timeout=180, stdin=subprocess.DEVNULL)
+
+
+def fetch_videos(meta: Meta, db: Supabase, candidates: list[dict]) -> tuple[int, int, int]:
+    """Anton watches videos (0087): for each NEW video, a 2 × 2 picture of 4 frames into the bucket.
+    The page hands out a page key (our key has pages_read_engagement); with it Meta gives the video file.
+    The video itself is deleted right after. Returns (new, unchanged, failed)."""
+    if not shutil.which("ffmpeg"):
+        log("  Hinweis: ffmpeg fehlt auf dem Server – keine Video-Standbilder")
+        return 0, 0, 0
+    stored = {r["ad_id"]: r.get("video_quelle") for r in db.select("meta_ads", "select=ad_id,video_quelle")}
+    todo = [c for c in candidates if c.get("video_id") and c.get("page") and stored.get(c["ad_id"]) != c["video_id"]]
+    same = sum(1 for c in candidates if c.get("video_id") and stored.get(c["ad_id"]) == c["video_id"])
+    if len(todo) > MAX_VIDEOS:
+        log(f"  Hinweis: {len(todo)} neue Videos, heute nur {MAX_VIDEOS} – der Rest folgt in den nächsten Nächten")
+        todo = todo[:MAX_VIDEOS]
+    page_keys: dict[str, Meta | None] = {}
+    done: dict[str, tuple[bytes, float | None]] = {}   # the same video in several ads: cut only once
+    new = failed = 0
+    for c in todo:
+        vid = c["video_id"]
+        try:
+            if vid not in done:
+                if c["page"] not in page_keys:
+                    try:
+                        tok = meta.get(c["page"], {"fields": "access_token"}).get("access_token")
+                        page_keys[c["page"]] = Meta(tok, meta.base.rstrip("/").rsplit("/", 1)[-1]) if tok else None
+                    except MetaError as e:
+                        log(f"  Hinweis: Seite {c['page']} gibt keinen Seitenschlüssel ({e})")
+                        page_keys[c["page"]] = None
+                pm = page_keys[c["page"]]
+                if pm is None:
+                    failed += 1
+                    continue
+                info = pm.get(vid, {"fields": "source,length"})
+                src, length = info.get("source"), info.get("length")
+                if not src:
+                    failed += 1
+                    continue
+                with tempfile.TemporaryDirectory(prefix="anzeigenvideo-") as tmp:
+                    path, out = os.path.join(tmp, "v.mp4"), os.path.join(tmp, "f.jpg")
+                    req = urllib.request.Request(src, headers={"User-Agent": USER_AGENT})
+                    with urllib.request.urlopen(req, timeout=180) as res, open(path, "wb") as f:
+                        size = 0
+                        while chunk := res.read(1024 * 1024):
+                            size += len(chunk)
+                            if size > MAX_VIDEO_BYTES:
+                                raise RuntimeError("Video größer als 300 MB")
+                            f.write(chunk)
+                    video_frames(path, float(length) if length else None, out)
+                    with open(out, "rb") as f:
+                        done[vid] = (f.read(), float(length) if length else None)
+            data, length = done[vid]
+            name = f"{c['ad_id']}-{hashlib.sha1(('video:' + vid).encode()).hexdigest()[:8]}.jpg"  # same pattern as the pictures (route /marketing/anzeigenbild)
+            db.upload(BUCKET, name, data, "image/jpeg")
+            db.upsert("meta_ads", "ad_id", [{"ad_id": c["ad_id"], "video_bild_pfad": name, "video_laenge": length,
+                                             "video_quelle": vid, "video_geladen_am": datetime.now(timezone.utc).isoformat()}])
+            new += 1
+        except (MetaError, urllib.error.URLError, TimeoutError, RuntimeError, subprocess.SubprocessError, OSError) as e:
+            failed += 1
+            if failed <= 5:
+                log(f"  Video für Anzeige {c['ad_id']} nicht verarbeitet: {str(e)[:150]}")
+        time.sleep(0.5)
+    return new, same, failed
 
 
 def fetch_pictures(meta: Meta, db: Supabase, account: str, candidates: list[dict]) -> tuple[int, int, int]:
@@ -459,6 +541,11 @@ def main() -> int:
             log(f"  Anzeigenbilder: {new} neu, {same} unverändert, {failed} ohne Bild")
         except Exception as e:  # noqa: BLE001 – log and finish normally
             log(f"  FEHLER bei den Anzeigenbildern (Zahlen sind gespeichert): {e}")
+        try:  # video frames for Anton (0087) – like the pictures, never stops the figures
+            new, same, failed = fetch_videos(meta, db, candidates)
+            log(f"  Video-Standbilder: {new} neu, {same} unverändert, {failed} nicht möglich")
+        except Exception as e:  # noqa: BLE001
+            log(f"  FEHLER bei den Video-Standbildern (Zahlen sind gespeichert): {e}")
     log("fertig")
     return 0
 

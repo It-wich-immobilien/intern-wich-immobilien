@@ -153,6 +153,7 @@ def select_ads(db, umfang: str = "laufend") -> tuple[list[dict], dict]:
     since = (date.today() - timedelta(days=DAYS)).isoformat()
     rows = db.select("kennzahlen_anzeigen", {
         "select": "ad_id,ad_name,campaign_id,campaign_name,status,title,body,link_url,cta,format,bilder_anzahl,bild_pfad,"
+                  "video_bild_pfad,video_laenge,"
                   "erster_tag,letzter_tag,ausgaben,impressionen,link_klicks,klickrate_prozent,meta_leads,"
                   "verkaeufer_leads,kaeufer_leads,bewerbungen,kosten_je_verkaeufer_lead",
         "letzter_tag": f"gte.{since}", "ausgaben": "gt.0", "limit": "1000",
@@ -226,7 +227,10 @@ def data_block(ads: list[dict], avg: dict) -> str:
             f"## {r['ref']} – {r.get('ad_name') or r['ad_id']}",
             f"Kampagne: {r.get('campaign_name') or '–'} · Status: {r.get('status') or '–'} · Format: {r.get('format') or '–'}"
             + (f" ({r['bilder_anzahl']} Bilder/Karten)" if (r.get("bilder_anzahl") or 1) > 1 else "")
-            + (f" · Bild: NUR das Titelbild (Standbild) des Videos – siehe Bild {r['ref']}; den Film selbst siehst du NICHT"
+            + (f" · Video ({_num(r.get('video_laenge'))} Sekunden): 4 Standbilder aus dem Film (2 × 2: oben links Anfang, "
+               f"oben rechts ¼, unten links ½, unten rechts ¾) – siehe Bild {r['ref']}; Ton hörst du nicht"
+               if r.get("format") == "video" and r.get("video_bild_pfad") else
+               f" · Bild: NUR das Titelbild (Standbild) des Videos – siehe Bild {r['ref']}; den Film selbst siehst du NICHT"
                if r.get("format") == "video" and r.get("bild_pfad") else
                f" · Bild: {'siehe Bild ' + r['ref'] if r.get('bild_pfad') else 'kein Bild vorhanden'}"),
             f"Laufzeit: {r.get('erster_tag')} bis {r.get('letzter_tag')}",
@@ -250,9 +254,11 @@ def picture_parts(db_url: str, secret: str, ads: list[dict], user_agent: str) ->
     """The ad pictures as image parts for the AI (base64; the bucket is private)."""
     parts = []
     for r in ads:
-        if not r.get("bild_pfad"):
+        # video ads: the 2 × 2 still frames (0087) instead of the cover, if they exist
+        pfad = r.get("video_bild_pfad") if r.get("format") == "video" and r.get("video_bild_pfad") else r.get("bild_pfad")
+        if not pfad:
             continue
-        url = f"{db_url}/storage/v1/object/meta-anzeigen/{urllib.parse.quote(r['bild_pfad'])}"
+        url = f"{db_url}/storage/v1/object/meta-anzeigen/{urllib.parse.quote(pfad)}"
         req = urllib.request.Request(url, headers={"apikey": secret, "User-Agent": user_agent})
         try:
             with urllib.request.urlopen(req, timeout=60) as res:
@@ -309,9 +315,14 @@ def build_messages(card: str, task: dict, ticket: dict, versions: list[dict], kn
         "Je Anzeige genau EINE Änderung – die, die das Ziel ihrer Kategorie am ehesten verbessert. Bei \"laufen_lassen\" "
         "darf sie \"keine\" sein.",
         "Beschreibe beim Bild, was zu sehen ist (Motiv, Personen, Text im Bild, Farben) und wie es wirkt.",
-        "VIDEOS (Format: video): Du siehst nur das Titelbild, nicht den Film. Beginne das Feld \"bild\" mit "
-        "\"Video (nur Titelbild gesehen):\" und beurteile nur das Titelbild als ersten Eindruck. Behaupte nichts über "
-        "Inhalt, Länge, Ton oder Ablauf des Videos. Ein Untertitel im Titelbild ist nur ein Ausschnitt.",
+        "VIDEOS mit Standbildern (im Datenblock steht \"4 Standbilder aus dem Film\"): Du siehst ein Bild mit 4 Szenen "
+        "(oben links Anfang, oben rechts ¼, unten links ½, unten rechts ¾). Beginne das Feld \"bild\" mit "
+        "\"Video (4 Standbilder, X s):\" und beschreibe kurz den Ablauf: was am Anfang zu sehen ist (die ersten Sekunden "
+        "entscheiden, ob jemand stehen bleibt), was sich ändert, ob Text im Bild lesbar ist und ob am Ende klar ist, was "
+        "man tun soll. Ton hörst du nicht – behaupte nichts über Sprache oder Musik; was zwischen den Standbildern "
+        "passiert, weißt du nicht.",
+        "VIDEOS ohne Standbilder (im Datenblock steht \"NUR das Titelbild\"): Du siehst nur das Titelbild. Beginne das "
+        "Feld \"bild\" mit \"Video (nur Titelbild gesehen):\" und behaupte nichts über Inhalt, Länge, Ton oder Ablauf.",
         "Du entscheidest nichts und schaltest nichts: ein Mensch prüft deine Bewertung.",
         "Schreibe auf Deutsch, sachlich und KURZ: \"zahlen\" höchstens eine Zeile, \"bild\", \"text\" und "
         "\"aenderung\" je höchstens 2 Sätze, die Zusammenfassung höchstens 3 Sätze. Keine Emojis.",

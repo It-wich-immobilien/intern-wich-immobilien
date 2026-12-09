@@ -2272,8 +2272,9 @@
       "video": {
         "play": "Video ansehen",
         "close": "Player schließen",
-        "note": "Abgespielt im Player von Meta (lädt erst nach dem Klick von Facebook).",
-        "cover": "Video – oben nur das Titelbild. Anton sieht bisher nur dieses Standbild."
+        "note": "Das echte Video aus dem Werbekonto – Ton an der Steuerleiste einschalten.",
+        "cover": "Video – oben das Titelbild. Anton sieht zusätzlich 4 Standbilder aus dem Film, sobald sie nachts geladen sind.",
+        "noteFallback": "Abgespielt im Player von Meta (die Videodatei war gerade nicht abrufbar)."
       }
     },
     "cols": {

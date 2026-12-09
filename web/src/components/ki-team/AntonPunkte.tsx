@@ -195,7 +195,7 @@ export async function AntonPunkte({ ticketId, ticketKey }: { ticketId: string; t
                               {p.format === "video" && p.ad_id && (
                                 <div className="mt-2 space-y-1">
                                   <p className="text-xs text-neutral-500">{t.kennzahlen.ads.video.cover}</p>
-                                  <VideoAbspielen adId={p.ad_id} label={t.kennzahlen.ads.video.play} close={t.kennzahlen.ads.video.close} note={t.kennzahlen.ads.video.note} />
+                                  <VideoAbspielen adId={p.ad_id} label={t.kennzahlen.ads.video.play} close={t.kennzahlen.ads.video.close} note={t.kennzahlen.ads.video.note} noteFallback={t.kennzahlen.ads.video.noteFallback} />
                                 </div>
                               )}
                             </div>

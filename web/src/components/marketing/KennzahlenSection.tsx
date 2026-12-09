@@ -433,7 +433,7 @@ export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer
                   </figcaption>
                 )}
                 {a.format === "video" && (
-                  <VideoAbspielen adId={a.ad_id} label={tk.ads.video.play} close={tk.ads.video.close} note={tk.ads.video.note} />
+                  <VideoAbspielen adId={a.ad_id} label={tk.ads.video.play} close={tk.ads.video.close} note={tk.ads.video.note} noteFallback={tk.ads.video.noteFallback} />
                 )}
               </figure>
               <div className="min-w-0 space-y-2">

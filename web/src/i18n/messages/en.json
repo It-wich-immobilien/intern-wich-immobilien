@@ -2276,8 +2276,9 @@
       "video": {
         "play": "Watch video",
         "close": "Close player",
-        "note": "Played in Meta's own player (loads from Facebook only after the click).",
-        "cover": "Video – above is only the cover. So far Anton only sees this still."
+        "note": "The real video from the ad account – turn on sound in the controls.",
+        "cover": "Video – above, the cover. Anton also sees 4 still frames from the film once they have been loaded at night.",
+        "noteFallback": "Played in Meta's player (the video file could not be fetched just now)."
       }
     },
     "cols": {
