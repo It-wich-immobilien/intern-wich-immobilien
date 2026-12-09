@@ -1,5 +1,9 @@
 # Changelog
 
+## WICH-18: Akquise-Schnittstelle ansehen (09.12.2026, Branch `dev`, WICH-18)
+- `deploy/akquise_probe.py` (neu, nur Standardbibliothek): ruft nur die Übersicht der Lese-Schnittstelle ab und zeigt Tabellen, Spalten und Zeilenzahl – keine Zeilen, keine Dokumente, keine Kundendaten.
+- Doku `doku-updates/2026-12-09a.json` (Entscheidungslog: Schnittstelle statt Turso/Vercel, Finanzen ziehen nicht um, Antworten von Niclas).
+
 ## Heute: zwei kleine Korrekturen (08.12.2026, Branch `dev`, WICH-7.8)
 - Antons Anzeigen-Bewertung heißt in der Liste jetzt „Anzeigen bewerten: Laufende Anzeigen“ (Aufgabe + Umfang) statt des langen deutschen Auftragstexts – auch auf Englisch richtig.
 - „Läuft ohne dich“: klarer Satz („Das KI-Team ist gerade frei. Eine Aufgabe liegt bei Kollegen.“). Sprachdateien.
