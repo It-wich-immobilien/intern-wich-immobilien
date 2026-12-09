@@ -16,3 +16,11 @@ export const AMPEL_BADGE: Record<Ampel, string> = {
   rot: "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300",
   grau: "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400",
 };
+
+// Niclas 09.12.2026: green from the target, yellow between minimum and target, red below the minimum.
+// Costs (lower is better): green up to the target, yellow up to gelbBis (500 €), red above.
+export function ampelZiel(ist: number | null, minimum: number, ziel: number, hoch: boolean, gelbBis?: number | null): Ampel {
+  if (ist == null || !Number.isFinite(ist)) return "grau";
+  if (hoch) return ist >= ziel ? "gruen" : ist >= minimum ? "gelb" : "rot";
+  return ist <= ziel ? "gruen" : ist <= (gelbBis ?? minimum) ? "gelb" : "rot";
+}

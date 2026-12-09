@@ -1,5 +1,9 @@
 # Changelog
 
+## Ziele: feste Mindestwerte, Ziel = Schnitt der letzten drei Monate (09.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0083**: Mindestwerte von Niclas in `kennzahlen_ziele` (wert = minimum); `kennzahlen_ueberblick()` liefert zusätzlich `monate` (letzte drei abgeschlossene Monate).
+- App: `lib/marketing/ziele.ts` (Monatswert, Ziel aus dem Schnitt), `ampelZiel()` in `ampel.ts`; `ZieleUeberblick.tsx` (letzter Monat, Ziel/Minimum, neue Ampel, Formular nur Minimum + Gelb-Grenze), `zielActions.ts`, „Heute › Die Lage“. Sprachdateien. Doku `doku-updates/2026-12-09e.json`.
+
 ## Marketing „Plan“ › Woche und › Wo es hängt (09.12.2026, Branch `dev`, WICH-7.8)
 - Migration **0082**: `marketing_plan_basis()` (Aufgaben aus Vorschlägen aller Personen, „seit“ je offenem KI-Ticket; nur Admins).
 - App: Reiter „Plan“ (`components/marketing/PlanSection.tsx`, `lib/marketing/plan.ts`, `lib/marketing/planActions.ts`), `aiTitel()` aus `heute.ts` gemeinsam genutzt; Sprachdateien. Doku `doku-updates/2026-12-09d.json`.

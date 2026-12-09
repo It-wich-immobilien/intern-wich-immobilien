@@ -1,18 +1,22 @@
 // KPI overview after Niclas's prototype (Fassung 6, "Zahlen › Überblick"), WICH-7.5, migrations 0071/0081:
 // six targets with a traffic light, and seller leads per week. Admins only (inside the KPIs tab).
-// Targets of 09.12.2026 (Niclas): minimum + target for the rates and mandates, 375 € / 500 € for costs, ROAS ≥ 6
-// instead of ad spend per mandate. Light: green from the target, yellow from three quarters, otherwise red.
+// Niclas 09.12.2026: the six values are fixed minimums (10 · 43 % · 50 % · 21 % · at most 375 € · ROAS 6); the target is
+// the average of the last three completed months, never worse than the minimum (lib/marketing/ziele.ts). Actual value =
+// last completed month. Light: green from the target, yellow between minimum and target, red below the minimum;
+// costs: green up to the target, yellow up to 500 €, red above. ROAS grey until the Akquise data (WICH-18).
 import { Pencil, Info } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { Alert } from "@/components/ui/Alert";
 import { setZiele } from "@/lib/marketing/zielActions";
-import { AMPEL_BADGE, AMPEL_BAR, ampel } from "@/lib/marketing/ampel";
+import { AMPEL_BADGE, AMPEL_BAR, ampelZiel } from "@/lib/marketing/ampel";
+import { monatsWert, zielInfo, type MonatsWerte } from "@/lib/marketing/ziele";
 
 export type ZielKey = "auftraege_monat" | "lead_termin" | "termin_auftrag" | "lead_auftrag" | "kosten_lead" | "roas";
 export type UeberblickAntwort = {
   ziele: Record<ZielKey | "kosten_auftrag", { wert: number; minimum: number | null; gelb_bis: number | null; geaendert_am: string }>;
   monat: string;
+  monate: MonatsWerte[]; // last three completed months, oldest first (0083)
   jahr: string;
   ist: {
     auftraege_monat: number;
@@ -49,20 +53,29 @@ export async function ZieleUeberblick() {
   const num = (n: number | null) => (n == null || !Number.isFinite(n) ? "–" : n.toLocaleString(loc, { maximumFractionDigits: 1 }));
   const day = (d: string | null) => (d ? new Date(d).toLocaleDateString(loc, { dateStyle: "medium", timeZone: "Europe/Berlin" }) : "–");
   const monthName = new Date(a.monat).toLocaleDateString(loc, { month: "long", year: "numeric", timeZone: "UTC" });
-  const year = new Date(a.jahr).getUTCFullYear();
   const div = (x: number, y: number, f = 1) => (y > 0 ? (x * f) / y : null);
   const i = a.ist;
 
-  // the six targets: actual value, direction (hoch = higher is better), format and where the number comes from
+  // the six cards: actual value = last completed month; "year so far" as context; where the number comes from
+  const letzter = a.monate?.[a.monate.length - 1];
+  const yr = {
+    lead_termin: div(i.termine, i.leads, 100),
+    termin_auftrag: div(i.auftraege, i.termine, 100),
+    lead_auftrag: div(i.auftraege, i.leads, 100),
+    kosten_lead: div(i.meta_ausgaben_jahr, i.meta_verkaeufer_leads_jahr),
+  };
   const rows: { k: ZielKey; ist: number | null; hoch: boolean; f: (n: number | null) => string; basis: string }[] = [
-    { k: "auftraege_monat", ist: i.auftraege_monat, hoch: true, f: num, basis: tz.basis.month.replace("{month}", monthName).replace("{n}", String(i.auftraege_laufend)) },
-    { k: "lead_termin", ist: div(i.termine, i.leads, 100), hoch: true, f: pct, basis: tz.basis.akquise.replace("{year}", String(year)) },
-    { k: "termin_auftrag", ist: div(i.auftraege, i.termine, 100), hoch: true, f: pct, basis: tz.basis.akquise.replace("{year}", String(year)) },
-    { k: "lead_auftrag", ist: div(i.auftraege, i.leads, 100), hoch: true, f: pct, basis: tz.basis.akquise.replace("{year}", String(year)) },
-    { k: "kosten_lead", ist: div(i.meta_ausgaben_jahr, i.meta_verkaeufer_leads_jahr), hoch: false, f: eur, basis: tz.basis.meta.replace("{year}", String(year)) },
+    { k: "auftraege_monat", ist: monatsWert("auftraege_monat", letzter), hoch: true, f: num, basis: tz.basis.month.replace("{month}", monthName).replace("{n}", String(i.auftraege_laufend)) },
+    { k: "lead_termin", ist: monatsWert("lead_termin", letzter), hoch: true, f: pct, basis: tz.basis.akquiseMonth.replace("{month}", monthName).replace("{y}", pct(yr.lead_termin)) },
+    { k: "termin_auftrag", ist: monatsWert("termin_auftrag", letzter), hoch: true, f: pct, basis: tz.basis.akquiseMonth.replace("{month}", monthName).replace("{y}", pct(yr.termin_auftrag)) },
+    { k: "lead_auftrag", ist: monatsWert("lead_auftrag", letzter), hoch: true, f: pct, basis: tz.basis.akquiseMonth.replace("{month}", monthName).replace("{y}", pct(yr.lead_auftrag)) },
+    { k: "kosten_lead", ist: monatsWert("kosten_lead", letzter), hoch: false, f: eur, basis: tz.basis.metaMonth.replace("{month}", monthName).replace("{y}", eur(yr.kosten_lead)) },
     // ROAS needs commission rate, origin and withdrawals from the Akquise data (WICH-18): grey until then, no estimate
     { k: "roas", ist: null, hoch: true, f: num, basis: tz.basis.roasLater },
   ];
+  // months the average is taken from, e.g. "Sep–Nov"
+  const mon = (d?: string) => (d ? new Date(d).toLocaleDateString(loc, { month: "short", timeZone: "UTC" }) : "");
+  const spanne = a.monate?.length ? `${mon(a.monate[0]?.monat)}–${mon(letzter?.monat)}` : "";
 
   // leads per week: the running week is drawn, but left out of the averages (it is not over yet)
   const w = a.wochen.map((x) => Number(x.leads));
@@ -90,12 +103,13 @@ export async function ZieleUeberblick() {
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map((r) => {
           const z = a.ziele[r.k];
-          const ziel = Number(z?.wert ?? 0);
-          const minimum = z?.minimum != null ? Number(z.minimum) : null;
+          const minimum = Number(z?.minimum ?? z?.wert ?? 0);
           const gelbBis = z?.gelb_bis != null ? Number(z.gelb_bis) : null;
-          const f = ampel(r.ist, ziel, r.hoch, gelbBis);
-          const share = r.ist == null ? 0 : Math.max(4, Math.min(100, r.hoch ? (r.ist / ziel) * 100 : (ziel / r.ist) * 100));
-          const unterMin = minimum != null && r.ist != null && r.ist < minimum;
+          const { ziel, ausSchnitt } = zielInfo(r.k, minimum, a.monate ?? [], r.hoch);
+          const f = ampelZiel(r.ist, minimum, ziel, r.hoch, gelbBis);
+          const share = r.ist == null || !ziel ? 0 : Math.max(4, Math.min(100, r.hoch ? (r.ist / ziel) * 100 : (ziel / r.ist) * 100));
+          const badge =
+            f === "gruen" ? tz.onTarget : f === "gelb" ? (r.hoch ? tz.aboveMinimum : tz.overTarget) : f === "grau" ? tz.noData : r.hoch ? tz.belowMinimum : tz.overLimit.replace("{v}", r.f(gelbBis));
           return (
             <li key={r.k} className="card space-y-2 p-4">
               <p className="text-sm text-neutral-600">{tz.names[r.k]}</p>
@@ -103,19 +117,18 @@ export async function ZieleUeberblick() {
               <div className="relative h-2 w-full rounded-full bg-neutral-100 dark:bg-neutral-800" aria-hidden>
                 <div className={`h-full rounded-full ${AMPEL_BAR[f]}`} style={{ width: `${share.toFixed(0)}%` }} />
                 {/* the minimum as a thin mark on the bar (the bar is full at the target) */}
-                {minimum != null && ziel > 0 && (
+                {r.hoch && ziel > minimum && (
                   <span className="absolute -top-1 h-4 w-0.5 bg-neutral-700 dark:bg-neutral-300" style={{ left: `${Math.min(100, (minimum / ziel) * 100).toFixed(0)}%` }} />
                 )}
               </div>
               <p className="flex flex-wrap items-center gap-2 text-xs text-neutral-600">
-                <span className={`rounded-full px-2 py-0.5 font-medium ${AMPEL_BADGE[f]}`}>
-                  {f === "gruen" ? tz.onTarget : f === "gelb" ? tz.close : f === "grau" ? tz.noData : r.hoch ? tz.below : tz.above}
-                </span>
-                {(r.hoch ? tz.targetMin : tz.targetMax).replace("{v}", r.f(ziel))}
-                {minimum != null && <span>· {tz.minimum.replace("{v}", r.f(minimum))}</span>}
-                {gelbBis != null && <span>· {tz.yellowUntil.replace("{v}", r.f(gelbBis))}</span>}
+                <span className={`rounded-full px-2 py-0.5 font-medium ${AMPEL_BADGE[f]}`}>{badge}</span>
+                {(ausSchnitt ? tz.targetAvg.replace("{range}", spanne) : tz.targetIsMinimum).replace("{v}", r.f(ziel))}
               </p>
-              {unterMin && <p className="text-xs font-medium text-red-700 dark:text-red-400">{tz.belowMinimum}</p>}
+              <p className="text-xs text-neutral-600">
+                {(r.hoch ? tz.minimum : tz.maximum).replace("{v}", r.f(minimum))}
+                {gelbBis != null && ` · ${tz.yellowUntil.replace("{v}", r.f(gelbBis))}`}
+              </p>
               <p className="text-xs text-neutral-500">{r.basis}</p>
             </li>
           );
@@ -130,28 +143,19 @@ export async function ZieleUeberblick() {
           {rows.map((r) => {
             const z = a.ziele[r.k];
             const field = "w-full rounded-md border border-neutral-300 px-2 py-1 dark:border-neutral-700 dark:bg-neutral-950";
-            // second field: minimum for the rates and mandates, yellow limit for the cost per inquiry
-            const zweit = r.k === "kosten_lead" ? "gelb" : r.k === "roas" ? null : "min";
+            // the fixed minimum (the target is calculated); for the cost per inquiry also the yellow limit
             return (
               <fieldset key={r.k} className="space-y-1 text-sm">
                 <legend className="text-neutral-600">{tz.names[r.k]}</legend>
                 <div className="flex gap-2">
                   <label className="flex-1 space-y-0.5">
-                    <span className="block text-xs text-neutral-500">{tz.formTarget} ({r.hoch ? tz.min : tz.max})</span>
-                    <input name={r.k} type="number" min="0.1" step="0.1" inputMode="decimal" defaultValue={Number(z?.wert ?? "")} className={field} />
+                    <span className="block text-xs text-neutral-500">{r.hoch ? tz.formMinimum : tz.formMaximum}</span>
+                    <input name={r.k} type="number" min="0.1" step="0.1" inputMode="decimal" defaultValue={Number(z?.minimum ?? z?.wert ?? "")} className={field} />
                   </label>
-                  {zweit && (
+                  {r.k === "kosten_lead" && (
                     <label className="flex-1 space-y-0.5">
-                      <span className="block text-xs text-neutral-500">{zweit === "min" ? tz.formMinimum : tz.formYellow}</span>
-                      <input
-                        name={`${r.k}_${zweit}`}
-                        type="number"
-                        min="0.1"
-                        step="0.1"
-                        inputMode="decimal"
-                        defaultValue={(zweit === "min" ? z?.minimum : z?.gelb_bis) ?? ""}
-                        className={field}
-                      />
+                      <span className="block text-xs text-neutral-500">{tz.formYellow}</span>
+                      <input name={`${r.k}_gelb`} type="number" min="0.1" step="0.1" inputMode="decimal" defaultValue={z?.gelb_bis ?? ""} className={field} />
                     </label>
                   )}
                 </div>

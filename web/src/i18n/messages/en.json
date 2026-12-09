@@ -2344,7 +2344,7 @@
     },
     "ziele": {
       "heading": "Overview: targets",
-      "intro": "Six targets with a traffic light – green from the target, yellow from three quarters of it, otherwise red (ad spend: green up to the target, yellow up to the limit). The black mark on the bar is the minimum. As of: Akquise {akquise}, onOffice {onoffice}, Meta {meta}.",
+      "intro": "Six figures, each for the last completed month. The minimums are fixed (Niclas); the target is the average of the last three completed months, never worse than the minimum. Traffic light: green from the target, yellow between minimum and target, red below the minimum (ad spend: green up to the target, yellow up to €500, red above). As of: Akquise {akquise}, onOffice {onoffice}, Meta {meta}.",
       "names": {
         "auftraege_monat": "Mandates in the month",
         "lead_termin": "Lead becomes appointment",
@@ -2359,7 +2359,9 @@
         "akquise": "Year {year} · Akquise, all sources",
         "meta": "Year {year} · all Meta spend ÷ seller leads from Meta ads (VibeTrack), same period. Whether only qualified inquiries count is still being clarified with Niclas.",
         "metaMandates": "Year {year} · all Meta spend ÷ {n} mandates from Meta leads (same rule as \"Meta only\")",
-        "roasLater": "Expected commission of mandates from ads ÷ ad spend, per whole month. Comes with the Akquise data (WICH-18) – no estimate until then."
+        "roasLater": "Expected commission of mandates from ads ÷ ad spend, per whole month. Comes with the Akquise data (WICH-18) – no estimate until then.",
+        "akquiseMonth": "{month} · Akquise, all sources · leads from this month – the rate can still rise · year so far {y}",
+        "metaMonth": "{month} · Meta spend ÷ seller leads from Meta (VibeTrack) · preliminary: only qualified inquiries count once the Akquise data is in · year so far {y}"
       },
       "onTarget": "on target",
       "close": "close",
@@ -2372,7 +2374,7 @@
       "min": "at least",
       "max": "at most",
       "save": "Save targets",
-      "origin": "Values from Niclas (e-mail 9 Dec 2026). Open: by which rule the targets grow.",
+      "origin": "Minimums from Niclas (e-mail 9 Dec 2026). The target calculates itself from the average of the last three months.",
       "weeksHeading": "Seller leads per week",
       "weeksSub": "last 26 weeks · website (VibeTrack), all sources",
       "week": "Wk {n}",
@@ -2385,7 +2387,15 @@
       "belowMinimum": "below the minimum",
       "formTarget": "Target",
       "formMinimum": "Minimum",
-      "formYellow": "yellow up to"
+      "formYellow": "yellow up to",
+      "aboveMinimum": "above the minimum",
+      "overTarget": "above the target",
+      "overLimit": "above {v}",
+      "targetAvg": "Target {v} (average {range})",
+      "targetIsMinimum": "Target {v} (= minimum, less than three months of data)",
+      "targetValue": "Target {v}",
+      "maximum": "at most {v}",
+      "formMaximum": "at most"
     },
     "vorschlaege": {
       "heading": "Suggestions from the numbers",

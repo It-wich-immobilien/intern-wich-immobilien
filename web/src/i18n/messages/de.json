@@ -2340,7 +2340,7 @@
     },
     "ziele": {
       "heading": "Überblick: Ziele",
-      "intro": "Sechs Ziele mit Ampel – grün ab dem Ziel, gelb ab drei Vierteln davon, sonst rot (Werbekosten: grün bis zum Ziel, gelb bis zur Grenze). Der schwarze Strich auf dem Balken ist das Minimum. Stand: Akquise {akquise}, onOffice {onoffice}, Meta {meta}.",
+      "intro": "Sechs Kennzahlen, jeweils für den letzten abgeschlossenen Monat. Die Mindestwerte sind fest (Niclas); das Ziel ist der Schnitt der letzten drei abgeschlossenen Monate, nie schlechter als das Minimum. Ampel: grün ab dem Ziel, gelb zwischen Minimum und Ziel, rot unter dem Minimum (Werbekosten: grün bis zum Ziel, gelb bis 500 €, rot darüber). Stand: Akquise {akquise}, onOffice {onoffice}, Meta {meta}.",
       "names": {
         "auftraege_monat": "Aufträge im Monat",
         "lead_termin": "Aus Lead wird Termin",
@@ -2355,7 +2355,9 @@
         "akquise": "Jahr {year} · Akquise, alle Quellen",
         "meta": "Jahr {year} · alle Meta-Ausgaben ÷ Verkäufer-Leads aus Meta-Anzeigen (VibeTrack), gleicher Zeitraum. Ob nur qualifizierte Anfragen zählen, klärt Niclas noch.",
         "metaMandates": "Jahr {year} · alle Meta-Ausgaben ÷ {n} Aufträge aus Meta-Leads (Regel wie „Nur Meta“)",
-        "roasLater": "Erwartete Provision der Aufträge aus Werbung ÷ Werbekosten, je ganzer Monat. Kommt mit den Akquise-Daten (WICH-18) – bis dahin keine Schätzung."
+        "roasLater": "Erwartete Provision der Aufträge aus Werbung ÷ Werbekosten, je ganzer Monat. Kommt mit den Akquise-Daten (WICH-18) – bis dahin keine Schätzung.",
+        "akquiseMonth": "{month} · Akquise, alle Quellen · Leads aus diesem Monat – die Quote kann noch steigen · Jahr bisher {y}",
+        "metaMonth": "{month} · Meta-Ausgaben ÷ Verkäufer-Leads aus Meta (VibeTrack) · vorläufig: nur qualifizierte Anfragen zählen, sobald die Akquise-Daten da sind · Jahr bisher {y}"
       },
       "onTarget": "im Ziel",
       "close": "knapp",
@@ -2368,7 +2370,7 @@
       "min": "mindestens",
       "max": "höchstens",
       "save": "Ziele speichern",
-      "origin": "Werte von Niclas (E-Mail 09.12.2026). Offen: nach welcher Regel die Ziele mitwachsen.",
+      "origin": "Mindestwerte von Niclas (E-Mail 09.12.2026). Das Ziel rechnet sich selbst aus dem Schnitt der letzten drei Monate.",
       "weeksHeading": "Verkäufer-Leads je Woche",
       "weeksSub": "letzte 26 Wochen · Website (VibeTrack), alle Quellen",
       "week": "KW {n}",
@@ -2381,7 +2383,15 @@
       "belowMinimum": "unter dem Minimum",
       "formTarget": "Ziel",
       "formMinimum": "Minimum",
-      "formYellow": "gelb bis"
+      "formYellow": "gelb bis",
+      "aboveMinimum": "über dem Minimum",
+      "overTarget": "über dem Ziel",
+      "overLimit": "über {v}",
+      "targetAvg": "Ziel {v} (Schnitt {range})",
+      "targetIsMinimum": "Ziel {v} (= Minimum, noch keine drei Monate Daten)",
+      "targetValue": "Ziel {v}",
+      "maximum": "höchstens {v}",
+      "formMaximum": "höchstens"
     },
     "vorschlaege": {
       "heading": "Vorschläge aus den Zahlen",

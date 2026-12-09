@@ -21,7 +21,8 @@ export async function setZiele(formData: FormData) {
   for (const key of KEYS) {
     if (!formData.has(key)) continue;
     const wert = zahl(formData, key);
-    const minimum = zahl(formData, `${key}_min`);
+    // since 09.12.2026 the entered value IS the fixed minimum; the target is calculated (average of three months)
+    const minimum = wert;
     const gelb = zahl(formData, `${key}_gelb`);
     if (wert === null) continue;
     if (wert === "bad" || minimum === "bad" || gelb === "bad") redirect(`${BACK}&fehler=missingFields#ueberblick`);
