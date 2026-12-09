@@ -1,5 +1,8 @@
 # Changelog
 
+## „Sind wir auf Kurs?“: 2 × 2, drei Monate, „Schnitt“ (09.12.2026, Branch `dev`, WICH-21)
+- Kacheln 2 × 2 statt 4 nebeneinander; Balken und „Schnitt“ wieder über die drei Monate davor; „üblich“ heißt jetzt „Schnitt“ („über/unter dem Schnitt“); Jahreszeile unter den Kacheln entfernt.
+
 ## „Sind wir auf Kurs?“: zwei Monate, klarere Quelle (09.12.2026, Branch `dev`, WICH-21)
 - Balken: dieselben Tage der zwei Monate davor + jetzt; „Üblich“ = Schnitt der zwei ganzen Monate davor.
 - Kachel „Verkäufer-Leads (Website, VibeTrack)“; Erklärung, warum die Akquise-Quoten andere Lead-Zahlen haben.

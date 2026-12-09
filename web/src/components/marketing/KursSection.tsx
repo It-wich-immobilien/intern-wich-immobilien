@@ -1,7 +1,7 @@
 // "Are we on track?" (Niclas 09.12.2026, WICH-21) – first section of the KPIs tab, compact (Caleb 09.12.: less noise).
-// One tile per figure for the running month: NOW · AT THIS PACE (forecast to the month's end) · GOAL (or the usual
+// Four tiles (2 × 2) for the running month: NOW · AT THIS PACE (forecast to the month's end) · GOAL (or the average
 // month), one badge, small bars for the same days in the last three months and this month (hover or tap a bar for the
-// exact numbers), and one footer line for the year. The explanations are folded away at the bottom.
+// exact numbers). The explanations are folded away at the bottom. (The year line was dropped, Caleb 09.12.2026.)
 // Arithmetic: lib/marketing/kurs.ts; daily numbers: kennzahlen_kurs() (0086); targets: kennzahlen_ueberblick (0083).
 import { Info } from "lucide-react";
 import { getMessages } from "@/i18n/server";
@@ -10,7 +10,7 @@ import { Alert } from "@/components/ui/Alert";
 import type { UeberblickAntwort } from "@/components/marketing/ZieleUeberblick";
 import { AMPEL_BADGE, ampelZiel, type Ampel } from "@/lib/marketing/ampel";
 import { zielInfo } from "@/lib/marketing/ziele";
-import { jahresKurs, kursAmpel, monatsAnfang, monatsKurs, type Kurs, type KursDaten } from "@/lib/marketing/kurs";
+import { kursAmpel, monatsAnfang, monatsKurs, type Kurs, type KursDaten } from "@/lib/marketing/kurs";
 
 // a cost per inquiry from fewer leads than this says little – shown grey instead of red
 const WENIG_LEADS = 5;
@@ -49,10 +49,10 @@ export async function KursSection() {
   const kosten = leadsMeta.sofar > 0 ? ausgaben.sofar / leadsMeta.sofar : null;
   const kostenPrognose = leadsMeta.prognose && ausgaben.prognose != null ? ausgaben.prognose / leadsMeta.prognose : null;
 
-  // the usual month = average of the two full months before (Caleb 09.12.: two months, like the bars)
+  // the average month = average of the three full months before (same months as the bars)
   const ueblich = (x: Kurs) => {
-    const w = x.vergleiche.slice(0, 2).map((v) => v.ganzerMonat);
-    return w.every((v) => v != null) ? (w as number[]).reduce((s, v) => s + v, 0) / 2 : null;
+    const w = x.vergleiche.slice(0, 3).map((v) => v.ganzerMonat);
+    return w.every((v) => v != null) ? (w as number[]).reduce((s, v) => s + v, 0) / 3 : null;
   };
   const verlauf = (x: Kurs, u: number | null): { f: Ampel; text: string } => {
     if (x.zuFrueh || x.prognose == null) return { f: "grau", text: tk.tooEarly };
@@ -61,10 +61,10 @@ export async function KursSection() {
     return r > 1.1 ? { f: "gruen", text: tk.aboveUsualShort } : r < 0.9 ? { f: "gelb", text: tk.belowUsualShort } : { f: "grau", text: tk.likeUsualShort };
   };
 
-  // small bars: same days in the last two months + this month; hover/tap shows the numbers
+  // small bars: same days in the last three months + this month; hover/tap shows the numbers
   const balken = (x: Kurs, f: (n: number | null) => string, current: number | null, wert?: (i: number) => number | null): Balken[] => [
-    ...x.vergleiche.slice(0, 2).reverse().map((v, i) => {
-      const w = wert ? wert(1 - i) : v.wert;
+    ...x.vergleiche.slice(0, 3).reverse().map((v, i) => {
+      const w = wert ? wert(2 - i) : v.wert;
       return {
         label: mon(v.monat),
         wert: w,
@@ -75,10 +75,6 @@ export async function KursSection() {
     }),
     { label: mon(monatsAnfang(k.heute)), wert: current, ganz: null, aktuell: true, tip: tk.barTipNow.replace("{d}", String(tagNr(k.bis))).replace("{v}", f(current)) },
   ];
-  const vj = (x: Kurs, f: (n: number | null) => string, wert?: number | null) => {
-    const v = x.vergleiche[3];
-    return tk.lastYearMonth.replace("{month}", mon(v.monat, true)).replace("{v}", f(wert !== undefined ? wert : v.wert));
-  };
 
   const BalkenReihe = ({ items }: { items: Balken[] }) => {
     const max = Math.max(1, ...items.map((b) => b.wert ?? 0));
@@ -113,7 +109,6 @@ export async function KursSection() {
     ziel: string;
     badge: { f: Ampel; text: string };
     bars: Balken[];
-    fuss: string;
     klein?: boolean; // euro amounts: smaller so they stay on one line
   }) => (
     <li className="card flex flex-col p-4">
@@ -136,17 +131,12 @@ export async function KursSection() {
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${AMPEL_BADGE[p.badge.f]}`}>{p.badge.text}</span>
       </p>
       <BalkenReihe items={p.bars} />
-      <p className="mt-2 border-t border-neutral-100 pt-1.5 text-xs text-neutral-500 dark:border-neutral-800">{p.fuss}</p>
     </li>
   );
 
   const fA = auftraege.zuFrueh ? ("grau" as Ampel) : kursAmpel(auftraege, zielA, minA);
   const wenige = leadsMeta.sofar < WENIG_LEADS;
   const fK: Ampel = ausgaben.zuFrueh || wenige ? "grau" : ampelZiel(kosten, minK, zielK, false, gelbK);
-  const yA = jahresKurs(k, "auftraege", true, zielA);
-  const yL = jahresKurs(k, "leads", false, null);
-  const yS = jahresKurs(k, "ausgaben", false, null);
-  const yLm = jahresKurs(k, "leads_meta", false, null);
   const kostenVorm = (i: number) => {
     const s = ausgaben.vergleiche[i]?.wert;
     const l = leadsMeta.vergleiche[i]?.wert;
@@ -160,7 +150,7 @@ export async function KursSection() {
         <span className="text-xs text-neutral-500">{tk.upTo.replace("{d}", bisTxt)}</span>
       </div>
 
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid gap-3 md:grid-cols-2">
         <Kachel
           titel={tk.mandates}
           jetzt={num(auftraege.sofar)}
@@ -169,7 +159,6 @@ export async function KursSection() {
           ziel={num(zielA, 1)}
           badge={{ f: fA, text: auftraege.zuFrueh ? tk.tooEarly : fA === "gruen" ? tk.onTrack : fA === "gelb" ? tk.onlyMinimum : tk.offTrack }}
           bars={balken(auftraege, (n) => num(n), auftraege.sofar)}
-          fuss={`${tk.yearShort.replace("{v}", num(yA.sofar)).replace("{ziel}", num(yA.zielJahr))} · ${tk.yearPace.replace("{v}", num(yA.prognose))} · ${vj(auftraege, (n) => num(n))}`}
         />
         <Kachel
           titel={tk.leads}
@@ -179,7 +168,6 @@ export async function KursSection() {
           ziel={num(ueblich(leads))}
           badge={verlauf(leads, ueblich(leads))}
           bars={balken(leads, (n) => num(n), leads.sofar)}
-          fuss={`${tk.yearOnly.replace("{v}", num(yL.sofar))} · ${tk.yearPace.replace("{v}", num(yL.prognose))} · ${vj(leads, (n) => num(n))}`}
         />
         <Kachel
           titel={tk.spend}
@@ -190,7 +178,6 @@ export async function KursSection() {
           ziel={eur(ueblich(ausgaben))}
           badge={ausgaben.zuFrueh ? { f: "grau", text: tk.tooEarly } : { ...verlauf(ausgaben, ueblich(ausgaben)), f: "grau" }}
           bars={balken(ausgaben, eur, ausgaben.sofar)}
-          fuss={`${tk.yearOnly.replace("{v}", eur(yS.sofar))} · ${tk.yearPace.replace("{v}", eur(yS.prognose))} · ${vj(ausgaben, eur)}`}
         />
         <Kachel
           titel={tk.costPerInquiry}
@@ -212,7 +199,6 @@ export async function KursSection() {
                     : t.kennzahlen.ziele.overLimit.replace("{v}", eur(gelbK)),
           }}
           bars={balken(ausgaben, eur, kosten, kostenVorm)}
-          fuss={`${tk.yearOnly.replace("{v}", eur(yLm.sofar ? yS.sofar / yLm.sofar : null))} · ${tk.preliminaryShort} · ${vj(ausgaben, eur, kostenVorm(3))}`}
         />
       </ul>
 
