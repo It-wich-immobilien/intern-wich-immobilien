@@ -514,7 +514,8 @@
       "access": "Who sees what",
       "activity": "Activity",
       "views": "Customer data views",
-      "trash": "Recycle bin"
+      "trash": "Recycle bin",
+      "akquise": "Akquise move"
     },
     "sections": {
       "people": "People",
@@ -743,6 +744,41 @@
         "missingFields": "Please enter a text (at least 3 characters).",
         "notAllowed": "Only admins can send news.",
         "generic": "That didn't work. Please try again."
+      }
+    },
+    "akquise": {
+      "heading": "Akquise move (WICH-18)",
+      "intro": "What from the Akquise app is already in Wich Intern. Part 1 copies the tables without customer data every 30 minutes through Niclas's read interface – completely, including deletions. The old app keeps running until the switch.",
+      "part1": "Part 1: without customer data (running)",
+      "part2": "Part 2: with customer data (not copied yet)",
+      "part2Text": "People, properties, calls, documents, sales and the change log contain customer data. They do not go into the test system; where and when is decided for part 2.",
+      "targets": "Niclas's targets in the Akquise app",
+      "targetsText": "The targets as stored in the Akquise app (table “ziele”), per user. For comparison with the targets under Marketing › KPIs.",
+      "notYet": "not run yet",
+      "ok": "fine",
+      "rowsHint": "Rows: stored here / according to the Akquise app. A note appears when the numbers do not match or a table suddenly shrinks a lot (then nothing is deleted).",
+      "col": {
+        "table": "Table",
+        "content": "Content",
+        "rows": "Rows",
+        "last": "Last run",
+        "note": "Note",
+        "user": "User",
+        "figure": "Figure",
+        "value": "Value",
+        "changed": "Changed"
+      },
+      "tables": {
+        "ad_tage": "Ad spend, impressions, clicks per day and campaign",
+        "kampagne_quelle": "Which campaign belongs to which source",
+        "werbung_woche": "Advertising per week (manual)",
+        "werbung_hand": "Advertising per month (manual)",
+        "marketing_weeks": "Marketing per week (old records)",
+        "kennzahl_verlauf": "History of the CEO figures",
+        "ziele": "Targets per user",
+        "bewertungen": "Reviews (stars per day)",
+        "google_bewertungen": "Google reviews (count, average)",
+        "markt_kauffaelle": "Purchases per district and year"
       }
     }
   },

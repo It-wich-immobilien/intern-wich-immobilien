@@ -1,5 +1,10 @@
 # Changelog
 
+## Akquise-Umzug Teil 1: Tabellen ohne Kundendaten (09.12.2026, Branch `dev`, WICH-18)
+- Migration **0084**: `akquise_kopie` (nur zehn erlaubte Tabellen, Prüfregel), `akquise_kopie_laeufe`, `akquise_kopie_stand()` (nur Admins).
+- `deploy/akquise_kopie.py` (neu, nur Standardbibliothek): vollständige Kopie je Tabelle alle 30 Minuten, Schutz gegen plötzlich leere Antworten, `--probe`, `--nur`.
+- App: `/admin/akquise` (Stand je Tabelle, Teil 2, Niclas’ Ziele aus der Akquise), Reiter im Admin-Bereich. Sprachdateien. Doku `doku-updates/2026-12-09f.json`.
+
 ## Ziele: feste Mindestwerte, Ziel = Schnitt der letzten drei Monate (09.12.2026, Branch `dev`, WICH-7.8)
 - Migration **0083**: Mindestwerte von Niclas in `kennzahlen_ziele` (wert = minimum); `kennzahlen_ueberblick()` liefert zusätzlich `monate` (letzte drei abgeschlossene Monate).
 - App: `lib/marketing/ziele.ts` (Monatswert, Ziel aus dem Schnitt), `ampelZiel()` in `ampel.ts`; `ZieleUeberblick.tsx` (letzter Monat, Ziel/Minimum, neue Ampel, Formular nur Minimum + Gelb-Grenze), `zielActions.ts`, „Heute › Die Lage“. Sprachdateien. Doku `doku-updates/2026-12-09e.json`.

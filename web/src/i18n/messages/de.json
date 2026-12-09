@@ -514,7 +514,8 @@
       "access": "Wer sieht was",
       "activity": "Aktivitäten",
       "views": "Einsicht Kundendaten",
-      "trash": "Papierkorb"
+      "trash": "Papierkorb",
+      "akquise": "Akquise-Umzug"
     },
     "sections": {
       "people": "Personen",
@@ -743,6 +744,41 @@
         "missingFields": "Bitte einen Text eingeben (mindestens 3 Zeichen).",
         "notAllowed": "Nur Admins können Neuigkeiten verschicken.",
         "generic": "Das hat nicht geklappt. Bitte noch einmal versuchen."
+      }
+    },
+    "akquise": {
+      "heading": "Akquise-Umzug (WICH-18)",
+      "intro": "Was aus der Akquise-App schon in Wich Intern ist. Teil 1 kopiert alle 30 Minuten die Tabellen ohne Kundendaten über Niclas’ Lese-Schnittstelle – vollständig, auch Löschungen. Die alte App bleibt bis zur Umstellung in Betrieb.",
+      "part1": "Teil 1: ohne Kundendaten (läuft)",
+      "part2": "Teil 2: mit Kundendaten (noch nicht kopiert)",
+      "part2Text": "Personen, Objekte, Gespräche, Dokumente, Verkäufe und das Änderungsprotokoll enthalten Kundendaten. Sie kommen nicht ins Testsystem; wohin und wann, wird für Teil 2 entschieden.",
+      "targets": "Niclas’ Ziele in der Akquise-App",
+      "targetsText": "So stehen die Ziele in der Akquise-App (Tabelle „ziele“), je Nutzer. Zum Vergleich mit den Zielen unter Marketing › Kennzahlen.",
+      "notYet": "noch nicht gelaufen",
+      "ok": "in Ordnung",
+      "rowsHint": "Zeilen: hier gespeichert / laut Akquise-App. Ein Hinweis erscheint, wenn die Zahlen nicht passen oder eine Tabelle plötzlich viel kleiner ist (dann wird nichts gelöscht).",
+      "col": {
+        "table": "Tabelle",
+        "content": "Inhalt",
+        "rows": "Zeilen",
+        "last": "Letzter Lauf",
+        "note": "Hinweis",
+        "user": "Nutzer",
+        "figure": "Kennzahl",
+        "value": "Wert",
+        "changed": "Geändert"
+      },
+      "tables": {
+        "ad_tage": "Werbekosten, Impressionen, Klicks je Tag und Kampagne",
+        "kampagne_quelle": "Welche Kampagne zu welcher Quelle gehört",
+        "werbung_woche": "Werbung je Woche (von Hand)",
+        "werbung_hand": "Werbung je Monat (von Hand)",
+        "marketing_weeks": "Marketing je Woche (alte Erfassung)",
+        "kennzahl_verlauf": "Verlauf der CEO-Kennzahlen",
+        "ziele": "Ziele je Nutzer",
+        "bewertungen": "Bewertungen (Sterne je Tag)",
+        "google_bewertungen": "Google-Bewertungen (Anzahl, Schnitt)",
+        "markt_kauffaelle": "Kauffälle je Landkreis und Jahr"
       }
     }
   },
