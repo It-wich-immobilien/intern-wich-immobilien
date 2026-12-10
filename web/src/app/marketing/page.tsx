@@ -146,7 +146,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
     const adsParams = {
       search: (search ?? "").slice(0, 100),
       state: pick<AdState>(AD_STATES, state, "all"),
-      category: pick<AdCategory>(AD_CATEGORIES, category, "all"),
+      category: pick<AdCategory>(AD_CATEGORIES, category, "marketing"),
       order: pick<AdOrder>(AD_ORDERS, order, "best"),
       page: Math.max(1, Math.min(Number.parseInt(page ?? "1", 10) || 1, 500)),
     };

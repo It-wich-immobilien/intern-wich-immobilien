@@ -1,5 +1,12 @@
 # Changelog
 
+## Nur Marketing in den Marketing-Zahlen (10.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0091**: Kategorie „personal“ heißt jetzt „Personal & Arbeitgeber“ (Stellenanzeigen + Team zeigen); Vorschlag aus dem Kampagnennamen erkennt auch Bürokraft, Büromanager, Videograf, Fotograf, Team, Ausbildung. Neue Sicht `meta_ads_daily_marketing` (Meta-Tage ohne diese Kampagnen); neu angelegt mit dieser Quelle, sonst unverändert: `kennzahlen_monat`, `kennzahlen_kampagnen`, `kennzahlen_anzeigen`, `kennzahlen_trichter`, `kennzahlen_kurs`, `kennzahlen_landkreise`, `kennzahlen_vorschlaege`. `meta_ads_search`: Standard „marketing“, Anzahl `non_marketing`.
+- Weiter mit allen Kampagnen: Kategorien-Übersicht (Karte „Personal & Arbeitgeber – nicht Marketing“), Marketing › Anzeigen über den kleinen Link, Morgen-Check, Meldung neuer Kampagnen.
+- `deploy/anton_anzeigen.py`: Anton bewertet nur Marketing-Anzeigen (ohne „personal“).
+- App: Galerie ohne Ansicht „Personal“; Marketing › Anzeigen standardmäßig nur Marketing, darunter kleine Links „Nicht Marketing ansehen“ und „Alle Anzeigen“. i18n angepasst.
+- Doku `doku-updates/2026-12-10e.json`.
+
 ## Hauptlandkreise und „Weitere Landkreise“ (10.12.2026, Branch `dev`, WICH-7.8)
 - Migration **0090**: `wich_main_districts()` = Kronach, Kulmbach, Bayreuth, Sonneberg, Coburg, Lichtenfels, Bamberg, Hof; `wich_kreise()` dazu „Weitere Landkreise“ und „Alle Landkreise (übergreifend)“ (vorher „Oberfranken (übergreifend)“ – Sonneberg liegt in Thüringen). Bestehende Zuordnungen umgestellt (Forchheim/Wunsiedel → Weitere Landkreise). Vorschlag aus dem Kampagnennamen angepasst. `kennzahlen_landkreise`: Aufträge/Verkäufe mit PLZ außerhalb der 8 zählen unter „Weitere Landkreise“. Bis zu 10 Landkreise je Kampagne.
 - `components/marketing/LandkreiseSection.tsx`, `lib/marketing/kreisActions.ts`, i18n `kennzahlen.landkreise` (allDistricts, otherDistricts, note).

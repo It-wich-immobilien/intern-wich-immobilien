@@ -2262,7 +2262,7 @@
         "retargeting": "Retargeting",
         "haus": "House ads",
         "vertrauen": "Trust, awareness",
-        "personal": "Recruiting",
+        "personal": "Recruiting & employer brand",
         "ohne": "Without category"
       },
       "introKat": "Ads of the category \"{kat}\" with spend in the last 90 days (up to 30), measured against their own goal.",
@@ -2428,7 +2428,7 @@
         "suchauftrag": "Search order + investor/MFH",
         "erstgespraech": "First consultation",
         "retargeting": "Retargeting",
-        "personal": "Recruiting"
+        "personal": "Recruiting & employer brand"
       },
       "goals": {
         "vertrauen": "Goal: impressions – many people see us",
@@ -2436,10 +2436,10 @@
         "suchauftrag": "Goal: leads (sellers)",
         "erstgespraech": "Goal: leads (sellers)",
         "retargeting": "Goal: traffic – people who visited come back (own setup)",
-        "personal": "Goal: soft lead – application (conversion)"
+        "personal": "Goal: applications and a good image as an employer (job ads, showing the team). Not counted in the marketing figures."
       },
       "stage": "Stage {n}",
-      "outside": "outside the funnel",
+      "outside": "not marketing",
       "units": {
         "impressions": "{n} impressions",
         "clicks": "{n} clicks",
@@ -2738,7 +2738,7 @@
       "explainCompare": "The bars show the same days (1st to yesterday's date) in the three months before and now – not the whole month. Hover or tap for the numbers, including the whole month.",
       "explainLight": "Mandates: green if the pace reaches the goal (average of the last three months, never below Niclas's minimum), yellow if it only reaches the minimum, red below. Leads and ad spend have no goal – “Average” is the average of the three whole months before; more than 10 % above = “above average”, more than 10 % below = “below average”.",
       "explainCost": "Ad spend per inquiry = Meta ad spend ÷ seller leads from Meta. Preliminary until “qualified” can be measured with the Akquise data; grey with fewer than five leads, because the number says little then.",
-      "explainSource": "Seller leads = seller forms submitted on the website, counted by VibeTrack. The rates further down come from Akquise – which also counts calls, the mail import and “new contact”, so the numbers differ."
+      "explainSource": "Seller leads = seller forms submitted on the website, counted by VibeTrack. The rates further down come from Akquise – which also counts calls, the mail import and “new contact”, so the numbers differ. Ad spend without \"Recruiting & employer brand\" (job ads, team videos) – that is not marketing."
     },
     "groups": {
       "overview": {
@@ -2906,16 +2906,20 @@
     "searchButton": "Search",
     "categoryLabel": "Category",
     "categories": {
-      "all": "All categories",
+      "marketing": "All marketing ads",
       "seller": "Seller leads (Suchauftrag + Erstgespräch)",
       "suchauftrag": "Suchauftrag + investor/MFH",
       "erstgespraech": "Erstgespräch",
       "retargeting": "Retargeting",
       "haus": "House ads",
       "vertrauen": "Trust, awareness",
-      "personal": "Recruiting",
-      "none": "No category"
+      "personal": "Recruiting & employer brand (not marketing)",
+      "none": "No category",
+      "all": "All ads (also not marketing)"
     },
+    "nonMarketingLink": "See non-marketing: recruiting & employer brand ({n})",
+    "allLink": "All ads",
+    "onlyMarketing": "Back to the marketing ads",
     "orderLabel": "Order",
     "orders": {
       "best": "Best first",

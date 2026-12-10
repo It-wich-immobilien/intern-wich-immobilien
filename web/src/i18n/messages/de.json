@@ -2258,7 +2258,7 @@
         "retargeting": "Retargeting",
         "haus": "Haus-Werbung",
         "vertrauen": "Vertrauen, Bekanntheit",
-        "personal": "Personal",
+        "personal": "Personal & Arbeitgeber",
         "ohne": "Ohne Kategorie"
       },
       "introKat": "Anzeigen der Kategorie „{kat}“ mit Ausgaben in den letzten 90 Tagen (bis 30), gemessen an ihrem eigenen Ziel.",
@@ -2424,7 +2424,7 @@
         "suchauftrag": "Suchauftrag + Investor/MFH",
         "erstgespraech": "Erstgespräch",
         "retargeting": "Retargeting",
-        "personal": "Personal"
+        "personal": "Personal & Arbeitgeber"
       },
       "goals": {
         "vertrauen": "Ziel: Impressionen – viele Menschen sehen uns",
@@ -2432,10 +2432,10 @@
         "suchauftrag": "Ziel: Leads (Verkäufer)",
         "erstgespraech": "Ziel: Leads (Verkäufer)",
         "retargeting": "Ziel: Traffic – wer schon da war, kommt wieder (eigenes Setup)",
-        "personal": "Ziel: Soft Lead – Bewerbung (Conversion)"
+        "personal": "Ziel: Bewerbungen und ein gutes Bild als Arbeitgeber (Stellenanzeigen, Team zeigen). Zählt nicht in die Marketing-Zahlen."
       },
       "stage": "Stufe {n}",
-      "outside": "außerhalb des Trichters",
+      "outside": "nicht Marketing",
       "units": {
         "impressions": "{n} Impressionen",
         "clicks": "{n} Klicks",
@@ -2734,7 +2734,7 @@
       "explainCompare": "Die Balken zeigen dieselben Tage (1. bis gestriges Datum) in den drei Monaten davor und jetzt – nicht den ganzen Monat. Mit der Maus darüber oder per Tippen erscheinen die Zahlen, dort auch der ganze Monat.",
       "explainLight": "Aufträge: grün, wenn das Tempo fürs Ziel reicht (Schnitt der letzten drei Monate, nie unter Niclas’ Minimum), gelb, wenn es nur fürs Minimum reicht, rot darunter. Leads und Werbekosten haben kein Ziel – „Schnitt“ ist der Durchschnitt der drei ganzen Monate davor; mehr als 10 % darüber = „über dem Schnitt“, mehr als 10 % darunter = „unter dem Schnitt“.",
       "explainCost": "Werbekosten je Anfrage = Meta-Werbekosten ÷ Verkäufer-Leads aus Meta. Vorläufig, bis „qualifiziert“ mit den Akquise-Daten messbar ist; bei weniger als fünf Leads grau, weil die Zahl dann wenig sagt.",
-      "explainSource": "Verkäufer-Leads = abgeschickte Verkäufer-Formulare auf der Website, gezählt von VibeTrack. Die Quoten weiter unten kommen aus der Akquise – dort zählen auch Anrufe, Mail-Import und „Neuer Kontakt“, darum weichen die Zahlen ab."
+      "explainSource": "Verkäufer-Leads = abgeschickte Verkäufer-Formulare auf der Website, gezählt von VibeTrack. Die Quoten weiter unten kommen aus der Akquise – dort zählen auch Anrufe, Mail-Import und „Neuer Kontakt“, darum weichen die Zahlen ab. Werbekosten ohne „Personal & Arbeitgeber“ (Stellenanzeigen, Team-Videos) – das ist kein Marketing."
     },
     "groups": {
       "overview": {
@@ -2902,16 +2902,20 @@
     "searchButton": "Suchen",
     "categoryLabel": "Kategorie",
     "categories": {
-      "all": "Alle Kategorien",
+      "marketing": "Alle Marketing-Anzeigen",
       "seller": "Verkäufer-Leads (Suchauftrag + Erstgespräch)",
       "suchauftrag": "Suchauftrag + Investor/MFH",
       "erstgespraech": "Erstgespräch",
       "retargeting": "Retargeting",
       "haus": "Haus-Werbung",
       "vertrauen": "Vertrauen, Bekanntheit",
-      "personal": "Personal",
-      "none": "Ohne Kategorie"
+      "personal": "Personal & Arbeitgeber (nicht Marketing)",
+      "none": "Ohne Kategorie",
+      "all": "Alle Anzeigen (auch nicht Marketing)"
     },
+    "nonMarketingLink": "Nicht Marketing ansehen: Personal & Arbeitgeber ({n})",
+    "allLink": "Alle Anzeigen",
+    "onlyMarketing": "Zurück zu den Marketing-Anzeigen",
     "orderLabel": "Sortierung",
     "orders": {
       "best": "Beste zuerst",

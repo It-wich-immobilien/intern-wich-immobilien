@@ -12,7 +12,10 @@ import { KartenAnsehen } from "@/components/marketing/KartenAnsehen";
 import { VideoAbspielen } from "@/components/marketing/VideoAbspielen";
 
 export const AD_STATES = ["all", "running", "paused", "completed", "archived", "issue"] as const;
-export const AD_CATEGORIES = ["all", "seller", "suchauftrag", "erstgespraech", "retargeting", "haus", "vertrauen", "personal", "none"] as const;
+// "marketing" (default) = every category but "personal" (recruiting & employer brand, 0091); "personal" and "all"
+// are reached through the small links below the status chips
+export const AD_CATEGORIES = ["marketing", "seller", "suchauftrag", "erstgespraech", "retargeting", "haus", "vertrauen", "none", "personal", "all"] as const;
+const MARKETING_CATEGORIES = AD_CATEGORIES.filter((c) => c !== "personal" && c !== "all");
 export const AD_ORDERS = ["best", "leads", "spend", "newest"] as const;
 export type AdState = (typeof AD_STATES)[number];
 export type AdCategory = (typeof AD_CATEGORIES)[number];
@@ -58,6 +61,7 @@ type Answer = {
   total: number;
   counts: Record<AdState, number>;
   status_known: boolean;
+  non_marketing: number;
   rows: AdRow[];
 };
 
@@ -67,7 +71,7 @@ export function adsHref(p: AdsListParams, change: Partial<AdsListParams> = {}) {
   const q = new URLSearchParams({ tab: "ads" });
   if (x.search) q.set("search", x.search);
   if (x.state !== "all") q.set("state", x.state);
-  if (x.category !== "all") q.set("category", x.category);
+  if (x.category !== "marketing") q.set("category", x.category);
   if (x.order !== "best") q.set("order", x.order);
   if (x.page > 1) q.set("page", String(x.page));
   return `/marketing?${q.toString()}`;
@@ -145,7 +149,7 @@ export async function AdsList({ params }: { params: AdsListParams }) {
         <label className="space-y-1 text-xs text-neutral-600">
           {ta.categoryLabel}
           <select name="category" defaultValue={params.category} className="field block">
-            {AD_CATEGORIES.map((c) => (
+            {(MARKETING_CATEGORIES.includes(params.category) ? MARKETING_CATEGORIES : [...MARKETING_CATEGORIES, params.category]).map((c) => (
               <option key={c} value={c}>{ta.categories[c]}</option>
             ))}
           </select>
@@ -171,6 +175,21 @@ export async function AdsList({ params }: { params: AdsListParams }) {
           </Link>
         ))}
       </nav>
+
+      {/* the small space for everything that is not marketing (Caleb 10.12.2026) */}
+      <p className="text-xs text-neutral-500">
+        {params.category === "personal" || params.category === "all" ? (
+          <Link href={adsHref(params, { category: "marketing" })} className="text-brand hover:underline">{ta.onlyMarketing}</Link>
+        ) : (
+          <>
+            <Link href={adsHref(params, { category: "personal" })} className="hover:text-brand hover:underline">
+              {ta.nonMarketingLink.replace("{n}", num(answer.non_marketing))}
+            </Link>
+            {" · "}
+            <Link href={adsHref(params, { category: "all" })} className="hover:text-brand hover:underline">{ta.allLink}</Link>
+          </>
+        )}
+      </p>
 
       <div className="space-y-1 text-xs text-neutral-500">
         <p className="flex items-start gap-1.5">

@@ -32,7 +32,8 @@ VERDICTS = {"laufen_lassen": "Laufen lassen", "mehr_budget": "Mehr Budget", "ein
 # Seller leads are the most important, so their categories come first. Each category is its own round(s).
 LEAD_CATS = ("suchauftrag", "erstgespraech")
 CPM_MAX_HAUS = 20.0  # Niclas 07.12.2026: stage 2 ("Anlässe", Haus-Werbung) – CPM at most 20 €
-GROUP_ORDER = ("suchauftrag", "erstgespraech", "retargeting", "haus", "vertrauen", "personal", "ohne")
+# 0091 (Caleb 10.12.2026): Anton reviews marketing only – "personal" (recruiting & employer brand) is left out
+GROUP_ORDER = ("suchauftrag", "erstgespraech", "retargeting", "haus", "vertrauen", "ohne")
 # key → (title DE, title EN, rule for Anton)
 GROUPS = {
     "suchauftrag": ("Suchauftrag + Investor/Mehrfamilienhaus (Ziel: Verkäufer-Leads)",
@@ -168,6 +169,7 @@ def select_ads(db, umfang: str = "laufend") -> tuple[list[dict], dict]:
         r["kosten_je_klick"] = _rate(_f(r["ausgaben"]), _f(r["link_klicks"]))
         r["conversions"] = int(_f(r.get("bewerbungen")) or _f(r.get("meta_leads")))
         r["kosten_je_conversion"] = _rate(_f(r["ausgaben"]), r["conversions"])
+    rows = [r for r in rows if r["gruppe"] != "personal"]  # not marketing (the view already leaves them out)
     overall = category_figures(rows)
     avg = {"anzeigen": len(rows), "umfang": umfang, "ausgaben": overall["ausgaben"],
            "verkaeufer_leads": overall["verkaeufer_leads"],
