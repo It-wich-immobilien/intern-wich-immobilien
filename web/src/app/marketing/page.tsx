@@ -63,7 +63,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
   // tabs (admins only): link styled as active/inactive
   const tabs = (active: "heute" | "plan" | "team" | "kennzahlen" | "training") =>
     isAdmin ? (
-      <nav className="flex gap-2 border-b border-neutral-200 dark:border-neutral-800" aria-label={tm.title}>
+      <nav className="tabs-sticky flex gap-2 border-b border-neutral-200 pt-2 dark:border-neutral-800" aria-label={tm.title}>
         {([
           ["heute", "/marketing", CalendarCheck, tm.tabToday],
           ["plan", "/marketing?tab=plan", CalendarRange, tm.tabPlan],

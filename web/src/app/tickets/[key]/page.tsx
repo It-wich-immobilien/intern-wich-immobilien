@@ -658,7 +658,7 @@ export default async function TicketPage({
         </div>
 
         {/* ---------- right: details (like Jira) ---------- */}
-        <aside className="space-y-5 lg:sticky lg:top-4">
+        <aside className="space-y-5 lg:sticky lg:top-[calc(var(--topbar-h)+1rem)]">
           <section className="card p-4">
             <h2 className="label-sm mb-2">{tt.details}</h2>
 

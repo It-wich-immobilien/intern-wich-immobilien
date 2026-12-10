@@ -1,5 +1,12 @@
 # Changelog
 
+## Obere Leiste und Reiter bleiben stehen (10.12.2026, Branch `dev`, WICH-22.2, WICH-22.3)
+- `components/shell/StickyTop.tsx` (neu) in `app/layout.tsx`: Offline-Leiste, „Ansehen als“-Leiste und obere Leiste bleiben beim Scrollen oben; die echte Höhe steht in der CSS-Variable `--topbar-h`. `OfflineBar` und `ViewAsBanner` sind selbst nicht mehr sticky.
+- `app/globals.css`: Klasse `tabs-sticky` (Reiterleiste direkt unter der oberen Leiste), Sprungziele (`#anzeigen`, `#kurs`, …) landen unter beiden Leisten.
+- Reiter bleiben stehen: Marketing (`app/marketing/page.tsx`), Admin (`components/admin/AdminTabs.tsx`), Aufgaben & Tickets (`components/tickets/TasksHeader.tsx`, jetzt ohne umschließendes div).
+- Wiki-Navigation und Ticket-Seitenleiste rutschen nicht mehr unter die obere Leiste.
+- Doku `doku-updates/2026-12-10a.json`.
+
 ## Zurück-Knopf in der oberen Leiste (09.12.2026, Branch `dev`)
 - `components/shell/BackButton.tsx` (neu) in `app/layout.tsx`: einen Schritt zurück in der App, sonst eine Ebene höher; auf dem Dashboard ausgeblendet. Sprachdateien. Doku `doku-updates/2026-12-09l.json`.
 

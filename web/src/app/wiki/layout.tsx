@@ -27,7 +27,7 @@ export default async function WikiLayout({ children }: { children: ReactNode }) 
   return (
     <div className="flex flex-col gap-8 md:flex-row">
       <aside className="md:w-64 md:shrink-0">
-        <nav aria-label={t.wiki.treeTitle} className="md:sticky md:top-6">
+        <nav aria-label={t.wiki.treeTitle} className="md:sticky md:top-[calc(var(--topbar-h)+1.5rem)]">
           <form action="/wiki/suche" role="search" className="relative mb-4">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" aria-hidden />
             <input

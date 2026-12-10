@@ -1,12 +1,12 @@
 "use client";
-// Tabs of the admin dashboard
+// Tabs of the admin dashboard (stay below the top bar while scrolling, WICH-22.3)
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export function AdminTabs({ tabs }: { tabs: { href: string; label: string }[] }) {
   const pathname = usePathname();
   return (
-    <nav className="flex flex-wrap gap-1 border-b border-neutral-200">
+    <nav className="tabs-sticky flex flex-wrap gap-1 border-b border-neutral-200 pt-2">
       {tabs.map((tab) => {
         const active = tab.href === "/admin" ? pathname === "/admin" : pathname.startsWith(tab.href);
         return (

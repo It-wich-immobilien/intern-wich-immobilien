@@ -29,8 +29,10 @@ export function TasksHeader({
     { value: "ideen", label: ideasLabel, href: "/aufgaben?ansicht=ideen" },
     { value: "alle", label: t.tabs.all, href: "/tickets/alle" },
   ];
+  // WICH-22.3: a fragment, not a wrapper div – the tab row must be a direct child of the page so it can stay
+  // below the top bar while the whole page scrolls (sticky only works inside its parent).
   return (
-    <div className="space-y-4">
+    <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold">
@@ -49,7 +51,7 @@ export function TasksHeader({
           </Link>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2 border-b border-neutral-200 pb-2">
+      <div className="tabs-sticky flex flex-wrap items-center gap-2 border-b border-neutral-200 py-2">
         {tabs.map((x) => (
           <Link
             key={x.value}
@@ -65,6 +67,6 @@ export function TasksHeader({
         ))}
         {extra && <span className="ml-auto">{extra}</span>}
       </div>
-    </div>
+    </>
   );
 }
