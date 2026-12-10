@@ -2913,6 +2913,7 @@
       "none": "Ohne Kategorie",
       "all": "Alle Anzeigen (auch nicht Marketing)"
     },
+    "notMarketingGroup": "Nicht Marketing",
     "nonMarketingLink": "Nicht Marketing ansehen: Personal & Arbeitgeber ({n})",
     "allLink": "Alle Anzeigen",
     "onlyMarketing": "Zurück zu den Marketing-Anzeigen",

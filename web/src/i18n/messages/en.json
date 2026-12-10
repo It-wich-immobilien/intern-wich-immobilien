@@ -2917,6 +2917,7 @@
       "none": "No category",
       "all": "All ads (also not marketing)"
     },
+    "notMarketingGroup": "Not marketing",
     "nonMarketingLink": "See non-marketing: recruiting & employer brand ({n})",
     "allLink": "All ads",
     "onlyMarketing": "Back to the marketing ads",
