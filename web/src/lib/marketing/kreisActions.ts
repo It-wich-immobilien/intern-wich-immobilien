@@ -8,7 +8,7 @@ const BACK = "/marketing?tab=kennzahlen";
 
 export async function setKreise(formData: FormData) {
   const campaign = String(formData.get("campaign") ?? "").trim().slice(0, 40);
-  const kreise = formData.getAll("kreis").map((k) => String(k)).slice(0, 6);
+  const kreise = formData.getAll("kreis").map((k) => String(k)).slice(0, 10);
   const lk = String(formData.get("lk") ?? "");
   if (!/^\d+$/.test(campaign)) redirect(`${BACK}&fehler=missingFields#landkreise`);
   const supabase = await createClient();

@@ -11,7 +11,10 @@ import { acceptKreisSuggestions, setKreise } from "@/lib/marketing/kreisActions"
 
 export const LK_ZEITRAEUME = ["jahr", "12m"] as const;
 export type LkZeitraum = (typeof LK_ZEITRAEUME)[number];
-const KREISE = ["Coburg", "Kronach", "Lichtenfels", "Kulmbach", "Bamberg", "Bayreuth", "Hof", "Forchheim", "Wunsiedel", "Oberfranken (übergreifend)"];
+// 0090 (Caleb 10.12.2026): 8 main districts, the rest under "Weitere Landkreise", campaigns for all under "Alle Landkreise"
+const ALL_DISTRICTS = "Alle Landkreise (übergreifend)";
+const OTHER_DISTRICTS = "Weitere Landkreise";
+const KREISE = ["Kronach", "Kulmbach", "Bayreuth", "Sonneberg", "Coburg", "Lichtenfels", "Bamberg", "Hof", OTHER_DISTRICTS, ALL_DISTRICTS];
 
 type Kreis = { landkreis: string; ausgaben: number; leads: number; auftraege: number; verkauft: number; provision: number };
 type Kampagne = { campaign_id: string; name: string; kreise: string[] | null; bestaetigt: boolean; ausgaben: number; leads: number };
@@ -42,12 +45,12 @@ export async function LandkreiseSection({ zeitraum }: { zeitraum: LkZeitraum }) 
   const eur2 = (n: number | null) => (n == null || !Number.isFinite(n) ? "–" : n.toLocaleString(loc, { style: "currency", currency: "EUR", maximumFractionDigits: 2 }));
   const num = (n: number | null, d = 0) => (n == null ? "–" : Number(n).toLocaleString(loc, { maximumFractionDigits: d }));
   const day = (d: string) => new Date(d).toLocaleDateString(loc, { dateStyle: "medium", timeZone: "Europe/Berlin" });
-  const kreisName = (k: string) => (k === "Oberfranken (übergreifend)" ? tl.allOberfranken : k);
+  const kreisName = (k: string) => (k === ALL_DISTRICTS ? tl.allDistricts : k === OTHER_DISTRICTS ? tl.otherDistricts : k);
 
   const rows = a.kreise.map((k) => ({ ...k, jeEuro: k.ausgaben > 0 ? k.provision / k.ausgaben : null, jeLead: k.leads > 0 ? k.ausgaben / k.leads : null }));
   const maxProv = Math.max(1, ...rows.map((r) => r.provision));
   const best = rows.filter((r) => r.jeEuro != null && r.provision > 0).sort((x, y) => (y.jeEuro ?? 0) - (x.jeEuro ?? 0))[0];
-  const ohneErtrag = rows.filter((r) => r.ausgaben >= 200 && r.provision === 0 && r.landkreis !== "Oberfranken (übergreifend)");
+  const ohneErtrag = rows.filter((r) => r.ausgaben >= 200 && r.provision === 0 && r.landkreis !== ALL_DISTRICTS);
   const offen = a.kampagnen.filter((c) => !c.bestaetigt && c.kreise).length;
   const th = "px-3 py-2 text-right font-medium";
 

@@ -2662,7 +2662,8 @@
         "commission": "Provision (netto)",
         "perEuro": "Provision je Werbe-Euro"
       },
-      "allOberfranken": "Ganz Oberfranken (übergreifend)",
+      "allDistricts": "Alle Landkreise (übergreifend)",
+      "otherDistricts": "Weitere Landkreise",
       "best": "Am meisten je Werbe-Euro bringt {kreis}: {eur} Provision je Euro ({prov} Provision bei {spend} Meta-Ausgaben).",
       "noReturn": "Werbung ohne Verkauf im Zeitraum: {list}.",
       "assignHeading": "Kampagnen den Landkreisen zuordnen",
@@ -2674,7 +2675,7 @@
       "save": "Speichern",
       "leadsShort": "{n} Leads",
       "noCampaigns": "Keine Kampagne mit Ausgaben im Zeitraum.",
-      "note": "Näherung: Die Provision kommt aus onOffice und zählt jede Quelle, die Ausgaben nur Meta. Landkreis aus der PLZ der Immobilie (amtliche Liste aus dem Akquise-Tool). Eine Kampagne für mehrere Landkreise wird gleichmäßig aufgeteilt. Genau je Lead geht es erst mit WICH-18.",
+      "note": "Näherung: Die Provision kommt aus onOffice und zählt jede Quelle, die Ausgaben nur Meta. Landkreis aus der PLZ der Immobilie (amtliche Liste aus dem Akquise-Tool); außerhalb der 8 Hauptlandkreise zählt sie unter „Weitere Landkreise“. Eine Kampagne für mehrere Landkreise wird gleichmäßig aufgeteilt. Genau je Lead geht es erst mit WICH-18.",
       "unknown": "Ohne bekannte PLZ: {a} Aufträge, {v} Verkäufe (nicht in der Tabelle).",
       "plzMissing": "Einige Objekte haben noch keine PLZ – sie kommt mit dem nächsten nächtlichen Abruf."
     },

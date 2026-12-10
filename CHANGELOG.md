@@ -1,5 +1,10 @@
 # Changelog
 
+## Hauptlandkreise und „Weitere Landkreise“ (10.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0090**: `wich_main_districts()` = Kronach, Kulmbach, Bayreuth, Sonneberg, Coburg, Lichtenfels, Bamberg, Hof; `wich_kreise()` dazu „Weitere Landkreise“ und „Alle Landkreise (übergreifend)“ (vorher „Oberfranken (übergreifend)“ – Sonneberg liegt in Thüringen). Bestehende Zuordnungen umgestellt (Forchheim/Wunsiedel → Weitere Landkreise). Vorschlag aus dem Kampagnennamen angepasst. `kennzahlen_landkreise`: Aufträge/Verkäufe mit PLZ außerhalb der 8 zählen unter „Weitere Landkreise“. Bis zu 10 Landkreise je Kampagne.
+- `components/marketing/LandkreiseSection.tsx`, `lib/marketing/kreisActions.ts`, i18n `kennzahlen.landkreise` (allDistricts, otherDistricts, note).
+- Doku `doku-updates/2026-12-10d.json`.
+
 ## Alle Meta-Anzeigen durchsuchen (10.12.2026, Branch `dev`, WICH-23)
 - Migration **0089**: `meta_ads.effective_status` (Auslieferungsstatus wie im Werbeanzeigenmanager), `meta_ads.end_time` (frühestes Ende von Anzeigengruppe/Kampagne); `meta_ads_search(search, state, category, order, page)` – alle Anzeigen mit Zahlen über die ganze Laufzeit, Kategorie, Status (läuft · pausiert · beendet · archiviert · in Prüfung/Problem) und Rangliste nach dem Maßstab der Kategorie (Mindestmenge: 3 Verkäufer-Leads / 3 Bewerbungen / 100 Klicks / 10.000 Impressionen). Nur Admins.
 - `deploy/kennzahlen_meta.py`: holt zusätzlich `effective_status`, `adset{end_time}`, `campaign{stop_time}` (nur lesen).

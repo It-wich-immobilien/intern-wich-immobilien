@@ -2666,7 +2666,8 @@
         "commission": "Commission (net)",
         "perEuro": "Commission per ad euro"
       },
-      "allOberfranken": "All of Upper Franconia (cross-district)",
+      "allDistricts": "All districts (cross-district)",
+      "otherDistricts": "Other districts",
       "best": "{kreis} returns the most per ad euro: {eur} commission per euro ({prov} commission at {spend} Meta spend).",
       "noReturn": "Advertising without a sale in the period: {list}.",
       "assignHeading": "Assign campaigns to districts",
@@ -2678,7 +2679,7 @@
       "save": "Save",
       "leadsShort": "{n} leads",
       "noCampaigns": "No campaign with spend in the period.",
-      "note": "Approximation: commission comes from onOffice and counts every source, the spend only Meta. District from the property's postcode (official list from the Akquise tool). A campaign for several districts is split equally. Exact per lead only with WICH-18.",
+      "note": "Approximation: commission comes from onOffice and counts every source, the spend only Meta. District from the property's postcode (official list from the Akquise tool); outside the 8 main districts it counts under \"Other districts\". A campaign for several districts is split equally. Exact per lead only with WICH-18.",
       "unknown": "Without a known postcode: {a} mandates, {v} sales (not in the table).",
       "plzMissing": "Some properties have no postcode yet – it comes with the next nightly fetch."
     },
