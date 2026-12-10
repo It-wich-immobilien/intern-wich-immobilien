@@ -15,7 +15,7 @@ export const AD_STATES = ["all", "running", "paused", "completed", "archived", "
 // "marketing" (default) = every category but "personal" (recruiting & employer brand, 0091); "personal" and "all"
 // are reached through the small links below the status chips
 export const AD_CATEGORIES = ["marketing", "seller", "suchauftrag", "erstgespraech", "retargeting", "haus", "vertrauen", "none", "personal", "all"] as const;
-const MARKETING_CATEGORIES = AD_CATEGORIES.filter((c) => c !== "personal" && c !== "all");
+const MARKETING_CATEGORIES: AdCategory[] = AD_CATEGORIES.filter((c) => c !== "personal" && c !== "all");
 export const AD_ORDERS = ["best", "leads", "spend", "newest"] as const;
 export type AdState = (typeof AD_STATES)[number];
 export type AdCategory = (typeof AD_CATEGORIES)[number];
