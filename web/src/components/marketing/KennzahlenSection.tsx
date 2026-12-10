@@ -21,6 +21,7 @@ import { KartenAnsehen } from "@/components/marketing/KartenAnsehen";
 import { VideoAbspielen } from "@/components/marketing/VideoAbspielen";
 import { ZieleUeberblick } from "@/components/marketing/ZieleUeberblick";
 import { KursSection } from "@/components/marketing/KursSection";
+import { KpiGroup } from "@/components/marketing/KpiGroup";
 import { VorschlaegeSection } from "@/components/marketing/VorschlaegeSection";
 import { LandkreiseSection, type LkZeitraum } from "@/components/marketing/LandkreiseSection";
 
@@ -206,6 +207,8 @@ export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer
         </p>
       </header>
 
+      {/* WICH-7.8: four groups – A overview, B ad spend, C results, D the ads (components/marketing/KpiGroup.tsx) */}
+      <KpiGroup id="group-overview" label={tk.groups.overview.label} question={tk.groups.overview.question}>
       {/* overview after Niclas's prototype (Fassung 6): targets with traffic lights, leads per week (0071) */}
       {/* WICH-21: are we on track in the running month and year? */}
       <KursSection />
@@ -213,7 +216,9 @@ export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer
 
       {/* suggestions from the numbers: fixed rules, one action each, nothing starts by itself (0073) */}
       <VorschlaegeSection />
+      </KpiGroup>
 
+      <KpiGroup id="group-spend" label={tk.groups.spend.label} question={tk.groups.spend.question}>
       {/* tiles */}
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">{tk.tiles.heading}</h2>
@@ -311,6 +316,9 @@ export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer
         </div>
       </section>
 
+      </KpiGroup>
+
+      <KpiGroup id="group-results" label={tk.groups.results.label} question={tk.groups.results.question}>
       {/* from lead to sale – Akquise (0061, funnel 0065) */}
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{tk.acq.heading}</h2>
@@ -371,6 +379,9 @@ export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer
         )}
       </section>
 
+      </KpiGroup>
+
+      <KpiGroup id="group-ads" label={tk.groups.ads.label} question={tk.groups.ads.question}>
       {/* per ad, with its text */}
       <section id="anzeigen" className="scroll-mt-20 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -471,6 +482,7 @@ export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer
           {anzeigen.length === 0 && <p className="card p-4 text-sm text-neutral-600">{kat === "verkaeufer" ? tk.ads.none : tk.ads.noneKat}</p>}
         </div>
       </section>
+      </KpiGroup>
     </div>
   );
 }

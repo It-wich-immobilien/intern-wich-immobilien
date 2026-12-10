@@ -1,5 +1,11 @@
 # Changelog
 
+## Kennzahlen in vier Gruppen (10.12.2026, Branch `dev`, WICH-7.8)
+- `components/marketing/KpiGroup.tsx` (neu): Gruppe mit kleiner Überschrift, Frage und dünner Linie links.
+- `components/marketing/KennzahlenSection.tsx`: Reiter Kennzahlen in vier Gruppen – Überblick (Auf Kurs, Quoten, Leads je Woche, Vorschläge) · Werbekosten (Kacheln, Landkreise, Kategorien, Monate, Kampagnen) · Ergebnis (Trichter, Aufträge, Zielrechner, Quartale, Rendite je Kampagne) · Die Anzeigen (Galerie, Anton). Reihenfolge unverändert.
+- i18n `kennzahlen.groups` (de/en).
+- Doku `doku-updates/2026-12-10b.json`.
+
 ## Obere Leiste und Reiter bleiben stehen (10.12.2026, Branch `dev`, WICH-22.2, WICH-22.3)
 - `components/shell/StickyTop.tsx` (neu) in `app/layout.tsx`: Offline-Leiste, „Ansehen als“-Leiste und obere Leiste bleiben beim Scrollen oben; die echte Höhe steht in der CSS-Variable `--topbar-h`. `OfflineBar` und `ViewAsBanner` sind selbst nicht mehr sticky.
 - `app/globals.css`: Klasse `tabs-sticky` (Reiterleiste direkt unter der oberen Leiste), Sprungziele (`#anzeigen`, `#kurs`, …) landen unter beiden Leisten.

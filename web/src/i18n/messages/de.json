@@ -2733,6 +2733,24 @@
       "explainLight": "Aufträge: grün, wenn das Tempo fürs Ziel reicht (Schnitt der letzten drei Monate, nie unter Niclas’ Minimum), gelb, wenn es nur fürs Minimum reicht, rot darunter. Leads und Werbekosten haben kein Ziel – „Schnitt“ ist der Durchschnitt der drei ganzen Monate davor; mehr als 10 % darüber = „über dem Schnitt“, mehr als 10 % darunter = „unter dem Schnitt“.",
       "explainCost": "Werbekosten je Anfrage = Meta-Werbekosten ÷ Verkäufer-Leads aus Meta. Vorläufig, bis „qualifiziert“ mit den Akquise-Daten messbar ist; bei weniger als fünf Leads grau, weil die Zahl dann wenig sagt.",
       "explainSource": "Verkäufer-Leads = abgeschickte Verkäufer-Formulare auf der Website, gezählt von VibeTrack. Die Quoten weiter unten kommen aus der Akquise – dort zählen auch Anrufe, Mail-Import und „Neuer Kontakt“, darum weichen die Zahlen ab."
+    },
+    "groups": {
+      "overview": {
+        "label": "Überblick",
+        "question": "Wie stehen wir gerade?"
+      },
+      "spend": {
+        "label": "Werbekosten",
+        "question": "Wohin geht das Werbegeld und was bringt es an Leads?"
+      },
+      "results": {
+        "label": "Ergebnis",
+        "question": "Was kommt am Ende heraus – Aufträge, Verkäufe, Provision?"
+      },
+      "ads": {
+        "label": "Die Anzeigen",
+        "question": "Wie sehen die Anzeigen aus und was sagt Anton dazu?"
+      }
     }
   },
   "anton": {
