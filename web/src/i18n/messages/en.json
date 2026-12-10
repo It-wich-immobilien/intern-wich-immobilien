@@ -1991,6 +1991,7 @@
     "lastVersion": "Latest version",
     "tabTeam": "AI at work",
     "tabKpi": "KPIs",
+    "tabAds": "Ads",
     "tabTraining": "Anton learns",
     "tabToday": "Today",
     "tabPlan": "Plan"
@@ -2891,5 +2892,79 @@
     "note": "Translated on this device (browser) – the text did not leave the computer. The original is binding.",
     "unavailable": "This browser cannot translate by itself – copy the text and e.g. right-click › Translate.",
     "failed": "Translation did not work – please try again."
+  },
+  "marketing_ads": {
+    "loadError": "The ads could not be loaded. Please try again later.",
+    "intro": "Every ad in the Meta ad account – also paused, completed and archived ones. Figures over the whole run time; updated every night. Read only, nothing is changed in Meta.",
+    "presets": {
+      "bestRunning": "Best running",
+      "bestAll": "Best of all time"
+    },
+    "searchLabel": "Search",
+    "searchPlaceholder": "Name, text, campaign or ad ID",
+    "searchButton": "Search",
+    "categoryLabel": "Category",
+    "categories": {
+      "all": "All categories",
+      "seller": "Seller leads (Suchauftrag + Erstgespräch)",
+      "suchauftrag": "Suchauftrag + investor/MFH",
+      "erstgespraech": "Erstgespräch",
+      "retargeting": "Retargeting",
+      "haus": "House ads",
+      "vertrauen": "Trust, awareness",
+      "personal": "Recruiting",
+      "none": "No category"
+    },
+    "orderLabel": "Order",
+    "orders": {
+      "best": "Best first",
+      "leads": "Most results",
+      "spend": "Most spend",
+      "newest": "Newest first"
+    },
+    "stateLabel": "Status",
+    "states": {
+      "all": "All",
+      "running": "Running",
+      "paused": "Paused",
+      "completed": "Completed",
+      "archived": "Archived",
+      "issue": "In review / issue"
+    },
+    "measures": {
+      "seller": "\"Best\" = lowest cost per seller lead; only ads with at least 3 seller leads are ranked.",
+      "applications": "\"Best\" = lowest cost per application; only ads with at least 3 applications are ranked.",
+      "clicks": "\"Best\" = lowest cost per link click; only ads with at least 100 clicks are ranked.",
+      "cpm": "\"Best\" = lowest CPM (cost per 1,000 impressions); only ads with at least 10,000 impressions are ranked."
+    },
+    "statusPending": "Paused campaigns and end dates are recognised exactly from the next nightly fetch; until then the ad's own status is used.",
+    "result": "{n} ads",
+    "rank": "#{n}",
+    "suggested": "(suggested)",
+    "ran": "{from} – {to}",
+    "noSpend": "no spend yet",
+    "ends": "ends {date}",
+    "ended": "ended {date}",
+    "belowMin": "too little data to rank",
+    "showText": "Show text",
+    "noText": "No text stored.",
+    "adId": "Ad ID {id}",
+    "cols": {
+      "spend": "Spend",
+      "sellerLeads": "Seller leads",
+      "costPerSellerLead": "per seller lead",
+      "applications": "Applications",
+      "costPerApplication": "per application",
+      "clicks": "Link clicks",
+      "cpc": "per click",
+      "impressions": "Impressions",
+      "cpm": "CPM",
+      "ctr": "CTR"
+    },
+    "none": "No ad found.",
+    "pages": "Pages",
+    "prev": "Back",
+    "next": "Next",
+    "page": "Page {n} of {m}"
   }
 }

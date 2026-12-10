@@ -259,11 +259,22 @@ def is_ofi(*texts: object) -> bool:
     return any(isinstance(t, str) and OFI.search(t) for t in texts)
 
 
+def end_time(ad: dict) -> str | None:
+    """WICH-23: the earliest end of the ad set or the campaign (ISO time), None when it runs open-ended."""
+    ends = [t for t in ((ad.get("adset") or {}).get("end_time"), (ad.get("campaign") or {}).get("stop_time")) if t]
+    if not ends:
+        return None
+    try:
+        return min(ends, key=lambda t: datetime.strptime(t, "%Y-%m-%dT%H:%M:%S%z"))
+    except ValueError:
+        return min(ends)
+
+
 def fetch_ads(meta: Meta, db: Supabase, account: str) -> list[dict]:
     """All ads (also paused and archived) with names, texts and format → meta_ads.
     Returns one picture candidate per ad for fetch_pictures()."""
     params = {
-        "fields": "id,name,status,created_time,adset_id,adset{name},campaign_id,campaign{name},"
+        "fields": "id,name,status,effective_status,created_time,adset_id,adset{name,end_time},campaign_id,campaign{name,stop_time},"
                   "creative{id,title,body,object_type,image_url,image_hash,video_id,thumbnail_url,call_to_action_type,"
                   "object_story_spec,asset_feed_spec}",
         "effective_status": json.dumps(ALL_STATUSES),
@@ -300,6 +311,9 @@ def fetch_ads(meta: Meta, db: Supabase, account: str) -> list[dict]:
             "campaign_id": a.get("campaign_id"), "campaign_name": (a.get("campaign") or {}).get("name"),
             "title": title, "body": body, "link_url": link, "updated_at": datetime.now(timezone.utc).isoformat(),
             "video_id": video_id, "video_seite": spec.get("page_id") if video_id else None,
+            # WICH-23: delivery status as Ads Manager shows it, and when the ad ends (earliest of ad set / campaign end)
+            "effective_status": a.get("effective_status"),
+            "end_time": end_time(a),
         })
     db.upsert("meta_ads", "ad_id", rows)
     return candidates

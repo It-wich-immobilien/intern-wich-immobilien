@@ -1987,6 +1987,7 @@
     "lastVersion": "Letzte Fassung",
     "tabTeam": "KI bei der Arbeit",
     "tabKpi": "Kennzahlen",
+    "tabAds": "Anzeigen",
     "tabTraining": "Anton lernt",
     "tabToday": "Heute",
     "tabPlan": "Plan"
@@ -2887,5 +2888,79 @@
     "note": "Auf diesem Gerät übersetzt (Browser) – der Text hat den Rechner nicht verlassen. Verbindlich bleibt das Original.",
     "unavailable": "Dieser Browser kann nicht selbst übersetzen – Text kopieren und z. B. mit Rechtsklick › Übersetzen.",
     "failed": "Übersetzung hat nicht geklappt – bitte noch einmal."
+  },
+  "marketing_ads": {
+    "loadError": "Die Anzeigen konnten nicht geladen werden. Bitte später erneut versuchen.",
+    "intro": "Alle Anzeigen aus dem Meta-Werbekonto – auch pausierte, beendete und archivierte. Zahlen über die ganze Laufzeit; jede Nacht aktualisiert. Nur lesen, in Meta wird nichts geändert.",
+    "presets": {
+      "bestRunning": "Beste laufende",
+      "bestAll": "Beste aller Zeiten"
+    },
+    "searchLabel": "Suche",
+    "searchPlaceholder": "Name, Text, Kampagne oder Anzeigen-ID",
+    "searchButton": "Suchen",
+    "categoryLabel": "Kategorie",
+    "categories": {
+      "all": "Alle Kategorien",
+      "seller": "Verkäufer-Leads (Suchauftrag + Erstgespräch)",
+      "suchauftrag": "Suchauftrag + Investor/MFH",
+      "erstgespraech": "Erstgespräch",
+      "retargeting": "Retargeting",
+      "haus": "Haus-Werbung",
+      "vertrauen": "Vertrauen, Bekanntheit",
+      "personal": "Personal",
+      "none": "Ohne Kategorie"
+    },
+    "orderLabel": "Sortierung",
+    "orders": {
+      "best": "Beste zuerst",
+      "leads": "Meiste Ergebnisse",
+      "spend": "Meiste Ausgaben",
+      "newest": "Neueste zuerst"
+    },
+    "stateLabel": "Status",
+    "states": {
+      "all": "Alle",
+      "running": "Läuft",
+      "paused": "Pausiert",
+      "completed": "Beendet",
+      "archived": "Archiviert",
+      "issue": "In Prüfung / Problem"
+    },
+    "measures": {
+      "seller": "„Beste“ = niedrigste Kosten je Verkäufer-Lead; in der Rangliste nur Anzeigen mit mindestens 3 Verkäufer-Leads.",
+      "applications": "„Beste“ = niedrigste Kosten je Bewerbung; in der Rangliste nur Anzeigen mit mindestens 3 Bewerbungen.",
+      "clicks": "„Beste“ = niedrigste Kosten je Link-Klick; in der Rangliste nur Anzeigen mit mindestens 100 Klicks.",
+      "cpm": "„Beste“ = niedrigster CPM (Kosten je 1.000 Impressionen); in der Rangliste nur Anzeigen mit mindestens 10.000 Impressionen."
+    },
+    "statusPending": "Pausierte Kampagnen und Enddaten werden ab dem nächsten nächtlichen Abruf genau erkannt; bis dahin gilt der Status der Anzeige selbst.",
+    "result": "{n} Anzeigen",
+    "rank": "#{n}",
+    "suggested": "(Vorschlag)",
+    "ran": "{from} – {to}",
+    "noSpend": "noch keine Ausgaben",
+    "ends": "endet {date}",
+    "ended": "beendet {date}",
+    "belowMin": "zu wenig Daten für die Rangliste",
+    "showText": "Text ansehen",
+    "noText": "Kein Text gespeichert.",
+    "adId": "Anzeigen-ID {id}",
+    "cols": {
+      "spend": "Ausgaben",
+      "sellerLeads": "Verkäufer-Leads",
+      "costPerSellerLead": "je Verkäufer-Lead",
+      "applications": "Bewerbungen",
+      "costPerApplication": "je Bewerbung",
+      "clicks": "Link-Klicks",
+      "cpc": "je Klick",
+      "impressions": "Impressionen",
+      "cpm": "CPM",
+      "ctr": "Klickrate"
+    },
+    "none": "Keine Anzeige gefunden.",
+    "pages": "Seiten",
+    "prev": "Zurück",
+    "next": "Weiter",
+    "page": "Seite {n} von {m}"
   }
 }

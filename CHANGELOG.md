@@ -1,5 +1,12 @@
 # Changelog
 
+## Alle Meta-Anzeigen durchsuchen (10.12.2026, Branch `dev`, WICH-23)
+- Migration **0089**: `meta_ads.effective_status` (Auslieferungsstatus wie im Werbeanzeigenmanager), `meta_ads.end_time` (frühestes Ende von Anzeigengruppe/Kampagne); `meta_ads_search(search, state, category, order, page)` – alle Anzeigen mit Zahlen über die ganze Laufzeit, Kategorie, Status (läuft · pausiert · beendet · archiviert · in Prüfung/Problem) und Rangliste nach dem Maßstab der Kategorie (Mindestmenge: 3 Verkäufer-Leads / 3 Bewerbungen / 100 Klicks / 10.000 Impressionen). Nur Admins.
+- `deploy/kennzahlen_meta.py`: holt zusätzlich `effective_status`, `adset{end_time}`, `campaign{stop_time}` (nur lesen).
+- App: neuer Reiter **Marketing › Anzeigen** (`components/marketing/AdsList.tsx`): Suche, Status mit Anzahl, Kategorie, Sortierung, „Beste laufende“ / „Beste aller Zeiten“, Text, Video und Karussell je Anzeige, 40 je Seite.
+- i18n `marketing_ads`, `marketing_dash.tabAds`. Neue Namen im Code auf Englisch.
+- Doku `doku-updates/2026-12-10c.json`.
+
 ## Kennzahlen in vier Gruppen (10.12.2026, Branch `dev`, WICH-7.8)
 - `components/marketing/KpiGroup.tsx` (neu): Gruppe mit kleiner Überschrift, Frage und dünner Linie links.
 - `components/marketing/KennzahlenSection.tsx`: Reiter Kennzahlen in vier Gruppen – Überblick (Auf Kurs, Quoten, Leads je Woche, Vorschläge) · Werbekosten (Kacheln, Landkreise, Kategorien, Monate, Kampagnen) · Ergebnis (Trichter, Aufträge, Zielrechner, Quartale, Rendite je Kampagne) · Die Anzeigen (Galerie, Anton). Reihenfolge unverändert.

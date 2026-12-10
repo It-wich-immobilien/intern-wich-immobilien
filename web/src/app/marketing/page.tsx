@@ -12,9 +12,10 @@
 // Daten: it_tickets / it_ticket_versions mit dem Login der Person (Zeilenschutz), Aktionen: lib/ki-team/routeActions.ts.
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bot, CalendarCheck, CalendarRange, Check, CircleHelp, GraduationCap, ExternalLink, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, TrendingUp, Wrench } from "lucide-react";
+import { Bot, CalendarCheck, CalendarRange, Check, CircleHelp, GalleryHorizontal, GraduationCap, ExternalLink, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, TrendingUp, Wrench } from "lucide-react";
 import { AD_VIEWS, KennzahlenSection, KPI_SORTS, type AdView, type KpiSort } from "@/components/marketing/KennzahlenSection";
 import { AntonTraining } from "@/components/marketing/AntonTraining";
+import { AD_CATEGORIES, AD_ORDERS, AD_STATES, AdsList, type AdCategory, type AdOrder, type AdState } from "@/components/marketing/AdsList";
 import { HeuteSection, ZEITEN } from "@/components/marketing/HeuteSection";
 import { PlanSection } from "@/components/marketing/PlanSection";
 import { AntonUebersicht } from "@/components/ki-team/AntonUebersicht";
@@ -50,18 +51,18 @@ type Version = { ticket_id: string; nr: number; body: string; body_en?: string |
 
 const COLS = "id, key, title, team_task, route_step, route_writer, route_checker, route_details, route_waiting, route_question, route_first_pass, updated_at";
 
-export default async function MarketingDashboard({ searchParams }: { searchParams: Promise<{ ok?: string; fehler?: string; alle?: string; tab?: string; sort?: string; q?: string; zr?: string; von?: string; bis?: string; ziel?: string; plan?: string; kat?: string; lk?: string; zeit?: string; sicht?: string; wer?: string; w?: string }> }) {
+export default async function MarketingDashboard({ searchParams }: { searchParams: Promise<{ ok?: string; fehler?: string; alle?: string; tab?: string; sort?: string; q?: string; zr?: string; von?: string; bis?: string; ziel?: string; plan?: string; kat?: string; lk?: string; zeit?: string; sicht?: string; wer?: string; w?: string; search?: string; state?: string; category?: string; order?: string; page?: string }> }) {
   const { t, locale } = await getMessages();
   const tm = t.marketing_dash;
   const tr = t.route;
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
-  const { ok, fehler, alle, tab, sort, q, zr, von, bis, ziel, plan, kat, lk, zeit, sicht, wer, w } = await searchParams;
+  const { ok, fehler, alle, tab, sort, q, zr, von, bis, ziel, plan, kat, lk, zeit, sicht, wer, w, search, state, category, order, page } = await searchParams;
   const all = viewer.isAdmin && alle === "1"; // Admins: auch Freigaben anderer sehen
   const isAdmin = viewer.isAdmin && viewer.viewAdmin;
 
   // tabs (admins only): link styled as active/inactive
-  const tabs = (active: "heute" | "plan" | "team" | "kennzahlen" | "training") =>
+  const tabs = (active: "heute" | "plan" | "team" | "kennzahlen" | "ads" | "training") =>
     isAdmin ? (
       <nav className="tabs-sticky flex gap-2 border-b border-neutral-200 pt-2 dark:border-neutral-800" aria-label={tm.title}>
         {([
@@ -69,6 +70,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
           ["plan", "/marketing?tab=plan", CalendarRange, tm.tabPlan],
           ["team", "/marketing?tab=team", Bot, tm.tabTeam],
           ["kennzahlen", "/marketing?tab=kennzahlen", TrendingUp, tm.tabKpi],
+          ["ads", "/marketing?tab=ads", GalleryHorizontal, tm.tabAds],
           ["training", "/marketing?tab=training", GraduationCap, tm.tabTraining],
         ] as const).map(([key, href, Icon, label]) => (
           <Link
@@ -135,6 +137,28 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
         {tabs("kennzahlen")}
         {fehler && <Alert kind="error">{t.tickets.errors[fehler as keyof typeof t.tickets.errors] ?? t.tickets.errors.generic}</Alert>}
         <KennzahlenSection sort={kpiSort} trichter={{ q, zr, von, bis, ziel, plan }} kat={AD_VIEWS.includes(kat as AdView) ? (kat as AdView) : "verkaeufer"} lk={lk === "12m" ? "12m" : "jahr"} />
+      </div>
+    );
+  }
+  // 10.12.2026 (Caleb, WICH-23): every Meta ad, searchable – running, paused, completed, best (0089)
+  if (isAdmin && tab === "ads") {
+    const pick = <T extends string>(list: readonly T[], v: string | undefined, fallback: T): T => (list.includes(v as T) ? (v as T) : fallback);
+    const adsParams = {
+      search: (search ?? "").slice(0, 100),
+      state: pick<AdState>(AD_STATES, state, "all"),
+      category: pick<AdCategory>(AD_CATEGORIES, category, "all"),
+      order: pick<AdOrder>(AD_ORDERS, order, "best"),
+      page: Math.max(1, Math.min(Number.parseInt(page ?? "1", 10) || 1, 500)),
+    };
+    return (
+      <div className="mx-auto max-w-6xl space-y-6">
+        <header>
+          <h1 className="flex items-center gap-2 text-2xl font-bold">
+            <Megaphone className="h-6 w-6 text-brand" aria-hidden /> {tm.title}
+          </h1>
+        </header>
+        {tabs("ads")}
+        <AdsList params={adsParams} />
       </div>
     );
   }
