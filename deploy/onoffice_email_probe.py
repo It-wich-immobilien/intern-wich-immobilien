@@ -35,6 +35,8 @@ from collections import Counter
 USER_AGENT = "WichIntern-EmailProbe/1.0 (+https://intern.wich-immobilien.de)"
 DEFAULT_URL = "https://api.onoffice.de/api/stable/api.php"
 READ = "urn:onoffice-de-ns:smart:2.5:smartml:action:read"
+GET = "urn:onoffice-de-ns:smart:2.5:smartml:action:get"
+ATTACHMENT_RELATION = "urn:onoffice-de-ns:smart:2.5:relationTypes:agentsLog:file:attachment"
 PAGE = 500
 MAX_PAGES = 40  # at most 20,000 email activities for the counts – enough to see the structure
 FIELDS = ["Nr", "Aktionsart", "Aktionstyp", "Datum", "created", "mailDate", "Benutzer_nr", "Objekt_nr", "Adress_nr"]
@@ -57,11 +59,18 @@ class OnOffice:
         self.token, self.secret, self.url = token, secret, url
 
     def read(self, resourcetype: str, parameters: dict, tries: int = 3) -> dict:
+        data, error = self.call(READ, resourcetype, parameters, tries=tries)
+        if error:
+            raise SystemExit(f"FEHLER onOffice {error}")
+        return data
+
+    def call(self, actionid: str, resourcetype: str, parameters: dict, resourceid: str = "", tries: int = 3) -> tuple[dict, str | None]:
+        """One onOffice call → (data, None) or ({}, "code: message"). The message names the problem, no customer data."""
         for attempt in range(tries):
             ts = str(int(time.time()))
-            sig = hmac.new(self.secret.encode(), (ts + self.token + resourcetype + READ).encode(), hashlib.sha256)
+            sig = hmac.new(self.secret.encode(), (ts + self.token + resourcetype + actionid).encode(), hashlib.sha256)
             body = {"token": self.token, "request": {"actions": [{
-                "actionid": READ, "resourceid": "", "identifier": "", "resourcetype": resourcetype,
+                "actionid": actionid, "resourceid": resourceid, "identifier": "", "resourcetype": resourcetype,
                 "timestamp": ts, "hmac": base64.b64encode(sig.digest()).decode(), "hmac_version": "2",
                 "parameters": parameters}]}}
             req = urllib.request.Request(self.url, data=json.dumps(body).encode(), method="POST",
@@ -77,10 +86,12 @@ class OnOffice:
             result = (answer.get("response") or {}).get("results") or [{}]
             status = result[0].get("status") or {}
             if status.get("errorcode"):
-                # the message names the problem (wrong field, no right) – it holds no customer data
-                raise SystemExit(f"FEHLER onOffice {status.get('errorcode')}: {status.get('message')}")
-            return result[0].get("data") or {}
-        return {}
+                return {}, f"{status.get('errorcode')}: {status.get('message')}"
+            top = answer.get("status") or {}
+            if top.get("errorcode"):
+                return {}, f"{top.get('errorcode')}: {top.get('message')}"
+            return result[0].get("data") or {}, None
+        return {}, "keine Antwort"
 
 
 def records(data: dict) -> list[dict]:
@@ -101,12 +112,16 @@ def filled(v: object) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Email activities in onOffice – structure only, no customer data")
     ap.add_argument("--onoffice-env", required=True, help=".env with ONOFFICE_API_TOKEN / ONOFFICE_API_SECRET")
+    ap.add_argument("--attachments", action="store_true",
+                    help="only the attachment check: 10 newest incoming emails, file type and size only")
     args = ap.parse_args()
     env = read_env(args.onoffice_env)
     token, secret = env.get("ONOFFICE_API_TOKEN"), env.get("ONOFFICE_API_SECRET")
     if not token or not secret:
         raise SystemExit("FEHLER: ONOFFICE_API_TOKEN / ONOFFICE_API_SECRET fehlen")
     oo = OnOffice(token, secret, env.get("ONOFFICE_API_URL") or DEFAULT_URL)
+    if args.attachments:
+        return attachment_check(oo)
 
     # 1. which kinds of activity exist (newest 500) – labels like "Email", "Anruf", no customer data
     newest = records(oo.read("agentslog", {"data": ["Aktionsart", "Aktionstyp"], "listlimit": PAGE,
@@ -187,6 +202,71 @@ def show_sample(sample: dict) -> None:
               f"{length} Zeichen · Bemerkung: {len(str(el.get('Bemerkung') or ''))} Zeichen")
         if isinstance(body, dict):
             print("     mailbody enthält die Felder:", ", ".join(sorted(body)))
+
+
+def ids_in(value: object) -> list[int]:
+    found: list[int] = []
+    def walk(x: object) -> None:
+        if isinstance(x, list):
+            for v in x:
+                walk(v)
+        elif isinstance(x, dict):
+            for v in x.values():
+                walk(v)
+        elif str(x).strip().isdigit() and int(str(x).strip()) > 0:
+            found.append(int(str(x).strip()))
+    walk(value)
+    return found
+
+
+def attachment_check(oo: "OnOffice") -> int:
+    """WICH-24 (11.12.2026): can we see attachments of emails? Prints only file type (extension) and size – no names,
+    no content. Tries the download three ways: through the property, through the contact, through the entry itself."""
+    data = oo.read("agentslog", {"data": ["Nr", "Objekt_nr", "Adress_nr"], "listlimit": 10,
+                                 "filter": {"Aktionsart": [{"op": "=", "val": "Email"}],
+                                            "Aktionstyp": [{"op": "=", "val": "Eingang"}]},
+                                 "sortby": {"Datum": "DESC"}})
+    entries = data.get("records") or []
+    print(f"Anhang-Prüfung: {len(entries)} neueste eingehende E-Mails (nur Dateityp und Größe, kein Inhalt)\n")
+    total_files = 0
+    ways = Counter()
+    for n, rec in enumerate(entries, 1):
+        el = rec.get("elements") or {}
+        entry = int(str(rec.get("id") or el.get("Nr") or 0))
+        estates = ids_in(el.get("Objekt_nr"))
+        addresses = ids_in(el.get("Adress_nr"))
+        rel, err = oo.call(GET, "idsfromrelation", {"relationtype": ATTACHMENT_RELATION, "parentids": [entry]})
+        if err:
+            print(f"E-Mail {n}: Anhänge nicht abfragbar – {err}")
+            continue
+        files = [f for f in dict.fromkeys(ids_in([r.get("elements") for r in rel.get("records") or []])) if f != entry]
+        print(f"E-Mail {n}: {'mit' if estates else 'ohne'} Immobilie, {len(files)} Anhang/Anhänge")
+        for f in files[:3]:
+            total_files += 1
+            tries = []
+            if estates:
+                tries.append(("über die Immobilie", "estate", {"estateid": estates[0], "fileid": f}))
+            if addresses:
+                tries.append(("über den Kontakt", "address", {"addressid": addresses[0], "fileid": f}))
+            tries.append(("über den Eintrag", "agentslog", {"agentslogid": entry, "fileid": f}))
+            for label, resourceid, params in tries:
+                got, err = oo.call(GET, "file", params, resourceid=resourceid)
+                if err:
+                    print(f"   Datei: {label} – nein ({err})")
+                    continue
+                e = ((got.get("records") or [{}])[0].get("elements") or {})
+                content = str(e.get("content") or "")
+                name = str(e.get("originalname") or e.get("filename") or "")
+                ext = name.rsplit(".", 1)[-1].lower() if "." in name else "?"
+                size = len(base64.b64decode(content)) if content else 0
+                print(f"   Datei: {label} – {'ja' if content else 'Antwort ohne Inhalt'}, Typ .{ext}, {size} Bytes")
+                if content:
+                    ways[label] += 1
+                    break
+        time.sleep(0.3)
+    print(f"\nAnhänge gefunden: {total_files} · geladen: " + (", ".join(f"{w}: {c}" for w, c in ways.items()) or "keiner"))
+    print("Nichts gespeichert, nichts geändert.")
+    return 0
 
 
 if __name__ == "__main__":

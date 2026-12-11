@@ -1,5 +1,8 @@
 # Changelog
 
+## E-Mail-Anhänge – Prüfung (11.12.2026, Branch `dev`, WICH-24)
+- `deploy/onoffice_email_probe.py --attachments`: die 10 neuesten eingehenden E-Mails – welche Anhänge hängen daran, und lässt sich jeder über die Immobilie, den Kontakt oder den Eintrag selbst laden? Druckt nur Dateityp und Größe, keine Namen, keinen Inhalt; speichert nichts.
+
 ## E-Mails direkt lesen (11.12.2026, Branch `dev`, WICH-24)
 - Neue Seite `app/emails/[id]/page.tsx`: eine E-Mail mit Text, live aus onOffice (`emailEntry` in `lib/onoffice/emails.ts`, Text je Immobilie oder – ohne Immobilie – je Kontakt). Nur eigene E-Mails, Admins alle. Text nur als reiner Text, nie als HTML. Blick wird protokolliert („Maklerbuch-Eintrag“ bzw. „E-Mail-Liste“ mit Eintragsnummer).
 - Kontakte, die onOffice doppelt verknüpft, erscheinen nur einmal (vorher „Niclas Wich, Niclas Wich“).
