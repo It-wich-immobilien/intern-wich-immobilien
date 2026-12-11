@@ -1,5 +1,9 @@
 # Changelog
 
+## E-Mail-Aktivitäten aus onOffice – Strukturprüfung (11.12.2026, Branch `dev`, WICH-24 Schritt 1)
+- `deploy/onoffice_email_probe.py` (neu): zählt die E-Mail-Aktivitäten in onOffice (Aktionsarten, Typen, Jahre, Benutzer-Nr., Verknüpfung mit Immobilie/Kontakt, Datumsbereich) und prüft an fünf E-Mails nur, welche Felder `fullmail` liefert und wie lang der Text ist. Druckt keine Namen, Adressen, Betreffs oder Texte; speichert nichts; nur lesen.
+- Doku `doku-updates/2026-12-11a.json` (Entscheidungslog).
+
 ## Nur Marketing in den Marketing-Zahlen (10.12.2026, Branch `dev`, WICH-7.8)
 - Migration **0091**: Kategorie „personal“ heißt jetzt „Personal & Arbeitgeber“ (Stellenanzeigen + Team zeigen); Vorschlag aus dem Kampagnennamen erkennt auch Bürokraft, Büromanager, Videograf, Fotograf, Team, Ausbildung. Neue Sicht `meta_ads_daily_marketing` (Meta-Tage ohne diese Kampagnen); neu angelegt mit dieser Quelle, sonst unverändert: `kennzahlen_monat`, `kennzahlen_kampagnen`, `kennzahlen_anzeigen`, `kennzahlen_trichter`, `kennzahlen_kurs`, `kennzahlen_landkreise`, `kennzahlen_vorschlaege`. `meta_ads_search`: Standard „marketing“, Anzahl `non_marketing`.
 - Weiter mit allen Kampagnen: Kategorien-Übersicht (Karte „Personal & Arbeitgeber – nicht Marketing“), Marketing › Anzeigen über den kleinen Link, Morgen-Check, Meldung neuer Kampagnen.
