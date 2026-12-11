@@ -1,5 +1,11 @@
 # Changelog
 
+## E-Mails direkt lesen (11.12.2026, Branch `dev`, WICH-24)
+- Neue Seite `app/emails/[id]/page.tsx`: eine E-Mail mit Text, live aus onOffice (`emailEntry` in `lib/onoffice/emails.ts`, Text je Immobilie oder – ohne Immobilie – je Kontakt). Nur eigene E-Mails, Admins alle. Text nur als reiner Text, nie als HTML. Blick wird protokolliert („Maklerbuch-Eintrag“ bzw. „E-Mail-Liste“ mit Eintragsnummer).
+- Liste: ganze Zeile öffnet die E-Mail (vorher nur „Öffnen“ über die Objektseite und nur bei E-Mails mit Immobilie).
+- i18n `emails` (open, notFound, noText, detailNote, note).
+- Doku `doku-updates/2026-12-11c.json`.
+
 ## E-Mails aus onOffice, live und nur lesen (11.12.2026, Branch `dev`, WICH-24)
 - Neue Seite **E-Mails** (`app/emails/page.tsx`, Menü „Arbeit“): die E-Mail-Aktivitäten aus dem onOffice-Maklerbuch, live gelesen (`lib/onoffice/emails.ts`), 50 je Seite, neueste zuerst, Filter Eingang/Ausgang. Jede Person sieht die E-Mails ihres onOffice-Benutzers (wie in onOffice, Profilfeld „onOffice-Benutzer“); Admins wählen eine Person oder „Alle“. „Öffnen“ zeigt den Text auf der Objektseite (Maklerbuch-Eintrag, bestehender Code).
 - Nichts wird gespeichert; kein nächtlicher Abruf. Migration **0092**: `log_onoffice_view` kennt den Bereich „emails“ (Liste, Objekt „0“, Detail = onOffice-Benutzernummer); Admin › Einsicht Kundendaten zeigt ihn als „E-Mail-Liste“.

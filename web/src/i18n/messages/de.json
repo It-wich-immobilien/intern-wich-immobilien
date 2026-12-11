@@ -2986,12 +2986,15 @@
     "loadError": "onOffice hat gerade nicht geantwortet. Bitte gleich noch einmal versuchen.",
     "count": "{n} E-Mails",
     "noContact": "Ohne Kontakt",
-    "open": "Öffnen",
+    "open": "Lesen",
     "none": "Keine E-Mails gefunden.",
     "pages": "Seiten",
     "prev": "Zurück",
     "next": "Weiter",
     "page": "Seite {n} von {m}",
-    "note": "„Öffnen“ zeigt den Text der E-Mail auf der Seite der Immobilie (Maklerbuch). Jeder Blick auf Kundendaten wird protokolliert; E-Mail-Inhalte gehen nie an eine KI."
+    "note": "Ein Klick auf eine E-Mail zeigt ihren Text. Jeder Blick auf Kundendaten wird protokolliert; E-Mail-Inhalte gehen nie an eine KI.",
+    "notFound": "Diese E-Mail wurde nicht gefunden – oder sie gehört nicht zu deinem onOffice-Benutzer.",
+    "noText": "onOffice hat zu dieser E-Mail keinen Text geschickt.",
+    "detailNote": "Live aus onOffice gelesen, hier nicht gespeichert. Dieser Blick wird protokolliert; E-Mail-Inhalte gehen nie an eine KI."
   }
 }

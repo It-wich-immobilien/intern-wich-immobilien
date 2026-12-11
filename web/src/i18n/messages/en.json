@@ -2990,12 +2990,15 @@
     "loadError": "onOffice did not answer just now. Please try again in a moment.",
     "count": "{n} emails",
     "noContact": "No contact",
-    "open": "Open",
+    "open": "Read",
     "none": "No emails found.",
     "pages": "Pages",
     "prev": "Back",
     "next": "Next",
     "page": "Page {n} of {m}",
-    "note": "\"Open\" shows the email text on the property page (agents log). Every look at customer data is logged; email content never goes to any AI."
+    "note": "Click an email to read its text. Every look at customer data is logged; email content never goes to any AI.",
+    "notFound": "This email was not found – or it does not belong to your onOffice user.",
+    "noText": "onOffice sent no text for this email.",
+    "detailNote": "Read live from onOffice, not stored here. This look is logged; email content never goes to any AI."
   }
 }

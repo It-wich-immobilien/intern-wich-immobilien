@@ -4,7 +4,7 @@
 // email goes to the property page (Maklerbuch entry) and is logged there. Never sent to AI. Sending comes later.
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowDownLeft, ArrowUpRight, Building2, ExternalLink, Mail } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Building2, ChevronRight, Mail } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
@@ -147,35 +147,39 @@ export default async function EmailsPage({ searchParams }: { searchParams: Promi
           <ul className="space-y-2">
             {result.rows.map((r) => {
               const estate = r.estateIds[0];
+              const q = new URLSearchParams();
+              if (estate) q.set("e", String(estate));
+              if (r.addressIds[0]) q.set("a", String(r.addressIds[0]));
               return (
-                <li key={r.id} className="card flex flex-wrap items-start gap-3 p-3">
-                  <span
-                    className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${r.direction === "in" ? "bg-green-50 text-green-700" : "bg-brand/10 text-brand"}`}
-                    title={r.direction === "in" ? te.incoming : r.direction === "out" ? te.outgoing : ""}
-                  >
-                    {r.direction === "in" ? <ArrowDownLeft className="h-4 w-4" aria-label={te.incoming} /> : <ArrowUpRight className="h-4 w-4" aria-label={te.outgoing} />}
-                  </span>
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <p className="font-medium">
-                      {r.people.length ? r.people.map((p) => p.name).join(", ") : te.noContact}
-                      {r.people[0]?.email && <span className="ml-2 text-xs font-normal text-neutral-500">{r.people[0].email}</span>}
-                    </p>
-                    <p className="text-xs text-neutral-500">
-                      {when(r.date, locale)} · {userName.get(r.userId) ?? (r.userId ? `#${r.userId}` : "–")}
-                      {estate && (
-                        <>
-                          {" · "}
-                          <Building2 className="inline h-3 w-3 align-[-1px]" aria-hidden /> {estateName.get(String(estate)) ?? `#${estate}`}
-                          {r.estateIds.length > 1 && ` +${r.estateIds.length - 1}`}
-                        </>
-                      )}
-                    </p>
-                  </div>
-                  {estate && (
-                    <Link href={`/objekte/${estate}?tab=log&eintrag=${r.id}`} className="inline-flex items-center gap-1 text-sm text-brand hover:underline">
-                      {te.open} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                    </Link>
-                  )}
+                <li key={r.id}>
+                  {/* the whole row opens the email (text read live, look logged) */}
+                  <Link href={`/emails/${r.id}${q.toString() ? `?${q.toString()}` : ""}`} className="card flex items-start gap-3 p-3 hover:border-brand/40 hover:bg-brand/5">
+                    <span
+                      className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${r.direction === "in" ? "bg-green-50 text-green-700" : "bg-brand/10 text-brand"}`}
+                      title={r.direction === "in" ? te.incoming : r.direction === "out" ? te.outgoing : ""}
+                    >
+                      {r.direction === "in" ? <ArrowDownLeft className="h-4 w-4" aria-label={te.incoming} /> : <ArrowUpRight className="h-4 w-4" aria-label={te.outgoing} />}
+                    </span>
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <p className="font-medium">
+                        {r.people.length ? r.people.map((p) => p.name).join(", ") : te.noContact}
+                        {r.people[0]?.email && <span className="ml-2 text-xs font-normal text-neutral-500">{r.people[0].email}</span>}
+                      </p>
+                      <p className="text-xs text-neutral-500">
+                        {when(r.date, locale)} · {userName.get(r.userId) ?? (r.userId ? `#${r.userId}` : "–")}
+                        {estate && (
+                          <>
+                            {" · "}
+                            <Building2 className="inline h-3 w-3 align-[-1px]" aria-hidden /> {estateName.get(String(estate)) ?? `#${estate}`}
+                            {r.estateIds.length > 1 && ` +${r.estateIds.length - 1}`}
+                          </>
+                        )}
+                      </p>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-1 self-center text-sm text-brand">
+                      {te.open} <ChevronRight className="h-4 w-4" aria-hidden />
+                    </span>
+                  </Link>
                 </li>
               );
             })}
