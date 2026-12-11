@@ -19,12 +19,15 @@ export type EmailRow = {
   people: Person[];
 };
 
-// onOffice sends numbers as text, lists or "1, 2"
-const numbers = (v: unknown): number[] =>
-  str(v)
-    .split(/[,|\s]+/)
-    .filter((x) => /^\d+$/.test(x) && x !== "0")
-    .map(Number);
+// onOffice sends numbers as text, lists or "1, 2" – sometimes the same contact twice → each number once
+const numbers = (v: unknown): number[] => [
+  ...new Set(
+    str(v)
+      .split(/[,|\s]+/)
+      .filter((x) => /^\d+$/.test(x) && x !== "0")
+      .map(Number),
+  ),
+];
 
 // what onOffice calls the two directions (seen in the structure check on 11.12.2026: "Eingang" / "Ausgang")
 const DIRECTION_VALUE: Record<EmailDirection, string> = { in: "Eingang", out: "Ausgang" };
