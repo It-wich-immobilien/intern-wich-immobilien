@@ -1,7 +1,7 @@
 # Changelog
 
 ## E-Mail-Aktivitäten aus onOffice – Strukturprüfung (11.12.2026, Branch `dev`, WICH-24 Schritt 1)
-- `deploy/onoffice_email_probe.py` (neu): zählt die E-Mail-Aktivitäten in onOffice (Aktionsarten, Typen, Jahre, Benutzer-Nr., Verknüpfung mit Immobilie/Kontakt, Datumsbereich) und prüft an fünf E-Mails nur, welche Felder `fullmail` liefert und wie lang der Text ist. Druckt keine Namen, Adressen, Betreffs oder Texte; speichert nichts; nur lesen.
+- `deploy/onoffice_email_probe.py` (neu): zählt die E-Mail-Aktivitäten in onOffice (Aktionsarten, Typen, Jahre, Benutzer-Nr., Verknüpfung mit Immobilie/Kontakt, Datumsbereich) und prüft an fünf E-Mails nur, welche Felder `fullmail` liefert und wie lang der Text ist. Nachtrag 11.12.: ohne Immobilie kam kein Text zurück – zusätzlich Abfrage je Immobilie (`estateid`, wie im Beispiel von onOffice), wieder nur Feldnamen und Längen. Druckt keine Namen, Adressen, Betreffs oder Texte; speichert nichts; nur lesen.
 - Doku `doku-updates/2026-12-11a.json` (Entscheidungslog).
 
 ## Nur Marketing in den Marketing-Zahlen (10.12.2026, Branch `dev`, WICH-7.8)

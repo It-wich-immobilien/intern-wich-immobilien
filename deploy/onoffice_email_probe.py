@@ -148,12 +148,37 @@ def main() -> int:
             print(f"   Ältestes Datum: {dates[0]} · neuestes: {dates[-1]}")
         print("   mailDate gefüllt:", sum(1 for r in rows if filled(r.get("mailDate"))), "von", len(rows))
 
-    # 3. five emails with their text: only which fields come back and how long the text is
+    # 3. five emails with their text: only which fields come back and how long the text is.
+    # 11.12.: without a property, fullmail returned nothing – onOffice's own example asks per property (estateid),
+    # so we ask once per property of the newest emails (3b) and print the shape of the whole answer.
     sample = oo.read("agentslog", {"data": ["Nr", "Bemerkung"], "listlimit": 5, "fullmail": True,
                                    "filter": {"Aktionsart": [{"op": "=", "val": email_kind}]},
                                    "sortby": {"Datum": "DESC"}})
-    print("\n3. Fünf E-Mails mit fullmail (nur Feldnamen und Längen, kein Inhalt):")
+    print("\n3. Fünf E-Mails mit fullmail, ohne Immobilie (nur Feldnamen und Längen, kein Inhalt):")
+    show_sample(sample)
+    estates: list[str] = []
+    for r in rows:
+        v = r.get("Objekt_nr")
+        for e in (v if isinstance(v, list) else [v]):
+            if filled(e) and str(e) not in estates:
+                estates.append(str(e))
+        if len(estates) >= 3:
+            break
+    for e in estates:
+        data = oo.read("agentslog", {"data": ["Nr", "Aktionstyp", "Bemerkung"], "listlimit": 3, "fullmail": True,
+                                     "estateid": [int(e)] if e.isdigit() else [e],
+                                     "filter": {"Aktionsart": [{"op": "=", "val": email_kind}]},
+                                     "sortby": {"Datum": "DESC"}})
+        print(f"\n3b. Mit fullmail je Immobilie (eine Immobilie aus den neuesten E-Mails):")
+        print("   Felder der Antwort:", ", ".join(sorted(data)), "· meta:", data.get("meta"))
+        show_sample(data)
+    print("\nNichts gespeichert, nichts geändert.")
+    return 0
+
+
+def show_sample(sample: dict) -> None:
     for rec in sample.get("records") or []:
+        print("   Felder des Eintrags:", ", ".join(sorted(rec)))
         el = rec.get("elements") or {}
         body = el.get("mailbody", rec.get("mailbody"))
         kinds = {k: type(v).__name__ for k, v in el.items()}
@@ -162,8 +187,6 @@ def main() -> int:
               f"{length} Zeichen · Bemerkung: {len(str(el.get('Bemerkung') or ''))} Zeichen")
         if isinstance(body, dict):
             print("     mailbody enthält die Felder:", ", ".join(sorted(body)))
-    print("\nNichts gespeichert, nichts geändert.")
-    return 0
 
 
 if __name__ == "__main__":
