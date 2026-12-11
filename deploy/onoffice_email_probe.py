@@ -114,6 +114,9 @@ def main() -> int:
     ap.add_argument("--onoffice-env", required=True, help=".env with ONOFFICE_API_TOKEN / ONOFFICE_API_SECRET")
     ap.add_argument("--attachments", action="store_true",
                     help="only the attachment check: 10 newest incoming emails, file type and size only")
+    ap.add_argument("--entry", type=int, help="with --attachments: check exactly this email (number after /emails/ in the address)")
+    ap.add_argument("--estate", type=int, help="with --entry: the e= number from the address (property), if any")
+    ap.add_argument("--address", type=int, help="with --entry: the a= number from the address (contact), if any")
     args = ap.parse_args()
     env = read_env(args.onoffice_env)
     token, secret = env.get("ONOFFICE_API_TOKEN"), env.get("ONOFFICE_API_SECRET")
@@ -121,7 +124,7 @@ def main() -> int:
         raise SystemExit("FEHLER: ONOFFICE_API_TOKEN / ONOFFICE_API_SECRET fehlen")
     oo = OnOffice(token, secret, env.get("ONOFFICE_API_URL") or DEFAULT_URL)
     if args.attachments:
-        return attachment_check(oo)
+        return attachment_check(oo, args.entry, args.estate, args.address)
 
     # 1. which kinds of activity exist (newest 500) – labels like "Email", "Anruf", no customer data
     newest = records(oo.read("agentslog", {"data": ["Aktionsart", "Aktionstyp"], "listlimit": PAGE,
@@ -219,15 +222,22 @@ def ids_in(value: object) -> list[int]:
     return found
 
 
-def attachment_check(oo: "OnOffice") -> int:
+def attachment_check(oo: "OnOffice", entry_nr: int | None = None, estate_nr: int | None = None,
+                     address_nr: int | None = None) -> int:
     """WICH-24 (11.12.2026): can we see attachments of emails? Prints only file type (extension) and size – no names,
     no content. Tries the download three ways: through the property, through the contact, through the entry itself."""
-    data = oo.read("agentslog", {"data": ["Nr", "Objekt_nr", "Adress_nr"], "listlimit": 10,
-                                 "filter": {"Aktionsart": [{"op": "=", "val": "Email"}],
-                                            "Aktionstyp": [{"op": "=", "val": "Eingang"}]},
-                                 "sortby": {"Datum": "DESC"}})
-    entries = data.get("records") or []
-    print(f"Anhang-Prüfung: {len(entries)} neueste eingehende E-Mails (nur Dateityp und Größe, kein Inhalt)\n")
+    if entry_nr:
+        # one email chosen by Caleb (11.12.2026: an email to a DATEV upload address – surely with an attachment)
+        entries = [{"id": entry_nr, "elements": {"Objekt_nr": [estate_nr] if estate_nr else [],
+                                                 "Adress_nr": [address_nr] if address_nr else []}}]
+        print(f"Anhang-Prüfung: eine E-Mail (Eintrag {entry_nr}) – nur Dateityp und Größe, kein Inhalt\n")
+    else:
+        data = oo.read("agentslog", {"data": ["Nr", "Objekt_nr", "Adress_nr"], "listlimit": 10,
+                                     "filter": {"Aktionsart": [{"op": "=", "val": "Email"}],
+                                                "Aktionstyp": [{"op": "=", "val": "Eingang"}]},
+                                     "sortby": {"Datum": "DESC"}})
+        entries = data.get("records") or []
+        print(f"Anhang-Prüfung: {len(entries)} neueste eingehende E-Mails (nur Dateityp und Größe, kein Inhalt)\n")
     total_files = 0
     ways = Counter()
     for n, rec in enumerate(entries, 1):
@@ -240,6 +250,10 @@ def attachment_check(oo: "OnOffice") -> int:
             print(f"E-Mail {n}: Anhänge nicht abfragbar – {err}")
             continue
         files = [f for f in dict.fromkeys(ids_in([r.get("elements") for r in rel.get("records") or []])) if f != entry]
+        if entry_nr:
+            shape = [{k: type(v).__name__ for k, v in (r.get("elements") or {}).items()} if isinstance(r.get("elements"), dict)
+                     else type(r.get("elements")).__name__ for r in rel.get("records") or []]
+            print(f"   Antwort der Anhang-Abfrage (nur Form): {len(rel.get('records') or [])} Einträge {shape}")
         print(f"E-Mail {n}: {'mit' if estates else 'ohne'} Immobilie, {len(files)} Anhang/Anhänge")
         for f in files[:3]:
             total_files += 1
