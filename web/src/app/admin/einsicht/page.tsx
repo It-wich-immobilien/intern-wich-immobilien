@@ -62,9 +62,13 @@ export default async function CustomerDataViewsPage({ searchParams }: { searchPa
                   <td className="py-2 pr-4 whitespace-nowrap text-neutral-500">{fmt(r.at)}</td>
                   <td className="py-2 pr-4">{r.actor_name ?? "–"}</td>
                   <td className="py-2 pr-4">
-                    <Link href={`/objekte/${r.estate}`} className="underline-offset-2 hover:underline">
-                      {name.get(r.estate) ?? `#${r.estate}`}
-                    </Link>
+                    {r.estate === "0" ? (
+                      "–" // WICH-24: the email list covers many properties
+                    ) : (
+                      <Link href={`/objekte/${r.estate}`} className="underline-offset-2 hover:underline">
+                        {name.get(r.estate) ?? `#${r.estate}`}
+                      </Link>
+                    )}
                   </td>
                   <td className="py-2">
                     {areas[r.what] ?? r.what}

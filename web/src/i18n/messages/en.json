@@ -679,7 +679,8 @@
         "datei": "file",
         "aufgaben": "tasks",
         "termine": "appointments",
-        "statistik": "statistics"
+        "statistik": "statistics",
+        "emails": "Email list"
       },
       "ideaCreate": "created the idea {ticket}",
       "ticketDelete": "deleted {ticket}",
@@ -872,6 +873,7 @@
       "tasks": "Tasks & tickets",
       "calendar": "Calendar",
       "estates": "Properties",
+      "emails": "Emails",
       "tickets": "IT help",
       "wiki": "Wiki",
       "chat": "AI assistant",
@@ -2972,5 +2974,28 @@
     "prev": "Back",
     "next": "Next",
     "page": "Page {n} of {m}"
+  },
+  "emails": {
+    "title": "Emails",
+    "intro": "The emails from onOffice (agents log), just like there: you see your own, admins can pick a person. Read live, nothing is stored here; read only.",
+    "notConnected": "onOffice is not connected on this installation – emails are not available here (the test version has no onOffice access on purpose).",
+    "noOnofficeUser": "Your profile has no onOffice user, so no emails can be shown. Please ask an admin to set it under Admin › People.",
+    "person": "Person",
+    "everyone": "Everyone",
+    "show": "Show",
+    "directionLabel": "Direction",
+    "both": "All",
+    "incoming": "Incoming",
+    "outgoing": "Outgoing",
+    "loadError": "onOffice did not answer just now. Please try again in a moment.",
+    "count": "{n} emails",
+    "noContact": "No contact",
+    "open": "Open",
+    "none": "No emails found.",
+    "pages": "Pages",
+    "prev": "Back",
+    "next": "Next",
+    "page": "Page {n} of {m}",
+    "note": "\"Open\" shows the email text on the property page (agents log). Every look at customer data is logged; email content never goes to any AI."
   }
 }

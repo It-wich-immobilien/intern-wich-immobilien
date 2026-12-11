@@ -679,7 +679,8 @@
         "datei": "Datei",
         "aufgaben": "Aufgaben",
         "termine": "Termine",
-        "statistik": "Statistik"
+        "statistik": "Statistik",
+        "emails": "E-Mail-Liste"
       },
       "ideaCreate": "hat die Idee {ticket} angelegt",
       "ticketDelete": "hat {ticket} gelöscht",
@@ -872,6 +873,7 @@
       "tasks": "Aufgaben & Tickets",
       "calendar": "Kalender",
       "estates": "Objekte",
+      "emails": "E-Mails",
       "tickets": "IT-Hilfe",
       "wiki": "Wiki",
       "chat": "KI-Assistent",
@@ -2968,5 +2970,28 @@
     "prev": "Zurück",
     "next": "Weiter",
     "page": "Seite {n} von {m}"
+  },
+  "emails": {
+    "title": "E-Mails",
+    "intro": "Die E-Mails aus onOffice (Maklerbuch), so wie dort: du siehst deine eigenen, Admins können eine Person wählen. Live gelesen, hier wird nichts gespeichert; nur lesen.",
+    "notConnected": "Auf dieser Installation ist onOffice nicht verbunden – die E-Mails gibt es hier nicht (auf der Testversion bewusst ohne onOffice-Zugang).",
+    "noOnofficeUser": "In deinem Profil ist kein onOffice-Benutzer hinterlegt, deshalb können keine E-Mails angezeigt werden. Bitte einen Admin, ihn unter Admin › Personen einzutragen.",
+    "person": "Person",
+    "everyone": "Alle",
+    "show": "Anzeigen",
+    "directionLabel": "Richtung",
+    "both": "Alle",
+    "incoming": "Eingang",
+    "outgoing": "Ausgang",
+    "loadError": "onOffice hat gerade nicht geantwortet. Bitte gleich noch einmal versuchen.",
+    "count": "{n} E-Mails",
+    "noContact": "Ohne Kontakt",
+    "open": "Öffnen",
+    "none": "Keine E-Mails gefunden.",
+    "pages": "Seiten",
+    "prev": "Zurück",
+    "next": "Weiter",
+    "page": "Seite {n} von {m}",
+    "note": "„Öffnen“ zeigt den Text der E-Mail auf der Seite der Immobilie (Maklerbuch). Jeder Blick auf Kundendaten wird protokolliert; E-Mail-Inhalte gehen nie an eine KI."
   }
 }

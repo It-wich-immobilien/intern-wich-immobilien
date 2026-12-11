@@ -1,5 +1,12 @@
 # Changelog
 
+## E-Mails aus onOffice, live und nur lesen (11.12.2026, Branch `dev`, WICH-24)
+- Neue Seite **E-Mails** (`app/emails/page.tsx`, Menü „Arbeit“): die E-Mail-Aktivitäten aus dem onOffice-Maklerbuch, live gelesen (`lib/onoffice/emails.ts`), 50 je Seite, neueste zuerst, Filter Eingang/Ausgang. Jede Person sieht die E-Mails ihres onOffice-Benutzers (wie in onOffice, Profilfeld „onOffice-Benutzer“); Admins wählen eine Person oder „Alle“. „Öffnen“ zeigt den Text auf der Objektseite (Maklerbuch-Eintrag, bestehender Code).
+- Nichts wird gespeichert; kein nächtlicher Abruf. Migration **0092**: `log_onoffice_view` kennt den Bereich „emails“ (Liste, Objekt „0“, Detail = onOffice-Benutzernummer); Admin › Einsicht Kundendaten zeigt ihn als „E-Mail-Liste“.
+- Ohne onOffice-Zugang (Testversion) zeigt die Seite einen Hinweis statt Daten.
+- i18n `emails`, `shell.nav.emails`, `admin.act.onofficeAreas.emails`; Menü-Symbol Mail.
+- Doku `doku-updates/2026-12-11b.json`.
+
 ## E-Mail-Aktivitäten aus onOffice – Strukturprüfung (11.12.2026, Branch `dev`, WICH-24 Schritt 1)
 - `deploy/onoffice_email_probe.py` (neu): zählt die E-Mail-Aktivitäten in onOffice (Aktionsarten, Typen, Jahre, Benutzer-Nr., Verknüpfung mit Immobilie/Kontakt, Datumsbereich) und prüft an fünf E-Mails nur, welche Felder `fullmail` liefert und wie lang der Text ist. Nachtrag 11.12.: ohne Immobilie kam kein Text zurück – zusätzlich Abfrage je Immobilie (`estateid`, wie im Beispiel von onOffice), wieder nur Feldnamen und Längen. Druckt keine Namen, Adressen, Betreffs oder Texte; speichert nichts; nur lesen.
 - Doku `doku-updates/2026-12-11a.json` (Entscheidungslog).
