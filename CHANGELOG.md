@@ -1,5 +1,9 @@
 # Changelog
 
+## Meta-Abruf: kleinere Seiten bei zu vielen Daten (14.12.2026, Branch `dev`, WICH-23)
+- `deploy/kennzahlen_meta.py`, `Meta.all_pages`: Bei Meta-Fehler Code 1 („Please reduce the amount of data“) wird dieselbe Seite mit halber Größe neu angefragt, bis höchstens 12 je Seite. Seit 12.12. scheiterte der Abruf der Anzeigen (Texte, Status, Bilder, Videos) daran; die Tageszahlen liefen weiter.
+- Doku `doku-updates/2026-12-14a.json`.
+
 ## E-Mail-Anhänge – Prüfung (11.12.2026, Branch `dev`, WICH-24)
 - `deploy/onoffice_email_probe.py --attachments`: die 10 neuesten eingehenden E-Mails – welche Anhänge hängen daran, und lässt sich jeder über die Immobilie, den Kontakt oder den Eintrag selbst laden? Druckt nur Dateityp und Größe, keine Namen, keinen Inhalt; speichert nichts.
 

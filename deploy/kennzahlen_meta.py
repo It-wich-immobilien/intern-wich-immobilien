@@ -113,8 +113,19 @@ class Meta:
     def all_pages(self, path: str, params: dict) -> list[dict]:
         """All rows of a list, page by page (cursor "after"; the "next" URL would carry the token)."""
         rows, after = [], None
+        limit = params.get("limit")
         while True:
-            page = self.get(path, {**params, **({"after": after} if after else {})})
+            try:
+                page = self.get(path, {**params, **({"limit": limit} if limit else {}),
+                                       **({"after": after} if after else {})})
+            except MetaError as e:
+                # Code 1 "Please reduce the amount of data": the page is too big for Meta → same page, half the size
+                if e.code == 1 and limit and limit > 10:
+                    limit //= 2
+                    log(f"  Meta: zu viele Daten auf einmal, versuche {limit} je Seite …")
+                    time.sleep(2)
+                    continue
+                raise
             rows += page.get("data") or []
             after = (page.get("paging") or {}).get("cursors", {}).get("after")
             if not (page.get("paging") or {}).get("next") or not after:
