@@ -1,5 +1,10 @@
 # Changelog
 
+## Ingo (KI) und Olivia (KI): neue Bilder und Adressen (14.12.2026, Branch `dev`, AUF-6)
+- `web/public/agenten/ingo.jpg`, `ingo-buero.jpg`, `olivia.jpg`, `olivia-buero.jpg`: neue Personalbilder von Niclas (512×512 Porträt, 1200×851 Profil).
+- `lib/ai/agents.ts`: `AGENT_SLUGS`, `agentPath`, `agentIdFromSlug`. `/ki-team/[id]`: Adresse mit öffentlichem Namen, /ki-team/felix und /ki-team/lena leiten dauerhaft weiter. Links in `ki-team/page.tsx`, `Standup.tsx`, `ChatWidget.tsx` über `agentPath`.
+- Doku `doku-updates/2026-12-14f.json`.
+
 ## Anton-Aufgaben: richtige Aufgabe, kurzer Titel (14.12.2026, Branch `dev`, WICH-7.9)
 - Migration `0096_anton_task_choice.sql`: `anton_punkt_umsetzen` und `anton_regeln_korrigieren` – Suchauftrags-Anzeigen → Aufgabe 2 („Wofür: Suchauftrag“), sonst Aufgabe 1 mit „Sorge der Eigentümer: wie in der bisherigen Anzeige“.
 - `web/src/lib/marketing/heute.ts`: Aufgaben aus Antons Karten zeigen unter Heute/Plan ihren Titel; andere Listenzeilen auf 140 Zeichen gekürzt.

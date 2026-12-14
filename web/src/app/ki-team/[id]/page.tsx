@@ -2,12 +2,12 @@
 // letzten 30 Tage (für alle). Nur Admins: Gespräch mit dem Agenten (Text oder Sprache) und das Protokoll –
 // nur was der Agent getan hat, keine Gesprächsinhalte.
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { ArrowLeft, Ban, BookOpen, Check, LifeBuoy, ListPlus, PencilLine, Wrench } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
-import { AGENTS, agentLabel, isAgentId } from "@/lib/ai/agents";
+import { AGENTS, agentIdFromSlug, agentLabel, agentPath, isAgentId } from "@/lib/ai/agents";
 import type { AgentActionKind } from "@/lib/ai/agentLog";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { OpenChatButton } from "@/components/agents/OpenChatButton";
@@ -26,8 +26,11 @@ const KINDS: AgentActionKind[] = ["wiki_fix", "ticket_solution", "ticket_suggest
 const KIND_ICON = { wiki_fix: BookOpen, ticket_solution: Wrench, ticket_suggested: LifeBuoy, ticket_created: ListPlus, ticket_updated: PencilLine } as const;
 
 export default async function AgentPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  if (!isAgentId(id)) notFound();
+  const { id: slug } = await params;
+  // old addresses with the internal id (/ki-team/felix, /ki-team/lena) → the address with the public name (AUF-6)
+  if (isAgentId(slug)) permanentRedirect(agentPath(slug));
+  const id = agentIdFromSlug(slug);
+  if (!id) notFound();
   const { t, locale } = await getMessages();
   const ta = t.agents;
   const txt = ta[id];

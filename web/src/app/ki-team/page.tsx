@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { Bot, ListChecks, Power, ScrollText } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { getViewer } from "@/lib/shell/viewer";
-import { AGENT_IDS, AGENTS, agentLabel } from "@/lib/ai/agents";
+import { AGENTS, AGENT_IDS, agentLabel, agentPath } from "@/lib/ai/agents";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { Standup } from "@/components/agents/Standup";
 import { localTeam, readyLater } from "@/lib/ki-team/local";
@@ -44,7 +44,7 @@ export default async function AgentsPage() {
           const txt = ta[id];
           return (
             <li key={id}>
-              <Link href={`/ki-team/${id}`} className="card flex gap-4 p-4 transition-colors hover:border-brand/50">
+              <Link href={agentPath(id)} className="card flex gap-4 p-4 transition-colors hover:border-brand/50">
                 <AgentAvatar agent={a} size="md" label={ta.badge} />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">

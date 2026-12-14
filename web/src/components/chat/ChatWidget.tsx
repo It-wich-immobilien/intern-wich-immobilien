@@ -15,7 +15,7 @@ import { FilePicker } from "@/components/tickets/FilePicker";
 import { agentOfTurn, brokenDraft, parseChoices, parseDraft, parseEditDraft, parseTaskDraft, parseWichDraft, visibleText, type TicketDraft } from "@/lib/ai/ticketDraft";
 import { EditDraftCard, TaskDraftCard, WichDraftCard } from "@/components/chat/LenaCards";
 import { createTaskFromChat, createWichFromChat, editTicketFromChat } from "@/lib/ai/lenaActions";
-import { AGENTS, agentLabel } from "@/lib/ai/agents";
+import { AGENTS, agentLabel, agentPath } from "@/lib/ai/agents";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { createTicketFromChat } from "@/lib/ai/chatTicket";
 import { uploadTicketFiles } from "@/lib/tickets/files";
@@ -827,7 +827,7 @@ export function ChatWidget({
                 {/* Antwortet ein KI-Agent (z. B. Felix bei IT-Problemen), steht er mit Bild und Name darüber (WICH-6.7) */}
                 {agentOfTurn(turn.content) && (
                   <Link
-                    href={`/ki-team/${agentOfTurn(turn.content)}`}
+                    href={agentPath(agentOfTurn(turn.content)!)}
                     className="mb-1.5 flex w-fit items-center gap-2 text-xs font-semibold text-neutral-800 hover:text-brand"
                   >
                     <AgentAvatar agent={AGENTS[agentOfTurn(turn.content)!]} size="sm" />

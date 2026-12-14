@@ -34,4 +34,11 @@ export const agentLabel = (a: { name: string }) => `${a.name} (KI)`;
 
 export const isAgentId = (v: string): v is AgentId => (AGENT_IDS as readonly string[]).includes(v);
 
+// Address of a profile: the public name (AUF-6, Niclas 06.12.2026: Felix → Ingo, Lena → Olivia). The internal id stays
+// (database, logs, chat markers); /ki-team/felix and /ki-team/lena lead to the new address.
+export const AGENT_SLUGS: Record<AgentId, string> = { felix: "ingo", lena: "olivia" };
+export const agentPath = (id: AgentId) => `/ki-team/${AGENT_SLUGS[id]}`;
+export const agentIdFromSlug = (slug: string): AgentId | null =>
+  (Object.entries(AGENT_SLUGS).find(([, s]) => s === slug)?.[0] as AgentId | undefined) ?? null;
+
 export const agentMarker = (id: AgentId) => `[[${id}]]`;
