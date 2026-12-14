@@ -65,3 +65,20 @@ export async function addLesson(formData: FormData) {
   revalidatePath("/marketing");
   redirect("/marketing?tab=training#lehren");
 }
+
+// WICH-7.9 (Caleb 14.12.2026): "Umsetzen" on a card → the next step starts at once (0094 anton_punkt_umsetzen):
+// an AI task for Theo (text, variants, page) or Greta (picture, while switched on), else a ticket for a person.
+// Stays on Anton's ticket, so the next card can follow; the card then links to what was started.
+const AKTIONEN = ["text", "varianten", "seite", "bild", "video", "budget", "pausieren", "einschalten", "umschichten"];
+export async function startFollowUp(formData: FormData) {
+  const punkt = text(formData, "punkt", 40);
+  const aktion = text(formData, "aktion", 20);
+  const back = backTo(formData, "/marketing?tab=team");
+  const sep = back.includes("?") ? "&" : "?";
+  if (!isId(punkt) || !AKTIONEN.includes(aktion)) redirect(`${back}${sep}fehler=missingFields#p-${punkt}`);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("anton_punkt_umsetzen", { p_punkt: punkt, p_aktion: aktion });
+  if (error) redirect(`${back}${sep}fehler=${error.message.includes("missing fields") ? "missingFields" : "generic"}#p-${punkt}`);
+  revalidatePath("/", "layout");
+  redirect(`${back}#p-${punkt}`);
+}

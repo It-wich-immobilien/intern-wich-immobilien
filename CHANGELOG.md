@@ -1,5 +1,11 @@
 # Changelog
 
+## Anton: Karten umsetzen (14.12.2026, Branch `dev`, WICH-7.9)
+- Migration `0094_anton_follow_up.sql`: Tabelle `ki_umsetzung` (je Karte einmal, was gestartet wurde); `anton_punkt_umsetzen(p_punkt, p_aktion)` startet eine KI-Aufgabe über `ki_task_start` (text/varianten → Theo 1, seite → Theo 21, bild → Greta 3 nur wenn eingeschaltet; Prüfung Paula, Freigabe = Freigabe von Antons Bewertung) oder legt ein AUF-Ticket für diese Person an (budget, pausieren, einschalten, umschichten, video, bild ohne Greta). `ki_punkte_get` liefert die Umsetzung je Karte.
+- `deploy/anton_anzeigen.py`: Feld `aktion` je Karte (`ACTIONS`, Rückfall aus dem Urteil); `attach_followups` + `followup_lines`: Umsetzung der letzten 42 Tage je Anzeige mit Zahlen 7 Tage vorher / seitdem im Datenblock; Regel: zuerst sagen, ob es gewirkt hat.
+- `AntonPunkte.tsx`: Block „Umsetzen“ je Karte (Auswahl mit Ziel, Knopf), danach Link zur Aufgabe. `antonActions.ts`: `startFollowUp`. i18n `anton.act`.
+- Doku `doku-updates/2026-12-14c.json`.
+
 ## Arbeitgeber & Wachstum wieder Marketing (14.12.2026, Branch `dev`, WICH-7.8)
 - Migration `0093_employer_marketing.sql`: `meta_non_marketing_campaigns()` liefert keine Kampagne mehr → `meta_ads_daily_marketing` = alle Meta-Tage, alle Kennzahlen aus 0091 zählen die Kampagnen wieder. `meta_ads_search`: „marketing“ = alle, `personal` nach CPM, `non_marketing` immer 0. `kennzahlen_anzeigen_kategorie`: `personal` nach Ausgaben. `meta_kategorie_vorschlag`/`meta_kreis_vorschlag`: „_“ zählt als Leerzeichen, Typ-Kürzel eg/sa/rt; Arbeitgeber-Kampagne ohne Landkreis im Namen → „Alle Landkreise (übergreifend)“.
 - `deploy/anton_anzeigen.py`: Gruppe `personal` wieder dabei (nach Vertrauen), gemessen wie Vertrauen, Bewerbungen als Zusatz.

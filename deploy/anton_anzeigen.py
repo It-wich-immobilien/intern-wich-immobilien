@@ -28,6 +28,21 @@ BATCH = 6          # ads per answer – 10 in one answer were cut off (04.12.202
 MIN_SPEND = 0.01   # every ad that cost money (Caleb 07.12.2026: Anton reviews all of them, not a top 10)
 VERDICTS = {"laufen_lassen": "Laufen lassen", "mehr_budget": "Mehr Budget", "einschalten": "Wieder einschalten",
             "aendern": "Ändern", "ersetzen": "Ersetzen", "zu_frueh": "Zu früh für ein Urteil"}
+# WICH-7.9 (Caleb 14.12.2026): what accepting a card starts (0094 anton_punkt_umsetzen). Anton suggests one per ad;
+# the admin can change it on the card before clicking.
+ACTIONS = {"keine": "Keine", "text": "Text ändern", "varianten": "Neue Varianten", "seite": "Landingpage/Formular",
+           "bild": "Bild/Motiv", "video": "Video", "budget": "Mehr Budget", "pausieren": "Pausieren",
+           "einschalten": "Wieder einschalten", "umschichten": "Geld umschichten"}
+ACTION_BY_VERDICT = {"laufen_lassen": "keine", "zu_frueh": "keine", "mehr_budget": "budget", "einschalten": "einschalten",
+                     "aendern": "text", "ersetzen": "varianten"}
+
+
+def action_for(a: dict) -> str:
+    """Anton's action if it is a known one, else derived from the verdict (older runs, slips)."""
+    act = str(a.get("aktion") or "").strip().lower()
+    if act in ACTIONS:
+        return act
+    return ACTION_BY_VERDICT.get(a.get("urteil"), "keine")
 # Anton reviews ALL ads, each against the goal of its category (Niclas 07.12.2026, migration 0069/0070).
 # Seller leads are the most important, so their categories come first. Each category is its own round(s).
 LEAD_CATS = ("suchauftrag", "erstgespraech")
@@ -80,6 +95,7 @@ ANSWER_ANTON = """Antworte NUR mit einem JSON-Objekt, ohne weiteren Text, in gen
     "bild": "<was das Bild zeigt und wie es wirkt>",
     "text": "<was Überschrift und Text gut oder schlecht machen>",
     "aenderung": "<genau EINE konkrete Änderung, die das Ziel der Kategorie am ehesten verbessert, oder \\"keine\\">",
+    "aktion": "keine | text | varianten | seite | bild | video | budget | pausieren | einschalten | umschichten",
     "hinweis": "<nur falls nötig: Regelverstoß oder Risiko (z. B. unbelegte Aussage, Hausfarben), sonst leer>"}
  ]}
 {"meldung": "angabe_fehlt", "frage": "<genau eine Frage an die Person>"}
@@ -195,7 +211,63 @@ def select_ads(db, umfang: str = "laufend") -> tuple[list[dict], dict]:
         picked += grp
     for i, r in enumerate(picked, 1):
         r["ref"] = f"A{i}"
+    attach_followups(db, picked)
     return picked, avg
+
+
+FOLLOW_UP_DAYS = 42  # look back at what was started from Anton's cards in the last six weeks
+
+
+def _in(ids) -> str:
+    return "in.(" + ",".join('"' + str(i).replace('"', "") + '"' for i in ids) + ")"
+
+
+def attach_followups(db, ads: list[dict]) -> None:
+    """WICH-7.9: for every ad with a change started from an earlier review (ki_umsetzung, 0094): what, when, the
+    ticket and its status, and the figures 7 days before vs. since – computed here, Anton only compares."""
+    by_ad = {r["ad_id"]: r for r in ads}
+    if not by_ad:
+        return
+    since = (date.today() - timedelta(days=FOLLOW_UP_DAYS)).isoformat()
+    try:
+        done = db.select("ki_umsetzung", {"select": "ad_id,aktion,created_at,ticket_id", "ad_id": _in(by_ad),
+                                          "created_at": f"gte.{since}", "order": "created_at.desc"})
+    except Exception:  # noqa: BLE001 – before 0094 the table does not exist; the review works without it
+        return
+    latest: dict[str, dict] = {}
+    for u in done:
+        latest.setdefault(u["ad_id"], u)  # newest per ad
+    if not latest:
+        return
+    tickets = {t["id"]: t for t in db.select("it_tickets", {
+        "select": "id,key,status,route_step,done_at",
+        "id": _in([u["ticket_id"] for u in latest.values() if u.get("ticket_id")] or ["00000000-0000-0000-0000-000000000000"])})}
+    first = min(date.fromisoformat(u["created_at"][:10]) for u in latest.values()) - timedelta(days=7)
+    days = db.select("meta_ads_daily", {"select": "ad_id,day,spend,impressions,link_clicks", "ad_id": _in(latest),
+                                        "day": f"gte.{first.isoformat()}", "limit": "5000"})
+    leads = db.select("kennzahlen_vt_ziele", {"select": "meta_ad_id,tag", "meta_ad_id": _in(latest),
+                                              "gruppe": "eq.verkaeufer", "tag": f"gte.{first.isoformat()}", "limit": "5000"})
+    yesterday = date.today() - timedelta(days=1)
+    for ad_id, u in latest.items():
+        start = date.fromisoformat(u["created_at"][:10])
+        t = tickets.get(u.get("ticket_id")) or {}
+
+        def figures(lo: date, hi: date) -> dict:
+            rows = [d for d in days if d["ad_id"] == ad_id and lo.isoformat() <= d["day"] <= hi.isoformat()]
+            spend = sum(_f(d["spend"]) for d in rows)
+            impr = sum(_f(d["impressions"]) for d in rows)
+            clicks = sum(_f(d["link_clicks"]) for d in rows)
+            n = sum(1 for x in leads if x["meta_ad_id"] == ad_id and lo.isoformat() <= str(x["tag"])[:10] <= hi.isoformat())
+            return {"ausgaben": round(spend, 2), "impressionen": int(impr), "link_klicks": int(clicks),
+                    "klickrate_prozent": _rate(clicks, impr, 100), "verkaeufer_leads": n}
+
+        since_days = (yesterday - start).days + 1
+        by_ad[ad_id]["umsetzung"] = {
+            "aktion": ACTIONS.get(u["aktion"], u["aktion"]), "datum": start.strftime("%d.%m.%Y"),
+            "ticket": t.get("key") or "–",
+            "erledigt": t.get("status") == "erledigt" or t.get("route_step") == "erledigt",
+            "vorher": figures(start - timedelta(days=7), start - timedelta(days=1)),
+            "seitdem": figures(start, yesterday) if since_days > 0 else None, "tage_seitdem": max(since_days, 0)}
 
 
 def data_block(ads: list[dict], avg: dict) -> str:
@@ -247,6 +319,7 @@ def data_block(ads: list[dict], avg: dict) -> str:
             f"({_num(r['kosten_vs_schnitt_prozent'])} % gegenüber Durchschnitt)"
             + (f" · Conversions (Bewerbungen) {_num(r['conversions'])} · Kosten je Conversion {_num(r['kosten_je_conversion'])} €"
                if group == "personal" else ""),
+            *followup_lines(r),
             f"Knopf: {r.get('cta') or '–'} · Zielseite: {r.get('link_url') or '–'}",
             f"Überschrift: {r.get('title') or '–'}",
             f"Text:\n{(r.get('body') or '–')[:3000]}",
@@ -255,6 +328,24 @@ def data_block(ads: list[dict], avg: dict) -> str:
             "",
         ]
     return "\n".join(lines)
+
+
+def followup_lines(r: dict) -> list[str]:
+    """WICH-7.9: what was started for this ad after the last review, with figures before and since."""
+    u = r.get("umsetzung")
+    if not u:
+        return []
+
+    def fig(x: dict) -> str:
+        return (f"Ausgaben {_num(x['ausgaben'])} €, Impressionen {_num(x['impressionen'])}, Link-Klicks {_num(x['link_klicks'])}, "
+                f"Klickrate {_num(x['klickrate_prozent'])} %, Verkäufer-Leads {_num(x['verkaeufer_leads'])}")
+
+    lines = [f"Umgesetzt nach der letzten Bewertung: {u['aktion']} – angenommen am {u['datum']} (Ticket {u['ticket']}, "
+             f"{'erledigt' if u['erledigt'] else 'noch nicht erledigt'})",
+             f"  7 Tage vorher: {fig(u['vorher'])}"]
+    if u.get("seitdem"):
+        lines.append(f"  seitdem ({u['tage_seitdem']} Tage): {fig(u['seitdem'])}")
+    return lines
 
 
 def picture_parts(db_url: str, secret: str, ads: list[dict], user_agent: str) -> list[dict]:
@@ -337,6 +428,14 @@ def build_messages(card: str, task: dict, ticket: dict, versions: list[dict], kn
         "VIDEOS ohne Standbilder (im Datenblock steht \"NUR das Titelbild\"): Du siehst nur das Titelbild. Beginne das "
         "Feld \"bild\" mit \"Video (nur Titelbild gesehen):\" und behaupte nichts über Inhalt, Länge, Ton oder Ablauf.",
         "Du entscheidest nichts und schaltest nichts: ein Mensch prüft deine Bewertung.",
+        "Feld \"aktion\" = was deine Änderung braucht, wenn ein Mensch sie annimmt: \"text\" (Überschrift, Text oder "
+        "Einstieg neu – schreibt Theo), \"varianten\" (neue Anzeigen nach dem Muster dieser Anzeige – schreibt Theo), "
+        "\"seite\" (Landingpage oder Formular), \"bild\" (Bild oder Motiv), \"video\", \"budget\" (mehr Budget), "
+        "\"pausieren\", \"einschalten\", \"umschichten\" (Geld in eine andere Anzeige) oder \"keine\" (bei "
+        "\"laufen_lassen\" ohne Änderung und bei \"zu_frueh\"). Genau eine, passend zu deiner Änderung.",
+        "Steht bei einer Anzeige \"Umgesetzt nach der letzten Bewertung\", prüfe zuerst, ob das gewirkt hat: vergleiche "
+        "die Zahlen vorher und seitdem aus dem Datenblock und nenne das Ergebnis am Anfang des Feldes \"zahlen\" "
+        "(z. B. \"Neuer Text: Klickrate 1,2 % statt 0,8 %\", ohne Datum). Wenige Tage seitdem = noch kein sicheres Urteil.",
         "Schreibe auf Deutsch, sachlich und KURZ: \"zahlen\" höchstens eine Zeile, \"bild\", \"text\" und "
         "\"aenderung\" je höchstens 2 Sätze, die Zusammenfassung höchstens 3 Sätze. Keine Emojis.",
     ]
@@ -430,6 +529,7 @@ def clean(answer: dict, ads: list[dict]) -> tuple[list[dict], list[str], list[st
             dropped.append(str(ref or "?") + ("" if ref in refs else " (nicht in dieser Runde)"))
             continue
         seen.add(ref)
+        a["aktion"] = action_for(a)
         valid.append(a)
     return valid, [r for r in refs if r not in seen], dropped
 
@@ -490,6 +590,7 @@ def item_rows(ticket_id: str, version_nr: int, answer: dict, ads: list[dict], av
                      "ad_id": r["ad_id"], "titel": (r.get("title") or r.get("ad_name") or r["ad_id"])[:200],
                      "urteil": a["urteil"],
                      "inhalt": {k: a.get(k) for k in ("zahlen", "bild", "text", "aenderung", "hinweis")} | {"gruppe": r.get("gruppe"),
+                         "aktion": action_for(a),
                          "en": a.get("en") or {},
                          "runde_zusammenfassung": summaries.get(r.get("gruppe"), ""),
                          "runde_zusammenfassung_en": summaries_en.get(r.get("gruppe"), ""),

@@ -2879,6 +2879,28 @@
       "next": "Nächster Schritt",
       "footer": "Zahlen: Akquise-Export, dieses Jahr. Anton empfiehlt nur – entscheiden tut Niclas.",
       "footerGerman": "Zahlen: Akquise-Export, dieses Jahr. Anton empfiehlt nur – entscheiden tut Niclas."
+    },
+    "act": {
+      "title": "Umsetzen – startet sofort",
+      "choose": "Was soll passieren?",
+      "start": "Umsetzen",
+      "hint": "Startet sofort beim Klick. Text, Varianten und Seiten schreibt Theo, Paula prüft, du gibst frei. Budget, Pausieren, Einschalten, Umschichten, Video (und Bild, solange Greta aus ist) werden ein Ticket für die Person, die Antons Bewertung freigibt – sie kann es weitergeben. Kein KI-Assistent ändert etwas im Werbekonto.",
+      "started": "Gestartet: {a}",
+      "done": "erledigt",
+      "toTheo": "Theo",
+      "toGreta": "Greta",
+      "toPerson": "Ticket für eine Person",
+      "options": {
+        "text": "Text ändern",
+        "varianten": "Neue Varianten",
+        "seite": "Landingpage/Formular",
+        "bild": "Bild/Motiv",
+        "video": "Video",
+        "budget": "Mehr Budget",
+        "pausieren": "Pausieren",
+        "einschalten": "Wieder einschalten",
+        "umschichten": "Geld umschichten"
+      }
     }
   },
   "textActions": {

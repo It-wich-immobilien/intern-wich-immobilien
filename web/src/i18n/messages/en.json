@@ -2883,6 +2883,28 @@
       "next": "Next step",
       "footer": "Figures: Akquise export, this year. Anton only recommends – Niclas decides. German is binding.",
       "footerGerman": "Figures: Akquise export, this year. Anton only recommends – Niclas decides. This recommendation is only in German (created before the English version)."
+    },
+    "act": {
+      "title": "Put into action – starts right away",
+      "choose": "What should happen?",
+      "start": "Put into action",
+      "hint": "Starts on click. Theo writes texts, variants and pages, Paula checks, you approve. Budget, pausing, switching on, moving money, video (and pictures while Greta is off) become a ticket for whoever approves Anton's review – they can pass it on. No AI assistant changes anything in the ad account.",
+      "started": "Started: {a}",
+      "done": "done",
+      "toTheo": "Theo",
+      "toGreta": "Greta",
+      "toPerson": "ticket for a person",
+      "options": {
+        "text": "Change text",
+        "varianten": "New variants",
+        "seite": "Landing page/form",
+        "bild": "Picture/motif",
+        "video": "Video",
+        "budget": "More budget",
+        "pausieren": "Pause",
+        "einschalten": "Switch on again",
+        "umschichten": "Move money"
+      }
     }
   },
   "textActions": {

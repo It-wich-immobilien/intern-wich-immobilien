@@ -3,10 +3,11 @@
 // (green = keep / more budget / switch on again, yellow = change / too early, red = replace), the figures as tiles,
 // what Anton sees in picture and text, his one change, the note on rules – and right below the feedback form.
 // A correction becomes a lesson PROPOSAL that an admin confirms on the training tab (Marketing → Anton lernt).
-import { Check, ChevronDown, CircleAlert, GraduationCap, ImageOff, Lightbulb, TriangleAlert, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Check, ChevronDown, CircleAlert, GraduationCap, ImageOff, Lightbulb, Play, TriangleAlert, X } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { setFeedback } from "@/lib/ki-team/antonActions";
+import { setFeedback, startFollowUp } from "@/lib/ki-team/antonActions";
 import { KartenAnsehen } from "@/components/marketing/KartenAnsehen";
 import { VideoAbspielen } from "@/components/marketing/VideoAbspielen";
 
@@ -21,6 +22,7 @@ type Inhalt = {
   aenderung?: string;
   hinweis?: string;
   gruppe?: Gruppe;
+  aktion?: Aktion | "keine"; // WICH-7.9: what accepting the card starts (Anton's suggestion)
   en?: { zahlen?: string; bild?: string; text?: string; aenderung?: string; hinweis?: string };
   runde_zusammenfassung?: string;
   runde_zusammenfassung_en?: string;
@@ -55,6 +57,18 @@ type Punkt = {
   grund: string | null;
   korrektur: string | null;
   lehre_status: "vorschlag" | "aktiv" | "aus" | null;
+  umsetzung_aktion?: Aktion | null; // WICH-7.9 (0094): started from this card
+  umsetzung_key?: string | null;
+  umsetzung_status?: string | null;
+  greta_an?: boolean;
+};
+
+// WICH-7.9 (Caleb 14.12.2026): "Umsetzen" on a card starts the next step at once (0094 anton_punkt_umsetzen)
+const AKTIONEN = ["text", "varianten", "seite", "bild", "video", "budget", "pausieren", "einschalten", "umschichten"] as const;
+type Aktion = (typeof AKTIONEN)[number];
+// older reviews have no action from Anton: derived from his verdict
+const AKTION_AUS_URTEIL: Record<string, Aktion | "keine"> = {
+  laufen_lassen: "keine", zu_frueh: "keine", mehr_budget: "budget", einschalten: "einschalten", aendern: "text", ersetzen: "varianten",
 };
 
 // verdict → colour (Caleb: green = good, yellow = partly, red = bad). Full class names, so Tailwind finds them.
@@ -271,6 +285,48 @@ export async function AntonPunkte({ ticketId, ticketKey }: { ticketId: string; t
                             </div>
                           </div>
         
+                          {/* WICH-7.9: accept → the next step starts at once (agent task or a ticket for a person) */}
+                          {(() => {
+                            if (p.umsetzung_key && p.umsetzung_aktion) {
+                              return (
+                                <p className="flex flex-wrap items-center gap-2 rounded-md border border-emerald-300 bg-emerald-50 p-2 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100">
+                                  <Check className="h-4 w-4" aria-hidden />
+                                  {ta.act.started.replace("{a}", ta.act.options[p.umsetzung_aktion])}
+                                  <Link href={`/tickets/${p.umsetzung_key}`} className="inline-flex items-center gap-1 font-medium text-brand hover:underline">
+                                    {p.umsetzung_key} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                                  </Link>
+                                  {p.umsetzung_status === "erledigt" && <span className="text-xs">· {ta.act.done}</span>}
+                                </p>
+                              );
+                            }
+                            const change = (i.aenderung ?? "").trim();
+                            if (!change || change.toLowerCase() === "keine") return null;
+                            const suggested = i.aktion ?? AKTION_AUS_URTEIL[p.urteil ?? ""] ?? "keine";
+                            const target = (a: Aktion) =>
+                              a === "text" || a === "varianten" || a === "seite" ? ta.act.toTheo : a === "bild" && p.greta_an ? ta.act.toGreta : ta.act.toPerson;
+                            return (
+                              <form action={startFollowUp} className="space-y-2 rounded-md border border-sky-200 p-3 dark:border-sky-900">
+                                <input type="hidden" name="punkt" value={p.id} />
+                                <input type="hidden" name="back" value={`/tickets/${ticketKey}`} />
+                                <p className="text-xs font-medium text-neutral-600">{ta.act.title}</p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <select name="aktion" defaultValue={suggested === "keine" ? "" : suggested} required className="field">
+                                    <option value="" disabled>{ta.act.choose}</option>
+                                    {AKTIONEN.map((a) => (
+                                      <option key={a} value={a}>
+                                        {ta.act.options[a]} → {target(a)}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <button type="submit" className="btn btn-primary">
+                                    <Play className="h-4 w-4" aria-hidden /> {ta.act.start}
+                                  </button>
+                                </div>
+                                <p className="text-xs text-neutral-500">{ta.act.hint}</p>
+                              </form>
+                            );
+                          })()}
+
                           {/* feedback right below the review */}
                           <form action={setFeedback} className="space-y-2 rounded-md bg-neutral-50 p-3 dark:bg-neutral-900">
                             <input type="hidden" name="punkt" value={p.id} />
