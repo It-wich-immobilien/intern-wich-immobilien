@@ -33,6 +33,7 @@ VERDICTS = {"laufen_lassen": "Laufen lassen", "mehr_budget": "Mehr Budget", "ein
 ACTIONS = {"keine": "Keine", "text": "Text ändern", "varianten": "Neue Varianten", "seite": "Landingpage/Formular",
            "bild": "Bild/Motiv", "video": "Video", "budget": "Mehr Budget", "pausieren": "Pausieren",
            "einschalten": "Wieder einschalten", "umschichten": "Geld umschichten"}
+ACTION_LABELS = {**ACTIONS, "regeln": "Regeln korrigieren"}  # "regeln" = second step on a card (0095), never Anton's
 ACTION_BY_VERDICT = {"laufen_lassen": "keine", "zu_frueh": "keine", "mehr_budget": "budget", "einschalten": "einschalten",
                      "aendern": "text", "ersetzen": "varianten"}
 
@@ -92,10 +93,13 @@ ANSWER_ANTON = """Antworte NUR mit einem JSON-Objekt, ohne weiteren Text, in gen
    {"ref": "A1",
     "urteil": "laufen_lassen | mehr_budget | einschalten | aendern | ersetzen | zu_frueh",
     "zahlen": "<die Zahlen, auf die du dein Urteil stützt – nur Zahlen aus dem Datenblock, genau so geschrieben>",
+    "problem": "<EIN Satz: was an den Zahlen das Problem ist, mit den Zahlen – oder \\"kein Problem\\">",
     "bild": "<was das Bild zeigt und wie es wirkt>",
     "text": "<was Überschrift und Text gut oder schlecht machen>",
     "aenderung": "<genau EINE konkrete Änderung, die das Ziel der Kategorie am ehesten verbessert, oder \\"keine\\">",
     "aktion": "keine | text | varianten | seite | bild | video | budget | pausieren | einschalten | umschichten",
+    "wirkung": "<EIN Satz: was sich durch die Änderung verbessern soll, z. B. mehr Verkäufer-Leads aus denselben Klicks – oder leer>",
+    "sicher": true,
     "hinweis": "<nur falls nötig: Regelverstoß oder Risiko (z. B. unbelegte Aussage, Hausfarben), sonst leer>"}
  ]}
 {"meldung": "angabe_fehlt", "frage": "<genau eine Frage an die Person>"}
@@ -165,6 +169,15 @@ def category_figures(rows: list[dict]) -> dict:
             "kosten_je_conversion": _rate(spend, conv)}
 
 
+def target_cost_per_lead(db) -> float | None:
+    """Niclas's target: cost per seller lead at most … € (kennzahlen_ziele 'kosten_lead', 0081/0083: 375 €)."""
+    try:
+        rows = db.select("kennzahlen_ziele", {"select": "wert", "key": "eq.kosten_lead"})
+        return float(rows[0]["wert"]) if rows and rows[0].get("wert") is not None else None
+    except Exception:  # noqa: BLE001 – without a target the review still works
+        return None
+
+
 def select_ads(db, umfang: str = "laufend") -> tuple[list[dict], dict]:
     """The ads of the chosen scope (SCOPES), grouped by category (GROUP_ORDER, seller-lead categories first),
     labelled A1…An, with every comparison against the average of their OWN category computed here."""
@@ -191,7 +204,8 @@ def select_ads(db, umfang: str = "laufend") -> tuple[list[dict], dict]:
     avg = {"anzeigen": len(rows), "umfang": umfang, "ausgaben": overall["ausgaben"],
            "verkaeufer_leads": overall["verkaeufer_leads"],
            "kosten_je_verkaeufer_lead": overall["kosten_je_verkaeufer_lead"],
-           "klickrate_prozent": overall["klickrate_prozent"], "kategorien": {}}
+           "klickrate_prozent": overall["klickrate_prozent"], "kategorien": {},
+           "ziel_kosten_lead": target_cost_per_lead(db)}
     picked: list[dict] = []
     for g in GROUP_ORDER:
         grp = [r for r in rows if r["gruppe"] == g]
@@ -235,8 +249,10 @@ def attach_followups(db, ads: list[dict]) -> None:
     except Exception:  # noqa: BLE001 – before 0094 the table does not exist; the review works without it
         return
     latest: dict[str, dict] = {}
-    for u in done:
-        latest.setdefault(u["ad_id"], u)  # newest per ad
+    for u in done:  # newest per ad; the change for the figures counts before a rules fix
+        cur = latest.get(u["ad_id"])
+        if cur is None or (cur["aktion"] == "regeln" and u["aktion"] != "regeln"):
+            latest[u["ad_id"]] = u
     if not latest:
         return
     tickets = {t["id"]: t for t in db.select("it_tickets", {
@@ -263,7 +279,7 @@ def attach_followups(db, ads: list[dict]) -> None:
 
         since_days = (yesterday - start).days + 1
         by_ad[ad_id]["umsetzung"] = {
-            "aktion": ACTIONS.get(u["aktion"], u["aktion"]), "datum": start.strftime("%d.%m.%Y"),
+            "aktion": ACTION_LABELS.get(u["aktion"], u["aktion"]), "datum": start.strftime("%d.%m.%Y"),
             "ticket": t.get("key") or "–",
             "erledigt": t.get("status") == "erledigt" or t.get("route_step") == "erledigt",
             "vorher": figures(start - timedelta(days=7), start - timedelta(days=1)),
@@ -292,6 +308,9 @@ def data_block(ads: list[dict], avg: dict) -> str:
              f"Link-Klicks {_num(rnd['link_klicks'])}", ""]
     if group == "haus":
         lines.insert(2, f"Grenze dieser Kategorie (Niclas): CPM höchstens {_num(CPM_MAX_HAUS)} €.")
+    target = (avg or {}).get("ziel_kosten_lead")
+    if target and group in (*LEAD_CATS, "ohne"):
+        lines.insert(2, f"Ziel (Niclas): Kosten je Verkäufer-Lead höchstens {_num(target)} €.")
     for r in ads:
         cpm_line = f"CPM {_num(r['cpm'])} € ({_num(r['cpm_vs_schnitt_prozent'])} % gegenüber Durchschnitt)"
         if group == "haus" and r["cpm"] is not None:
@@ -317,6 +336,7 @@ def data_block(ads: list[dict], avg: dict) -> str:
             f"Verkäufer-Leads {_num(r['verkaeufer_leads'])} · Käufer-Leads {_num(r['kaeufer_leads'])} · "
             f"Kosten je Verkäufer-Lead {_num(r['kosten_je_verkaeufer_lead'])} € "
             f"({_num(r['kosten_vs_schnitt_prozent'])} % gegenüber Durchschnitt)"
+            + target_note(r, group, target)
             + (f" · Conversions (Bewerbungen) {_num(r['conversions'])} · Kosten je Conversion {_num(r['kosten_je_conversion'])} €"
                if group == "personal" else ""),
             *followup_lines(r),
@@ -328,6 +348,16 @@ def data_block(ads: list[dict], avg: dict) -> str:
             "",
         ]
     return "\n".join(lines)
+
+
+def target_note(r: dict, group: str, target: float | None) -> str:
+    """WICH-7.9 (Caleb 14.12.2026): say in the data whether an ad is within Niclas's cost target – computed here."""
+    if not target or group not in (*LEAD_CATS, "ohne") or not r.get("verkaeufer_leads"):
+        return ""
+    cost = r.get("kosten_je_verkaeufer_lead")
+    if cost is None:
+        return ""
+    return " – im Ziel" if float(cost) <= target else " – über dem Ziel"
 
 
 def followup_lines(r: dict) -> list[str]:
@@ -411,6 +441,17 @@ def build_messages(card: str, task: dict, ticket: dict, versions: list[dict], kn
         "Im Feld \"zahlen\" nur Zahlen, die im Datenblock stehen, genau so geschrieben (z. B. 1.234,56). "
         "Rechne nichts selbst aus – Vergleiche mit dem Durchschnitt und die Summe dieser Anzeigen stehen schon im Datenblock.",
         "Urteil \"zu_frueh\", wenn eine Anzeige zu wenig Ausgaben oder Impressionen für ein Urteil hat.",
+        "ZUERST DAS ZIEL: Steht bei einer Anzeige \"im Ziel\" (Kosten je Verkäufer-Lead höchstens so hoch wie Niclas' "
+        "Ziel), ist sie ein Erfolg: Urteil \"laufen_lassen\" oder \"mehr_budget\". \"aendern\" oder \"ersetzen\" nur "
+        "mit einem klaren Grund aus den Zahlen, und den nennst du im Feld \"problem\".",
+        "Feld \"problem\": EIN Satz, was an den Zahlen nicht stimmt, mit den Zahlen aus dem Datenblock (z. B. \"1.247 "
+        "Link-Klicks, aber nur 6 Verkäufer-Leads\"). Ohne Problem: \"kein Problem\". Deine Änderung muss genau dieses "
+        "Problem lösen, und \"wirkung\" sagt in einem Satz, was sich dadurch verbessern soll.",
+        "Feld \"sicher\": false, wenn deine Änderung auf etwas zielt, das du NICHT siehst – die Landingpage, das "
+        "Formular, die Zielgruppe oder die Einstellungen im Werbekonto. Dann ist sie eine Vermutung, und du schreibst in "
+        "\"aenderung\" zuerst, was ein Mensch dort prüfen soll. Sonst true.",
+        "Feld \"hinweis\" ist NUR für echte Regelverstöße in Bild und Text, mit Regel (z. B. FW 12). Freigegebene Belege "
+        "aus dem Wissen sind kein Verstoß. Der Hinweis ändert dein Urteil nicht und hat mit der Änderung nichts zu tun.",
         "Je Anzeige genau EINE Änderung – die, die das Ziel ihrer Kategorie am ehesten verbessert. Bei \"laufen_lassen\" "
         "darf sie \"keine\" sein.",
         "Beschreibe beim Bild, was zu sehen ist (Motiv, Personen, Text im Bild, Farben) und wie es wirkt.",
@@ -501,7 +542,8 @@ def allowed_numbers(block: str) -> set[float]:
 def check_numbers(answer: dict, block: str) -> list[str]:
     """Numbers in Anton's figure fields that are not in the data block (small counts and years are ignored)."""
     allowed = allowed_numbers(block)
-    texts = [answer.get("zusammenfassung") or ""] + [a.get("zahlen") or "" for a in answer.get("anzeigen") or []]
+    texts = [answer.get("zusammenfassung") or ""] + [(a.get("zahlen") or "") + " " + (a.get("problem") or "")
+                                                     for a in answer.get("anzeigen") or []]
     unknown = []
     for t in texts:
         t = re.sub(r"\bA\d{1,2}\b", "", t)  # ad labels like "A3"
@@ -530,6 +572,7 @@ def clean(answer: dict, ads: list[dict]) -> tuple[list[dict], list[str], list[st
             continue
         seen.add(ref)
         a["aktion"] = action_for(a)
+        a["sicher"] = a.get("sicher") is not False and str(a.get("sicher")).lower() != "false"
         valid.append(a)
     return valid, [r for r in refs if r not in seen], dropped
 
@@ -564,8 +607,10 @@ def render(answer: dict, ads: list[dict], warning: list[str]) -> str:
             if r.get("gruppe") != group:
                 continue
             block = (f"### {a['ref']} – {r.get('title') or r.get('ad_name')}: {VERDICTS[a['urteil']]}\n"
-                     f"Zahlen: {a.get('zahlen', '')}\nBild: {a.get('bild', '')}\nText: {a.get('text', '')}\n"
-                     f"Änderung: {a.get('aenderung', '')}")
+                     f"Zahlen: {a.get('zahlen', '')}\nProblem: {a.get('problem', '')}\n"
+                     f"Bild: {a.get('bild', '')}\nText: {a.get('text', '')}\n"
+                     f"Änderung{'' if a.get('sicher', True) else ' (Vermutung – erst prüfen)'}: {a.get('aenderung', '')}"
+                     + (f"\nSoll bewirken: {a['wirkung']}" if (a.get('wirkung') or '').strip() else ""))
             if (a.get("hinweis") or "").strip():
                 block += f"\nHinweis: {a['hinweis']}"
             out.append(block)
@@ -589,8 +634,9 @@ def item_rows(ticket_id: str, version_nr: int, answer: dict, ads: list[dict], av
         rows.append({"ticket_id": ticket_id, "version_nr": version_nr, "agent": "anton", "ref": a["ref"],
                      "ad_id": r["ad_id"], "titel": (r.get("title") or r.get("ad_name") or r["ad_id"])[:200],
                      "urteil": a["urteil"],
-                     "inhalt": {k: a.get(k) for k in ("zahlen", "bild", "text", "aenderung", "hinweis")} | {"gruppe": r.get("gruppe"),
-                         "aktion": action_for(a),
+                     "inhalt": {k: a.get(k) for k in ("zahlen", "problem", "bild", "text", "aenderung", "wirkung", "hinweis")}
+                     | {"gruppe": r.get("gruppe"),
+                         "aktion": action_for(a), "sicher": a.get("sicher", True),
                          "en": a.get("en") or {},
                          "runde_zusammenfassung": summaries.get(r.get("gruppe"), ""),
                          "runde_zusammenfassung_en": summaries_en.get(r.get("gruppe"), ""),
@@ -625,7 +671,7 @@ def to_json(obj) -> str:
 # ---------------------------------------------------------------------------------------------------------
 # English version (Caleb 07.12.2026: readable in English when Wich Intern is switched to English)
 # ---------------------------------------------------------------------------------------------------------
-TEXT_FIELDS = ("zahlen", "bild", "text", "aenderung", "hinweis")
+TEXT_FIELDS = ("zahlen", "problem", "bild", "text", "aenderung", "wirkung", "hinweis")
 
 
 def translate_messages(answer: dict) -> list[dict]:

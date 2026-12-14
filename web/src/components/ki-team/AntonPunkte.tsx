@@ -4,10 +4,10 @@
 // what Anton sees in picture and text, his one change, the note on rules – and right below the feedback form.
 // A correction becomes a lesson PROPOSAL that an admin confirms on the training tab (Marketing → Anton lernt).
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown, CircleAlert, GraduationCap, ImageOff, Lightbulb, Play, TriangleAlert, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, CircleAlert, CircleHelp, GraduationCap, ImageOff, Lightbulb, Play, Target, TriangleAlert, Wrench, X } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { setFeedback, startFollowUp } from "@/lib/ki-team/antonActions";
+import { fixRules, setFeedback, startFollowUp } from "@/lib/ki-team/antonActions";
 import { KartenAnsehen } from "@/components/marketing/KartenAnsehen";
 import { VideoAbspielen } from "@/components/marketing/VideoAbspielen";
 
@@ -17,13 +17,16 @@ type Gruppe = (typeof GRUPPEN)[number];
 
 type Inhalt = {
   zahlen?: string;
+  problem?: string; // WICH-7.9: the problem in the figures, in one sentence
   bild?: string;
   text?: string;
   aenderung?: string;
+  wirkung?: string; // what the change should improve
+  sicher?: boolean; // false = Anton aims at something he cannot see (page, form, audience) → check first
   hinweis?: string;
   gruppe?: Gruppe;
   aktion?: Aktion | "keine"; // WICH-7.9: what accepting the card starts (Anton's suggestion)
-  en?: { zahlen?: string; bild?: string; text?: string; aenderung?: string; hinweis?: string };
+  en?: { zahlen?: string; problem?: string; bild?: string; text?: string; aenderung?: string; wirkung?: string; hinweis?: string };
   runde_zusammenfassung?: string;
   runde_zusammenfassung_en?: string;
   zahlenpruefung?: string[];
@@ -60,6 +63,8 @@ type Punkt = {
   umsetzung_aktion?: Aktion | null; // WICH-7.9 (0094): started from this card
   umsetzung_key?: string | null;
   umsetzung_status?: string | null;
+  regeln_key?: string | null; // 0095: "Regeln korrigieren" started from this card
+  regeln_status?: string | null;
   greta_an?: boolean;
 };
 
@@ -104,7 +109,7 @@ export async function AntonPunkte({ ticketId, ticketKey }: { ticketId: string; t
   const newest = nrs[0];
   const en = locale === "en";
   // English when Wich Intern is switched to English (translated by the service); German is binding and the fallback
-  const tx = (i: Inhalt, k: "zahlen" | "bild" | "text" | "aenderung" | "hinweis") => (en && i.en?.[k]) || i[k] || "";
+  const tx = (i: Inhalt, k: "zahlen" | "problem" | "bild" | "text" | "aenderung" | "wirkung" | "hinweis") => (en && i.en?.[k]) || i[k] || "";
   const fmt = (d: string) => new Date(d).toLocaleString(en ? "en-GB" : "de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" });
 
   const loc = locale === "en" ? "en-GB" : "de-DE";
@@ -268,18 +273,54 @@ export async function AntonPunkte({ ticketId, ticketKey }: { ticketId: string; t
                                 ))}
                               </dl>
         
+                              {tx(i, "problem").trim() && tx(i, "problem").trim().toLowerCase() !== "kein problem" && (
+                                <p className="flex items-start gap-2 font-medium">
+                                  <Target className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden />
+                                  <span><b>{ta.fields.problem}:</b> {tx(i, "problem")}</span>
+                                </p>
+                              )}
                               {tx(i, "bild") && <p><b>{ta.fields.bild}:</b> {tx(i, "bild")}</p>}
                               {tx(i, "text") && <p><b>{ta.fields.text}:</b> {tx(i, "text")}</p>}
                               {tx(i, "aenderung") && (
                                 <p className="flex items-start gap-2 rounded-md bg-sky-50 p-2 text-sky-950 dark:bg-sky-950/40 dark:text-sky-100">
                                   <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                                  <span><b>{ta.fields.aenderung}:</b> {tx(i, "aenderung")}</span>
+                                  <span>
+                                    <b>{ta.fields.aenderung}:</b> {tx(i, "aenderung")}
+                                    {i.sicher === false && (
+                                      <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/50 dark:text-amber-100">
+                                        <CircleHelp className="h-3 w-3" aria-hidden /> {ta.fields.guess}
+                                      </span>
+                                    )}
+                                    {tx(i, "wirkung").trim() && (
+                                      <span className="mt-1 block text-xs">
+                                        <b>{ta.fields.wirkung}:</b> {tx(i, "wirkung")}
+                                      </span>
+                                    )}
+                                  </span>
                                 </p>
                               )}
                               {tx(i, "hinweis").trim() && (
                                 <p className="flex items-start gap-2 rounded-md bg-amber-50 p-2 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
                                   <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                                  <span><b>{ta.fields.hinweis}:</b> {tx(i, "hinweis")}</span>
+                                  <span className="flex-1">
+                                    <b>{ta.fields.hinweis}:</b> {tx(i, "hinweis")}
+                                    {/* 0095: a second step, only for the rule violations */}
+                                    {p.regeln_key ? (
+                                      <span className="mt-1 flex items-center gap-1 text-xs">
+                                        <Check className="h-3.5 w-3.5" aria-hidden /> {ta.act.rulesStarted}
+                                        <Link href={`/tickets/${p.regeln_key}`} className="font-medium text-brand hover:underline">{p.regeln_key}</Link>
+                                        {p.regeln_status === "erledigt" && <span>· {ta.act.done}</span>}
+                                      </span>
+                                    ) : (
+                                      <form action={fixRules} className="mt-2">
+                                        <input type="hidden" name="punkt" value={p.id} />
+                                        <input type="hidden" name="back" value={`/tickets/${ticketKey}`} />
+                                        <button type="submit" className="btn btn-secondary text-xs">
+                                          <Wrench className="h-3.5 w-3.5" aria-hidden /> {ta.act.rules}
+                                        </button>
+                                      </form>
+                                    )}
+                                  </span>
                                 </p>
                               )}
                             </div>

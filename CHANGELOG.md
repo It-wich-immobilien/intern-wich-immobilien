@@ -1,5 +1,11 @@
 # Changelog
 
+## Anton: klarere Karten + Regeln korrigieren (14.12.2026, Branch `dev`, WICH-7.9)
+- `deploy/anton_anzeigen.py`: Felder `problem`, `wirkung`, `sicher` (Regeln im Auftrag, Zahlenprüfung auch für `problem`, Übersetzung); Ziel Kosten je Verkäufer-Lead aus `kennzahlen_ziele` im Datenblock + „im Ziel/über dem Ziel“ je Anzeige; Regel „zuerst das Ziel“; Hinweis nur für echte Verstöße.
+- Migration `0095_anton_rules_fix.sql`: `ki_umsetzung.art` (aenderung · regeln), eindeutig je Karte und Art; `anton_regeln_korrigieren(p_punkt)` → Theo, Aufgabe 1, nur die Verstöße; `anton_punkt_umsetzen` prüft nur die eigene Art; `ki_punkte_get` mit `regeln_key`.
+- `AntonPunkte.tsx`: Problem, Wirkung, Kennzeichen „Vermutung – erst prüfen“, Knopf „Regeln korrigieren → Theo“. `antonActions.ts`: `fixRules`. i18n `anton.fields.problem/wirkung/guess`, `anton.act.rules/rulesStarted`.
+- Doku `doku-updates/2026-12-14d.json`.
+
 ## Anton: Karten umsetzen (14.12.2026, Branch `dev`, WICH-7.9)
 - Migration `0094_anton_follow_up.sql`: Tabelle `ki_umsetzung` (je Karte einmal, was gestartet wurde); `anton_punkt_umsetzen(p_punkt, p_aktion)` startet eine KI-Aufgabe über `ki_task_start` (text/varianten → Theo 1, seite → Theo 21, bild → Greta 3 nur wenn eingeschaltet; Prüfung Paula, Freigabe = Freigabe von Antons Bewertung) oder legt ein AUF-Ticket für diese Person an (budget, pausieren, einschalten, umschichten, video, bild ohne Greta). `ki_punkte_get` liefert die Umsetzung je Karte.
 - `deploy/anton_anzeigen.py`: Feld `aktion` je Karte (`ACTIONS`, Rückfall aus dem Urteil); `attach_followups` + `followup_lines`: Umsetzung der letzten 42 Tage je Anzeige mit Zahlen 7 Tage vorher / seitdem im Datenblock; Regel: zuerst sagen, ob es gewirkt hat.

@@ -2785,7 +2785,10 @@
       "bild": "Picture",
       "text": "Text",
       "aenderung": "Change",
-      "hinweis": "Note"
+      "hinweis": "Note",
+      "problem": "Problem",
+      "wirkung": "Should achieve",
+      "guess": "Guess – check first"
     },
     "verdicts": {
       "laufen_lassen": "Keep running",
@@ -2904,7 +2907,9 @@
         "pausieren": "Pause",
         "einschalten": "Switch on again",
         "umschichten": "Move money"
-      }
+      },
+      "rules": "Fix the rules → Theo",
+      "rulesStarted": "Rule fix started:"
     }
   },
   "textActions": {

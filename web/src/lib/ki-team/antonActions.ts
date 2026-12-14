@@ -82,3 +82,16 @@ export async function startFollowUp(formData: FormData) {
   revalidatePath("/", "layout");
   redirect(`${back}#p-${punkt}`);
 }
+
+// 0095: "Regeln korrigieren" – Theo fixes only the rule violations in Anton's note (once per card)
+export async function fixRules(formData: FormData) {
+  const punkt = text(formData, "punkt", 40);
+  const back = backTo(formData, "/marketing?tab=team");
+  const sep = back.includes("?") ? "&" : "?";
+  if (!isId(punkt)) redirect(`${back}${sep}fehler=missingFields`);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("anton_regeln_korrigieren", { p_punkt: punkt });
+  if (error) redirect(`${back}${sep}fehler=generic#p-${punkt}`);
+  revalidatePath("/", "layout");
+  redirect(`${back}#p-${punkt}`);
+}

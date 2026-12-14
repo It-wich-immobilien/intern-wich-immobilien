@@ -2781,7 +2781,10 @@
       "bild": "Bild",
       "text": "Text",
       "aenderung": "Änderung",
-      "hinweis": "Hinweis"
+      "hinweis": "Hinweis",
+      "problem": "Problem",
+      "wirkung": "Soll bewirken",
+      "guess": "Vermutung – erst prüfen"
     },
     "verdicts": {
       "laufen_lassen": "Laufen lassen",
@@ -2900,7 +2903,9 @@
         "pausieren": "Pausieren",
         "einschalten": "Wieder einschalten",
         "umschichten": "Geld umschichten"
-      }
+      },
+      "rules": "Regeln korrigieren → Theo",
+      "rulesStarted": "Regeln korrigieren gestartet:"
     }
   },
   "textActions": {
