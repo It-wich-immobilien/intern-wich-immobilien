@@ -1,5 +1,6 @@
 // Shared text helpers for "Vorschläge aus den Zahlen" (migration 0073): used by the KPIs tab and by "Heute".
 // fill() replaces the {name} placeholders of a rule text with the figures of one suggestion.
+import { singularOne } from "@/lib/i18n-count";
 import type { Locale, Messages } from "@/i18n/config";
 
 export type Regel = "engpass" | "engpass_meta" | "quelle_schwach" | "anzeige_teuer" | "cpm_haus" | "chance" | "luecke" | "kategorie" | "landkreis";
@@ -17,7 +18,7 @@ export function vorschlagFill(t: Messages, locale: Locale) {
   const day = (d: unknown) => (d ? new Date(String(d)).toLocaleDateString(loc, { dateStyle: "medium", timeZone: "Europe/Berlin" }) : tv.never);
   // numbers as numbers, money fields as euros, everything else as text
   return (s: string, z: Record<string, string | number | null>) =>
-    s.replace(/\{(\w+)\}/g, (_, k: string) => {
+    singularOne(s.replace(/\{(\w+)\}/g, (_, k: string) => {
       if (k === "schritt") return tv.steps[String(z.schritt) as keyof typeof tv.steps] ?? String(z.schritt);
       if (k === "feed") return tv.feeds[String(z.feed) as keyof typeof tv.feeds] ?? String(z.feed);
       if (k === "kategorie") return t.kennzahlen.kategorien.names[String(z.kategorie) as keyof typeof t.kennzahlen.kategorien.names] ?? String(z.kategorie);
@@ -25,5 +26,5 @@ export function vorschlagFill(t: Messages, locale: Locale) {
       if (["ausgaben", "kpl", "avg_kpl", "cpm", "grenze"].includes(k)) return eur(z[k]);
       const v = z[k];
       return typeof v === "number" ? num(v) : String(v ?? "–");
-    });
+    }));
 }

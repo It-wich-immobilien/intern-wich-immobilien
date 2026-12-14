@@ -3,6 +3,7 @@
 // "Best" uses the measure of the chosen category (0069) – cost per seller lead by default – and only ranks ads that
 // reached the minimum (0089: 3 seller leads / 3 applications / 100 clicks / 10,000 impressions).
 // Figures cover each ad's whole run time. Read only: nothing is changed in Meta.
+import { singularOne } from "@/lib/i18n-count";
 import Link from "next/link";
 import { GalleryHorizontal, ImageIcon, ImageOff, Info, Search, Trophy, Video } from "lucide-react";
 import { getMessages } from "@/i18n/server";
@@ -183,7 +184,7 @@ export async function AdsList({ params }: { params: AdsListParams }) {
         {!answer.status_known && <p className="pl-5">{ta.statusPending}</p>}
       </div>
 
-      <p className="text-sm font-medium">{ta.result.replace("{n}", num(answer.total))}</p>
+      <p className="text-sm font-medium">{singularOne(ta.result.replace("{n}", num(answer.total)))}</p>
 
       <div className="space-y-2">
         {answer.rows.map((a) => (

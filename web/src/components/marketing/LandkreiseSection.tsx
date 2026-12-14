@@ -2,6 +2,7 @@
 // Meta spend and seller leads per district (campaigns assigned to districts), mandates, sales and commission from
 // onOffice (postcode → district, official list from the Akquise app), and commission per advertising euro.
 // An approximation: commission from every source, spend only Meta – exact per lead with WICH-18. Admins only.
+import { singularOne } from "@/lib/i18n-count";
 import Link from "next/link";
 import { Check, Info, MapPin, Sparkles, TriangleAlert } from "lucide-react";
 import { getMessages } from "@/i18n/server";
@@ -49,7 +50,6 @@ export async function LandkreiseSection({ zeitraum }: { zeitraum: LkZeitraum }) 
 
   const rows = a.kreise.map((k) => ({ ...k, jeEuro: k.ausgaben > 0 ? k.provision / k.ausgaben : null, jeLead: k.leads > 0 ? k.ausgaben / k.leads : null }));
   const maxProv = Math.max(1, ...rows.map((r) => r.provision));
-  const best = rows.filter((r) => r.jeEuro != null && r.provision > 0).sort((x, y) => (y.jeEuro ?? 0) - (x.jeEuro ?? 0))[0];
   const ohneErtrag = rows.filter((r) => r.ausgaben >= 200 && r.provision === 0 && r.landkreis !== ALL_DISTRICTS);
   const offen = a.kampagnen.filter((c) => !c.bestaetigt && c.kreise).length;
   const th = "px-3 py-2 text-right font-medium";
@@ -117,12 +117,8 @@ export async function LandkreiseSection({ zeitraum }: { zeitraum: LkZeitraum }) 
       </div>
 
       <div className="space-y-1 text-sm">
-        {best && (
-          <p>
-            <b>{t.kennzahlen.ziele.means}</b>{" "}
-            {tl.best.replace("{kreis}", kreisName(best.landkreis)).replace("{eur}", eur2(best.jeEuro)).replace("{prov}", eur(best.provision)).replace("{spend}", eur(best.ausgaben))}
-          </p>
-        )}
+        {/* M1 (Niclas, 14.12.2026): no "Das heißt" sentence while the commission still counts every source –
+            comes back once only mandates from advertising count (WICH-14). */}
         {ohneErtrag.length > 0 && (
           <p className="flex items-start gap-2 text-amber-900 dark:text-amber-200">
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
@@ -137,7 +133,7 @@ export async function LandkreiseSection({ zeitraum }: { zeitraum: LkZeitraum }) 
           {tl.assignHeading}
           <span className="text-sm font-normal text-neutral-500">
             – {(a.ohne_kreis?.kampagnen ?? 0) > 0
-              ? tl.withoutDistrict.replace("{n}", num(a.ohne_kreis!.kampagnen)).replace("{eur}", eur(a.ohne_kreis!.ausgaben))
+              ? singularOne(tl.withoutDistrict.replace("{n}", num(a.ohne_kreis!.kampagnen)).replace("{eur}", eur(a.ohne_kreis!.ausgaben)))
               : offen > 0 ? tl.openSuggestions.replace("{n}", num(offen)) : tl.allAssigned}
           </span>
         </summary>
@@ -157,7 +153,7 @@ export async function LandkreiseSection({ zeitraum }: { zeitraum: LkZeitraum }) 
                   <input type="hidden" name="lk" value={zeitraum} />
                   <p className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="font-medium">{c.name}</span>
-                    <span className="text-xs text-neutral-500">{eur(c.ausgaben)} · {tl.leadsShort.replace("{n}", num(c.leads))}</span>
+                    <span className="text-xs text-neutral-500">{eur(c.ausgaben)} · {singularOne(tl.leadsShort.replace("{n}", num(c.leads)))}</span>
                     {c.kreise && !c.bestaetigt && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-xs text-sky-800 dark:bg-sky-950/40 dark:text-sky-300">
                         <Sparkles className="h-3 w-3" aria-hidden /> {tl.suggested}

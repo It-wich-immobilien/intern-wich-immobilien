@@ -5,6 +5,7 @@
 import { useRef, useState } from "react";
 import { Mic, Send, Square, Volume2, VolumeX } from "lucide-react";
 import { MarkdownContent } from "@/components/wiki/MarkdownContent";
+import { oneQuestion } from "@/lib/ai/oneQuestion";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { startRecording, transcribeBlob, speakText, type Recorder } from "@/lib/voice/recorder";
 import { agentLabel, type Agent } from "@/lib/ai/agents";
@@ -47,7 +48,7 @@ export function AgentChat({ agent, t, badge, locale }: { agent: Agent; t: Messag
         const { done, value } = await reader.read();
         if (done) break;
         answer += decoder.decode(value, { stream: true });
-        setTurns([...history, { role: "assistant", content: answer }]);
+        setTurns([...history, { role: "assistant", content: oneQuestion(answer) }]); // T1: one question per message
       }
       if (readAloud && answer.trim()) speaking.current = speakText(answer, locale);
     } catch {
@@ -118,7 +119,7 @@ export function AgentChat({ agent, t, badge, locale }: { agent: Agent; t: Messag
               <div key={i} className="flex gap-2 text-sm [&_.prose]:text-sm">
                 <AgentAvatar agent={agent} size="sm" label={badge} />
                 <div className="min-w-0 flex-1">
-                  {turn.content ? <MarkdownContent markdown={turn.content} /> : <p className="animate-pulse text-neutral-500">{t.thinking}</p>}
+                  {turn.content ? <MarkdownContent markdown={oneQuestion(turn.content)} /> : <p className="animate-pulse text-neutral-500">{t.thinking}</p>}
                 </div>
               </div>
             ),

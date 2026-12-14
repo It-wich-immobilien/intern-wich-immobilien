@@ -4,6 +4,7 @@
 //   Stufe 3 Suchauftrag (+ Investor/MFH), Erstgespräch → leads · Retargeting → traffic, CPM ·
 //   Arbeitgeber & Wachstum (key "personal") → like stage 1: impressions, CPM; applications as extra (0093, Niclas 13.12.2026)
 // Categories are suggested from the campaign name; an admin confirms or changes them here.
+import { singularOne } from "@/lib/i18n-count";
 import { Check, Info, Sparkles, TriangleAlert } from "lucide-react";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -56,7 +57,7 @@ export async function KategorienSection() {
     // suchauftrag, erstgespraech: seller leads from VibeTrack (the real lead), Meta's count as a fallback hint
     const leads = z.verkaeufer_leads;
     return {
-      main: tc.units.leads.replace("{n}", num(leads)) + (leads === 0 && z.meta_leads > 0 ? ` (${tc.units.metaLeads.replace("{n}", num(z.meta_leads))})` : ""),
+      main: singularOne(tc.units.leads.replace("{n}", num(leads))) + (leads === 0 && z.meta_leads > 0 ? ` (${tc.units.metaLeads.replace("{n}", num(z.meta_leads))})` : ""),
       cost: tc.units.perLead.replace("{eur}", eur(per(z.ausgaben, leads))),
       bad: false,
     };
@@ -99,7 +100,7 @@ export async function KategorienSection() {
                   </p>
                   {m.bad && <p className="text-xs text-red-700 dark:text-red-400">{tc.cpmOver.replace("{max}", eur(CPM_MAX_HAUS))}</p>}
                   <p className="text-xs text-neutral-500">
-                    {tc.spendLine.replace("{eur}", eur(s.ausgaben)).replace("{n}", num(s.kampagnen))}
+                    {singularOne(tc.spendLine.replace("{eur}", eur(s.ausgaben)).replace("{n}", num(s.kampagnen)))}
                     {s.vorschlaege > 0 ? ` · ${tc.suggestedCount.replace("{n}", num(s.vorschlaege))}` : ""}
                   </p>
                 </>
@@ -114,7 +115,7 @@ export async function KategorienSection() {
       {ohne && (
         <p className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          {tc.withoutCategory.replace("{n}", num(ohne.kampagnen)).replace("{eur}", eur(ohne.ausgaben))}
+          {singularOne(tc.withoutCategory.replace("{n}", num(ohne.kampagnen)).replace("{eur}", eur(ohne.ausgaben)))}
         </p>
       )}
 

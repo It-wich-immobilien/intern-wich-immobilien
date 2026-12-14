@@ -1,5 +1,13 @@
 # Changelog
 
+## Niclas' Punkte: eine Frage, Offen für mich, alle Quellen, Rollen, Einzahl (14.12.2026, Branch `dev`, WICH-6, WICH-7.8)
+- `lib/ai/oneQuestion.ts` (neu): erste Frage bleibt, weitere fallen weg. Genutzt in `ChatWidget.tsx` (Anzeige), `api/chat/route.ts` (Speichern + Schlussregel im Auftrag), `AgentChat.tsx` + `api/agent-chat/route.ts`; `deploy/ki_team_dienst.py` `one_question` für Rückfragen „angabe_fehlt“.
+- `app/page.tsx`: „Offen für mich“ = zugewiesen ODER Freigabe im KI-Team (route_approver) ODER Prüfung (reviewer).
+- `LandkreiseSection.tsx`: Spalte „… (alle Quellen)“, Satz „Das heißt“ entfernt.
+- `lib/i18n-count.ts` (neu) `singularOne`: „1 Kampagnen“ → „1 Kampagne“ (auch Anzeigen, Leads, Tickets) in Kategorien, Landkreise, Vorschläge, Anzeigen.
+- i18n: Rollen statt Namen (Geschäftsführung / Marketingleitung).
+- Doku `doku-updates/2026-12-14g.json`.
+
 ## Ingo (KI) und Olivia (KI): neue Bilder und Adressen (14.12.2026, Branch `dev`, AUF-6)
 - `web/public/agenten/ingo.jpg`, `ingo-buero.jpg`, `olivia.jpg`, `olivia-buero.jpg`: neue Personalbilder von Niclas (512×512 Porträt, 1200×851 Profil).
 - `lib/ai/agents.ts`: `AGENT_SLUGS`, `agentPath`, `agentIdFromSlug`. `/ki-team/[id]`: Adresse mit öffentlichem Namen, /ki-team/felix und /ki-team/lena leiten dauerhaft weiter. Links in `ki-team/page.tsx`, `Standup.tsx`, `ChatWidget.tsx` über `agentPath`.

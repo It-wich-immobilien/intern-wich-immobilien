@@ -12,10 +12,11 @@
 //  und hängt einen Ticket-Vorschlag an (<ticket_vorschlag>…</ticket_vorschlag>, siehe lib/ai/ticketDraft.ts).
 //  Angelegt wird das IT-Ticket erst mit dem Klick der Person (lib/ai/chatTicket.ts) – nie durch die KI selbst.
 // Response: one JSON object per line: {"type":"chat"|"sources"|"delta"|"done"|"error", …}
+import { oneQuestionRaw } from "@/lib/ai/oneQuestion";
 import { createClient } from "@/lib/supabase/server";
 import { aiConfig, complete, stream, type AiMessage, type ChatMessage, type ContentPart } from "@/lib/ai/openrouter";
 import { logAgentAction } from "@/lib/ai/agentLog";
-import { agentOfTurn, parseDraft, parseEditDraft, parseTaskDraft, parseWichDraft } from "@/lib/ai/ticketDraft";
+import { agentOfTurn, parseDraft, parseEditDraft, parseTaskDraft, parseWichDraft, visibleText } from "@/lib/ai/ticketDraft";
 
 const HISTORY = 20; // messages the AI sees from the chat so far
 const MAX_QUESTION = 4000;
@@ -143,6 +144,11 @@ function systemPrompt(
           )
           .join("\n\n")
       : "(keine)",
+    "",
+    // T1 (Niclas 14.12.2026), last on purpose: the last rule weighs most
+    "WICHTIGSTE REGEL ZUM SCHLUSS: Stelle in jeder Antwort höchstens EINE Frage – nie zwei oder drei, auch nicht als " +
+      "Liste und nicht am Ende. Brauchst du mehr, frag zuerst das Wichtigste; die nächste Frage kommt nach der Antwort. " +
+      "Nenne deinen Vorschlag zuerst, damit die Person mit einem Wort antworten kann.",
   ].join("\n");
 }
 
@@ -353,7 +359,8 @@ export async function POST(request: Request) {
       } finally {
         if (answer.trim()) {
           const cited = sources.filter((s) => answer.includes(`[${s.n}]`) || answer.includes(`/wiki/${s.path})`));
-          await supabase.from("ai_messages").insert({ chat_id: chatId, role: "assistant", content: answer, sources: cited });
+          // one question per message (T1): what the AI reads back later is what the person saw
+          await supabase.from("ai_messages").insert({ chat_id: chatId, role: "assistant", content: oneQuestionRaw(answer, visibleText), sources: cited });
           // Protokoll des Agenten (WICH-6.7): nur was er getan hat – keine Frage, keine Antwort, kein Ticket-Titel
           const agent = agentOfTurn(answer);
           if (agent === "lena") {

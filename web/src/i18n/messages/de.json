@@ -751,11 +751,11 @@
     },
     "akquise": {
       "heading": "Akquise-Umzug (WICH-18)",
-      "intro": "Was aus der Akquise-App schon in Wich Intern ist. Teil 1 kopiert alle 30 Minuten die Tabellen ohne Kundendaten über Niclas’ Lese-Schnittstelle – vollständig, auch Löschungen. Die alte App bleibt bis zur Umstellung in Betrieb.",
+      "intro": "Was aus der Akquise-App schon in Wich Intern ist. Teil 1 kopiert alle 30 Minuten die Tabellen ohne Kundendaten über die Lese-Schnittstelle der Akquise-App – vollständig, auch Löschungen. Die alte App bleibt bis zur Umstellung in Betrieb.",
       "part1": "Teil 1: ohne Kundendaten (läuft)",
       "part2": "Teil 2: mit Kundendaten (noch nicht kopiert)",
       "part2Text": "Personen, Objekte, Gespräche, Dokumente, Verkäufe und das Änderungsprotokoll enthalten Kundendaten. Sie kommen nicht ins Testsystem; wohin und wann, wird für Teil 2 entschieden.",
-      "targets": "Niclas’ Ziele in der Akquise-App",
+      "targets": "Ziele in der Akquise-App",
       "targetsText": "So stehen die Ziele in der Akquise-App (Tabelle „ziele“), je Nutzer. Zum Vergleich mit den Zielen unter Marketing › Kennzahlen.",
       "notYet": "noch nicht gelaufen",
       "ok": "in Ordnung",
@@ -1750,7 +1750,7 @@
     },
     "team": {
       "title": "KI-Team Marketing",
-      "intro": "Sieben KI-Assistenten für das Marketing – jeder mit seiner Karte: was er tut, was er nicht tut, seine Grenzen und Aufgaben. Die Karten hat Niclas festgelegt. Gestartet ist noch keiner: Ein KI-Assistent startet erst mit seiner ersten Aufgabenkarte und den zehn Start-Punkten aus dem Blueprint.",
+      "intro": "Sieben KI-Assistenten für das Marketing – jeder mit seiner Karte: was er tut, was er nicht tut, seine Grenzen und Aufgaben. Die Karten hat die Geschäftsführung festgelegt. Gestartet ist noch keiner: Ein KI-Assistent startet erst mit seiner ersten Aufgabenkarte und den zehn Start-Punkten aus dem Blueprint.",
       "notStarted": "angelegt, noch nicht gestartet",
       "tasksCount": "{ready} bereit · {later} später",
       "allTasks": "Alle Aufgaben im Marketing",
@@ -1766,16 +1766,16 @@
       "tasks": "Aufgaben",
       "common": "Für alle KI-Assistenten im Marketing gleich",
       "commonItems": [
-        "Verantwortlich ist Niclas. Die Vertretung ist noch offen.",
+        "Verantwortlich ist die Geschäftsführung. Die Vertretung ist noch offen.",
         "Weiß er etwas nicht: „Das weiß ich noch nicht. Deine Frage ist gemeldet. Du bekommst hier Bescheid.“ – fachliche Fragen gehen an die Geschäftsführung, technische an die IT.",
         "Erreichbar über den einen KI-Chat in Wich Intern; das Tool wählt den KI-Assistenten.",
         "Kein KI-Assistent sendet, veröffentlicht oder schaltet etwas, und keiner meldet sich in einem Werbekonto an.",
         "Stoppen können Geschäftsführung und IT."
       ],
-      "source": "Quelle: „KI-Assistenten im Marketing“ (Stand {cards}) und „Aufgaben im Marketing“ (Stand {tasks}) von Niclas.",
+      "source": "Quelle: „KI-Assistenten im Marketing“ (Stand {cards}) und „Aufgaben im Marketing“ (Stand {tasks}) von der Geschäftsführung.",
       "catalog": {
         "title": "Aufgaben im Marketing",
-        "intro": "Alle Aufgaben aus der Liste von Niclas. „Bereit“ sind Nr. 1–55: ausgearbeitet und mit ihrem Fachwissen verbunden. „Später“ sind Nr. 56–111 aus der erweiterten Liste – davon steht hier nur der Name, bis sie ausgearbeitet sind. Jede Aufgabe gehört genau einem KI-Assistenten.",
+        "intro": "Alle Aufgaben aus der Liste der Geschäftsführung. „Bereit“ sind Nr. 1–55: ausgearbeitet und mit ihrem Fachwissen verbunden. „Später“ sind Nr. 56–111 aus der erweiterten Liste – davon steht hier nur der Name, bis sie ausgearbeitet sind. Jede Aufgabe gehört genau einem KI-Assistenten.",
         "search": "Suche",
         "block": "Bereich",
         "assistant": "KI-Assistent",
@@ -1805,7 +1805,7 @@
         "draftBadge": "später"
       },
       "later": "Später ({n})",
-      "laterHint": "Aus der erweiterten Liste von Niclas (Nr. 56–111). Sie werden ausgearbeitet und bekommen ihr Fachwissen zugeordnet, bevor ein KI-Assistent sie übernimmt – bis dahin nur der Name.",
+      "laterHint": "Aus der erweiterten Liste der Geschäftsführung (Nr. 56–111). Sie werden ausgearbeitet und bekommen ihr Fachwissen zugeordnet, bevor ein KI-Assistent sie übernimmt – bis dahin nur der Name.",
       "tasksPaused": " · {n} ruht"
     }
   },
@@ -1948,7 +1948,7 @@
     "exceeded": "Budget erreicht – das KI-Team arbeitet erst im nächsten Monat oder nach Erhöhung weiter.",
     "budgetLabel": "Budget im Monat (€)",
     "save": "Speichern",
-    "budgetHint": "OpenRouter rechnet in US-Dollar ab; umgerechnet mit {rate} € pro Dollar. Das Budget ist mit Niclas abzustimmen.",
+    "budgetHint": "OpenRouter rechnet in US-Dollar ab; umgerechnet mit {rate} € pro Dollar. Das Budget ist mit der Geschäftsführung abzustimmen.",
     "assistants": "Assistenten",
     "on": "eingeschaltet",
     "off": "ausgeschaltet",
@@ -2047,13 +2047,13 @@
     "called": "Du wirst geholt, sobald du dran bist.",
     "hebel": {
       "heading": "Hebel und Dauer anpassen",
-      "intro": "Jede Art von Aufgabe hat einen festen Hebel (groß, mittel, klein) und eine Dauer. Nichts wird gerechnet. Die Werte sind Niclas' Vorschlag aus Fassung 6 und lassen sich hier ändern.",
+      "intro": "Jede Art von Aufgabe hat einen festen Hebel (groß, mittel, klein) und eine Dauer. Nichts wird gerechnet. Die Werte sind Vorschlag der Marketingleitung aus Fassung 6 und lassen sich hier ändern.",
       "colKind": "Art der Aufgabe",
       "colImpact": "Hebel",
       "colMin": "Dauer",
-      "colProposal": "Vorschlag Niclas",
+      "colProposal": "Vorschlag Marketingleitung",
       "save": "Speichern",
-      "reset": "Alle auf Niclas' Vorschlag zurücksetzen",
+      "reset": "Alle auf den Vorschlag der Marketingleitung zurücksetzen",
       "saved": "Hebel und Dauer gespeichert."
     },
     "arten": {
@@ -2116,7 +2116,7 @@
     "week": "Woche",
     "stuck": "Wo es hängt",
     "year": "Jahr",
-    "yearLater": "Kommt, sobald Niclas die Anlässe und Themen je Monat liefert.",
+    "yearLater": "Kommt, sobald die Marketingleitung die Anlässe und Themen je Monat liefert.",
     "nobody": "niemand zugewiesen",
     "steps": {
       "ki": "KI schreibt",
@@ -2149,7 +2149,7 @@
     "removeDate": "Termin entfernen",
     "fixed": {
       "anton": "Antons Anzeigen-Bewertung (läuft montags von selbst) – ansehen und freigeben",
-      "approvals": "Freigaben gebündelt (Vorschlag Niclas)"
+      "approvals": "Freigaben gebündelt (Vorschlag Marketingleitung)"
     },
     "noDate": "Ohne Termin",
     "noDateHint": "Mit Mo bis Fr legst du eine Aufgabe auf einen Tag dieser Woche. Das setzt ihre Fälligkeit, wie auf der Ticket-Seite.",
@@ -2158,7 +2158,7 @@
     "waitingFor": "wartet seit {d}",
     "putOnDay": "Auf einen Tag legen",
     "howBuilt": "So ist die Woche gebaut",
-    "howBuiltText": "Echte Daten: alle offenen Aufgaben des KI-Teams und die Aufgaben aus „Vorschläge aus den Zahlen“. Ein Tag ist die Fälligkeit des Tickets; Aufgaben ohne Fälligkeit stehen unter „Ohne Termin“. „Nur meine“ zeigt, was gerade auf dich wartet. Feste Zeiten: Montag 6:40 läuft Antons Anzeigen-Bewertung von selbst; Freigaben gebündelt um 9 und 15 Uhr ist Niclas’ Vorschlag aus Fassung 6.",
+    "howBuiltText": "Echte Daten: alle offenen Aufgaben des KI-Teams und die Aufgaben aus „Vorschläge aus den Zahlen“. Ein Tag ist die Fälligkeit des Tickets; Aufgaben ohne Fälligkeit stehen unter „Ohne Termin“. „Nur meine“ zeigt, was gerade auf dich wartet. Feste Zeiten: Montag 6:40 läuft Antons Anzeigen-Bewertung von selbst; Freigaben gebündelt um 9 und 15 Uhr ist der Vorschlag der Marketingleitung aus Fassung 6.",
     "stuckSentence": "{n} von {m} offenen Aufgaben warten auf {name}, die älteste seit {d}.",
     "stuckNote": "„Seit“ = seit dem letzten Schritt (z. B. seit die KI fertig ist oder seit der Freigabe). Ampel: Menschen gelb ab 2, rot ab 3 Tagen; KI gelb ab 2 Stunden, rot ab einem Tag.",
     "perPerson": "Pro Person",
@@ -2409,7 +2409,7 @@
         "closingHow": "= verkauft ÷ (verkauft + beendet). Offene Aufträge zählen nicht mit, weil ihr Ausgang noch nicht feststeht.",
         "potential": "Noch offen: {n} Aufträge mit zusammen {sum} Angebotspreis.",
         "duration": "Vom Auftrag bis zum Notar dauert es im Mittel {days} Tage.",
-        "unassigned": "Noch keiner Gruppe zugeordnet: {list}. Diese Status klären wir mit Niclas; bis dahin zählen sie oben nicht mit.",
+        "unassigned": "Noch keiner Gruppe zugeordnet: {list}. Diese Status klären wir mit der Geschäftsführung; bis dahin zählen sie oben nicht mit.",
         "note": "Alle Verkaufsaufträge in onOffice, aus jeder Quelle. Je Lead und je Meta-Kampagne geht das erst, wenn Akquise in Wich Intern übernommen ist (WICH-18).",
         "noteMeta": "Achtung: Dieser Kasten zeigt alle Verkaufsaufträge, nicht nur Meta. Je Meta-Kampagne geht das erst, wenn Akquise in Wich Intern übernommen ist (WICH-18).",
         "withoutDate": "{n} verkaufte Objekte haben in onOffice kein „Auftrag von“ und fehlen deshalb in den Zeiträumen."
@@ -2419,7 +2419,7 @@
     },
     "kategorien": {
       "heading": "Nach Kategorie",
-      "intro": "Jede Meta-Kampagne gehört zu einer Kategorie, und jede Kategorie wird an ihrem eigenen Ziel gemessen (Niclas, 07.12.2026). Letzte 90 Tage, seit {von}.",
+      "intro": "Jede Meta-Kampagne gehört zu einer Kategorie, und jede Kategorie wird an ihrem eigenen Ziel gemessen (Geschäftsführung, 07.12.2026). Letzte 90 Tage, seit {von}.",
       "names": {
         "vertrauen": "Vertrauen, Bekanntheit",
         "haus": "Haus-Werbung",
@@ -2470,7 +2470,7 @@
     },
     "ziele": {
       "heading": "Überblick: Ziele",
-      "intro": "Sechs Kennzahlen, jeweils für den letzten abgeschlossenen Monat. Die Mindestwerte sind fest (Niclas); das Ziel ist der Schnitt der letzten drei abgeschlossenen Monate, nie schlechter als das Minimum. Ampel: grün ab dem Ziel, gelb zwischen Minimum und Ziel, rot unter dem Minimum (Werbekosten: grün bis zum Ziel, gelb bis 500 €, rot darüber). Stand: Akquise {akquise}, onOffice {onoffice}, Meta {meta}.",
+      "intro": "Sechs Kennzahlen, jeweils für den letzten abgeschlossenen Monat. Die Mindestwerte sind fest (Geschäftsführung); das Ziel ist der Schnitt der letzten drei abgeschlossenen Monate, nie schlechter als das Minimum. Ampel: grün ab dem Ziel, gelb zwischen Minimum und Ziel, rot unter dem Minimum (Werbekosten: grün bis zum Ziel, gelb bis 500 €, rot darüber). Stand: Akquise {akquise}, onOffice {onoffice}, Meta {meta}.",
       "names": {
         "auftraege_monat": "Aufträge im Monat",
         "lead_termin": "Aus Lead wird Termin",
@@ -2483,7 +2483,7 @@
       "basis": {
         "month": "{month} · onOffice („Auftrag von“) · laufender Monat bisher {n}",
         "akquise": "Jahr {year} · Akquise, alle Quellen",
-        "meta": "Jahr {year} · alle Meta-Ausgaben ÷ Verkäufer-Leads aus Meta-Anzeigen (VibeTrack), gleicher Zeitraum. Ob nur qualifizierte Anfragen zählen, klärt Niclas noch.",
+        "meta": "Jahr {year} · alle Meta-Ausgaben ÷ Verkäufer-Leads aus Meta-Anzeigen (VibeTrack), gleicher Zeitraum. Ob nur qualifizierte Anfragen zählen, klärt die Geschäftsführung noch.",
         "metaMandates": "Jahr {year} · alle Meta-Ausgaben ÷ {n} Aufträge aus Meta-Leads (Regel wie „Nur Meta“)",
         "roasLater": "Erwartete Provision der Aufträge aus Werbung ÷ Werbekosten, je ganzer Monat. Kommt mit den Akquise-Daten (WICH-18) – bis dahin keine Schätzung.",
         "akquiseMonth": "{month} · Akquise, alle Quellen · Leads aus diesem Monat – die Quote kann noch steigen · Jahr bisher {y}",
@@ -2500,7 +2500,7 @@
       "min": "mindestens",
       "max": "höchstens",
       "save": "Ziele speichern",
-      "origin": "Mindestwerte von Niclas (E-Mail 09.12.2026). Das Ziel rechnet sich selbst aus dem Schnitt der letzten drei Monate.",
+      "origin": "Mindestwerte der Geschäftsführung (E-Mail 09.12.2026). Das Ziel rechnet sich selbst aus dem Schnitt der letzten drei Monate.",
       "weeksHeading": "Verkäufer-Leads je Woche",
       "weeksSub": "letzte 26 Wochen · Website (VibeTrack), alle Quellen",
       "week": "KW {n}",
@@ -2575,7 +2575,7 @@
           "titel": "Kampagne „{quelle}“: viele Leads, wenige Aufträge",
           "satz": "{auftrag} Aufträge aus {leads} Leads ({rate} %). Zum Vergleich „{b_quelle}“: {b_auftrag} aus {b_leads} ({b_rate} %).",
           "knopf": "Anton bereitet die Entscheidung vor",
-          "danach": "Danach schreibt Anton (KI) eine Empfehlung – weiterlaufen, ändern oder umschichten – und du gibst sie frei. Entscheiden tut Niclas.",
+          "danach": "Danach schreibt Anton (KI) eine Empfehlung – weiterlaufen, ändern oder umschichten – und du gibst sie frei. Entscheiden tut die Geschäftsführung.",
           "warum": [
             "Regel: eine sichere Meta-Quelle mit mindestens 20 Leads dieses Jahr, bei der weniger Leads zum Auftrag werden als das Ziel ({ziel} %).",
             "Verglichen mit der besten Meta-Quelle dieses Jahr."
@@ -2594,12 +2594,12 @@
         },
         "cpm_haus": {
           "titel": "Haus-Werbung „{kampagne}“: CPM {cpm} über der Grenze",
-          "satz": "In den letzten 30 Tagen {ausgaben} Ausgaben bei einem CPM von {cpm}. Grenze laut Niclas: {grenze}.",
+          "satz": "In den letzten 30 Tagen {ausgaben} Ausgaben bei einem CPM von {cpm}. Grenze der Geschäftsführung: {grenze}.",
           "knopf": "Als Aufgabe anlegen",
           "danach": "Danach liegt eine Aufgabe bei dir.",
           "warum": [
             "Regel: eine Kampagne der Kategorie Haus-Werbung mit mindestens 50 € Ausgaben in 30 Tagen liegt über dem CPM von 20 €.",
-            "Haus-Werbung soll günstig Reichweite für das Retargeting aufbauen (Niclas, 07.12.2026)."
+            "Haus-Werbung soll günstig Reichweite für das Retargeting aufbauen (Geschäftsführung, 07.12.2026)."
           ]
         },
         "chance": {
@@ -2660,8 +2660,8 @@
         "perLead": "je Lead",
         "mandates": "Aufträge",
         "sold": "Verkauft",
-        "commission": "Provision (netto)",
-        "perEuro": "Provision je Werbe-Euro"
+        "commission": "Provision (netto, alle Quellen)",
+        "perEuro": "Provision je Werbe-Euro (alle Quellen)"
       },
       "allDistricts": "Alle Landkreise (übergreifend)",
       "otherDistricts": "Weitere Landkreise",
@@ -2733,7 +2733,7 @@
       "explainPace": "„Bei diesem Tempo“ = Stand ÷ vergangene Tage × Tage im Monat. So viel kommt heraus, wenn der Rest des Monats so läuft wie bisher.",
       "explainDays": "Aufträge zählen nach Arbeitstagen ohne Wochenenden und bayerische Feiertage ({n} von {m} vorbei), Leads und Werbekosten nach Kalendertagen. Stand bis gestern, weil die Abrufe nachts laufen. In den ersten Tagen eines Monats: „noch zu früh“.",
       "explainCompare": "Die Balken zeigen dieselben Tage (1. bis gestriges Datum) in den drei Monaten davor und jetzt – nicht den ganzen Monat. Mit der Maus darüber oder per Tippen erscheinen die Zahlen, dort auch der ganze Monat.",
-      "explainLight": "Aufträge: grün, wenn das Tempo fürs Ziel reicht (Schnitt der letzten drei Monate, nie unter Niclas’ Minimum), gelb, wenn es nur fürs Minimum reicht, rot darunter. Leads und Werbekosten haben kein Ziel – „Schnitt“ ist der Durchschnitt der drei ganzen Monate davor; mehr als 10 % darüber = „über dem Schnitt“, mehr als 10 % darunter = „unter dem Schnitt“.",
+      "explainLight": "Aufträge: grün, wenn das Tempo fürs Ziel reicht (Schnitt der letzten drei Monate, nie unter dem Minimum der Geschäftsführung), gelb, wenn es nur fürs Minimum reicht, rot darunter. Leads und Werbekosten haben kein Ziel – „Schnitt“ ist der Durchschnitt der drei ganzen Monate davor; mehr als 10 % darüber = „über dem Schnitt“, mehr als 10 % darunter = „unter dem Schnitt“.",
       "explainCost": "Werbekosten je Anfrage = Meta-Werbekosten ÷ Verkäufer-Leads aus Meta. Vorläufig, bis „qualifiziert“ mit den Akquise-Daten messbar ist; bei weniger als fünf Leads grau, weil die Zahl dann wenig sagt.",
       "explainSource": "Verkäufer-Leads = abgeschickte Verkäufer-Formulare auf der Website, gezählt von VibeTrack. Die Quoten weiter unten kommen aus der Akquise – dort zählen auch Anrufe, Mail-Import und „Neuer Kontakt“, darum weichen die Zahlen ab."
     },
@@ -2880,8 +2880,8 @@
       "uncertainty": "Unsicher",
       "missing": "Fehlt noch für die Entscheidung",
       "next": "Nächster Schritt",
-      "footer": "Zahlen: Akquise-Export, dieses Jahr. Anton empfiehlt nur – entscheiden tut Niclas.",
-      "footerGerman": "Zahlen: Akquise-Export, dieses Jahr. Anton empfiehlt nur – entscheiden tut Niclas."
+      "footer": "Zahlen: Akquise-Export, dieses Jahr. Anton empfiehlt nur – entscheiden tut die Geschäftsführung.",
+      "footerGerman": "Zahlen: Akquise-Export, dieses Jahr. Anton empfiehlt nur – entscheiden tut die Geschäftsführung."
     },
     "act": {
       "title": "Umsetzen – startet sofort",

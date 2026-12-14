@@ -287,7 +287,34 @@ def report_args(role: str, answer: dict) -> dict:
             note += f"\n\nBessere Fassung (Beispiel):\n{answer['bessere_fassung']}"
         return {"p_message": "fertig", "p_result": verdict, "p_note": note.strip() or None}
     note = answer.get("frage") or answer.get("was") or answer.get("grund") or ""
+    if m == "angabe_fehlt":
+        note = one_question(str(note))  # T1 (Niclas 14.12.2026): one question per message
     return {"p_message": m, "p_note": str(note)[:2000]}
+
+
+_QUESTION_END = re.compile(r'\?["“”»)\]]*\s*$')
+
+
+def one_question(text: str) -> str:
+    """Keep the first question, drop every later question sentence or question list item (same rule as
+    web/src/lib/ai/oneQuestion.ts). Statements stay."""
+    asked = False
+    out = []
+    for line in text.split("\n"):
+        if asked and re.match(r"^\s*(?:[-*•]|\d+[.)])\s+", line) and "?" in line:
+            continue
+        kept = []
+        for sent in re.findall(r'[^.!?]*[.!?]+["“”»)\]]*\s*|[^.!?]+$', line) or [line]:
+            if _QUESTION_END.search(sent):
+                if asked:
+                    break
+                asked = True
+            kept.append(sent)
+        joined = "".join(kept).rstrip()
+        if not joined.strip() and line.strip():
+            continue
+        out.append(joined)
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).rstrip()
 
 
 # ---------------------------------------------------------------------------------------------------------

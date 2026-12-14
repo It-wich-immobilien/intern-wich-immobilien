@@ -6,6 +6,7 @@
 //  • Links in answers open the page behind the chat – the chat stays open (on phones it minimises).
 //  • IT-Hilfe (WICH-6.2): Dateien/Screenshots anhängen; schlägt die KI ein IT-Ticket vor, erscheint eine Karte
 //    zum Prüfen und „Ticket anlegen“ – angelegt wird erst mit diesem Klick, die Dateien kommen an das Ticket.
+import { oneQuestion } from "@/lib/ai/oneQuestion";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { Messages } from "@/i18n/config";
@@ -838,7 +839,7 @@ export function ChatWidget({
                   </Link>
                 )}
                 {visibleText(turn.content) ? (
-                  <MarkdownContent markdown={visibleText(turn.content)} />
+                  <MarkdownContent markdown={oneQuestion(visibleText(turn.content))} />
                 ) : turn.pending ? (
                   // Wartetext je nach Schritt: erst „Einen Moment …“, nach der Suche „Liest 3 Wiki-Seiten …“ bzw. „Schreibt …“
                   <p className="animate-pulse text-neutral-500">
