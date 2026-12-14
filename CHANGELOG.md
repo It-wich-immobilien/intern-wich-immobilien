@@ -1,5 +1,10 @@
 # Changelog
 
+## Anton-Aufgaben: richtige Aufgabe, kurzer Titel (14.12.2026, Branch `dev`, WICH-7.9)
+- Migration `0096_anton_task_choice.sql`: `anton_punkt_umsetzen` und `anton_regeln_korrigieren` – Suchauftrags-Anzeigen → Aufgabe 2 („Wofür: Suchauftrag“), sonst Aufgabe 1 mit „Sorge der Eigentümer: wie in der bisherigen Anzeige“.
+- `web/src/lib/marketing/heute.ts`: Aufgaben aus Antons Karten zeigen unter Heute/Plan ihren Titel; andere Listenzeilen auf 140 Zeichen gekürzt.
+- Doku `doku-updates/2026-12-14e.json`.
+
 ## Anton: klarere Karten + Regeln korrigieren (14.12.2026, Branch `dev`, WICH-7.9)
 - `deploy/anton_anzeigen.py`: Felder `problem`, `wirkung`, `sicher` (Regeln im Auftrag, Zahlenprüfung auch für `problem`, Übersetzung); Ziel Kosten je Verkäufer-Lead aus `kennzahlen_ziele` im Datenblock + „im Ziel/über dem Ziel“ je Anzeige; Regel „zuerst das Ziel“; Hinweis nur für echte Verstöße.
 - Migration `0095_anton_rules_fix.sql`: `ki_umsetzung.art` (aenderung · regeln), eindeutig je Karte und Art; `anton_regeln_korrigieren(p_punkt)` → Theo, Aufgabe 1, nur die Verstöße; `anton_punkt_umsetzen` prüft nur die eigene Art; `ki_punkte_get` mit `regeln_key`.

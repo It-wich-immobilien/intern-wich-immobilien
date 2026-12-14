@@ -98,14 +98,20 @@ export function passend(l: HeuteAufgabe[], minuten: number) {
 export function aiTitel(t: Messages, locale: Locale) {
   const en = locale === "en";
   const taskName = (nr: number) => (en ? TASKS_EN[nr]?.[0] : null) ?? routeTask(nr)?.name ?? `#${nr}`;
-  // short description of an AI ticket: the decision ticket keeps its title, the others show the form values
+  // short description of an AI ticket: the decision ticket keeps its title, the others show the form values.
+  // Tasks started from Anton's cards (WICH-7.9) carry the whole ad text in their details → they keep their title too.
+  const fromAnton = (x: Row) => Object.keys(x.route_details ?? {}).some((k) => k.startsWith("Auftrag (angenommen"));
+  const MAX = 140; // a list line, not the brief
+  const cut = (v: string) => (v.length > MAX ? `${v.slice(0, MAX - 1).trimEnd()}…` : v);
   const details = (x: Row) =>
-    x.team_task === 14
+    x.team_task === 14 || fromAnton(x)
       ? x.title
-      : Object.entries(x.route_details ?? {})
-          .filter(([k, v]) => typeof v === "string" && !k.startsWith("pending_"))
-          .map(([, v]) => v as string)
-          .join(" · ");
+      : cut(
+          Object.entries(x.route_details ?? {})
+            .filter(([k, v]) => typeof v === "string" && !k.startsWith("pending_"))
+            .map(([, v]) => v as string)
+            .join(" · "),
+        );
   const scopes = t.kennzahlen.ads.scopes as Record<string, { label: string }>;
   const titel = (x: Row) => {
     // Anton's ad review: the brief is long German text – show the task name and the chosen scope instead
@@ -114,7 +120,7 @@ export function aiTitel(t: Messages, locale: Locale) {
       return scopes[u]?.label ? `${taskName(9)}: ${scopes[u].label}` : taskName(9);
     }
     const d = details(x);
-    return x.team_task === 14 ? d : d ? `${taskName(x.team_task)}: ${d}` : taskName(x.team_task);
+    return x.team_task === 14 || fromAnton(x) ? d : d ? `${taskName(x.team_task)}: ${d}` : taskName(x.team_task);
   };
   return titel;
 }
