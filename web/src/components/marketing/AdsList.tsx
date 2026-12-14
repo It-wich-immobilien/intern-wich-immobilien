@@ -12,10 +12,10 @@ import { KartenAnsehen } from "@/components/marketing/KartenAnsehen";
 import { VideoAbspielen } from "@/components/marketing/VideoAbspielen";
 
 export const AD_STATES = ["all", "running", "paused", "completed", "archived", "issue"] as const;
-// "marketing" (default) = every category but "personal" (recruiting & employer brand, 0091); "personal" and "all"
-// are reached through the small links below the status chips
-export const AD_CATEGORIES = ["marketing", "seller", "suchauftrag", "erstgespraech", "retargeting", "haus", "vertrauen", "none", "personal", "all"] as const;
-const MARKETING_CATEGORIES: AdCategory[] = AD_CATEGORIES.filter((c) => c !== "personal" && c !== "all");
+// "marketing" (default) = every ad; since 0093 (Niclas 13.12.2026) employer & growth ("personal") is marketing too.
+// "all" stays valid in old addresses and means the same.
+export const AD_CATEGORIES = ["marketing", "seller", "suchauftrag", "erstgespraech", "retargeting", "haus", "vertrauen", "personal", "none", "all"] as const;
+const MARKETING_CATEGORIES: AdCategory[] = AD_CATEGORIES.filter((c) => c !== "all");
 export const AD_ORDERS = ["best", "leads", "spend", "newest"] as const;
 export type AdState = (typeof AD_STATES)[number];
 export type AdCategory = (typeof AD_CATEGORIES)[number];
@@ -152,11 +152,6 @@ export async function AdsList({ params }: { params: AdsListParams }) {
             {MARKETING_CATEGORIES.map((c) => (
               <option key={c} value={c}>{ta.categories[c]}</option>
             ))}
-            {/* not marketing: in the same dropdown, below its own heading (Caleb 10.12.2026: the small link was too easy to miss) */}
-            <optgroup label={ta.notMarketingGroup}>
-              <option value="personal">{ta.categories.personal}</option>
-              <option value="all">{ta.categories.all}</option>
-            </optgroup>
           </select>
         </label>
         <label className="space-y-1 text-xs text-neutral-600">
@@ -180,21 +175,6 @@ export async function AdsList({ params }: { params: AdsListParams }) {
           </Link>
         ))}
       </nav>
-
-      {/* the small space for everything that is not marketing (Caleb 10.12.2026) */}
-      <p className="text-sm">
-        {params.category === "personal" || params.category === "all" ? (
-          <Link href={adsHref(params, { category: "marketing" })} className="text-brand hover:underline">{ta.onlyMarketing}</Link>
-        ) : (
-          <>
-            <Link href={adsHref(params, { category: "personal" })} className="text-brand hover:underline">
-              {ta.nonMarketingLink.replace("{n}", num(answer.non_marketing))}
-            </Link>
-            {" · "}
-            <Link href={adsHref(params, { category: "all" })} className="text-brand hover:underline">{ta.allLink}</Link>
-          </>
-        )}
-      </p>
 
       <div className="space-y-1 text-xs text-neutral-500">
         <p className="flex items-start gap-1.5">

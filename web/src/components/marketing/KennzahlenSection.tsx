@@ -75,8 +75,8 @@ type Anzeige = {
 
 // ad gallery: "verkaeufer" = the ads with the most seller leads (default, the most important);
 // the others = one of Niclas's categories (0069/0070), each with the figures of its own measure
-// 0091: no "personal" view – the gallery shows marketing only (recruiting & employer brand: Marketing › Ads)
-export const AD_VIEWS = ["verkaeufer", "suchauftrag", "erstgespraech", "retargeting", "haus", "vertrauen", "ohne"] as const;
+// 0093: "personal" = employer & growth, marketing again (Niclas 13.12.2026), measured like trust
+export const AD_VIEWS = ["verkaeufer", "suchauftrag", "erstgespraech", "retargeting", "haus", "vertrauen", "personal", "ohne"] as const;
 export type AdView = (typeof AD_VIEWS)[number];
 
 
@@ -159,6 +159,9 @@ export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer
       return [[tk.cols.spend, eur(a.ausgaben)], [tk.ads.stat.clicks, num(a.link_klicks)], [tk.ads.stat.cpc, eur2(per(a.ausgaben, a.link_klicks))], [tk.ads.stat.cpm, eur2(per(a.ausgaben, a.impressionen, 1000))]];
     if (kat === "vertrauen")
       return [[tk.cols.spend, eur(a.ausgaben)], [tk.ads.stat.impressions, num(a.impressionen)], [tk.ads.stat.cpm, eur2(per(a.ausgaben, a.impressionen, 1000))], [tk.cols.ctr, ctr(a)]];
+    // employer & growth: like trust, applications as extra information
+    if (kat === "personal")
+      return [[tk.cols.spend, eur(a.ausgaben)], [tk.ads.stat.impressions, num(a.impressionen)], [tk.ads.stat.cpm, eur2(per(a.ausgaben, a.impressionen, 1000))], [tk.ads.stat.conversions, num(a.bewerbungen ?? 0)]];
     return [[tk.cols.spend, eur(a.ausgaben)], [tk.cols.sellerLeads, num(a.verkaeufer_leads)], [tk.cols.costPerSeller, eur(a.kosten_je_verkaeufer_lead)], [tk.cols.ctr, ctr(a)]];
   };
 

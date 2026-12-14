@@ -32,8 +32,8 @@ VERDICTS = {"laufen_lassen": "Laufen lassen", "mehr_budget": "Mehr Budget", "ein
 # Seller leads are the most important, so their categories come first. Each category is its own round(s).
 LEAD_CATS = ("suchauftrag", "erstgespraech")
 CPM_MAX_HAUS = 20.0  # Niclas 07.12.2026: stage 2 ("Anlässe", Haus-Werbung) – CPM at most 20 €
-# 0091 (Caleb 10.12.2026): Anton reviews marketing only – "personal" (recruiting & employer brand) is left out
-GROUP_ORDER = ("suchauftrag", "erstgespraech", "retargeting", "haus", "vertrauen", "ohne")
+# 0093 (Niclas 13.12.2026): employer & growth ads (key "personal") are marketing again – reviewed like trust
+GROUP_ORDER = ("suchauftrag", "erstgespraech", "retargeting", "haus", "vertrauen", "personal", "ohne")
 # key → (title DE, title EN, rule for Anton)
 GROUPS = {
     "suchauftrag": ("Suchauftrag + Investor/Mehrfamilienhaus (Ziel: Verkäufer-Leads)",
@@ -56,13 +56,15 @@ GROUPS = {
                   "Ziel dieser Kategorie (Stufe 1): viele Menschen sehen uns – Impressionen zu niedrigem CPM. Miss am CPM im "
                   "Vergleich zum Durchschnitt der Kategorie und daran, ob Bild und Text Vertrauen schaffen. Fehlende Klicks "
                   "oder Leads sind KEIN Fehler."),
-    "personal": ("Personal (Ziel: Bewerbungen)", "Recruiting (goal: applications)",
-                 "Ziel dieser Kategorie: Bewerbungen (Soft Lead, Conversion). Miss an Conversions und Kosten je Conversion. "
-                 "Das ist Personalsuche, nicht Verkäufer-Akquise – Verkäufer-Leads spielen hier keine Rolle."),
+    "personal": ("Arbeitgeber & Wachstum (Ziel: Impressionen)", "Employer & growth (goal: impressions)",
+                 "Ziel dieser Kategorie (wie Stufe 1): Menschen sehen, dass Wich wächst und ein guter Arbeitgeber ist – das "
+                 "schafft Vertrauen, auch bei Eigentümern (Niclas). Miss am CPM im Vergleich zum Durchschnitt der Kategorie "
+                 "und daran, ob Bild und Text Wachstum und ein echtes Team zeigen. Bewerbungen sind eine Zusatz-Information, "
+                 "ihr Fehlen ist KEIN Fehler; fehlende Klicks oder Verkäufer-Leads auch nicht."),
     "ohne": ("Ohne Kategorie", "Without category",
              "Die Kampagne dieser Anzeigen hat noch keine Kategorie. Bewerte nach Verkäufer-Leads und Klickrate und schreibe "
              "in \"hinweis\", welche Kategorie du vermutest (Suchauftrag, Erstgespräch, Retargeting, Haus-Werbung, "
-             "Vertrauen, Personal)."),
+             "Vertrauen, Arbeitgeber & Wachstum)."),
     # older runs (before 07.12.2026 evening) – only to read their reports
     "mit_lead": ("Anzeigen mit Verkäufer-Leads", "Ads with seller leads", ""),
     "ohne_lead": ("Anzeigen ohne Verkäufer-Lead", "Ads without a seller lead", ""),
@@ -169,7 +171,6 @@ def select_ads(db, umfang: str = "laufend") -> tuple[list[dict], dict]:
         r["kosten_je_klick"] = _rate(_f(r["ausgaben"]), _f(r["link_klicks"]))
         r["conversions"] = int(_f(r.get("bewerbungen")) or _f(r.get("meta_leads")))
         r["kosten_je_conversion"] = _rate(_f(r["ausgaben"]), r["conversions"])
-    rows = [r for r in rows if r["gruppe"] != "personal"]  # not marketing (the view already leaves them out)
     overall = category_figures(rows)
     avg = {"anzeigen": len(rows), "umfang": umfang, "ausgaben": overall["ausgaben"],
            "verkaeufer_leads": overall["verkaeufer_leads"],
@@ -184,8 +185,6 @@ def select_ads(db, umfang: str = "laufend") -> tuple[list[dict], dict]:
         avg["kategorien"][g] = fig
         if g in LEAD_CATS or g == "ohne":
             grp.sort(key=lambda r: (-_f(r["verkaeufer_leads"]), _f(r["kosten_je_verkaeufer_lead"]) if r["verkaeufer_leads"] else -_f(r["ausgaben"])))
-        elif g == "personal":
-            grp.sort(key=lambda r: (-r["conversions"], -_f(r["ausgaben"])))
         else:
             grp.sort(key=lambda r: -_f(r["ausgaben"]))
         for r in grp:

@@ -1,5 +1,12 @@
 # Changelog
 
+## Arbeitgeber & Wachstum wieder Marketing (14.12.2026, Branch `dev`, WICH-7.8)
+- Migration `0093_employer_marketing.sql`: `meta_non_marketing_campaigns()` liefert keine Kampagne mehr → `meta_ads_daily_marketing` = alle Meta-Tage, alle Kennzahlen aus 0091 zählen die Kampagnen wieder. `meta_ads_search`: „marketing“ = alle, `personal` nach CPM, `non_marketing` immer 0. `kennzahlen_anzeigen_kategorie`: `personal` nach Ausgaben. `meta_kategorie_vorschlag`/`meta_kreis_vorschlag`: „_“ zählt als Leerzeichen, Typ-Kürzel eg/sa/rt; Arbeitgeber-Kampagne ohne Landkreis im Namen → „Alle Landkreise (übergreifend)“.
+- `deploy/anton_anzeigen.py`: Gruppe `personal` wieder dabei (nach Vertrauen), gemessen wie Vertrauen, Bewerbungen als Zusatz.
+- `AdsList.tsx`: Kategorie Arbeitgeber & Wachstum normal in der Auswahl, Bereich „nicht Marketing“ und Link entfernt. `KennzahlenSection.tsx`: Galerie-Ansicht „Arbeitgeber & Wachstum“ zurück (Impressionen, CPM, Bewerbungen). `KategorienSection.tsx`: Stufe 1, Impressionen + CPM. `AntonPunkte.tsx`: Kacheln wie Vertrauen.
+- i18n: Bezeichnungen „Arbeitgeber & Wachstum“ / „Employer & growth“; Schlüssel `notMarketingGroup`, `nonMarketingLink`, `onlyMarketing`, `allLink` (marketing_ads) und `kennzahlen.kategorien.outside` entfernt.
+- Doku `doku-updates/2026-12-14b.json`.
+
 ## Meta-Abruf: kleinere Seiten bei zu vielen Daten (14.12.2026, Branch `dev`, WICH-23)
 - `deploy/kennzahlen_meta.py`, `Meta.all_pages`: Bei Meta-Fehler Code 1 („Please reduce the amount of data“) wird dieselbe Seite mit halber Größe neu angefragt, bis höchstens 12 je Seite. Seit 12.12. scheiterte der Abruf der Anzeigen (Texte, Status, Bilder, Videos) daran; die Tageszahlen liefen weiter.
 - Doku `doku-updates/2026-12-14a.json`.

@@ -1,7 +1,8 @@
 // "Nach Kategorie" – every Meta campaign in one of Niclas's six categories, each judged by its own measure
 // (WICH-7.5, Niclas 07.12.2026: e-mail + funnel sketch, migration 0069). Admins only (inside the KPIs tab).
 //   Stufe 1 Vertrauen/Bekanntheit → impressions, CPM · Stufe 2 Haus-Werbung → traffic, CPM max 20 € ·
-//   Stufe 3 Suchauftrag (+ Investor/MFH), Erstgespräch → leads · Retargeting → traffic, CPM · Personal → conversions
+//   Stufe 3 Suchauftrag (+ Investor/MFH), Erstgespräch → leads · Retargeting → traffic, CPM ·
+//   Arbeitgeber & Wachstum (key "personal") → like stage 1: impressions, CPM; applications as extra (0093, Niclas 13.12.2026)
 // Categories are suggested from the campaign name; an admin confirms or changes them here.
 import { Check, Info, Sparkles, TriangleAlert } from "lucide-react";
 import { getMessages } from "@/i18n/server";
@@ -18,7 +19,7 @@ type Summe = Zahlen & { kampagnen: number; vorschlaege: number };
 type Kampagne = Zahlen & { campaign_id: string; name: string; kategorie: Kat | null; bestaetigt: boolean; letzter_tag: string };
 type Antwort = { von: string; kategorien: Partial<Record<Kat | "ohne", Summe>>; kampagnen: Kampagne[] };
 
-const STUFE: Record<Kat, string> = { vertrauen: "1", haus: "2", suchauftrag: "3", erstgespraech: "3", retargeting: "3", personal: "–" };
+const STUFE: Record<Kat, string> = { vertrauen: "1", haus: "2", suchauftrag: "3", erstgespraech: "3", retargeting: "3", personal: "1" };
 
 export async function KategorienSection() {
   const { t, locale } = await getMessages();
@@ -46,10 +47,12 @@ export async function KategorienSection() {
       };
     if (k === "retargeting")
       return { main: tc.units.clicks.replace("{n}", num(z.link_klicks)), cost: `${tc.units.cpc.replace("{eur}", eur(per(z.ausgaben, z.link_klicks)))} · ${tc.units.cpm.replace("{eur}", eur(cpm))}`, bad: false };
-    if (k === "personal") {
-      const conv = z.bewerbungen || z.meta_leads;
-      return { main: tc.units.conversions.replace("{n}", num(conv)), cost: tc.units.perConversion.replace("{eur}", eur(per(z.ausgaben, conv))), bad: false };
-    }
+    if (k === "personal")
+      return {
+        main: tc.units.impressions.replace("{n}", num(z.impressionen)),
+        cost: `${tc.units.cpm.replace("{eur}", eur(cpm))} · ${tc.units.conversions.replace("{n}", num(z.bewerbungen || z.meta_leads))}`,
+        bad: false,
+      };
     // suchauftrag, erstgespraech: seller leads from VibeTrack (the real lead), Meta's count as a fallback hint
     const leads = z.verkaeufer_leads;
     return {
@@ -83,7 +86,7 @@ export async function KategorienSection() {
               <div className="flex items-center justify-between gap-2">
                 <p className="font-semibold">{tc.names[k]}</p>
                 <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600 dark:bg-neutral-800">
-                  {STUFE[k] === "–" ? tc.outside : tc.stage.replace("{n}", STUFE[k])}
+                  {tc.stage.replace("{n}", STUFE[k])}
                 </span>
               </div>
               <p className="text-xs text-neutral-500">{tc.goals[k]}</p>

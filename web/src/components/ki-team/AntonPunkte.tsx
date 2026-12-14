@@ -233,12 +233,12 @@ export async function AntonPunkte({ ticketId, ticketKey }: { ticketId: string; t
                                         [ta.stats.cpm, eur2(i.cpm)],
                                         [ta.stats.ctr, i.klickrate_prozent == null ? "–" : `${num(i.klickrate_prozent, 2)} %`],
                                       ]
-                                    : i.gruppe === "personal"
+                                    : i.gruppe === "personal" // employer & growth (0093): like trust, applications as extra
                                       ? [
                                           [ta.stats.spend, eur(i.ausgaben)],
+                                          [ta.stats.impressions, num(i.impressionen)],
+                                          [ta.stats.cpm, eur2(i.cpm)],
                                           [ta.stats.conversions, num(i.conversions)],
-                                          [ta.stats.perConversion, eur(i.kosten_je_conversion)],
-                                          [ta.stats.ctr, i.klickrate_prozent == null ? "–" : `${num(i.klickrate_prozent, 2)} %`],
                                         ]
                                       : [
                                           [ta.stats.spend, eur(i.ausgaben)],

@@ -2264,7 +2264,7 @@
         "retargeting": "Retargeting",
         "haus": "House ads",
         "vertrauen": "Trust, awareness",
-        "personal": "Recruiting & employer brand",
+        "personal": "Employer & growth",
         "ohne": "Without category"
       },
       "introKat": "Ads of the category \"{kat}\" with spend in the last 90 days (up to 30), measured against their own goal.",
@@ -2430,7 +2430,7 @@
         "suchauftrag": "Search order + investor/MFH",
         "erstgespraech": "First consultation",
         "retargeting": "Retargeting",
-        "personal": "Recruiting & employer brand"
+        "personal": "Employer & growth"
       },
       "goals": {
         "vertrauen": "Goal: impressions – many people see us",
@@ -2438,16 +2438,15 @@
         "suchauftrag": "Goal: leads (sellers)",
         "erstgespraech": "Goal: leads (sellers)",
         "retargeting": "Goal: traffic – people who visited come back (own setup)",
-        "personal": "Goal: applications and a good image as an employer (job ads, showing the team). Not counted in the marketing figures."
+        "personal": "Goal: impressions – people see that Wich is growing and a good employer (job ads, showing the team). Applications as extra."
       },
       "stage": "Stage {n}",
-      "outside": "not marketing",
       "units": {
         "impressions": "{n} impressions",
         "clicks": "{n} clicks",
         "leads": "{n} leads",
         "metaLeads": "Meta counts {n}",
-        "conversions": "{n} conversions",
+        "conversions": "{n} applications",
         "cpm": "CPM {eur}",
         "cpc": "{eur} per click",
         "perLead": "{eur} per lead",
@@ -2471,7 +2470,7 @@
       "suggestedHint": "Suggested from the campaign name – please check and save, or accept all.",
       "lastDay": "last {day}",
       "empty": "No campaign with spend in the last 90 days.",
-      "note": "Suggestions come from the campaign name; a category is fixed only once saved. Leads = seller leads from VibeTrack (the real lead); conversions for recruiting = applications from VibeTrack, otherwise the leads Meta counts."
+      "note": "Suggestions come from the campaign name; a category is fixed only once saved. Leads = seller leads from VibeTrack (the real lead); applications for employer & growth = applications from VibeTrack, otherwise the leads Meta counts."
     },
     "ziele": {
       "heading": "Overview: targets",
@@ -2740,7 +2739,7 @@
       "explainCompare": "The bars show the same days (1st to yesterday's date) in the three months before and now – not the whole month. Hover or tap for the numbers, including the whole month.",
       "explainLight": "Mandates: green if the pace reaches the goal (average of the last three months, never below Niclas's minimum), yellow if it only reaches the minimum, red below. Leads and ad spend have no goal – “Average” is the average of the three whole months before; more than 10 % above = “above average”, more than 10 % below = “below average”.",
       "explainCost": "Ad spend per inquiry = Meta ad spend ÷ seller leads from Meta. Preliminary until “qualified” can be measured with the Akquise data; grey with fewer than five leads, because the number says little then.",
-      "explainSource": "Seller leads = seller forms submitted on the website, counted by VibeTrack. The rates further down come from Akquise – which also counts calls, the mail import and “new contact”, so the numbers differ. Ad spend without \"Recruiting & employer brand\" (job ads, team videos) – that is not marketing."
+      "explainSource": "Seller leads = seller forms submitted on the website, counted by VibeTrack. The rates further down come from Akquise – which also counts calls, the mail import and “new contact”, so the numbers differ."
     },
     "groups": {
       "overview": {
@@ -2832,7 +2831,7 @@
       "retargeting": "Retargeting – goal: traffic",
       "haus": "House ads – goal: traffic, CPM at most €20",
       "vertrauen": "Trust, awareness – goal: impressions",
-      "personal": "Recruiting – goal: applications",
+      "personal": "Employer & growth – goal: impressions",
       "ohne": "Without category – please assign in the KPIs tab"
     },
     "numberWarn": "Number check: these figures are not in the data – please check: {list}",
@@ -2908,21 +2907,17 @@
     "searchButton": "Search",
     "categoryLabel": "Category",
     "categories": {
-      "marketing": "All marketing ads",
+      "marketing": "All ads",
       "seller": "Seller leads (Suchauftrag + Erstgespräch)",
       "suchauftrag": "Suchauftrag + investor/MFH",
       "erstgespraech": "Erstgespräch",
       "retargeting": "Retargeting",
       "haus": "House ads",
       "vertrauen": "Trust, awareness",
-      "personal": "Recruiting & employer brand (not marketing)",
+      "personal": "Employer & growth",
       "none": "No category",
-      "all": "All ads (also not marketing)"
+      "all": "All ads"
     },
-    "notMarketingGroup": "Not marketing",
-    "nonMarketingLink": "See non-marketing: recruiting & employer brand ({n})",
-    "allLink": "All ads",
-    "onlyMarketing": "Back to the marketing ads",
     "orderLabel": "Order",
     "orders": {
       "best": "Best first",

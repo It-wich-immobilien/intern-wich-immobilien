@@ -2260,7 +2260,7 @@
         "retargeting": "Retargeting",
         "haus": "Haus-Werbung",
         "vertrauen": "Vertrauen, Bekanntheit",
-        "personal": "Personal & Arbeitgeber",
+        "personal": "Arbeitgeber & Wachstum",
         "ohne": "Ohne Kategorie"
       },
       "introKat": "Anzeigen der Kategorie „{kat}“ mit Ausgaben in den letzten 90 Tagen (bis 30), gemessen an ihrem eigenen Ziel.",
@@ -2426,7 +2426,7 @@
         "suchauftrag": "Suchauftrag + Investor/MFH",
         "erstgespraech": "Erstgespräch",
         "retargeting": "Retargeting",
-        "personal": "Personal & Arbeitgeber"
+        "personal": "Arbeitgeber & Wachstum"
       },
       "goals": {
         "vertrauen": "Ziel: Impressionen – viele Menschen sehen uns",
@@ -2434,16 +2434,15 @@
         "suchauftrag": "Ziel: Leads (Verkäufer)",
         "erstgespraech": "Ziel: Leads (Verkäufer)",
         "retargeting": "Ziel: Traffic – wer schon da war, kommt wieder (eigenes Setup)",
-        "personal": "Ziel: Bewerbungen und ein gutes Bild als Arbeitgeber (Stellenanzeigen, Team zeigen). Zählt nicht in die Marketing-Zahlen."
+        "personal": "Ziel: Impressionen – Menschen sehen, dass Wich wächst und ein guter Arbeitgeber ist (Stellenanzeigen, Team zeigen). Bewerbungen als Zusatz."
       },
       "stage": "Stufe {n}",
-      "outside": "nicht Marketing",
       "units": {
         "impressions": "{n} Impressionen",
         "clicks": "{n} Klicks",
         "leads": "{n} Leads",
         "metaLeads": "Meta zählt {n}",
-        "conversions": "{n} Conversions",
+        "conversions": "{n} Bewerbungen",
         "cpm": "CPM {eur}",
         "cpc": "{eur} je Klick",
         "perLead": "{eur} je Lead",
@@ -2467,7 +2466,7 @@
       "suggestedHint": "Aus dem Kampagnennamen vorgeschlagen – bitte prüfen und speichern oder alle übernehmen.",
       "lastDay": "zuletzt {day}",
       "empty": "Keine Kampagne mit Ausgaben in den letzten 90 Tagen.",
-      "note": "Vorschläge kommen aus dem Kampagnennamen; erst gespeichert gilt die Kategorie fest. Leads = Verkäufer-Leads aus VibeTrack (der echte Lead); Conversions bei Personal = Bewerbungen aus VibeTrack, sonst die Leads, die Meta zählt."
+      "note": "Vorschläge kommen aus dem Kampagnennamen; erst gespeichert gilt die Kategorie fest. Leads = Verkäufer-Leads aus VibeTrack (der echte Lead); Bewerbungen bei Arbeitgeber & Wachstum = Bewerbungen aus VibeTrack, sonst die Leads, die Meta zählt."
     },
     "ziele": {
       "heading": "Überblick: Ziele",
@@ -2736,7 +2735,7 @@
       "explainCompare": "Die Balken zeigen dieselben Tage (1. bis gestriges Datum) in den drei Monaten davor und jetzt – nicht den ganzen Monat. Mit der Maus darüber oder per Tippen erscheinen die Zahlen, dort auch der ganze Monat.",
       "explainLight": "Aufträge: grün, wenn das Tempo fürs Ziel reicht (Schnitt der letzten drei Monate, nie unter Niclas’ Minimum), gelb, wenn es nur fürs Minimum reicht, rot darunter. Leads und Werbekosten haben kein Ziel – „Schnitt“ ist der Durchschnitt der drei ganzen Monate davor; mehr als 10 % darüber = „über dem Schnitt“, mehr als 10 % darunter = „unter dem Schnitt“.",
       "explainCost": "Werbekosten je Anfrage = Meta-Werbekosten ÷ Verkäufer-Leads aus Meta. Vorläufig, bis „qualifiziert“ mit den Akquise-Daten messbar ist; bei weniger als fünf Leads grau, weil die Zahl dann wenig sagt.",
-      "explainSource": "Verkäufer-Leads = abgeschickte Verkäufer-Formulare auf der Website, gezählt von VibeTrack. Die Quoten weiter unten kommen aus der Akquise – dort zählen auch Anrufe, Mail-Import und „Neuer Kontakt“, darum weichen die Zahlen ab. Werbekosten ohne „Personal & Arbeitgeber“ (Stellenanzeigen, Team-Videos) – das ist kein Marketing."
+      "explainSource": "Verkäufer-Leads = abgeschickte Verkäufer-Formulare auf der Website, gezählt von VibeTrack. Die Quoten weiter unten kommen aus der Akquise – dort zählen auch Anrufe, Mail-Import und „Neuer Kontakt“, darum weichen die Zahlen ab."
     },
     "groups": {
       "overview": {
@@ -2828,7 +2827,7 @@
       "retargeting": "Retargeting – Ziel: Traffic",
       "haus": "Haus-Werbung – Ziel: Traffic, CPM höchstens 20 €",
       "vertrauen": "Vertrauen, Bekanntheit – Ziel: Impressionen",
-      "personal": "Personal – Ziel: Bewerbungen",
+      "personal": "Arbeitgeber & Wachstum – Ziel: Impressionen",
       "ohne": "Ohne Kategorie – bitte im Reiter Kennzahlen zuordnen"
     },
     "numberWarn": "Zahlenprüfung: Diese Zahlen stehen nicht in den Daten – bitte prüfen: {list}",
@@ -2904,21 +2903,17 @@
     "searchButton": "Suchen",
     "categoryLabel": "Kategorie",
     "categories": {
-      "marketing": "Alle Marketing-Anzeigen",
+      "marketing": "Alle Anzeigen",
       "seller": "Verkäufer-Leads (Suchauftrag + Erstgespräch)",
       "suchauftrag": "Suchauftrag + Investor/MFH",
       "erstgespraech": "Erstgespräch",
       "retargeting": "Retargeting",
       "haus": "Haus-Werbung",
       "vertrauen": "Vertrauen, Bekanntheit",
-      "personal": "Personal & Arbeitgeber (nicht Marketing)",
+      "personal": "Arbeitgeber & Wachstum",
       "none": "Ohne Kategorie",
-      "all": "Alle Anzeigen (auch nicht Marketing)"
+      "all": "Alle Anzeigen"
     },
-    "notMarketingGroup": "Nicht Marketing",
-    "nonMarketingLink": "Nicht Marketing ansehen: Personal & Arbeitgeber ({n})",
-    "allLink": "Alle Anzeigen",
-    "onlyMarketing": "Zurück zu den Marketing-Anzeigen",
     "orderLabel": "Sortierung",
     "orders": {
       "best": "Beste zuerst",
