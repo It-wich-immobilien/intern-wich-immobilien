@@ -27,6 +27,7 @@ import { getViewer } from "@/lib/shell/viewer";
 import { agentLabel } from "@/lib/ai/agents";
 import { agentName, routeTask } from "@/lib/ki-team/route";
 import { TASKS_EN } from "@/lib/ki-team/marketing.en";
+import { aiTitel } from "@/lib/marketing/heute";
 import { routeStats } from "@/lib/ki-team/routeStats";
 import { routeAnswer, routeApprove, routeChange, routeDone, routeSubmit } from "@/lib/ki-team/routeActions";
 import { RouteAutoRefresh } from "@/components/ki-team/RouteAutoRefresh";
@@ -202,13 +203,25 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
   const en = locale === "en";
   const taskName = (nr: number) => (en ? TASKS_EN[nr]?.[0] : null) ?? routeTask(nr)?.name ?? `#${nr}`;
   const ai = (id: string | null) => (id ? agentLabel({ name: agentName(id) ?? id }) : "");
-  const details = (x: Task) =>
-    x.team_task === 14
-      ? x.title // the decision card shows the figures; the long brief stays in the ticket
-      : Object.entries(x.route_details ?? {})
-      .filter(([k, v]) => typeof v === "string" && !k.startsWith("pending_"))
-      .map(([, v]) => v as string)
-      .join(" · ");
+  // short title as on "Heute" (Caleb 15.12.2026); the full brief folds out, closed by default
+  const titel = aiTitel(t, locale);
+  const briefBox = (x: Task) => {
+    if (x.team_task === 14) return null;
+    const parts = Object.entries(x.route_details ?? {})
+      .filter(([k, v]) => typeof v === "string" && v.trim() && !k.startsWith("pending_"))
+      .map(([, v]) => v as string);
+    if (!parts.length || parts.join(" · ") === titel(x)) return null;
+    return (
+      <details className="text-sm">
+        <summary className="cursor-pointer font-medium text-neutral-600 hover:text-brand">{tm.showBrief}</summary>
+        <div className="mt-2 space-y-2 whitespace-pre-wrap rounded-lg bg-neutral-50 p-3 text-neutral-700 dark:bg-neutral-800/50 dark:text-neutral-200">
+          {parts.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
+      </details>
+    );
+  };
   const fmt = (s: string) => new Date(s).toLocaleString(en ? "en-GB" : "de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" });
   const hidden = (x: Task, anchor = "freigaben") => (
     <>
@@ -262,8 +275,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
             <article key={x.id} id={`t-${x.key}`} className="card scroll-mt-20 space-y-3 p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-semibold">{taskName(x.team_task)}</p>
-                  <p className="text-sm text-neutral-600">{details(x)}</p>
+                  <p className="font-semibold">{titel(x)}</p>
                 </div>
                 {ticketLink(x)}
               </div>
@@ -292,6 +304,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
                   <FormattedText text={(en && v.body_en) || v.body} />
                 </div>
               ) : null}
+              {briefBox(x)}
               <div className="flex flex-wrap items-start gap-2">
                 <form action={routeApprove}>
                   {hidden(x)}
@@ -341,7 +354,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
             {(impl as Task[]).map((x) => (
               <li key={x.id} id={`t-${x.key}`} className="flex scroll-mt-20 flex-wrap items-center justify-between gap-2 py-2 text-sm">
                 <Link href={`/tickets/${x.key}`} className="min-w-0 hover:underline">
-                  <b>{taskName(x.team_task)}</b> <span className="text-neutral-600">{details(x)}</span>
+                  <b>{titel(x)}</b>
                 </Link>
                 <form action={routeDone}>
                   {hidden(x)}
@@ -369,8 +382,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
             <article key={x.id} id={`t-${x.key}`} className="card scroll-mt-20 space-y-3 border-amber-300 p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-semibold">{taskName(x.team_task)}</p>
-                  <p className="text-sm text-neutral-600">{details(x)}</p>
+                  <p className="font-semibold">{titel(x)}</p>
                 </div>
                 {ticketLink(x)}
               </div>
@@ -388,6 +400,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
                   {!writeSelf && <p className="mt-2 whitespace-pre-wrap text-sm">{v.body}</p>}
                 </details>
               )}
+              {briefBox(x)}
               {writeSelf ? (
                 <form action={routeSubmit} className="space-y-2">
                   {hidden(x, "antworten")}
@@ -432,7 +445,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
               {working.map((x) => (
                 <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                   <Link href={`/tickets/${x.key}`} className="hover:underline">
-                    <b>{taskName(x.team_task)}</b> <span className="text-neutral-600">{details(x)}</span>
+                    <b>{titel(x)}</b>
                   </Link>
                   <span className="text-xs text-violet-800">
                     {tr.steps[x.route_step]} · {ai(x.route_step === "ki" ? x.route_writer : x.route_checker)}
@@ -455,7 +468,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
               {(done as Task[]).map((x) => (
                 <li key={x.id}>
                   <Link href={`/tickets/${x.key}`} className="hover:underline">
-                    {taskName(x.team_task)} <span className="text-neutral-500">{details(x)}</span>
+                    {titel(x)}
                   </Link>
                   <span className="block text-xs text-neutral-500">
                     {fmt(x.updated_at)} · {x.route_first_pass ? tr.firstPassYes : tr.firstPassNo}

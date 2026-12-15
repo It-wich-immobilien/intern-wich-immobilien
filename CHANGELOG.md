@@ -1,5 +1,11 @@
 # Changelog
 
+## Eine Chat-Sprache, keine Herkunft in Texten, kurze Freigabe-Karten (15.12.2026, Branch `dev`, WICH-25, WICH-7.8, WICH-7.9)
+- `lib/ai/answerLang.ts` (neu): `CHAT_LANG_KEY`, `chatLang`, `answerLangRule`. Das Sprachfeld neben „Diktieren“ ist die Antwortsprache: `ChatWidget.tsx` schickt `lang`, `api/chat/route.ts` und `api/agent-chat/route.ts` nehmen die Regel „Antworte IMMER auf …“; `AgentChat.tsx` liest dieselbe Einstellung (Diktat, Vorlesen, Antwort).
+- i18n: Herkunftsangaben entfernt („(Geschäftsführung, 07.12.2026)“, „Vorschlag Marketingleitung“, „Liste der Geschäftsführung“ u. a.); wer entscheidet / wer darf bleibt.
+- `app/marketing/page.tsx`: Freigaben und Rückfragen mit kurzem Titel (`aiTitel` aus `lib/marketing/heute.ts`), ganzer Auftrag in „Auftrag anzeigen“ (zu); Listen Umsetzen / In Arbeit / Zuletzt erledigt nur Titel. i18n `marketing_dash.showBrief`.
+- Doku `doku-updates/2026-12-15a.json`.
+
 ## Niclas' Punkte: eine Frage, Offen für mich, alle Quellen, Rollen, Einzahl (14.12.2026, Branch `dev`, WICH-6, WICH-7.8)
 - `lib/ai/oneQuestion.ts` (neu): erste Frage bleibt, weitere fallen weg. Genutzt in `ChatWidget.tsx` (Anzeige), `api/chat/route.ts` (Speichern + Schlussregel im Auftrag), `AgentChat.tsx` + `api/agent-chat/route.ts`; `deploy/ki_team_dienst.py` `one_question` für Rückfragen „angabe_fehlt“.
 - `app/page.tsx`: „Offen für mich“ = zugewiesen ODER Freigabe im KI-Team (route_approver) ODER Prüfung (reviewer).

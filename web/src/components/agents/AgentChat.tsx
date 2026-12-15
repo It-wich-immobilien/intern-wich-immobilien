@@ -2,10 +2,11 @@
 // Gespräch mit einem KI-Agenten (WICH-6.7) – auf seiner Profilseite, nur für Admins.
 // Fragen tippen oder diktieren (Mikrofon), Antworten auf Wunsch vorlesen lassen.
 // Der Agent antwortet nur aus Profil, Regeln, Protokoll und Stand-up (siehe app/api/agent-chat). Nichts wird gespeichert.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mic, Send, Square, Volume2, VolumeX } from "lucide-react";
 import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { oneQuestion } from "@/lib/ai/oneQuestion";
+import { CHAT_LANG_KEY } from "@/lib/ai/answerLang";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { startRecording, transcribeBlob, speakText, type Recorder } from "@/lib/voice/recorder";
 import { agentLabel, type Agent } from "@/lib/ai/agents";
@@ -23,6 +24,17 @@ export function AgentChat({ agent, t, badge, locale }: { agent: Agent; t: Messag
   const [readAloud, setReadAloud] = useState(false);
   const recorder = useRef<Recorder | null>(null);
   const speaking = useRef<{ stop: () => void } | null>(null);
+  // chat language = the picker next to "Diktieren" in the KI chat (one setting for text and dictation)
+  const chatLangRef = useRef<string>(locale);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(CHAT_LANG_KEY);
+      if (saved && /^[a-z]{2}$/.test(saved)) chatLangRef.current = saved;
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  const speakLang = (): "de" | "en" => (chatLangRef.current === "en" ? "en" : chatLangRef.current === "de" ? "de" : locale);
   const fill = (s: string) => s.replaceAll("{name}", agentLabel(agent));
 
   async function ask(q: string) {
@@ -39,7 +51,7 @@ export function AgentChat({ agent, t, badge, locale }: { agent: Agent; t: Messag
       const res = await fetch("/api/agent-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ agent: agent.id, locale, messages: history }),
+        body: JSON.stringify({ agent: agent.id, locale, lang: chatLangRef.current, messages: history }),
       });
       if (!res.ok || !res.body) throw new Error(String(res.status));
       const reader = res.body.getReader();
@@ -50,7 +62,7 @@ export function AgentChat({ agent, t, badge, locale }: { agent: Agent; t: Messag
         answer += decoder.decode(value, { stream: true });
         setTurns([...history, { role: "assistant", content: oneQuestion(answer) }]); // T1: one question per message
       }
-      if (readAloud && answer.trim()) speaking.current = speakText(answer, locale);
+      if (readAloud && answer.trim()) speaking.current = speakText(answer, speakLang());
     } catch {
       setError(t.error);
       setTurns(history);
@@ -65,7 +77,7 @@ export function AgentChat({ agent, t, badge, locale }: { agent: Agent; t: Messag
       recorder.current = null;
       if (!r) return setRec("idle");
       setRec("transcribing");
-      const result = await transcribeBlob(await r.stop(), locale);
+      const result = await transcribeBlob(await r.stop(), chatLangRef.current);
       setRec("idle");
       if (result.error) return setError(t.micError);
       if (result.text) await ask(result.text);

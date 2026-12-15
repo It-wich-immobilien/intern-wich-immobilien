@@ -24,6 +24,7 @@ import { imagesForAI, isImage } from "@/lib/ai/chatImages";
 import { CATEGORIES, PRIORITIES, SEVERITIES } from "@/lib/tickets/types";
 import { SpeechQueue, startRecording, transcribeBlob, type Recorder } from "@/lib/voice/recorder";
 import { detectLang } from "@/lib/voice/lang";
+import { CHAT_LANG_KEY } from "@/lib/ai/answerLang";
 import { isNetworkError, sleep } from "@/lib/net";
 import { AppWindow, AudioLines, Bug, LifeBuoy, Paperclip, Maximize2, Menu, Minimize2, MessageCircle, Mic, PanelRight, Pencil, Plus, RotateCw, SendHorizontal, Trash2, Volume2, WifiOff, X } from "lucide-react";
 
@@ -89,7 +90,7 @@ const LANG_NAMES: Record<string, string> = {
   de: "Deutsch", en: "English", fr: "Français", es: "Español", it: "Italiano", pt: "Português", nl: "Nederlands",
   pl: "Polski", tr: "Türkçe", ru: "Русский", uk: "Українська", ar: "العربية", hi: "हिन्दी", zh: "中文", ja: "日本語", ko: "한국어",
 };
-const VOICE_LANG_KEY = "ki-chat-voice-lang";
+const VOICE_LANG_KEY = CHAT_LANG_KEY; // also the answer language of every assistant (Caleb, 15.12.2026)
 
 // Texte aus dem Ticket-Bereich, die der Chat für Anhänge und die Ticket-Karte braucht
 export type ChatTicketTexts = {
@@ -308,7 +309,7 @@ export function ChatWidget({
           res = await fetch("/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chatId: chatIdRef.current, message: q, locale, attachments: attached, images }),
+            body: JSON.stringify({ chatId: chatIdRef.current, message: q, locale, lang: voiceLangRef.current, attachments: attached, images }),
           });
         } catch (e) {
           if (attempt === 1 || !isNetworkError(e)) throw e;
@@ -546,7 +547,8 @@ export function ChatWidget({
       }
       if (!result.text) continue; // nothing understood → listen again
       // 3. answer: read aloud sentence by sentence WHILE it is still being written
-      const voice = new SpeechQueue(detectLang(result.text, locale));
+      const spoken = voiceLangRef.current;
+      const voice = new SpeechQueue(spoken === "de" || spoken === "en" ? spoken : detectLang(result.text, locale));
       speaker.current = voice;
       let started = false;
       const answer = await ask(result.text, (piece) => {

@@ -93,6 +93,8 @@ export function passend(l: HeuteAufgabe[], minuten: number) {
   });
 }
 
+type TitelRow = Pick<Row, "title" | "team_task" | "route_details">;
+
 // Title of an AI team ticket for lists: task name + form values; Anton's ad review = task + scope;
 // the decision ticket (task 14) keeps its own title. Shared by "Heute" and "Plan".
 export function aiTitel(t: Messages, locale: Locale) {
@@ -100,10 +102,10 @@ export function aiTitel(t: Messages, locale: Locale) {
   const taskName = (nr: number) => (en ? TASKS_EN[nr]?.[0] : null) ?? routeTask(nr)?.name ?? `#${nr}`;
   // short description of an AI ticket: the decision ticket keeps its title, the others show the form values.
   // Tasks started from Anton's cards (WICH-7.9) carry the whole ad text in their details → they keep their title too.
-  const fromAnton = (x: Row) => Object.keys(x.route_details ?? {}).some((k) => k.startsWith("Auftrag (angenommen"));
+  const fromAnton = (x: TitelRow) => Object.keys(x.route_details ?? {}).some((k) => k.startsWith("Auftrag (angenommen"));
   const MAX = 140; // a list line, not the brief
   const cut = (v: string) => (v.length > MAX ? `${v.slice(0, MAX - 1).trimEnd()}…` : v);
-  const details = (x: Row) =>
+  const details = (x: TitelRow) =>
     x.team_task === 14 || fromAnton(x)
       ? x.title
       : cut(
@@ -113,7 +115,7 @@ export function aiTitel(t: Messages, locale: Locale) {
             .join(" · "),
         );
   const scopes = t.kennzahlen.ads.scopes as Record<string, { label: string }>;
-  const titel = (x: Row) => {
+  const titel = (x: TitelRow) => {
     // Anton's ad review: the brief is long German text – show the task name and the chosen scope instead
     if (x.team_task === 9) {
       const u = String(x.route_details?.umfang ?? "");

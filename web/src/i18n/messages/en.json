@@ -1750,7 +1750,7 @@
     },
     "team": {
       "title": "AI team marketing",
-      "intro": "Seven AI assistants for marketing – each with its card: what it does, what it does not do, its limits and tasks. The management wrote the cards in German; this is the English translation. None has started yet: an assistant starts only with its first task card and the ten start points from the blueprint.",
+      "intro": "Seven AI assistants for marketing – each with its card: what it does, what it does not do, its limits and tasks. The cards are written in German; this is the English translation. None has started yet: an assistant starts only with its first task card and the ten start points from the blueprint.",
       "notStarted": "set up, not started yet",
       "tasksCount": "{ready} ready · {later} later",
       "allTasks": "All marketing tasks",
@@ -1772,10 +1772,10 @@
         "No AI assistant sends, publishes or switches anything on, and none logs in to an ad account.",
         "Management and IT can stop it."
       ],
-      "source": "Source: \"KI-Assistenten im Marketing\" ({cards}) and \"Aufgaben im Marketing\" ({tasks}) by the management.",
+      "source": "Source: \"KI-Assistenten im Marketing\" ({cards}) and \"Aufgaben im Marketing\" ({tasks}).",
       "catalog": {
         "title": "Marketing tasks",
-        "intro": "All tasks from the management's list. \"Ready\" are no. 1–55: worked out and linked to their specialist knowledge. \"Later\" are no. 56–111 from the extended list – only their name is shown until they are worked out. Each task belongs to exactly one AI assistant. The specialist knowledge pages in the wiki are in German.",
+        "intro": "All tasks from the task list. \"Ready\" are no. 1–55: worked out and linked to their specialist knowledge. \"Later\" are no. 56–111 from the extended list – only their name is shown until they are worked out. Each task belongs to exactly one AI assistant. The specialist knowledge pages in the wiki are in German.",
         "search": "Search",
         "block": "Area",
         "assistant": "AI assistant",
@@ -1805,7 +1805,7 @@
         "draftBadge": "later"
       },
       "later": "Later ({n})",
-      "laterHint": "From the management's extended list (no. 56–111). They will be worked out and linked to their specialist knowledge before an AI assistant takes them on – until then, only the name.",
+      "laterHint": "From the extended task list (no. 56–111). They will be worked out and linked to their specialist knowledge before an AI assistant takes them on – until then, only the name.",
       "tasksPaused": " · {n} paused"
     }
   },
@@ -1975,6 +1975,7 @@
     "saved": "Saved: {key}.",
     "approvals": "For approval",
     "showAll": "Show all approvals",
+    "showBrief": "Show the brief",
     "onlyMine": "Only mine",
     "noApprovals": "Nothing is waiting for your approval right now.",
     "byPerson": "by a person",
@@ -2051,13 +2052,13 @@
     "called": "You are called as soon as it is your turn.",
     "hebel": {
       "heading": "Adjust impact and duration",
-      "intro": "Each kind of task has a fixed impact (big, medium, small) and a duration. Nothing is calculated. The values are the marketing lead's proposal from version 6 and can be changed here.",
+      "intro": "Each kind of task has a fixed impact (big, medium, small) and a duration. Nothing is calculated. The values are a proposal and can be changed here.",
       "colKind": "Kind of task",
       "colImpact": "Impact",
       "colMin": "Duration",
-      "colProposal": "Marketing lead's proposal",
+      "colProposal": "Proposal",
       "save": "Save",
-      "reset": "Reset all to the marketing lead's proposal",
+      "reset": "Reset all to the proposal",
       "saved": "Impact and duration saved."
     },
     "arten": {
@@ -2120,7 +2121,7 @@
     "week": "Week",
     "stuck": "Where it is stuck",
     "year": "Year",
-    "yearLater": "Comes once the marketing lead provides the occasions and topics per month.",
+    "yearLater": "Comes once the occasions and topics per month are set.",
     "nobody": "nobody assigned",
     "steps": {
       "ki": "AI writing",
@@ -2153,7 +2154,7 @@
     "removeDate": "Remove date",
     "fixed": {
       "anton": "Anton's ad review (runs by itself on Mondays) – look at it and approve",
-      "approvals": "Approvals in one go (marketing lead's proposal)"
+      "approvals": "Approvals in one go"
     },
     "noDate": "Without a date",
     "noDateHint": "With Mon to Fri you put a task on a day of this week. This sets its due date, as on the ticket page.",
@@ -2162,7 +2163,7 @@
     "waitingFor": "waiting for {d}",
     "putOnDay": "Put on a day",
     "howBuilt": "How the week is built",
-    "howBuiltText": "Real data: all open tasks of the AI team and the tasks from “Suggestions from the numbers”. A day is the ticket's due date; tasks without a due date are listed under “Without a date”. “Only mine” shows what is waiting for you right now. Fixed times: Monday 6:40 Anton's ad review runs by itself; approvals in one go at 9:00 and 15:00 is the marketing lead's proposal from version 6.",
+    "howBuiltText": "Real data: all open tasks of the AI team and the tasks from “Suggestions from the numbers”. A day is the ticket's due date; tasks without a due date are listed under “Without a date”. “Only mine” shows what is waiting for you right now. Fixed times: Monday 6:40 Anton's ad review runs by itself; approvals in one go at 9:00 and 15:00.",
     "stuckSentence": "{n} of {m} open tasks are waiting for {name}, the oldest for {d}.",
     "stuckNote": "“For” = since the last step (e.g. since the AI finished or since the approval). Traffic light: people yellow from 2, red from 3 days; AI yellow from 2 hours, red from one day.",
     "perPerson": "Per person",
@@ -2413,7 +2414,7 @@
         "closingHow": "= sold ÷ (sold + ended). Open mandates do not count, because their outcome is not known yet.",
         "potential": "Still open: {n} mandates with a total asking price of {sum}.",
         "duration": "From mandate to notary takes {days} days on average (median).",
-        "unassigned": "Not assigned to a group yet: {list}. We will clarify these statuses with the management; until then they are not counted above.",
+        "unassigned": "Not assigned to a group yet: {list}. Until they are assigned, they are not counted above.",
         "note": "All sales mandates in onOffice, from every source. Per lead and per Meta campaign this only works once Akquise has moved into Wich Intern (WICH-18).",
         "noteMeta": "Note: this box shows all sales mandates, not only Meta. Per Meta campaign this only works once Akquise has moved into Wich Intern (WICH-18).",
         "withoutDate": "{n} sold estates have no \"Auftrag von\" in onOffice and are therefore missing from the periods."
@@ -2423,7 +2424,7 @@
     },
     "kategorien": {
       "heading": "By category",
-      "intro": "Every Meta campaign belongs to a category, and each category is measured against its own goal (management, 07.12.2026). Last 90 days, since {von}.",
+      "intro": "Every Meta campaign belongs to a category, and each category is measured against its own goal. Last 90 days, since {von}.",
       "names": {
         "vertrauen": "Trust, awareness",
         "haus": "House ads",
@@ -2474,7 +2475,7 @@
     },
     "ziele": {
       "heading": "Overview: targets",
-      "intro": "Six figures, each for the last completed month. The minimums are fixed (management); the target is the average of the last three completed months, never worse than the minimum. Traffic light: green from the target, yellow between minimum and target, red below the minimum (ad spend: green up to the target, yellow up to €500, red above). As of: Akquise {akquise}, onOffice {onoffice}, Meta {meta}.",
+      "intro": "Six figures, each for the last completed month. The minimums are fixed; the target is the average of the last three completed months, never worse than the minimum. Traffic light: green from the target, yellow between minimum and target, red below the minimum (ad spend: green up to the target, yellow up to €500, red above). As of: Akquise {akquise}, onOffice {onoffice}, Meta {meta}.",
       "names": {
         "auftraege_monat": "Mandates in the month",
         "lead_termin": "Lead becomes appointment",
@@ -2487,7 +2488,7 @@
       "basis": {
         "month": "{month} · onOffice (\"Auftrag von\") · running month so far {n}",
         "akquise": "Year {year} · Akquise, all sources",
-        "meta": "Year {year} · all Meta spend ÷ seller leads from Meta ads (VibeTrack), same period. Whether only qualified inquiries count is still being clarified with the management.",
+        "meta": "Year {year} · all Meta spend ÷ seller leads from Meta ads (VibeTrack), same period. Whether only qualified inquiries count is still open.",
         "metaMandates": "Year {year} · all Meta spend ÷ {n} mandates from Meta leads (same rule as \"Meta only\")",
         "roasLater": "Expected commission of mandates from ads ÷ ad spend, per whole month. Comes with the Akquise data (WICH-18) – no estimate until then.",
         "akquiseMonth": "{month} · Akquise, all sources · leads from this month – the rate can still rise · year so far {y}",
@@ -2504,7 +2505,7 @@
       "min": "at least",
       "max": "at most",
       "save": "Save targets",
-      "origin": "Minimums from the management (e-mail 9 Dec 2026). The target calculates itself from the average of the last three months.",
+      "origin": "The minimums are fixed. The target calculates itself from the average of the last three months.",
       "weeksHeading": "Seller leads per week",
       "weeksSub": "last 26 weeks · website (VibeTrack), all sources",
       "week": "Wk {n}",
@@ -2598,12 +2599,12 @@
         },
         "cpm_haus": {
           "titel": "House ads \"{kampagne}\": CPM {cpm} above the limit",
-          "satz": "In the last 30 days {ausgaben} spent at a CPM of {cpm}. Limit set by the management: {grenze}.",
+          "satz": "In the last 30 days {ausgaben} spent at a CPM of {cpm}. Limit: {grenze}.",
           "knopf": "Create a task",
           "danach": "After that a task is with you.",
           "warum": [
             "Rule: a house-ad campaign with at least €50 spend in 30 days is above the CPM of €20.",
-            "House ads should build reach for retargeting cheaply (management, 7 Dec 2026)."
+            "House ads should build reach for retargeting cheaply."
           ]
         },
         "chance": {
@@ -2737,7 +2738,7 @@
       "explainPace": "“At this pace” = so far ÷ days passed × days in the month. That is where we end up if the rest of the month goes like it has so far.",
       "explainDays": "Mandates count by working days without weekends and Bavarian public holidays ({n} of {m} passed), leads and ad spend by calendar days. Up to yesterday, because the fetches run at night. In the first days of a month: “too early to tell”.",
       "explainCompare": "The bars show the same days (1st to yesterday's date) in the three months before and now – not the whole month. Hover or tap for the numbers, including the whole month.",
-      "explainLight": "Mandates: green if the pace reaches the goal (average of the last three months, never below the management's minimum), yellow if it only reaches the minimum, red below. Leads and ad spend have no goal – “Average” is the average of the three whole months before; more than 10 % above = “above average”, more than 10 % below = “below average”.",
+      "explainLight": "Mandates: green if the pace reaches the goal (average of the last three months, never below the minimum), yellow if it only reaches the minimum, red below. Leads and ad spend have no goal – “Average” is the average of the three whole months before; more than 10 % above = “above average”, more than 10 % below = “below average”.",
       "explainCost": "Ad spend per inquiry = Meta ad spend ÷ seller leads from Meta. Preliminary until “qualified” can be measured with the Akquise data; grey with fewer than five leads, because the number says little then.",
       "explainSource": "Seller leads = seller forms submitted on the website, counted by VibeTrack. The rates further down come from Akquise – which also counts calls, the mail import and “new contact”, so the numbers differ."
     },
