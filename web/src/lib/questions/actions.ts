@@ -1,0 +1,145 @@
+"use server";
+// Questions on a ticket between management and IT & KI (WICH-26.1): ask, answer with one tap, follow-up, seen,
+// and the phone registration. Every rule is checked again in the database (functions question_*).
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/shell/viewer";
+import { sendPendingPush } from "@/lib/push/send";
+import { vapidKeys } from "@/lib/push/webpush";
+
+function code(message: string) {
+  if (message.includes("act as not allowed")) return "previewOnly";
+  if (message.includes("reason required")) return "reasonRequired";
+  if (message.includes("missing fields")) return "missingFields";
+  if (message.includes("too many choices")) return "tooManyChoices";
+  if (message.includes("invalid answer")) return "invalidAnswer";
+  if (message.includes("not allowed")) return "notAllowed";
+  return "generic";
+}
+
+// "Ansicht als …": only in full test mode, like the other ticket actions
+async function actingFor(): Promise<{ as: string | null; blocked: boolean }> {
+  const viewer = await getViewer();
+  if (!viewer?.actingAs) return { as: null, blocked: false };
+  if (viewer.actingAs.isPlaceholder) return { as: null, blocked: true };
+  return viewer.actMode === "full" ? { as: viewer.actingAs.id, blocked: false } : { as: null, blocked: true };
+}
+
+// only relative addresses inside Wich Intern
+const back = (v: FormDataEntryValue | null, fallback: string) => {
+  const s = String(v ?? "");
+  return s.startsWith("/") && !s.startsWith("//") ? s : fallback;
+};
+const withParam = (url: string, key: string, value: string) => {
+  const [path, hash] = url.split("#");
+  return `${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(value)}${hash ? `#${hash}` : ""}`;
+};
+
+async function afterChange() {
+  revalidatePath("/", "layout");
+  // send right away; a failure must never block the answer itself
+  try {
+    await sendPendingPush();
+  } catch (e) {
+    console.error("[push]", e instanceof Error ? e.message : e);
+  }
+}
+
+export async function askQuestion(formData: FormData) {
+  const key = String(formData.get("key") ?? "");
+  const to = back(formData.get("back"), `/tickets/${key}`);
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  const choices = [1, 2, 3].map((i) => String(formData.get(`choice${i}`) ?? "").trim()).filter(Boolean);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("question_ask", {
+    p_ticket: String(formData.get("ticket") ?? ""),
+    p_to: String(formData.get("to") ?? ""),
+    p_title: String(formData.get("title") ?? ""),
+    p_short: String(formData.get("short") ?? ""),
+    p_suggestion: String(formData.get("suggestion") ?? ""),
+    p_choices: choices,
+    p_more: String(formData.get("more") ?? ""),
+    p_as: as,
+  });
+  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect(withParam(to, "frage", "gestellt"));
+}
+
+export async function answerQuestion(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const to = back(formData.get("back"), "/bei-mir");
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  const kind = String(formData.get("kind") ?? "");
+  const text = String(formData.get("text") ?? "");
+  const supabase = await createClient();
+  const { error } =
+    kind === "rueckfrage"
+      ? await supabase.rpc("question_followup", { p_question: id, p_text: text, p_as: as })
+      : await supabase.rpc("question_answer", { p_question: id, p_kind: kind, p_text: text, p_as: as });
+  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect(withParam(to, "gesendet", "1"));
+}
+
+export async function answerFollowup(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const to = back(formData.get("back"), "/bei-mir");
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("question_followup_answer", { p_question: id, p_text: String(formData.get("text") ?? ""), p_as: as });
+  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect(withParam(to, "gesendet", "1"));
+}
+
+export async function markSeen(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const to = back(formData.get("back"), "/bei-mir");
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("question_seen", { p_question: id, p_as: as });
+  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+  revalidatePath("/", "layout");
+  redirect(to);
+}
+
+// ---- phone ----
+export async function pushPublicKey(): Promise<string | null> {
+  return vapidKeys()?.publicKey ?? null;
+}
+
+export async function savePushDevice(sub: { endpoint: string; p256dh: string; auth: string; label: string }): Promise<{ ok: boolean }> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("push_device_save", { p_endpoint: sub.endpoint, p_p256dh: sub.p256dh, p_auth: sub.auth, p_label: sub.label });
+  if (error) console.error("[push] save", error.message);
+  return { ok: !error };
+}
+
+export async function removePushDevice(endpoint: string): Promise<{ ok: boolean }> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("push_device_remove", { p_endpoint: endpoint });
+  return { ok: !error };
+}
+
+// "Test senden": a message to your own phone, to check that it arrives
+export async function sendTestPush(): Promise<{ ok: boolean; sent: number; reason?: string }> {
+  const viewer = await getViewer();
+  if (!viewer) return { ok: false, sent: 0, reason: "login" };
+  const supabase = await createClient();
+  const { data: devs } = await supabase.from("push_devices").select("endpoint, p256dh, auth").eq("user_id", viewer.realId);
+  const keys = vapidKeys();
+  if (!keys) return { ok: false, sent: 0, reason: "keys" };
+  const { sendPush } = await import("@/lib/push/webpush");
+  let sent = 0;
+  for (const d of (devs ?? []) as { endpoint: string; p256dh: string; auth: string }[]) {
+    const r = await sendPush(d, { title: "Wich Intern", body: "Test: Meldungen kommen an.", url: "/bei-mir", tag: "test" }, keys);
+    if (r.ok) sent++;
+  }
+  return { ok: sent > 0, sent, reason: sent ? undefined : (devs ?? []).length ? "failed" : "noDevice" };
+}

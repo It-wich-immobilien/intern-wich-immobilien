@@ -1,5 +1,11 @@
 # Changelog
 
+## Bei mir: Fragen zu einem Ticket + Meldungen aufs Handy (15.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0097_ticket_questions_push.sql`: Tabellen `ticket_questions`, `ticket_history` (nur ergänzen), `push_devices`, `push_messages`; Funktionen `question_ask`, `question_answer` (auch „Antwort ändern“), `question_followup`, `question_followup_answer`, `question_seen`, `question_partners`, `push_device_save/remove`; „Wer ist dran“ berechnet (`question_with`). Glocke: `frage_neu`, `frage_antwort`, `frage_rueckfrage`. Nur Rollen admin/management.
+- `lib/push/webpush.ts` (VAPID ES256 + aes128gcm mit node:crypto), `lib/push/send.ts` (offene Meldungen senden, tote Geräte löschen), `scripts/vapid-keys.mjs` (Schlüssel einmalig in die .env), `public/sw.js` (Service Worker: Meldung zeigen, Klick öffnet „Bei mir“), `proxy.ts` lässt `/sw.js` ohne Anmeldung durch.
+- `lib/questions/actions.ts`, `components/questions/*` (PushToggle, AnswerBox, QuestionCard, TicketQuestions), Seite `/bei-mir`, Ticket-Seite „Fragen zu diesem Ticket“, Menüpunkt „Bei mir“ (management + admin), i18n `questions`.
+- Doku `doku-updates/2026-12-15b.json`.
+
 ## Eine Chat-Sprache, keine Herkunft in Texten, kurze Freigabe-Karten (15.12.2026, Branch `dev`, WICH-25, WICH-7.8, WICH-7.9)
 - `lib/ai/answerLang.ts` (neu): `CHAT_LANG_KEY`, `chatLang`, `answerLangRule`. Das Sprachfeld neben „Diktieren“ ist die Antwortsprache: `ChatWidget.tsx` schickt `lang`, `api/chat/route.ts` und `api/agent-chat/route.ts` nehmen die Regel „Antworte IMMER auf …“; `AgentChat.tsx` liest dieselbe Einstellung (Diktat, Vorlesen, Antwort).
 - i18n: Herkunftsangaben entfernt („(Geschäftsführung, 07.12.2026)“, „Vorschlag Marketingleitung“, „Liste der Geschäftsführung“ u. a.); wer entscheidet / wer darf bleibt.

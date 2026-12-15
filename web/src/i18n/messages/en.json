@@ -354,7 +354,10 @@
       "route_implement": "Approved – please carry out",
       "route_knowledge": "Knowledge missing – please add",
       "kampagne_neu": "Assign new campaign",
-      "morgen_check": "Morning check: something is not running"
+      "morgen_check": "Morning check: something is not running",
+      "frage_neu": "New question",
+      "frage_antwort": "Answer",
+      "frage_rueckfrage": "Follow-up question"
     },
     "close": "Close",
     "open": "Open",
@@ -885,7 +888,8 @@
       "group_knowledge": "Knowledge",
       "group_manage": "Management",
       "reportBug": "Report a bug",
-      "marketing": "Marketing"
+      "marketing": "Marketing",
+      "inbox": "With me"
     },
     "viewAs": {
       "viewingAs": "You are viewing Wich Immobilien Intern as",
@@ -3023,5 +3027,87 @@
     "notFound": "This email was not found – or it does not belong to your onOffice user.",
     "noText": "onOffice sent no text for this email.",
     "detailNote": "Read live from onOffice, not stored here. This look is logged; email content never goes to any AI."
+  },
+  "questions": {
+    "title": "With me",
+    "intro": "What is waiting for you right now. Every question belongs to a ticket.",
+    "empty": "Nothing is waiting for you right now.",
+    "otherSide": "With the other side ({n})",
+    "done": "Recently done",
+    "from": "from {name}",
+    "to": "to {name}",
+    "since": "since {date}",
+    "suggestion": "Suggestion",
+    "moreContext": "Show more context",
+    "yes": "Yes",
+    "yesNote": "Yes, with a note",
+    "no": "No",
+    "followup": "Follow-up question",
+    "notePh": "Your note …",
+    "noPh": "Why not? What instead?",
+    "followupPh": "What do you still need to decide?",
+    "send": "Send",
+    "cancel": "Cancel",
+    "changeAnswer": "Change answer",
+    "answer": "Answer",
+    "answeredAt": "answered on {date}",
+    "kinds": {
+      "ja": "Yes",
+      "ja_zusatz": "Yes, with a note",
+      "nein": "No",
+      "auswahl": "Chosen"
+    },
+    "status": {
+      "offen": "Waiting for an answer",
+      "rueckfrage": "Follow-up open",
+      "beantwortet": "Answered",
+      "erledigt": "Done"
+    },
+    "followupFrom": "Follow-up question from {name}",
+    "followupAnswerPh": "Your answer to the follow-up question …",
+    "answerArrived": "The answer is here",
+    "seen": "Seen",
+    "sent": "Sent.",
+    "asked": "Question sent. The person gets a notification.",
+    "errors": {
+      "previewOnly": "You cannot answer in preview mode.",
+      "reasonRequired": "Please write something – the field must not be empty.",
+      "missingFields": "Please enter what is to be decided.",
+      "tooManyChoices": "At most three answers to tap.",
+      "invalidAnswer": "This answer does not fit the question.",
+      "notAllowed": "Not possible right now – the question is not with you.",
+      "generic": "That did not work. Please try again."
+    },
+    "ticketBox": {
+      "title": "Questions on this ticket",
+      "none": "No questions yet.",
+      "ask": "Ask a question",
+      "to": "To",
+      "titleLabel": "What is to be decided?",
+      "titlePh": "e.g. Buy a headset for the phone?",
+      "shortLabel": "Why? (one sentence)",
+      "suggestionLabel": "Your suggestion (shown first)",
+      "choicesLabel": "Answers to tap (optional, at most three)",
+      "moreLabel": "More context (optional)",
+      "submit": "Send question",
+      "hint": "The person gets a notification on their phone and answers with one tap. Without an answer nothing happens.",
+      "openInbox": "Go to “With me”"
+    },
+    "push": {
+      "title": "Notifications on your phone",
+      "on": "On. New questions and answers arrive on your phone right away.",
+      "off": "Off. Turn them on so new questions arrive right away.",
+      "enable": "Turn on notifications",
+      "disable": "Turn off",
+      "test": "Send test",
+      "testSent": "Test sent – it will arrive in a moment.",
+      "testFailed": "The test did not arrive. Please turn off and on again.",
+      "noDevice": "Notifications are not turned on for this device.",
+      "iphoneHint": "On the iPhone this only works in the app on the home screen: Safari → Share → “Add to Home Screen”. Then open Wich Intern there and turn it on here.",
+      "unsupported": "This browser cannot receive notifications.",
+      "denied": "Notifications are blocked for Wich Intern. Allow them in the device settings, then turn them on here.",
+      "noKeys": "Notifications are not set up on the server yet.",
+      "failed": "Turning on did not work. Please try again."
+    }
   }
 }

@@ -1,9 +1,10 @@
 "use client";
 // Icons for the menu (Lucide). The menu list (lib/shell/nav.ts) only stores the name.
-import { BookOpen, Bot, Building2, CalendarDays, Columns3, LayoutDashboard, LifeBuoy, ListChecks, Mail, Megaphone, Settings, Sparkles, TrendingUp, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, Bot, Building2, CalendarDays, Columns3, Inbox, LayoutDashboard, LifeBuoy, ListChecks, Mail, Megaphone, Settings, Sparkles, TrendingUp, Users, type LucideIcon } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
   dashboard: LayoutDashboard,
+  inbox: Inbox,
   tasks: ListChecks,
   calendar: CalendarDays,
   estates: Building2,

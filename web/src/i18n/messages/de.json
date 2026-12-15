@@ -354,7 +354,10 @@
       "route_implement": "Freigegeben – bitte umsetzen",
       "route_knowledge": "Wissen fehlt – bitte ergänzen",
       "kampagne_neu": "Neue Kampagne zuordnen",
-      "morgen_check": "Morgen-Check: etwas läuft nicht"
+      "morgen_check": "Morgen-Check: etwas läuft nicht",
+      "frage_neu": "Neue Frage",
+      "frage_antwort": "Antwort",
+      "frage_rueckfrage": "Rückfrage"
     },
     "close": "Schließen",
     "open": "Öffnen",
@@ -885,7 +888,8 @@
       "group_knowledge": "Wissen",
       "group_manage": "Verwaltung",
       "reportBug": "Fehler melden",
-      "marketing": "Marketing"
+      "marketing": "Marketing",
+      "inbox": "Bei mir"
     },
     "viewAs": {
       "viewingAs": "Du siehst Wich Immobilien Intern als",
@@ -3019,5 +3023,87 @@
     "notFound": "Diese E-Mail wurde nicht gefunden – oder sie gehört nicht zu deinem onOffice-Benutzer.",
     "noText": "onOffice hat zu dieser E-Mail keinen Text geschickt.",
     "detailNote": "Live aus onOffice gelesen, hier nicht gespeichert. Dieser Blick wird protokolliert; E-Mail-Inhalte gehen nie an eine KI."
+  },
+  "questions": {
+    "title": "Bei mir",
+    "intro": "Was gerade bei dir liegt. Jede Frage gehört zu einem Ticket.",
+    "empty": "Gerade liegt nichts bei dir.",
+    "otherSide": "Liegt bei der anderen Seite ({n})",
+    "done": "Zuletzt erledigt",
+    "from": "von {name}",
+    "to": "an {name}",
+    "since": "seit {date}",
+    "suggestion": "Vorschlag",
+    "moreContext": "Mehr Kontext ansehen",
+    "yes": "Ja",
+    "yesNote": "Ja, mit Zusatz",
+    "no": "Nein",
+    "followup": "Rückfrage",
+    "notePh": "Dein Zusatz …",
+    "noPh": "Warum nicht? Was stattdessen?",
+    "followupPh": "Was brauchst du noch, um zu entscheiden?",
+    "send": "Senden",
+    "cancel": "Abbrechen",
+    "changeAnswer": "Antwort ändern",
+    "answer": "Antwort",
+    "answeredAt": "beantwortet am {date}",
+    "kinds": {
+      "ja": "Ja",
+      "ja_zusatz": "Ja, mit Zusatz",
+      "nein": "Nein",
+      "auswahl": "Ausgewählt"
+    },
+    "status": {
+      "offen": "Wartet auf Antwort",
+      "rueckfrage": "Rückfrage offen",
+      "beantwortet": "Beantwortet",
+      "erledigt": "Erledigt"
+    },
+    "followupFrom": "Rückfrage von {name}",
+    "followupAnswerPh": "Deine Antwort auf die Rückfrage …",
+    "answerArrived": "Antwort ist da",
+    "seen": "Gesehen",
+    "sent": "Gesendet.",
+    "asked": "Frage gestellt. Die Person bekommt eine Meldung.",
+    "errors": {
+      "previewOnly": "In der Vorschau-Ansicht kann man nicht antworten.",
+      "reasonRequired": "Bitte etwas eintragen – das Feld darf nicht leer sein.",
+      "missingFields": "Bitte eintragen, was entschieden werden soll.",
+      "tooManyChoices": "Höchstens drei Antworten zum Antippen.",
+      "invalidAnswer": "Diese Antwort passt nicht zur Frage.",
+      "notAllowed": "Das geht gerade nicht – die Frage liegt nicht bei dir.",
+      "generic": "Das hat nicht geklappt. Bitte noch einmal versuchen."
+    },
+    "ticketBox": {
+      "title": "Fragen zu diesem Ticket",
+      "none": "Noch keine Fragen.",
+      "ask": "Frage stellen",
+      "to": "An",
+      "titleLabel": "Was soll entschieden werden?",
+      "titlePh": "z. B. Headset fürs Telefon kaufen?",
+      "shortLabel": "Warum? (ein Satz)",
+      "suggestionLabel": "Dein Vorschlag (steht zuerst)",
+      "choicesLabel": "Antworten zum Antippen (freiwillig, höchstens drei)",
+      "moreLabel": "Mehr Kontext (freiwillig)",
+      "submit": "Frage senden",
+      "hint": "Die Person bekommt eine Meldung aufs Handy und antwortet mit einem Tipp. Ohne Antwort passiert nichts.",
+      "openInbox": "Zu „Bei mir“"
+    },
+    "push": {
+      "title": "Meldungen aufs Handy",
+      "on": "An. Neue Fragen und Antworten kommen sofort aufs Handy.",
+      "off": "Aus. Schalte sie ein, damit neue Fragen sofort ankommen.",
+      "enable": "Meldungen einschalten",
+      "disable": "Ausschalten",
+      "test": "Test senden",
+      "testSent": "Test gesendet – kommt gleich an.",
+      "testFailed": "Der Test kam nicht an. Bitte aus- und wieder einschalten.",
+      "noDevice": "Auf diesem Gerät sind keine Meldungen eingeschaltet.",
+      "iphoneHint": "Auf dem iPhone geht das nur in der App vom Home-Bildschirm: Safari → Teilen → „Zum Home-Bildschirm“. Dann Wich Intern dort öffnen und hier einschalten.",
+      "unsupported": "Dieser Browser kann keine Meldungen empfangen.",
+      "denied": "Meldungen sind für Wich Intern blockiert. In den Einstellungen des Geräts erlauben, dann hier einschalten.",
+      "noKeys": "Meldungen sind auf dem Server noch nicht eingerichtet.",
+      "failed": "Einschalten hat nicht geklappt. Bitte noch einmal versuchen."
+    }
   }
 }

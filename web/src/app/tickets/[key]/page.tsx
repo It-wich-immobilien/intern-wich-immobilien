@@ -24,6 +24,7 @@ import { Alert } from "@/components/ui/Alert";
 import { LAST_LIST_COOKIE } from "@/lib/shell/lastList";
 import { RouteBox } from "@/components/ki-team/RouteBox";
 import { AntonPunkte } from "@/components/ki-team/AntonPunkte";
+import { TicketQuestions } from "@/components/questions/TicketQuestions";
 import { TextActions } from "@/components/ui/TextActions";
 import { agentName } from "@/lib/ki-team/route";
 import { agentLabel } from "@/lib/ai/agents";
@@ -41,7 +42,7 @@ export default async function TicketPage({
   searchParams,
 }: {
   params: Promise<{ key: string }>;
-  searchParams: Promise<{ neu?: string; fehler?: string; verschoben?: string }>;
+  searchParams: Promise<{ neu?: string; fehler?: string; verschoben?: string; frage?: string; frageFehler?: string }>;
 }) {
   const { t, locale } = await getMessages();
   const tt = t.tickets;
@@ -49,7 +50,7 @@ export default async function TicketPage({
   if (!viewer) redirect("/anmelden");
   const { key: rawKey } = await params;
   const key = decodeURIComponent(rawKey).toUpperCase();
-  const { neu, fehler, verschoben } = await searchParams;
+  const { neu, fehler, verschoben, frage, frageFehler } = await searchParams;
   const supabase = await createClient();
 
   const { data: ticketRow, error: ticketError } = isKey(key)
@@ -545,6 +546,9 @@ export default async function TicketPage({
               )}
             </section>
           )}
+
+          {/* questions between management and IT & KI, always on a ticket (WICH-26.1) */}
+          <TicketQuestions ticketId={ticket.id} ticketKey={ticket.key} viewer={viewer} t={t.questions} locale={locale} asked={frage === "gestellt"} error={frageFehler} />
 
           <section className="card p-4 md:p-6">
             <h2 className="mb-4 flex items-center gap-2 font-semibold">
