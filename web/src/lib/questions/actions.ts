@@ -210,15 +210,15 @@ export async function oliviaDraft(text: string, kind: Kind): Promise<Draft | nul
   return draftWithOlivia(text, viewer.viewAdmin ? "IT & KI" : "Geschäftsführung", kind, (await getLocale()) === "en");
 }
 
-export async function sendNew(formData: FormData) {
-  const to = "/bei-mir/neu";
+// Returns an error code instead of leaving the page, so the check screen keeps everything (Caleb 16.12.)
+export async function sendNew(_prev: { error: string } | null, formData: FormData): Promise<{ error: string } | null> {
   const { as, blocked } = await actingFor();
-  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  if (blocked) return { error: "previewOnly" };
   let d: Draft;
   try {
     d = JSON.parse(String(formData.get("draft") ?? "")) as Draft;
   } catch {
-    redirect(withParam(to, "frageFehler", "generic"));
+    return { error: "generic" };
   }
   // without a ticket is allowed; it can be linked later (Caleb 16.12.)
   const ticket = String(formData.get("ticket") ?? "") || null;
@@ -240,7 +240,7 @@ export async function sendNew(formData: FormData) {
     if (Number.isFinite(typed) && typed > 0) {
       d.kosten = { euro: Math.round(typed * 100) / 100, monatlich: formData.get("kostenMonat") === "1", schon_bezahlt: false, was: d.kosten?.was ?? "" };
     }
-    if (!d.kosten || !(d.kosten.euro > 0)) redirect(withParam(to, "frageFehler", "costMissing"));
+    if (!d.kosten || !(d.kosten.euro > 0)) return { error: "costMissing" };
   }
   const supabase = await createClient();
   const { error } =
@@ -255,7 +255,7 @@ export async function sendNew(formData: FormData) {
             p_ticket: ticket, p_to: person, p_title: d.ueberschrift, p_short: d.kurztext, p_suggestion: "", p_choices: d.antworten ?? [],
             p_more: more, p_as: as, p_facts: facts,
           });
-  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+  if (error) return { error: code(error.message) };
   await afterChange();
   redirect("/bei-mir?tab=andere&gesendet=1");
 }

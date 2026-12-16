@@ -38,7 +38,7 @@ export default async function NewPage({ searchParams }: { searchParams: Promise<
           <div className="lap-k eine">
             <div>
               {errorText && <p className="ok fehler" role="alert" style={{ margin: "14px 28px 0" }}>{errorText}</p>}
-              <NewQuestion tickets={tickets} recentIds={recentIds} statusLabel={t.tickets.statuses} people={people} defaultTicket={pre} t={tn} />
+              <NewQuestion tickets={tickets} recentIds={recentIds} statusLabel={t.tickets.statuses} people={people} defaultTicket={pre} errors={tq.errors as Record<string, string>} t={tn} />
             </div>
           </div>
         </div>

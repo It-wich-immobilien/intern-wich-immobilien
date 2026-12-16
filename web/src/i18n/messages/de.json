@@ -3297,7 +3297,8 @@
       "kindHint": "Du wählst die Art, Olivia (KI) schreibt es passend.",
       "costAsk": "Was kostet es?",
       "costOncePick": "einmalig",
-      "costMonthPick": "im Monat"
+      "costMonthPick": "im Monat",
+      "costOnlyNumbers": "Nur Zahlen, zum Beispiel 250 oder 12,50"
     }
   }
 }

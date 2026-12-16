@@ -3301,7 +3301,8 @@
       "kindHint": "You choose the type, Olivia (AI) writes it to fit.",
       "costAsk": "What does it cost?",
       "costOncePick": "one-off",
-      "costMonthPick": "per month"
+      "costMonthPick": "per month",
+      "costOnlyNumbers": "Numbers only, for example 250 or 12.50"
     }
   }
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## Betrag nur als Zahl, Senden-Fehler ohne Datenverlust (16.12.2026, Branch `dev`, WICH-26.1)
+- `NewQuestion`: Betragsfeld filtert auf Ziffern und ein Komma/Punkt (max. 2 Nachkommastellen); Senden gesperrt ohne gültigen Betrag; Fehler aus `sendNew` erscheinen im Formular (`useActionState`).
+- `sendNew` gibt `{ error }` zurück statt umzuleiten. Olivia-Log zeigt `en=yes/no`.
+- Doku `doku-updates/2026-12-16i.json`.
+
 ## Art wählen (Frage, Info, Kauf), Olivia auf Englisch (16.12.2026, Branch `dev`, WICH-26.1)
 - `NewQuestion`: Pflichtauswahl „Was ist es?“; bei Kauf ohne Betrag Eingabe Betrag + einmalig/im Monat. Prüfschritt zeigt `draft.en`, wenn vorhanden.
 - `olivia.ts`: zweite Systemnachricht nach dem festen Text der Geschäftsführung (Vorgabe der Art, bei Englisch Feld `en`); die Wahl überschreibt `art`. `oliviaDraft(text, kind)` liest die Sprache.

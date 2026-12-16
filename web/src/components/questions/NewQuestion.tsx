@@ -1,7 +1,7 @@
 "use client";
 // "+ Neu" (WICH-26.1, build package: screens 1-17 / 1-18, case 3): write as you speak → "Weiter" → Olivia (KI) makes a
 // clear question out of it and asks only what is still missing → check → "Senden". Nothing goes out before "Senden" (O3).
-import { useState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { oliviaDraft, sendNew } from "@/lib/questions/actions";
 import type { Draft, Kind } from "@/lib/questions/olivia";
@@ -12,16 +12,16 @@ type T = {
   back: string; send: string; changeText: string; missing: string; missingCount: string; leaveEmpty: string; open: string;
   withoutOlivia: string; answersToTap: string; costs: string; perMonth: string; once: string; urgent: string;
   kinds: { frage: string; info: string; bitte: string; aufgabe: string; kauf: string };
-  kindAsk: string; kindHint: string; costAsk: string; costOncePick: string; costMonthPick: string;
+  kindAsk: string; kindHint: string; costAsk: string; costOnlyNumbers: string; costOncePick: string; costMonthPick: string;
   why: { zeit: string; fehler: string; unlesbar: string; aus: string };
   retry: string; sendOpen: string;
   picker: { search: string; recent: string; results: string; none: string; open: string; change: string; belongsTo: string; noTicket: string; noTicketChosen: string; all: string; openOnly: string };
 };
 
-function Send({ label }: { label: string }) {
+function Send({ label, ready = true }: { label: string; ready?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} aria-busy={pending} className="kn h">
+    <button type="submit" disabled={pending || !ready} aria-busy={pending} className="kn h">
       {label}
     </button>
   );
@@ -29,8 +29,18 @@ function Send({ label }: { label: string }) {
 
 const eur = (n: number) => `${n.toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
 
-export function NewQuestion({ tickets, recentIds, statusLabel, people, defaultTicket, t }: {
-  tickets: PickTicket[]; recentIds: string[]; statusLabel: Record<string, string>; people: { id: string; name: string }[]; defaultTicket?: string; t: T;
+// amount: digits and one comma or dot, at most two decimals (no letters can be typed)
+function cleanAmount(v: string) {
+  const only = v.replace(/[^0-9.,]/g, "");
+  const i = only.search(/[.,]/);
+  if (i < 0) return only.slice(0, 7);
+  return (only.slice(0, i).slice(0, 7) + only[i] + only.slice(i + 1).replace(/[.,]/g, "").slice(0, 2));
+}
+const amountValue = (v: string) => Number(v.replace(",", "."));
+
+export function NewQuestion({ tickets, recentIds, statusLabel, people, defaultTicket, errors, t }: {
+  tickets: PickTicket[]; recentIds: string[]; statusLabel: Record<string, string>; people: { id: string; name: string }[]; defaultTicket?: string;
+  errors: Record<string, string>; t: T;
 }) {
   const [text, setText] = useState("");
   const [ticket, setTicket] = useState(defaultTicket ?? "");
@@ -38,6 +48,8 @@ export function NewQuestion({ tickets, recentIds, statusLabel, people, defaultTi
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, start] = useTransition();
   const [kind, setKind] = useState<Kind | "">("");
+  const [amount, setAmount] = useState("");
+  const [sent, sendAction] = useActionState(sendNew, null);
   const [filled, setFilled] = useState<Record<number, boolean>>({});
 
   if (!draft) {
@@ -81,7 +93,7 @@ export function NewQuestion({ tickets, recentIds, statusLabel, people, defaultTi
             type="button"
             className="kn h"
             disabled={busy || !text.trim() || !ticket || !person || !kind}
-            onClick={() => kind && start(async () => { setFilled({}); setDraft(await oliviaDraft(text, kind)); })}
+            onClick={() => kind && start(async () => { setFilled({}); setAmount(""); setDraft(await oliviaDraft(text, kind)); })}
           >
             {busy ? t.thinking : t.next}
           </button>
@@ -102,11 +114,13 @@ export function NewQuestion({ tickets, recentIds, statusLabel, people, defaultTi
     eilig: draft.eilig === "fehlt" ? draft.eilig : en?.eilig || draft.eilig,
     frage: (i: number) => en?.fehlt[i] || draft.fehlt[i]?.frage,
   };
+  const needAmount = (draft.wahl ?? "") === "kauf" && !draft.kosten;
+  const amountOk = !needAmount || amountValue(amount) > 0;
   const wahl: Kind = draft.wahl ?? (draft.kosten ? "kauf" : draft.art === "info" ? "info" : "frage");
   const z = wahl === "info" ? "z-info" : wahl === "kauf" ? "z-geld" : "z-frage";
   const icon = wahl === "info" ? "i" : wahl === "kauf" ? "€" : "?";
   return (
-    <form action={sendNew} style={{ display: "contents" }}>
+    <form action={sendAction} style={{ display: "contents" }}>
       <input type="hidden" name="draft" value={JSON.stringify(draft)} />
       <input type="hidden" name="ticket" value={ticket === NO_TICKET ? "" : ticket} />
       <input type="hidden" name="to" value={person} />
@@ -121,12 +135,24 @@ export function NewQuestion({ tickets, recentIds, statusLabel, people, defaultTi
           <div className="f-feld">
             <span>{t.costAsk}</span>
             <div style={{ display: "flex", gap: 8 }}>
-              <input className="feld ein" name="kostenEuro" inputMode="decimal" required placeholder="€" autoComplete="off" style={{ flex: 1 }} />
+              <input
+                className="feld ein"
+                name="kostenEuro"
+                inputMode="decimal"
+                required
+                placeholder="€"
+                autoComplete="off"
+                value={amount}
+                onChange={(e) => setAmount(cleanAmount(e.target.value))}
+                aria-describedby="betrag-hinweis"
+                style={{ flex: 1 }}
+              />
               <select className="feld ein" name="kostenMonat" defaultValue="0" style={{ width: "auto" }}>
                 <option value="0">{t.costOncePick}</option>
                 <option value="1">{t.costMonthPick}</option>
               </select>
             </div>
+            <small id="betrag-hinweis" className="ruhe" style={{ textAlign: "left", padding: 0, fontSize: 12.5 }}>{t.costOnlyNumbers}</small>
           </div>
         )}
         {draft.ohneOlivia && (
@@ -188,7 +214,12 @@ export function NewQuestion({ tickets, recentIds, statusLabel, people, defaultTi
         )}
       </div>
       <div className="t-unten">
-        <Send label={stillOpen ? t.sendOpen.replace("{n}", String(stillOpen)) : t.send} />
+        {sent?.error && (
+          <p className="ok fehler" role="alert" style={{ margin: 0 }}>
+            {errors[sent.error] ?? errors.generic}
+          </p>
+        )}
+        <Send label={stillOpen ? t.sendOpen.replace("{n}", String(stillOpen)) : t.send} ready={amountOk} />
         <button type="button" className="kn" onClick={() => setDraft(null)}>
           {t.changeText}
         </button>
