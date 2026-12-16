@@ -3,18 +3,20 @@
 //   empty      → "Zuletzt bearbeitet" (the last five tickets you worked on)
 //   typing     → matching tickets by number or words, open ones first; each with a link to open it
 //   chosen     → a card "Gehört zu Ticket …" with "Ticket öffnen" and "Ändern"
-//   optional   → "Ohne Ticket – später zuordnen" (allowNone)
+//   optional   → "Ohne Ticket – später zuordnen" (allowNone), right at the top so it is one click
+//   filter     → Alle · Offen · each status (Caleb 16.12.: still see what is open or done)
 import { useMemo, useState } from "react";
 
 export type PickTicket = { id: string; key: string; title: string; status: string };
 export const NO_TICKET = "none";
-type T = { search: string; recent: string; results: string; none: string; open: string; change: string; belongsTo: string; noTicket: string; noTicketChosen: string };
+type T = { search: string; recent: string; results: string; none: string; open: string; change: string; belongsTo: string; noTicket: string; noTicketChosen: string; all: string; openOnly: string };
 
 export function TicketPicker({ tickets, recentIds, value, onChange, statusLabel, allowNone = false, t }: {
   tickets: PickTicket[]; recentIds: string[]; value: string; onChange: (id: string) => void;
   statusLabel: Record<string, string>; allowNone?: boolean; t: T;
 }) {
   const [q, setQ] = useState("");
+  const [filter, setFilter] = useState("alle");
   const byId = useMemo(() => new Map(tickets.map((x) => [x.id, x])), [tickets]);
   const chosen = value && value !== NO_TICKET ? byId.get(value) : undefined;
 
@@ -45,11 +47,15 @@ export function TicketPicker({ tickets, recentIds, value, onChange, statusLabel,
 
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const recent = recentIds.map((id) => byId.get(id)).filter((x): x is PickTicket => Boolean(x)).slice(0, 5);
-  const hits = words.length
+  const fits = (x: PickTicket) =>
+    filter === "alle" ? true : filter === "offen" ? x.status !== "erledigt" : x.status === filter;
+  const listing = words.length > 0 || filter !== "alle";
+  const hits = listing
     ? tickets
+        .filter(fits)
         .filter((x) => words.every((w) => `${x.key} ${x.title}`.toLowerCase().includes(w)))
         .sort((a, b) => Number(a.status === "erledigt") - Number(b.status === "erledigt"))
-        .slice(0, 15)
+        .slice(0, 20)
     : [];
   const row = (x: PickTicket) => (
     <div key={x.id} className="ball" style={{ display: "flex", alignItems: "center", gap: 10, padding: 0 }}>
@@ -63,10 +69,23 @@ export function TicketPicker({ tickets, recentIds, value, onChange, statusLabel,
       </a>
     </div>
   );
+  const chips = ["alle", "offen", ...Object.keys(statusLabel)];
   return (
     <div className="reihe" style={{ gap: 8 }}>
+      {allowNone && (
+        <button type="button" className="kn" onClick={() => onChange(NO_TICKET)} style={{ justifyContent: "flex-start", minHeight: 44 }}>
+          {t.noTicket}
+        </button>
+      )}
       <input type="search" className="feld" style={{ minHeight: 46 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} aria-label={t.search} />
-      {words.length === 0 ? (
+      <div className="chips" role="group" aria-label="Status">
+        {chips.map((c) => (
+          <button key={c} type="button" className={filter === c ? "an" : ""} aria-pressed={filter === c} onClick={() => setFilter(c)}>
+            {c === "alle" ? t.all : c === "offen" ? t.openOnly : statusLabel[c]}
+          </button>
+        ))}
+      </div>
+      {!listing ? (
         recent.length > 0 && (
           <>
             <h4 style={{ margin: "4px 2px 0", fontSize: 13.5, fontWeight: 600, color: "var(--muted)" }}>{t.recent}</h4>
@@ -78,11 +97,6 @@ export function TicketPicker({ tickets, recentIds, value, onChange, statusLabel,
           <h4 style={{ margin: "4px 2px 0", fontSize: 13.5, fontWeight: 600, color: "var(--muted)" }}>{t.results}</h4>
           {hits.length ? hits.map(row) : <p className="ruhe">{t.none}</p>}
         </>
-      )}
-      {allowNone && (
-        <button type="button" className="kn t" onClick={() => onChange(NO_TICKET)} style={{ justifyContent: "flex-start" }}>
-          {t.noTicket}
-        </button>
       )}
     </div>
   );

@@ -53,12 +53,17 @@ function headers(key: string) {
 const PROVIDER = { data_collection: "deny", zdr: true };
 
 // Short answer, no streaming (used to turn the question into search words)
-export async function complete(messages: AiMessage[], maxTokens = 80) {
+// noThinking: the model may "think" first, and those hidden tokens count against max_tokens.
+// For short structured answers (Olivia) we switch that off, so the whole budget goes into the answer.
+export async function complete(messages: AiMessage[], maxTokens = 80, opts: { noThinking?: boolean } = {}) {
   const { key, model } = aiConfig();
   const res = await fetch(BASE, {
     method: "POST",
     headers: headers(key),
-    body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature: 0, provider: PROVIDER }),
+    body: JSON.stringify({
+      model, messages, max_tokens: maxTokens, temperature: 0, provider: PROVIDER,
+      ...(opts.noThinking ? { reasoning: { enabled: false } } : {}),
+    }),
     signal: AbortSignal.timeout(20000),
   });
   if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${await res.text()}`);
@@ -68,6 +73,7 @@ export async function complete(messages: AiMessage[], maxTokens = 80) {
     tokensIn: Number(data?.usage?.prompt_tokens ?? 0),
     tokensOut: Number(data?.usage?.completion_tokens ?? 0),
     finishReason: String(data?.choices?.[0]?.finish_reason ?? ""),
+    thinkingTokens: Number(data?.usage?.completion_tokens_details?.reasoning_tokens ?? 0),
   };
 }
 

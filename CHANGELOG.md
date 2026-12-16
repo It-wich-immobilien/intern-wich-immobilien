@@ -1,5 +1,11 @@
 # Changelog
 
+## Ticket-Filter, Text gesperrt während Olivia schreibt, Olivia ohne Denk-Tokens (16.12.2026, Branch `dev`, WICH-26.1)
+- `TicketPicker`: „Ohne Ticket“ oben, Status-Filter (Alle, Offen, je Status).
+- `NewQuestion`: Text, Ticket und Empfänger gesperrt, solange Olivia schreibt; Senden-Knopf zeigt, wie viele Angaben noch offen sind.
+- `complete()` mit `noThinking` (`reasoning.enabled=false`) und Zählung der Denk-Tokens; Olivia nutzt es. Grund: Log zeigte 1500 Tokens für 688 Zeichen (finish=length).
+- Doku `doku-updates/2026-12-16g.json`.
+
 ## Ticket-Suchleiste, Frage ohne Ticket, Olivia liest abgeschnittene Antworten (16.12.2026, Branch `dev`, WICH-26.1)
 - Migration `0102_question_without_ticket.sql`: `ticket_id` optional (Fragen, Verlauf, Käufe), `question_link_ticket` (beide Seiten, auch umhängen), Glocke ohne Ticketnummer.
 - `TicketPicker`: eine Suchleiste (leer: zuletzt bearbeitet, Tippen: Treffer mit ↗-Link), gewählt als Kasten mit „Ändern“, „Ohne Ticket – später zuordnen“. `LinkTicket` in „Bei mir“ für Einträge ohne Ticket.

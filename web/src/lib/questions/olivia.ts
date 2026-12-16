@@ -145,11 +145,12 @@ export async function draftWithOlivia(text: string, writer: "Geschäftsführung"
           { role: "user", content: JSON.stringify({ wer_schreibt: writer, heute: today, text: text.trim().slice(0, 4000) }) },
         ],
         1500,
+        { noThinking: true },
       ),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error("olivia timeout")), 10_000)),
     ]);
     const d = parse(r.text, text);
-    const info = `${Date.now() - t0} ms, ${r.tokensOut} tokens, finish=${r.finishReason || "?"}, ${r.text.length} chars`;
+    const info = `${Date.now() - t0} ms, ${r.tokensOut} tokens (${r.thinkingTokens} thinking), finish=${r.finishReason || "?"}, ${r.text.length} chars`;
     if (!d) console.error(`[olivia] unreadable answer (${info}): ${r.text.slice(-200).replace(/\s+/g, " ")}`);
     else console.log(`[olivia] ok (${info})`);
     return d ?? withoutOlivia(text, "unlesbar");

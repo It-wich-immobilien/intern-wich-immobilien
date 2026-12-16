@@ -3290,8 +3290,11 @@
         "change": "Change",
         "belongsTo": "Belongs to ticket",
         "noTicket": "Without a ticket – link later",
-        "noTicketChosen": "Without a ticket – can be linked later"
-      }
+        "noTicketChosen": "Without a ticket – can be linked later",
+        "all": "All",
+        "openOnly": "Open"
+      },
+      "sendOpen": "Send – {n} still open"
     }
   }
 }

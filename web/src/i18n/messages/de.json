@@ -3286,8 +3286,11 @@
         "change": "Ändern",
         "belongsTo": "Gehört zu Ticket",
         "noTicket": "Ohne Ticket – später zuordnen",
-        "noTicketChosen": "Ohne Ticket – kann später zugeordnet werden"
-      }
+        "noTicketChosen": "Ohne Ticket – kann später zugeordnet werden",
+        "all": "Alle",
+        "openOnly": "Offen"
+      },
+      "sendOpen": "Senden – {n} noch offen"
     }
   }
 }

@@ -13,8 +13,8 @@ type T = {
   withoutOlivia: string; answersToTap: string; costs: string; perMonth: string; once: string; urgent: string;
   kinds: { frage: string; info: string; bitte: string; aufgabe: string };
   why: { zeit: string; fehler: string; unlesbar: string; aus: string };
-  retry: string;
-  picker: { search: string; recent: string; results: string; none: string; open: string; change: string; belongsTo: string; noTicket: string; noTicketChosen: string };
+  retry: string; sendOpen: string;
+  picker: { search: string; recent: string; results: string; none: string; open: string; change: string; belongsTo: string; noTicket: string; noTicketChosen: string; all: string; openOnly: string };
 };
 
 function Send({ label }: { label: string }) {
@@ -36,22 +36,23 @@ export function NewQuestion({ tickets, recentIds, statusLabel, people, defaultTi
   const [person, setPerson] = useState(people.length === 1 ? people[0].id : "");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, start] = useTransition();
+  const [filled, setFilled] = useState<Record<number, boolean>>({});
 
   if (!draft) {
     return (
       <>
         <div className="t-inhalt">
           <h3>{t.title}</h3>
-          <textarea className="feld" rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={t.placeholder} autoFocus />
+          <textarea className="feld" rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={t.placeholder} autoFocus readOnly={busy} aria-busy={busy} style={busy ? { opacity: 0.6 } : undefined} />
           <p className="ruhe" style={{ textAlign: "left", padding: 0, fontSize: 13 }}>{t.noCustomerData}</p>
-          <div className="f-feld">
+          <div className="f-feld" style={busy ? { opacity: 0.6, pointerEvents: "none" } : undefined}>
             <span>{t.ticket}</span>
             <TicketPicker tickets={tickets} recentIds={recentIds} value={ticket} onChange={setTicket} statusLabel={statusLabel} allowNone t={t.picker} />
           </div>
           {people.length > 1 && (
             <label className="f-feld">
               <span>{t.to}</span>
-              <select className="feld ein" value={person} onChange={(e) => setPerson(e.target.value)} required style={{ minHeight: 46 }}>
+              <select className="feld ein" value={person} onChange={(e) => setPerson(e.target.value)} required disabled={busy} style={{ minHeight: 46 }}>
                 <option value="">–</option>
                 {people.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -67,7 +68,7 @@ export function NewQuestion({ tickets, recentIds, statusLabel, people, defaultTi
             type="button"
             className="kn h"
             disabled={busy || !text.trim() || !ticket || !person}
-            onClick={() => start(async () => setDraft(await oliviaDraft(text)))}
+            onClick={() => start(async () => { setFilled({}); setDraft(await oliviaDraft(text)); })}
           >
             {busy ? t.thinking : t.next}
           </button>
@@ -76,6 +77,8 @@ export function NewQuestion({ tickets, recentIds, statusLabel, people, defaultTi
     );
   }
 
+  // Empty fields are allowed (build package screen 1-18: "Leer heißt: noch offen"), but the button says so.
+  const stillOpen = draft.fehlt.filter((_, i) => !filled[i]).length;
   const z = draft.art === "info" ? "z-info" : draft.kosten ? "z-geld" : "z-frage";
   const icon = draft.art === "info" ? "i" : draft.kosten ? "€" : "?";
   return (
@@ -142,14 +145,14 @@ export function NewQuestion({ tickets, recentIds, statusLabel, people, defaultTi
             {draft.fehlt.map((f, i) => (
               <label key={f.name} className="f-feld">
                 <span>{f.frage}</span>
-                <input className="feld ein" name={`fehlt${i}`} placeholder={t.leaveEmpty} autoComplete="off" />
+                <input className="feld ein" name={`fehlt${i}`} placeholder={t.leaveEmpty} autoComplete="off" onChange={(e) => setFilled((m) => ({ ...m, [i]: e.target.value.trim() !== "" }))} />
               </label>
             ))}
           </>
         )}
       </div>
       <div className="t-unten">
-        <Send label={t.send} />
+        <Send label={stillOpen ? t.sendOpen.replace("{n}", String(stillOpen)) : t.send} />
         <button type="button" className="kn" onClick={() => setDraft(null)}>
           {t.changeText}
         </button>
