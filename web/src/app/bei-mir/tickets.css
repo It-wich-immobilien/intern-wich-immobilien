@@ -457,6 +457,10 @@
 .bm .ok.fehler{background:rgba(215,0,21,.1);color:var(--red)}
 .bm .topf .balken{display:block}
 .bm .s-inhalt>h3 small{font-size:14px;font-weight:400;color:var(--muted)}
+.bm a.zeile-r.tkt{text-decoration:none;color:inherit;border:1px dashed var(--line);background:transparent}
+.bm a.zeile-r.tkt small{display:block;color:var(--muted);font-size:12.5px;font-weight:500}
+.bm a.zeile-r.tkt b{color:var(--ink);margin-right:4px}
+.bm a.zeile-r.tkt:hover{background:var(--soft)}
 .bm .leer{flex:1;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;color:var(--muted);padding:24px}
 @media (max-width:767px){
   .bm.lap{height:auto;min-height:0;border:0;border-radius:0;background:transparent}

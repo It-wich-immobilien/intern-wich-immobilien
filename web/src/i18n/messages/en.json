@@ -3220,7 +3220,10 @@
       "ruleFrom": "From {date}",
       "ruleOff": "switched off",
       "ruleEdit": "Change",
-      "limitsEdit": "Change amounts"
+      "limitsEdit": "Change amounts",
+      "onTicket": "on {key}",
+      "belongsTo": "Belongs to ticket",
+      "openTicket": "Open ticket ›"
     }
   }
 }

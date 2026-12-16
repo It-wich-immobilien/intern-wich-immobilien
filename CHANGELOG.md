@@ -1,5 +1,8 @@
 # Changelog
 
+## Bei mir: Frage und Ticket klar getrennt (16.12.2026, Branch `dev`, WICH-26.1)
+- Liste: „Frage zu WICH-15 · …“ statt Ticketnummer am Ende. Geöffnete Frage: eigener, gestrichelter Kasten „Gehört zu Ticket WICH-15 – Titel · Ticket öffnen ›“ über der Überschrift.
+
 ## Bei mir im Aussehen des Baupakets (16.12.2026, Branch `dev`, WICH-26.1)
 - `app/bei-mir/tickets.css`: `tickets.css` aus dem Baupaket der Geschäftsführung, unverändert (nur `v2`); Dunkel folgt `html.dark`; Ergänzungen `.bm` (Seite statt Laptop-Rahmen, Handy: Liste und Ticket getrennt).
 - `app/bei-mir/page.tsx` neu: Reiter Bei mir · Bei der anderen Seite · Erledigt · Regeln · Geld; Liste (`ball`, Gruppen `gr`) links, Ticket (`t-inhalt`, `fakten`, `t-unten`) rechts; Auswahl über `?f=`.

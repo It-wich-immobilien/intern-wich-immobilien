@@ -135,8 +135,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         <span>
           {q.title}
           <small>
-            {l.label} · {tv.fSince.toLowerCase()} {fmt(q.with_since)}
-            {tk ? ` · ${tk.key}` : ""}
+            {l.label}
+            {tk ? ` ${tv.onTicket.replace("{key}", tk.key)}` : ""} · {fmt(q.with_since)}
           </small>
         </span>
         <em className="pf" aria-hidden="true">›</em>
@@ -171,6 +171,16 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
             <i className="zei" aria-hidden="true">{l.icon}</i>
             {l.label}
           </div>
+          {/* a question/info is not a ticket of its own: it always belongs to one (Caleb 15.12.) */}
+          {tk && (
+            <Link href={`/tickets/${tk.key}#fragen`} className="zeile-r tkt">
+              <span>
+                <small>{tv.belongsTo}</small>
+                <b>{tk.key}</b> {tk.title}
+              </span>
+              <em>{tv.openTicket}</em>
+            </Link>
+          )}
           <h3>{q.title}</h3>
           {q.short_text && <p className="t-kurz">{q.short_text}</p>}
           <dl className="fakten">
@@ -204,14 +214,6 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
               <dt>{tv.fSince}</dt>
               <dd>{fmt(q.with_since)}</dd>
             </div>
-            {tk && (
-              <div>
-                <dt>{tv.fTicket}</dt>
-                <dd>
-                  <Link href={`/tickets/${tk.key}#fragen`}>{tk.key}</Link> {tk.title}
-                </dd>
-              </div>
-            )}
             <div>
               <dt>{tv.fStatus}</dt>
               <dd>{q.kind === "info" && q.status === "offen" ? tq.statusInfoUnread : tq.status[q.status]}</dd>

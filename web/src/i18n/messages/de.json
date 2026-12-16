@@ -3216,7 +3216,10 @@
       "ruleFrom": "Vom {date}",
       "ruleOff": "ausgeschaltet",
       "ruleEdit": "Ändern",
-      "limitsEdit": "Beträge ändern"
+      "limitsEdit": "Beträge ändern",
+      "onTicket": "zu {key}",
+      "belongsTo": "Gehört zu Ticket",
+      "openTicket": "Ticket öffnen ›"
     }
   }
 }
