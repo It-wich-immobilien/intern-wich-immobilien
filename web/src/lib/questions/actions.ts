@@ -53,19 +53,29 @@ export async function askQuestion(formData: FormData) {
   if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
   const choices = [1, 2, 3].map((i) => String(formData.get(`choice${i}`) ?? "").trim()).filter(Boolean);
   const supabase = await createClient();
-  const { error } = await supabase.rpc("question_ask", {
-    p_ticket: String(formData.get("ticket") ?? ""),
-    p_to: String(formData.get("to") ?? ""),
-    p_title: String(formData.get("title") ?? ""),
-    p_short: String(formData.get("short") ?? ""),
-    p_suggestion: String(formData.get("suggestion") ?? ""),
-    p_choices: choices,
-    p_more: String(formData.get("more") ?? ""),
-    p_as: as,
-  });
+  const info = formData.get("kind") === "info";
+  const { error } = info
+    ? await supabase.rpc("question_inform", {
+        p_ticket: String(formData.get("ticket") ?? ""),
+        p_to: String(formData.get("to") ?? ""),
+        p_title: String(formData.get("title") ?? ""),
+        p_short: String(formData.get("short") ?? ""),
+        p_more: String(formData.get("more") ?? ""),
+        p_as: as,
+      })
+    : await supabase.rpc("question_ask", {
+        p_ticket: String(formData.get("ticket") ?? ""),
+        p_to: String(formData.get("to") ?? ""),
+        p_title: String(formData.get("title") ?? ""),
+        p_short: String(formData.get("short") ?? ""),
+        p_suggestion: String(formData.get("suggestion") ?? ""),
+        p_choices: choices,
+        p_more: String(formData.get("more") ?? ""),
+        p_as: as,
+      });
   if (error) redirect(withParam(to, "frageFehler", code(error.message)));
   await afterChange();
-  redirect(withParam(to, "frage", "gestellt"));
+  redirect(withParam(to, "frage", info ? "info" : "gestellt"));
 }
 
 export async function answerQuestion(formData: FormData) {
@@ -107,6 +117,70 @@ export async function markSeen(formData: FormData) {
   if (error) redirect(withParam(to, "frageFehler", code(error.message)));
   revalidatePath("/", "layout");
   redirect(to);
+}
+
+// ---- money (G1–G5) ----
+export async function reportPurchase(formData: FormData) {
+  const key = String(formData.get("key") ?? "");
+  const to = back(formData.get("back"), `/tickets/${key}`);
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  const raw = String(formData.get("amount") ?? "").trim();
+  // German "1.234,50" or "49,90"; also "49.90"
+  const amount = Number(raw.includes(",") ? raw.replace(/\./g, "").replace(",", ".") : raw);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("purchase_report", {
+    p_ticket: String(formData.get("ticket") ?? ""),
+    p_to: String(formData.get("to") ?? ""),
+    p_what: String(formData.get("what") ?? ""),
+    p_amount: Number.isFinite(amount) ? amount : 0,
+    p_recurring: formData.get("recurring") === "on",
+    p_why: String(formData.get("why") ?? ""),
+    p_as: as,
+  });
+  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect(withParam(to, "kauf", String(data ?? "info")));
+}
+
+export async function bookPurchase(formData: FormData) {
+  const to = back(formData.get("back"), "/bei-mir");
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("purchase_booked", { p_purchase: String(formData.get("id") ?? ""), p_as: as });
+  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+  revalidatePath("/", "layout");
+  redirect(to);
+}
+
+// ---- limits (G4) and rules (G7): only management ----
+export async function setLimits(formData: FormData) {
+  const to = "/bei-mir#regeln";
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  const num = (k: string) => Number(String(formData.get(k) ?? "").replace(",", "."));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("ticket_limits_set", { p_single: num("single"), p_month: num("month"), p_as: as });
+  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+  revalidatePath("/bei-mir");
+  redirect(withParam(to, "gesendet", "1"));
+}
+
+export async function setRule(formData: FormData) {
+  const to = "/bei-mir#regeln";
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("ticket_rule_set", {
+    p_rule: String(formData.get("id") ?? ""),
+    p_text: String(formData.get("text") ?? ""),
+    p_active: formData.get("active") === "on",
+    p_as: as,
+  });
+  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+  revalidatePath("/bei-mir");
+  redirect(withParam(to, "gesendet", "1"));
 }
 
 // ---- phone ----

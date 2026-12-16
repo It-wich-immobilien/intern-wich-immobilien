@@ -2,6 +2,8 @@
 //  1. Note reminders: delivers every due reminder (notes_deliver_all) – also when nobody has the app open.
 //  2. onOffice copy: starts the sync when the last successful one is older than 15 minutes.
 //  3. Daily Stand-up der KI-Agenten: ab 9:00 (deutsche Zeit) einmal pro Tag (WICH-6.7).
+//  5. Fragen zwischen Geschäftsführung und IT & KI (WICH-26.1): genau eine Erinnerung am nächsten Arbeitstag um 8 Uhr
+//     (question_remind_due, fällt genau einmal aus), danach alle noch nicht gesendeten Meldungen aufs Handy senden.
 //  4. Papierkorb: Tickets, die seit mehr als 30 Tagen gelöscht sind, endgültig entfernen – erst die Dateien im
 //     Speicher, dann die Tickets (0047). Schlägt das Löschen der Dateien fehl, bleiben die Tickets bis zum nächsten Lauf.
 // Protected by CRON_SECRET (in .env.production.local, never in Git). Without the right secret: 404, nothing happens.
@@ -11,6 +13,7 @@ import { createClient } from "@supabase/supabase-js";
 import { onofficeConfigured } from "@/lib/onoffice/client";
 import { runOnOfficeSync } from "@/lib/onoffice/sync";
 import { standupIfDue } from "@/lib/ai/standup";
+import { sendPendingPush } from "@/lib/push/send";
 
 export const dynamic = "force-dynamic";
 
@@ -76,6 +79,16 @@ export async function GET(request: NextRequest) {
     result.purge = { files: paths.length, tickets: purged.data ?? 0 };
   } catch (e) {
     result.purge = { error: e instanceof Error ? e.message : String(e) };
+  }
+
+  // 5. Erinnerungen + Meldungen aufs Handy (Fehler hier stoppen nichts anderes)
+  try {
+    const due = await db.rpc("question_remind_due");
+    if (due.error) throw new Error(due.error.message);
+    result.questions = { reminded: due.data ?? 0, push: await sendPendingPush() };
+  } catch (e) {
+    result.questions = { error: e instanceof Error ? e.message : String(e) };
+    console.error("[cron] questions", result.questions);
   }
 
   const failed = Boolean((result.purge as { error?: string })?.error) || Boolean((result.standup as { error?: string })?.error) || Boolean((result.notes as { error?: string })?.error) ||

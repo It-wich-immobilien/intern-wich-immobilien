@@ -42,7 +42,7 @@ export default async function TicketPage({
   searchParams,
 }: {
   params: Promise<{ key: string }>;
-  searchParams: Promise<{ neu?: string; fehler?: string; verschoben?: string; frage?: string; frageFehler?: string }>;
+  searchParams: Promise<{ neu?: string; fehler?: string; verschoben?: string; frage?: string; frageFehler?: string; kauf?: string }>;
 }) {
   const { t, locale } = await getMessages();
   const tt = t.tickets;
@@ -50,7 +50,7 @@ export default async function TicketPage({
   if (!viewer) redirect("/anmelden");
   const { key: rawKey } = await params;
   const key = decodeURIComponent(rawKey).toUpperCase();
-  const { neu, fehler, verschoben, frage, frageFehler } = await searchParams;
+  const { neu, fehler, verschoben, frage, frageFehler, kauf } = await searchParams;
   const supabase = await createClient();
 
   const { data: ticketRow, error: ticketError } = isKey(key)
@@ -548,7 +548,7 @@ export default async function TicketPage({
           )}
 
           {/* questions between management and IT & KI, always on a ticket (WICH-26.1) */}
-          <TicketQuestions ticketId={ticket.id} ticketKey={ticket.key} viewer={viewer} t={t.questions} locale={locale} asked={frage === "gestellt"} error={frageFehler} />
+          <TicketQuestions ticketId={ticket.id} ticketKey={ticket.key} viewer={viewer} t={t.questions} locale={locale} notice={frage === "gestellt" ? t.questions.asked : frage === "info" ? t.questions.infoSent : kauf === "info" ? t.questions.buyInfo : kauf === "frage" ? t.questions.buyQuestion : null} error={frageFehler} />
 
           <section className="card p-4 md:p-6">
             <h2 className="mb-4 flex items-center gap-2 font-semibold">

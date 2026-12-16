@@ -6,10 +6,10 @@
 import Link from "next/link";
 import type { Messages } from "@/i18n/config";
 import { AnswerBox } from "./AnswerBox";
-import { answerFollowup, markSeen } from "@/lib/questions/actions";
+import { answerFollowup, answerQuestion, markSeen } from "@/lib/questions/actions";
 import { GermanHint } from "@/components/ui/GermanHint";
 import { personName, qTicket, questionWith, type Question } from "./types";
-import { CheckCheck, CircleHelp, Lightbulb, MessageSquareReply } from "lucide-react";
+import { CheckCheck, CircleHelp, Info, Lightbulb, MessageSquareReply, Scale } from "lucide-react";
 
 type TQ = Messages["questions"];
 
@@ -18,6 +18,7 @@ export function QuestionCard({ q, me, back, t, fmt, showTicket = true }: { q: Qu
   const withMe = questionWith(q) === me;
   const iAsked = q.asked_by === me;
   const iAmAsked = q.asked_to === me;
+  const isInfo = q.kind === "info";
   const answerLabel = q.answer_kind ? (q.answer_kind === "auswahl" ? q.answer_text : t.kinds[q.answer_kind]) : null;
   const tone =
     q.status === "erledigt" ? "border-neutral-200" : withMe ? "border-brand/50 ring-1 ring-brand/20" : "border-neutral-200";
@@ -33,7 +34,14 @@ export function QuestionCard({ q, me, back, t, fmt, showTicket = true }: { q: Qu
         )}
         <span>{iAsked ? t.to.replace("{name}", personName(q.askee)) : t.from.replace("{name}", personName(q.asker))}</span>
         <span>· {t.since.replace("{date}", fmt(q.with_since))}</span>
-        <span className="ml-auto rounded-full bg-neutral-100 px-2 py-0.5 font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">{t.status[q.status]}</span>
+        {q.kind !== "frage" && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 font-semibold text-brand">
+            {isInfo ? <Info className="h-3.5 w-3.5" aria-hidden /> : <Scale className="h-3.5 w-3.5" aria-hidden />} {t.kindBadge[q.kind]}
+          </span>
+        )}
+        <span className="ml-auto rounded-full bg-neutral-100 px-2 py-0.5 font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
+          {isInfo && q.status === "offen" ? t.statusInfoUnread : t.status[q.status]}
+        </span>
       </div>
 
       <h3 className="text-lg font-semibold leading-snug">{q.title}</h3>
@@ -87,9 +95,33 @@ export function QuestionCard({ q, me, back, t, fmt, showTicket = true }: { q: Qu
         </div>
       )}
 
-      {iAmAsked && q.status === "offen" && <AnswerBox id={q.id} back={back} choices={q.choices} t={boxT} />}
+      {iAmAsked && q.status === "offen" && !isInfo && <AnswerBox id={q.id} back={back} choices={q.choices} t={boxT} />}
 
-      {iAsked && q.status === "beantwortet" && (
+      {/* info: "Gesehen" closes it; "Rückfrage" closes it and opens a new question (A6) */}
+      {iAmAsked && q.status === "offen" && isInfo && (
+        <div className="space-y-2">
+          <form action={markSeen}>
+            <input type="hidden" name="id" value={q.id} />
+            <input type="hidden" name="back" value={back} />
+            <button type="submit" className="btn btn-primary min-h-11 px-4 py-2.5 text-base">
+              <CheckCheck className="h-5 w-5" aria-hidden /> {t.seen}
+            </button>
+          </form>
+          <details className="text-sm">
+            <summary className="cursor-pointer font-medium text-neutral-600 hover:text-brand">{t.followup}</summary>
+            <form action={answerQuestion} className="mt-2 space-y-2">
+              <input type="hidden" name="id" value={q.id} />
+              <input type="hidden" name="back" value={back} />
+              <input type="hidden" name="kind" value="rueckfrage" />
+              <textarea name="text" rows={3} required placeholder={t.followupPh} className="field block w-full" />
+              <GermanHint />
+              <button type="submit" className="btn btn-primary px-4 py-2.5">{t.send}</button>
+            </form>
+          </details>
+        </div>
+      )}
+
+      {iAsked && q.status === "beantwortet" && !isInfo && (
         <form action={markSeen}>
           <input type="hidden" name="id" value={q.id} />
           <input type="hidden" name="back" value={back} />
@@ -99,7 +131,7 @@ export function QuestionCard({ q, me, back, t, fmt, showTicket = true }: { q: Qu
         </form>
       )}
 
-      {iAmAsked && (q.status === "beantwortet" || q.status === "erledigt") && (
+      {iAmAsked && !isInfo && (q.status === "beantwortet" || q.status === "erledigt") && (
         <details className="text-sm">
           <summary className="cursor-pointer font-medium text-neutral-600 hover:text-brand">{t.changeAnswer}</summary>
           <div className="mt-2">

@@ -357,7 +357,9 @@
       "morgen_check": "Morgen-Check: etwas läuft nicht",
       "frage_neu": "Neue Frage",
       "frage_antwort": "Antwort",
-      "frage_rueckfrage": "Rückfrage"
+      "frage_rueckfrage": "Rückfrage",
+      "frage_info": "Info",
+      "frage_erinnerung": "Erinnerung"
     },
     "close": "Schließen",
     "open": "Öffnen",
@@ -3087,7 +3089,31 @@
       "moreLabel": "Mehr Kontext (freiwillig)",
       "submit": "Frage senden",
       "hint": "Die Person bekommt eine Meldung aufs Handy und antwortet mit einem Tipp. Ohne Antwort passiert nichts.",
-      "openInbox": "Zu „Bei mir“"
+      "openInbox": "Zu „Bei mir“",
+      "kindLabel": "Art",
+      "kindQuestion": "Frage (braucht eine Antwort)",
+      "kindInfo": "Info (nur zum Lesen)",
+      "infoTitleLabel": "Worum geht es?",
+      "submitInfo": "Info senden",
+      "hintInfo": "Die Person bekommt eine Meldung und tippt „Gesehen“. Mit „Rückfrage“ wird daraus eine neue Frage.",
+      "purchases": "Käufe",
+      "recurringShort": "regelmäßig",
+      "decidedSelf": "selbst entschieden",
+      "decidedAsked": "als Frage",
+      "purchaseStatus": {
+        "offen": "wartet auf Antwort",
+        "genehmigt": "genehmigt",
+        "abgelehnt": "abgelehnt",
+        "gebucht": "gebucht"
+      },
+      "booked": "Ist gebucht",
+      "buy": "Kauf melden",
+      "buyRule": "Einmalig bis {single} entscheidest du selbst – das geht als Info raus –, solange im Monat höchstens {month} zusammenkommen. Alles darüber und alles, was regelmäßig kostet, wird eine Frage.",
+      "buyWhat": "Was?",
+      "buyAmount": "Betrag in €",
+      "buyRecurring": "Kostet regelmäßig (z. B. jeden Monat)",
+      "buyWhy": "Wofür? (ein Satz, freiwillig)",
+      "buySubmit": "Kauf melden"
     },
     "push": {
       "title": "Meldungen aufs Handy",
@@ -3104,6 +3130,30 @@
       "denied": "Meldungen sind für Wich Intern blockiert. In den Einstellungen des Geräts erlauben, dann hier einschalten.",
       "noKeys": "Meldungen sind auf dem Server noch nicht eingerichtet.",
       "failed": "Einschalten hat nicht geklappt. Bitte noch einmal versuchen."
+    },
+    "kindBadge": {
+      "frage": "Frage",
+      "info": "Info",
+      "regel": "Regel"
+    },
+    "statusInfoUnread": "Ungelesen",
+    "infoSent": "Info geschickt. Die Person bekommt eine Meldung.",
+    "buyInfo": "Kauf gemeldet. Er liegt unter der Grenze und geht als Info an die Geschäftsführung.",
+    "buyQuestion": "Über der Grenze: Der Kauf geht als Frage an die Geschäftsführung. Erst nach einem Ja kaufen.",
+    "rules": {
+      "title": "Regeln und Grenzen",
+      "limits": "Grenzen für Käufe von IT & KI",
+      "single": "Einmaliger Kauf bis",
+      "month": "Im Monat zusammen bis",
+      "save": "Speichern",
+      "onlyManagement": "Ändern kann nur die Geschäftsführung.",
+      "monthNow": "Deine Käufe im {month}: {sum} von {limit}",
+      "list": "Regeln",
+      "intro": "Regeln entstehen aus Antworten mit „immer“, „ab jetzt“ usw. – nach einem Ja auf „Soll das ab jetzt immer gelten?“. Sie lassen sich ändern und ausschalten, nicht löschen.",
+      "none": "Noch keine Regeln.",
+      "activeLabel": "Gilt",
+      "on": "gilt",
+      "off": "ausgeschaltet"
     }
   }
 }

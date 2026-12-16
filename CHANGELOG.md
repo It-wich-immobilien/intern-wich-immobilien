@@ -1,5 +1,11 @@
 # Changelog
 
+## Bei mir: Erinnerung, Infos, Käufe, Regeln (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0098_questions_info_money_rules.sql`: `public_holidays` (Bayern bis Ende 2027), `is_working_day`, `next_working_day_8`; `ticket_questions.kind` (frage | info | regel), `remind_at` per Trigger, `question_remind_due` (genau einmal, für den geplanten Lauf); `question_inform`; `question_answer`/`question_followup`/`question_seen` neu (Info, Kauf-Entscheid, G6-Regelfrage); `ticket_settings` (50 € / 200 €), `it_purchases`, `purchases_month_total`, `purchase_report`, `purchase_booked`, `ticket_limits_set`; `ticket_rules` + `ticket_rule_set`; `question_partners` mit `management`.
+- `/api/cron`: Schritt 5 – Erinnerungen + offene Handy-Meldungen senden.
+- UI: Ticket-Seite Frage/Info (`AskForm`), „Kauf melden“, Liste der Käufe mit „Ist gebucht“; Karten für Info und Regel; „Bei mir“ mit Reihenfolge Fragen vor Infos und Bereich „Regeln und Grenzen“.
+- Doku `doku-updates/2026-12-16a.json`.
+
 ## Bei mir: Fragen zu einem Ticket + Meldungen aufs Handy (15.12.2026, Branch `dev`, WICH-26.1)
 - Migration `0097_ticket_questions_push.sql`: Tabellen `ticket_questions`, `ticket_history` (nur ergänzen), `push_devices`, `push_messages`; Funktionen `question_ask`, `question_answer` (auch „Antwort ändern“), `question_followup`, `question_followup_answer`, `question_seen`, `question_partners`, `push_device_save/remove`; „Wer ist dran“ berechnet (`question_with`). Glocke: `frage_neu`, `frage_antwort`, `frage_rueckfrage`. Nur Rollen admin/management.
 - `lib/push/webpush.ts` (VAPID ES256 + aes128gcm mit node:crypto), `lib/push/send.ts` (offene Meldungen senden, tote Geräte löschen), `scripts/vapid-keys.mjs` (Schlüssel einmalig in die .env), `public/sw.js` (Service Worker: Meldung zeigen, Klick öffnet „Bei mir“), `proxy.ts` lässt `/sw.js` ohne Anmeldung durch.

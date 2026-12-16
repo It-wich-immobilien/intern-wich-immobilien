@@ -9,7 +9,9 @@ import { Alert } from "@/components/ui/Alert";
 import { PushToggle } from "@/components/questions/PushToggle";
 import { QuestionCard } from "@/components/questions/QuestionCard";
 import { Q_SELECT, questionWith, type Question } from "@/components/questions/types";
-import { Inbox } from "lucide-react";
+import { setLimits, setRule } from "@/lib/questions/actions";
+import { GermanHint } from "@/components/ui/GermanHint";
+import { Inbox, Scale } from "lucide-react";
 
 export default async function InboxPage({ searchParams }: { searchParams: Promise<{ frageFehler?: string; gesendet?: string }> }) {
   const { t, locale } = await getMessages();
@@ -29,12 +31,30 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     .limit(200);
   if (error) console.error("[bei-mir]", error.message);
   const all = (data ?? []) as unknown as Question[];
-  const withMe = all.filter((q) => questionWith(q) === me);
+  // rule Z5: questions before infos, the oldest first
+  const withMe = all.filter((q) => questionWith(q) === me).sort((a, b) => Number(a.kind === "info") - Number(b.kind === "info"));
   const other = all.filter((q) => q.status !== "erledigt" && questionWith(q) !== me);
   const done = all.filter((q) => q.status === "erledigt").reverse().slice(0, 10);
   const fmt = (d: string) =>
     new Date(d).toLocaleString(locale === "de" ? "de-DE" : "en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
   const back = "/bei-mir";
+  const isManagement = viewer.roles.includes("management");
+  const partner = isManagement || viewer.viewAdmin;
+  let lim: { single_limit: number; month_limit: number } | null = null;
+  let rules: { id: string; text: string; active: boolean; created_at: string }[] = [];
+  let monthSum: number | null = null;
+  if (partner) {
+    const [l, r, m] = await Promise.all([
+      supabase.from("ticket_settings").select("single_limit, month_limit").eq("id", 1).maybeSingle(),
+      supabase.from("ticket_rules").select("id, text, active, created_at").order("created_at"),
+      isManagement ? Promise.resolve(null) : supabase.rpc("purchases_month_total", { p_user: me }),
+    ]);
+    lim = (l.data as typeof lim) ?? null;
+    rules = (r.data ?? []) as typeof rules;
+    monthSum = m && !m.error && m.data !== null ? Number(m.data) : null;
+  }
+  const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  const tr = tq.rules;
   const errorText = fehler ? (tq.errors as Record<string, string>)[fehler] ?? tq.errors.generic : null;
 
   return (
@@ -69,6 +89,76 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
             {other.map((q) => (
               <QuestionCard key={q.id} q={q} me={me} back={`${back}#f-${q.id}`} t={tq} fmt={fmt} />
             ))}
+          </div>
+        </details>
+      )}
+
+      {partner && lim && (
+        <details id="regeln" className="scroll-mt-24">
+          <summary className="flex cursor-pointer items-center gap-2 font-semibold text-neutral-700 hover:text-brand">
+            <Scale className="h-4 w-4" aria-hidden /> {tr.title}
+          </summary>
+          <div className="mt-3 space-y-4">
+            <section className="card space-y-3 p-4">
+              <h2 className="font-semibold">{tr.limits}</h2>
+              {monthSum !== null && (
+                <p className="text-sm text-neutral-600">
+                  {tr.monthNow
+                    .replace("{month}", new Date().toLocaleString("de-DE", { month: "long", timeZone: "Europe/Berlin" }))
+                    .replace("{sum}", eur(Number(monthSum)))
+                    .replace("{limit}", eur(Number(lim.month_limit)))}
+                </p>
+              )}
+              {isManagement ? (
+                <form action={setLimits} className="flex flex-wrap items-end gap-3">
+                  <label className="text-sm font-medium">
+                    {tr.single}
+                    <input name="single" required inputMode="decimal" defaultValue={String(lim.single_limit).replace(".", ",")} className="field mt-1 block w-32" />
+                  </label>
+                  <label className="text-sm font-medium">
+                    {tr.month}
+                    <input name="month" required inputMode="decimal" defaultValue={String(lim.month_limit).replace(".", ",")} className="field mt-1 block w-32" />
+                  </label>
+                  <button type="submit" className="btn btn-primary px-4 py-2.5">{tr.save}</button>
+                </form>
+              ) : (
+                <p className="text-sm">
+                  {tr.single}: <b>{eur(Number(lim.single_limit))}</b> · {tr.month}: <b>{eur(Number(lim.month_limit))}</b>
+                  <span className="block text-xs text-neutral-500">{tr.onlyManagement}</span>
+                </p>
+              )}
+            </section>
+            <section className="card space-y-3 p-4">
+              <h2 className="font-semibold">{tr.list}</h2>
+              <p className="text-xs text-neutral-500">{tr.intro}</p>
+              {rules.length === 0 ? (
+                <p className="text-sm text-neutral-600">{tr.none}</p>
+              ) : (
+                <ul className="space-y-3">
+                  {rules.map((r) =>
+                    isManagement ? (
+                      <li key={r.id}>
+                        <form action={setRule} className="space-y-2">
+                          <input type="hidden" name="id" value={r.id} />
+                          <textarea name="text" rows={2} required defaultValue={r.text} className="field block w-full" />
+                          <GermanHint />
+                          <div className="flex flex-wrap items-center gap-3">
+                            <label className="flex items-center gap-2 text-sm">
+                              <input type="checkbox" name="active" defaultChecked={r.active} /> {tr.activeLabel}
+                            </label>
+                            <button type="submit" className="btn btn-secondary px-3 py-1.5 text-sm">{tr.save}</button>
+                          </div>
+                        </form>
+                      </li>
+                    ) : (
+                      <li key={r.id} className={`text-sm ${r.active ? "" : "text-neutral-400 line-through"}`}>
+                        {r.text} <span className="text-xs text-neutral-500">({r.active ? tr.on : tr.off})</span>
+                      </li>
+                    ),
+                  )}
+                </ul>
+              )}
+            </section>
           </div>
         </details>
       )}

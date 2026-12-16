@@ -357,7 +357,9 @@
       "morgen_check": "Morning check: something is not running",
       "frage_neu": "New question",
       "frage_antwort": "Answer",
-      "frage_rueckfrage": "Follow-up question"
+      "frage_rueckfrage": "Follow-up question",
+      "frage_info": "Info",
+      "frage_erinnerung": "Reminder"
     },
     "close": "Close",
     "open": "Open",
@@ -3091,7 +3093,31 @@
       "moreLabel": "More context (optional)",
       "submit": "Send question",
       "hint": "The person gets a notification on their phone and answers with one tap. Without an answer nothing happens.",
-      "openInbox": "Go to “With me”"
+      "openInbox": "Go to “With me”",
+      "kindLabel": "Type",
+      "kindQuestion": "Question (needs an answer)",
+      "kindInfo": "Info (just to read)",
+      "infoTitleLabel": "What is it about?",
+      "submitInfo": "Send info",
+      "hintInfo": "The person gets a notification and taps “Seen”. A follow-up question turns it into a new question.",
+      "purchases": "Purchases",
+      "recurringShort": "recurring",
+      "decidedSelf": "decided alone",
+      "decidedAsked": "as a question",
+      "purchaseStatus": {
+        "offen": "waiting for an answer",
+        "genehmigt": "approved",
+        "abgelehnt": "declined",
+        "gebucht": "booked"
+      },
+      "booked": "Booked",
+      "buy": "Report a purchase",
+      "buyRule": "One-off purchases up to {single} you decide alone – it goes out as an info – as long as the month stays at {month} in total. Anything above, and anything that costs money regularly, becomes a question.",
+      "buyWhat": "What?",
+      "buyAmount": "Amount in €",
+      "buyRecurring": "Costs money regularly (e.g. every month)",
+      "buyWhy": "What for? (one sentence, optional)",
+      "buySubmit": "Report purchase"
     },
     "push": {
       "title": "Notifications on your phone",
@@ -3108,6 +3134,30 @@
       "denied": "Notifications are blocked for Wich Intern. Allow them in the device settings, then turn them on here.",
       "noKeys": "Notifications are not set up on the server yet.",
       "failed": "Turning on did not work. Please try again."
+    },
+    "kindBadge": {
+      "frage": "Question",
+      "info": "Info",
+      "regel": "Rule"
+    },
+    "statusInfoUnread": "Unread",
+    "infoSent": "Info sent. The person gets a notification.",
+    "buyInfo": "Purchase reported. It is below the limit and goes to management as an info.",
+    "buyQuestion": "Above the limit: the purchase goes to management as a question. Only buy after a yes.",
+    "rules": {
+      "title": "Rules and limits",
+      "limits": "Purchase limits for IT & AI",
+      "single": "One-off purchase up to",
+      "month": "Per month in total up to",
+      "save": "Save",
+      "onlyManagement": "Only management can change this.",
+      "monthNow": "Your purchases in {month}: {sum} of {limit}",
+      "list": "Rules",
+      "intro": "Rules come from answers with “always”, “from now on” etc. – after a yes to “Should this always apply from now on?”. They can be changed and switched off, not deleted.",
+      "none": "No rules yet.",
+      "activeLabel": "Applies",
+      "on": "applies",
+      "off": "switched off"
     }
   }
 }
