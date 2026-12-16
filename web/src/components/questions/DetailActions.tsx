@@ -7,12 +7,12 @@
 //   change   – the person asked can change the answer at any time (both answers stay with date)
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
-import { answerFollowup, answerQuestion, markSeen, undoPurchase } from "@/lib/questions/actions";
+import { answerFollowup, answerQuestion, bookPurchase, markSeen, undoPurchase } from "@/lib/questions/actions";
 
-export type ActionMode = "answer" | "seen" | "followup" | "undo" | "change" | "none";
+export type ActionMode = "answer" | "seen" | "book" | "followup" | "undo" | "change" | "none";
 type T = {
   yes: string; yesNote: string; no: string; followup: string; notePh: string; noPh: string; followupPh: string; followupAfterPh: string;
-  followupAnswerPh: string; send: string; cancel: string; seen: string; changeAnswer: string;
+  followupAnswerPh: string; send: string; cancel: string; seen: string; changeAnswer: string; bought: string;
   undo: { gekuendigt: string; zurueckgegeben: string; bleibt: string };
 };
 
@@ -43,7 +43,7 @@ export function DetailActions({
 
   // a text field is open: write, then send or cancel
   if (open && open !== "change") {
-    const ph = open === "nein" ? t.noPh : open === "ja_zusatz" ? t.notePh : mode === "seen" ? (isInfo ? t.followupPh : t.followupAfterPh) : t.followupPh;
+    const ph = open === "nein" ? t.noPh : open === "ja_zusatz" ? t.notePh : mode === "seen" || mode === "book" ? (isInfo ? t.followupPh : t.followupAfterPh) : t.followupPh;
     return (
       <form action={answerQuestion} className="t-unten">
         {hidden(open)}
@@ -81,6 +81,24 @@ export function DetailActions({
               <Kn primary={i === 0}>{t.undo[r]}</Kn>
             </form>
           ))}
+        </div>
+      </div>
+    );
+  }
+
+  // screen 1-20: the purchase was approved → "Ist gekauft" (closes it) or Rückfrage
+  if (mode === "book" && purchase) {
+    return (
+      <div className="t-unten wahl">
+        <div className="reihe">
+          <form action={bookPurchase}>
+            <input type="hidden" name="id" value={purchase.id} />
+            <input type="hidden" name="back" value={back} />
+            <Kn primary>{t.bought}</Kn>
+          </form>
+          <button type="button" className="kn" onClick={() => setOpen("rueckfrage")}>
+            {t.followup}
+          </button>
         </div>
       </div>
     );

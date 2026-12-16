@@ -14,7 +14,7 @@ function UndoButton({ label }: { label: string }) {
   );
 }
 
-export function UndoBar({ id, back, text, undo, at }: { id: string; back: string; text: string; undo: string; at: number }) {
+export function UndoBar({ id, kind, back, text, undo, at }: { id: string; kind?: string; back: string; text: string; undo: string; at: number }) {
   // a reload long after the answer shows nothing
   const [show, setShow] = useState(() => !at || Date.now() - at < 12_000);
   useEffect(() => {
@@ -28,6 +28,7 @@ export function UndoBar({ id, back, text, undo, at }: { id: string; back: string
     <form action={undoAnswer} className="meld" role="status">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="back" value={back} />
+      {kind && <input type="hidden" name="kind" value={kind} />}
       <span>{text}</span>
       <UndoButton label={undo} />
     </form>

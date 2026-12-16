@@ -100,8 +100,7 @@ export async function answerQuestion(formData: FormData) {
       : await supabase.rpc("question_answer", { p_question: id, p_kind: kind, p_text: text, p_as: as });
   if (error) redirect(withParam(to, "frageFehler", code(error.message)));
   await afterChange();
-  // screen 1-10: "Ja gesendet." with "Rückgängig" (a follow-up question is not an answer → no undo)
-  if (kind === "rueckfrage") redirect(withParam(to, "gesendet", "1"));
+  // screen 1-10: "Ja gesendet." with "Rückgängig" – also for a Rückfrage (Caleb 16.12.)
   redirect(withParam(withParam(withParam(to, "rueck", id), "was", kind), "um", String(Date.now())));
 }
 
@@ -112,10 +111,26 @@ export async function undoAnswer(formData: FormData) {
   const { as, blocked } = await actingFor();
   if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
   const supabase = await createClient();
-  const { error } = await supabase.rpc("question_answer_undo", { p_question: id, p_as: as });
+  const { error } =
+    formData.get("kind") === "rueckfrage"
+      ? await supabase.rpc("question_followup_undo", { p_question: id, p_as: as })
+      : await supabase.rpc("question_answer_undo", { p_question: id, p_as: as });
   if (error) redirect(withParam(to, "frageFehler", code(error.message)));
   await afterChange();
   redirect(withParam(to, "zurueck", "1"));
+}
+
+// Nachtrag: add a note while the other side is on it (who is on it does not change)
+export async function addNote(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const to = back(formData.get("back"), "/bei-mir");
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("question_note", { p_question: id, p_text: String(formData.get("text") ?? ""), p_as: as });
+  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect(withParam(to, "gesendet", "1"));
 }
 
 export async function answerFollowup(formData: FormData) {

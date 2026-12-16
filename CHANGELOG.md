@@ -1,5 +1,10 @@
 # Changelog
 
+## Rückfrage zurücknehmen, Nachtrag, Gespräch im Eintrag, „Ist gekauft“ in Bei mir (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0105_followup_undo_note.sql`: `question_followup_undo` (Rückfrage an offene Frage oder nach Antwort/Info, 2 Minuten), `question_note` (Nachtrag, Z1 bleibt), `question_unsend`, Verlauf `rueckfrage_zurueckgenommen`/`nachtrag`, Meldung `frage_nachtrag`; `purchase_booked` schließt die Frage (Fall 3, Schritt 4).
+- `app/bei-mir/page.tsx`: Gespräch aus `ticket_history`, Nachtrag-Formular für die wartende Seite, Modus `book`. `UndoBar` mit Art. CSS `.gespraech` in `tickets.css` (Zusatz).
+- Doku `doku-updates/2026-12-16l.json`.
+
 ## Antwort zurücknehmen, Der Reihe nach durchgehen, Erledigt nach Zeit (16.12.2026, Branch `dev`, WICH-26.1)
 - Migration `0104_answer_undo.sql`: `undo_state`/`undo_until` (Trigger merkt den Stand vor jeder Antwort), `question_answer_undo` (2 Minuten, nur wer geantwortet hat, nicht mehr nach Handlung der anderen Seite; Kauf-Status, Regel und Regel-Frage zurück; ungesendete Meldungen weg, schon gesendete → „Antwort zurückgenommen“), Verlauf `antwort_zurueckgenommen`, Meldung `frage_zurueck`.
 - `UndoBar` (Bildschirm 1-10), Durchgehen-Ansicht (1-13/1-14) in `app/bei-mir/page.tsx`, Erledigt nach `updated_at` mit Gruppen.

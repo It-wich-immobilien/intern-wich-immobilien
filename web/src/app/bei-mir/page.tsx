@@ -13,7 +13,7 @@ import { PushToggle } from "@/components/questions/PushToggle";
 import { DetailActions, type ActionMode } from "@/components/questions/DetailActions";
 import { PendingButton } from "@/components/questions/PendingButton";
 import { Q_SELECT, personName, qTicket, questionWith, type Question } from "@/components/questions/types";
-import { setLimits, setRule } from "@/lib/questions/actions";
+import { addNote, setLimits, setRule } from "@/lib/questions/actions";
 import { LinkTicket } from "@/components/questions/LinkTicket";
 import { recentTicketIds } from "@/lib/tickets/recent";
 import { UndoBar } from "@/components/questions/UndoBar";
@@ -101,10 +101,26 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     linkRecent = rid;
   }
 
+  // the conversation of the opened item (Caleb 16.12.): everything said, in order, from the history
+  type Hist = { id: number; at: string; who: string | null; what: string; old_value: string | null; new_value: string | null };
+  let hist: Hist[] = [];
+  if (selected) {
+    const ids = [selected.id, selected.source_question].filter((x): x is string => Boolean(x));
+    const { data: h } = await supabase
+      .from("ticket_history")
+      .select("id, at, who, what, old_value, new_value")
+      .in("question_id", ids)
+      .order("at")
+      .order("id");
+    hist = (h ?? []) as Hist[];
+  }
+
   // what can be done with the opened item
   const modeOf = (q: Question): ActionMode => {
     if (q.status === "offen" && q.asked_to === me) return q.kind === "info" ? "seen" : "answer";
     if (q.status === "rueckfrage" && q.asked_by === me) return "followup";
+    const buy = Array.isArray(q.purchase) ? q.purchase[0] : q.purchase;
+    if (q.status === "beantwortet" && q.asked_by === me && buy?.status === "genehmigt") return "book";
     if (q.status === "beantwortet" && q.asked_by === me) return "seen";
     if (q.status === "rueckgaengig" && q.asked_by === me) return "undo";
     if (q.asked_to === me && q.kind !== "info" && (q.status === "beantwortet" || q.status === "erledigt" || q.status === "rueckgaengig")) return "change";
@@ -113,7 +129,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const actionT = {
     yes: tq.yes, yesNote: tq.yesNote, no: tq.no, followup: tq.followup, notePh: tq.notePh, noPh: tq.noPh, followupPh: tq.followupPh,
     followupAfterPh: tq.followupAfterPh, followupAnswerPh: tq.followupAnswerPh, send: tq.send, cancel: tq.cancel, seen: tq.seen,
-    changeAnswer: tq.changeAnswer, undo: { gekuendigt: tq.undo.gekuendigt, zurueckgegeben: tq.undo.zurueckgegeben, bleibt: tq.undo.bleibt },
+    changeAnswer: tq.changeAnswer, bought: tv.bought, undo: { gekuendigt: tq.undo.gekuendigt, zurueckgegeben: tq.undo.zurueckgegeben, bleibt: tq.undo.bleibt },
   };
   const otherName = (() => {
     const q = other[0];
@@ -145,14 +161,15 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const monthly = sum(buys.filter((p) => p.recurring && p.status !== "gekuendigt"));
 
   const errorText = sp.frageFehler ? (tq.errors as Record<string, string>)[sp.frageFehler] ?? tq.errors.generic : null;
-  const answerName = sp.was ? (tq.kinds as Record<string, string>)[sp.was] : undefined;
+  const answerName = sp.was === "rueckfrage" ? null : sp.was ? (tq.kinds as Record<string, string>)[sp.was] : undefined;
   const banner = errorText ? (
     <p className="ok fehler" role="alert">{errorText}</p>
   ) : sp.rueck ? (
     <UndoBar
       id={sp.rueck}
+      kind={sp.was}
       back={walkN > 0 ? back : href(tab, sp.rueck)}
-      text={answerName ? tv.sentAs.replace("{answer}", answerName) : tq.sent}
+      text={answerName === null ? tv.followupSent : answerName ? tv.sentAs.replace("{answer}", answerName) : tq.sent}
       undo={tv.undo}
       at={Number(sp.um ?? 0)}
     />
@@ -197,6 +214,67 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         {xs.map(item)}
       </>
     );
+
+  // one line of the conversation: who said what (answers like "ja_zusatz: text" are made readable)
+  const said = (h: Hist) => {
+    const v = h.what === "rueckfrage_zurueckgenommen" || h.what === "antwort_zurueckgenommen" ? null : h.new_value;
+    if (!v) return "";
+    if (h.what === "antwort" || h.what === "antwort_geaendert") {
+      const i = v.indexOf(": ");
+      const k = i < 0 ? v : v.slice(0, i);
+      const label = (tq.kinds as Record<string, string>)[k];
+      return label ? (i < 0 ? label : k === "auswahl" ? v.slice(i + 2) : `${label}: ${v.slice(i + 2)}`) : v;
+    }
+    return v;
+  };
+  const talk = (q: Question) => {
+    const lines = hist.filter((h) => (tv.h as Record<string, string>)[h.what]);
+    const other = q.asked_by === me ? personName(q.askee) : personName(q.asker);
+    const canNote = q.status !== "erledigt" && (q.asked_by === me || q.asked_to === me) && modeOf(q) === "none";
+    if (lines.length < 2 && !canNote) return null;
+    const chat = new Set(["frage", "info", "antwort", "antwort_geaendert", "rueckfrage", "rueckfrage_antwort", "nachtrag"]);
+    return (
+      <div className="gespraech">
+        {lines.length > 1 && (
+          <>
+            <h4 className="gr">
+              <span>{tv.talk}</span>
+            </h4>
+            {lines.map((h) => {
+              const mine = h.who === me;
+              const text = said(h);
+              return chat.has(h.what) ? (
+                <div key={h.id} className={`bl${mine ? " ich" : ""}`}>
+                  <small>
+                    {mine ? tv.you : other} · {(tv.h as Record<string, string>)[h.what]} · {fmt(h.at)}
+                  </small>
+                  {text && <span>{text}</span>}
+                </div>
+              ) : (
+                <p key={h.id} className="bl-sys">
+                  {(tv.h as Record<string, string>)[h.what]}
+                  {text && h.what !== "gesehen" ? `: ${text}` : ""} · {mine ? tv.you : other} · {fmt(h.at)}
+                </p>
+              );
+            })}
+          </>
+        )}
+        {canNote && (
+          <details>
+            <summary className="mehr" style={{ display: "inline-flex", alignItems: "center", listStyle: "none" }}>
+              {tv.noteAdd}
+            </summary>
+            <form action={addNote} className="reihe" style={{ marginTop: 10 }}>
+              <input type="hidden" name="id" value={q.id} />
+              <input type="hidden" name="back" value={walkN > 0 ? back : href(tab, q.id)} />
+              <textarea name="text" rows={3} required placeholder={tv.notePh} className="feld" />
+              <PendingButton className="kn h">{tv.noteSend}</PendingButton>
+            </form>
+          </details>
+        )}
+      </div>
+    );
+  };
 
   const detail = (q: Question) => {
     const l = look(q);
@@ -289,6 +367,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
               </div>
             </details>
           )}
+          {talk(q)}
         </div>
         <DetailActions
           key={q.id}

@@ -20,6 +20,7 @@ export type Question = {
   followup_at: string | null;
   with_since: string;
   updated_at?: string;
+  source_question?: string | null;
   created_at: string;
   ticket: { key: string; title: string } | { key: string; title: string }[] | null;
   purchase?: { id: string; what: string; recurring: boolean; status: string }[] | null;
@@ -27,7 +28,7 @@ export type Question = {
   askee: QPerson | QPerson[];
 };
 export const Q_SELECT =
-  "id, ticket_id, kind, facts, asked_by, asked_to, title, short_text, more_context, suggestion, choices, status, answer_kind, answer_text, answered_at, followup_text, followup_at, with_since, created_at, updated_at, " +
+  "id, ticket_id, kind, facts, asked_by, asked_to, title, short_text, more_context, suggestion, choices, status, answer_kind, answer_text, answered_at, followup_text, followup_at, with_since, created_at, updated_at, source_question, " +
   "ticket:it_tickets(key, title), asker:profiles!ticket_questions_asked_by_fkey(full_name, email), askee:profiles!ticket_questions_asked_to_fkey(full_name, email), purchase:it_purchases(id, what, recurring, status)";
 
 const one = <X,>(v: X | X[] | null | undefined): X | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
