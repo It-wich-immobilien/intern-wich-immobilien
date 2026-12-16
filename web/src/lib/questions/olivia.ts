@@ -63,7 +63,7 @@ const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice
 // O5: without Olivia – first sentence as the title, the rest as short text
 export function withoutOlivia(text: string): Draft {
   const t = text.trim();
-  const m = t.match(/^(.{1,200}?[.!?])(\s|$)/s);
+  const m = t.match(/^([\s\S]{1,200}?[.!?])(\s|$)/);
   const first = (m ? m[1] : t.split("\n")[0]).trim().slice(0, 200);
   const rest = t.slice(first.length).trim();
   return {
