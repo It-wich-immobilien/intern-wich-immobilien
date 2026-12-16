@@ -40,8 +40,10 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const back = "/bei-mir";
   const isManagement = viewer.roles.includes("management");
   const partner = isManagement || viewer.viewAdmin;
-  let lim: { single_limit: number; month_limit: number } | null = null;
-  let rules: { id: string; text: string; active: boolean; created_at: string }[] = [];
+  type Limits = { single_limit: number; month_limit: number };
+  type Rule = { id: string; text: string; active: boolean; created_at: string };
+  let lim: Limits | null = null;
+  let rules: Rule[] = [];
   let monthSum: number | null = null;
   if (partner) {
     const [l, r, m] = await Promise.all([
@@ -49,8 +51,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       supabase.from("ticket_rules").select("id, text, active, created_at").order("created_at"),
       isManagement ? Promise.resolve(null) : supabase.rpc("purchases_month_total", { p_user: me }),
     ]);
-    lim = (l.data as typeof lim) ?? null;
-    rules = (r.data ?? []) as typeof rules;
+    lim = (l.data as Limits | null) ?? null;
+    rules = (r.data ?? []) as Rule[];
     monthSum = m && !m.error && m.data !== null ? Number(m.data) : null;
   }
   const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
