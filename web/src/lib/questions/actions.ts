@@ -204,7 +204,8 @@ export async function setRule(formData: FormData) {
 export async function oliviaDraft(text: string): Promise<Draft | null> {
   const viewer = await getViewer();
   if (!viewer || !text.trim()) return null;
-  return draftWithOlivia(text, viewer.roles.includes("management") ? "Geschäftsführung" : "IT & KI");
+  // IT & KI first: someone with both roles writes as IT & KI here (Caleb)
+  return draftWithOlivia(text, viewer.viewAdmin ? "IT & KI" : "Geschäftsführung");
 }
 
 export async function sendNew(formData: FormData) {

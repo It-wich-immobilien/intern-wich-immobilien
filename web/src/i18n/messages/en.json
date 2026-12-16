@@ -1388,7 +1388,17 @@
     "nobody": "nobody",
     "introAll": "All tickets and tasks of the company – including other people's (except confidential). With filters.",
     "viewList": "List",
-    "viewBoard": "Board"
+    "viewBoard": "Board",
+    "search": {
+      "placeholder": "Search: number or words (e.g. WICH-26 or printer)",
+      "status": "Status",
+      "statusDefault": "Status: as before",
+      "open": "Open",
+      "all": "All",
+      "go": "Search",
+      "reset": "Reset",
+      "recent": "Recently worked on"
+    }
   },
   "allTickets": {
     "title": "All tickets",
@@ -3248,7 +3258,7 @@
       "missingCount": "{n} details",
       "leaveEmpty": "Empty means: still open",
       "open": "Still open, IT & AI will clarify",
-      "withoutOlivia": "Olivia (AI) could not be reached. Your text goes out as written, the first sentence is the title.",
+      "withoutOlivia": "Your text goes out as written, the first sentence is the title.",
       "answersToTap": "Answers to tap",
       "costs": "Cost",
       "perMonth": "per month",
@@ -3259,6 +3269,26 @@
         "info": "Info",
         "bitte": "Request",
         "aufgabe": "Task"
+      },
+      "why": {
+        "zeit": "Olivia (AI) did not answer within 10 seconds.",
+        "fehler": "Olivia (AI) could not be reached.",
+        "unlesbar": "Olivia's (AI) answer could not be read.",
+        "aus": "Olivia (AI) is not set up."
+      },
+      "retry": "Try Olivia (AI) again",
+      "picker": {
+        "search": "Search ticket: number or words",
+        "recent": "Recently worked on",
+        "results": "Tickets",
+        "none": "No ticket found.",
+        "filters": {
+          "offen": "Open",
+          "in_arbeit": "In progress",
+          "pruefung": "In review",
+          "erledigt": "Done",
+          "alle": "All"
+        }
       }
     }
   }

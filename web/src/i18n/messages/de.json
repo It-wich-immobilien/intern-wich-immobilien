@@ -1388,7 +1388,17 @@
     "nobody": "niemand",
     "introAll": "Alle Tickets und Aufgaben der Firma – auch die anderer (außer vertraulichen). Mit Filtern.",
     "viewList": "Liste",
-    "viewBoard": "Board"
+    "viewBoard": "Board",
+    "search": {
+      "placeholder": "Suchen: Nummer oder Wörter (z. B. WICH-26 oder Drucker)",
+      "status": "Status",
+      "statusDefault": "Status: wie bisher",
+      "open": "Offen",
+      "all": "Alle",
+      "go": "Suchen",
+      "reset": "Zurücksetzen",
+      "recent": "Zuletzt bearbeitet"
+    }
   },
   "allTickets": {
     "title": "Alle Tickets",
@@ -3244,7 +3254,7 @@
       "missingCount": "{n} Angaben",
       "leaveEmpty": "Leer heißt: noch offen",
       "open": "Noch offen, klärt IT & KI",
-      "withoutOlivia": "Olivia (KI) war gerade nicht erreichbar. Dein Text geht so raus, der erste Satz ist die Überschrift.",
+      "withoutOlivia": "Dein Text geht so raus, der erste Satz ist die Überschrift.",
       "answersToTap": "Antworten zum Antippen",
       "costs": "Kosten",
       "perMonth": "im Monat",
@@ -3255,6 +3265,26 @@
         "info": "Info",
         "bitte": "Bitte",
         "aufgabe": "Aufgabe"
+      },
+      "why": {
+        "zeit": "Olivia (KI) hat nicht in 10 Sekunden geantwortet.",
+        "fehler": "Olivia (KI) war nicht erreichbar.",
+        "unlesbar": "Olivias (KI) Antwort war nicht lesbar.",
+        "aus": "Olivia (KI) ist nicht eingerichtet."
+      },
+      "retry": "Nochmal mit Olivia (KI) versuchen",
+      "picker": {
+        "search": "Ticket suchen: Nummer oder Wörter",
+        "recent": "Zuletzt bearbeitet",
+        "results": "Tickets",
+        "none": "Kein Ticket gefunden.",
+        "filters": {
+          "offen": "Offen",
+          "in_arbeit": "In Arbeit",
+          "pruefung": "Zur Prüfung",
+          "erledigt": "Erledigt",
+          "alle": "Alle"
+        }
       }
     }
   }

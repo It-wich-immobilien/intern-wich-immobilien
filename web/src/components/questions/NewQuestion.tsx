@@ -5,12 +5,16 @@ import { useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { oliviaDraft, sendNew } from "@/lib/questions/actions";
 import type { Draft } from "@/lib/questions/olivia";
+import { TicketPicker, type PickTicket } from "./TicketPicker";
 
 type T = {
   title: string; placeholder: string; noCustomerData: string; ticket: string; to: string; next: string; thinking: string;
   back: string; send: string; changeText: string; missing: string; missingCount: string; leaveEmpty: string; open: string;
   withoutOlivia: string; answersToTap: string; costs: string; perMonth: string; once: string; urgent: string;
   kinds: { frage: string; info: string; bitte: string; aufgabe: string };
+  why: { zeit: string; fehler: string; unlesbar: string; aus: string };
+  retry: string;
+  picker: { search: string; recent: string; results: string; none: string; filters: { offen: string; in_arbeit: string; pruefung: string; erledigt: string; alle: string } };
 };
 
 function Send({ label }: { label: string }) {
@@ -24,8 +28,8 @@ function Send({ label }: { label: string }) {
 
 const eur = (n: number) => `${n.toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
 
-export function NewQuestion({ tickets, people, defaultTicket, t }: {
-  tickets: { id: string; key: string; title: string }[]; people: { id: string; name: string }[]; defaultTicket?: string; t: T;
+export function NewQuestion({ tickets, recentIds, statusLabel, people, defaultTicket, t }: {
+  tickets: PickTicket[]; recentIds: string[]; statusLabel: Record<string, string>; people: { id: string; name: string }[]; defaultTicket?: string; t: T;
 }) {
   const [text, setText] = useState("");
   const [ticket, setTicket] = useState(defaultTicket ?? "");
@@ -40,17 +44,10 @@ export function NewQuestion({ tickets, people, defaultTicket, t }: {
           <h3>{t.title}</h3>
           <textarea className="feld" rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={t.placeholder} autoFocus />
           <p className="ruhe" style={{ textAlign: "left", padding: 0, fontSize: 13 }}>{t.noCustomerData}</p>
-          <label className="f-feld">
+          <div className="f-feld">
             <span>{t.ticket}</span>
-            <select className="feld ein" value={ticket} onChange={(e) => setTicket(e.target.value)} required style={{ minHeight: 46 }}>
-              <option value="">–</option>
-              {tickets.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.key} · {x.title}
-                </option>
-              ))}
-            </select>
-          </label>
+            <TicketPicker tickets={tickets} recentIds={recentIds} value={ticket} onChange={setTicket} statusLabel={statusLabel} t={t.picker} />
+          </div>
           {people.length > 1 && (
             <label className="f-feld">
               <span>{t.to}</span>
@@ -93,7 +90,15 @@ export function NewQuestion({ tickets, people, defaultTicket, t }: {
         </div>
         <h3>{draft.ueberschrift}</h3>
         {draft.kurztext && <p className="t-kurz">{draft.kurztext}</p>}
-        {draft.ohneOlivia && <p className="ruhe" style={{ textAlign: "left", padding: 0 }}>{t.withoutOlivia}</p>}
+        {draft.ohneOlivia && (
+          <div className="kifrage" style={{ display: "grid", gap: 8 }}>
+            <small>{draft.grund ? t.why[draft.grund] : ""}</small>
+            {t.withoutOlivia}
+            <button type="button" className="kn" disabled={busy} onClick={() => start(async () => setDraft(await oliviaDraft(text)))}>
+              {busy ? t.thinking : t.retry}
+            </button>
+          </div>
+        )}
         {(draft.kosten || draft.angaben.length > 0 || draft.eilig) && (
           <dl className="fakten">
             {draft.kosten && (

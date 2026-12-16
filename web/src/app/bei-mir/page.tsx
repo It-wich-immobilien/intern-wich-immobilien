@@ -71,16 +71,6 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     if (q.kind === "regel") return { z: "z-regel", icon: "§", label: tv.kindRuleLabel };
     return { z: "z-frage", icon: "?", label: tv.kindQuestion };
   };
-  // the legend under the tabs: every kind with its colour and sign
-  const legend: { z: string; icon: string; label: string }[] = [
-    { z: "z-frage", icon: "?", label: tv.kindQuestion },
-    { z: "z-ansehen", icon: "✓", label: tv.kindAnswer },
-    { z: "z-info", icon: "i", label: tv.kindInfo },
-    { z: "z-geld", icon: "€", label: tq.v2.tabMoney },
-    { z: "z-regel", icon: "§", label: tv.tabRules },
-    { z: "z-rueck", icon: "↩", label: tq.followup },
-    { z: "z-eilig", icon: "↺", label: tv.kindUndo },
-  ];
   const listFor: Record<Tab, Question[]> = { ich: [...needs, ...answered, ...infos], andere: other, erledigt: done, regeln: [], geld: [] };
   const list = listFor[tab];
   const selected = list.find((q) => q.id === sp.f) ?? (sp.f ? all.find((q) => q.id === sp.f) : undefined) ?? list[0];
@@ -284,16 +274,6 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
               </>
             )}
           </nav>
-          {(tab === "ich" || tab === "andere" || tab === "erledigt") && (
-            <div className="legende" aria-label={tv.legend}>
-              {legend.map((x) => (
-                <span key={x.z} className={x.z}>
-                  <i className="zei" aria-hidden="true">{x.icon}</i>
-                  {x.label}
-                </span>
-              ))}
-            </div>
-          )}
 
           {tab === "regeln" || tab === "geld" ? (
             <div className="lap-k eine">

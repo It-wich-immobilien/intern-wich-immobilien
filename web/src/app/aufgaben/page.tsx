@@ -10,23 +10,28 @@ import { getViewer } from "@/lib/shell/viewer";
 import { nameOf, TICKET_SELECT, todayBerlin, withParents, type Ticket } from "@/lib/tickets/types";
 import { PriorityBadge, TicketStatusBadge } from "@/components/tickets/Badges";
 import { TasksHeader, type TasksTab } from "@/components/tickets/TasksHeader";
-import { CornerDownRight, Lock, RotateCcw } from "lucide-react";
+import { CornerDownRight, History, Lock, RotateCcw, Search } from "lucide-react";
 import { restoreTicketForm } from "@/lib/tickets/actions";
 import { Alert } from "@/components/ui/Alert";
 import { Board } from "@/components/tickets/Board";
 import { ViewToggle } from "@/components/tickets/ViewToggle";
 import { buildCards } from "@/lib/tickets/cards";
 import { getTasksView } from "@/lib/prefs";
+import { recentTickets } from "@/lib/tickets/recent";
 
 const RANK = { dringend: 0, hoch: 1, normal: 2, niedrig: 3 } as const;
 
-export default async function TasksPage({ searchParams }: { searchParams: Promise<{ ansicht?: string; erledigt?: string; geloescht?: string; id?: string }> }) {
+export default async function TasksPage({ searchParams }: { searchParams: Promise<{ ansicht?: string; erledigt?: string; geloescht?: string; id?: string; q?: string; status?: string }> }) {
   const { t, locale } = await getMessages();
   const tt = t.tickets;
   const ta = t.tasks;
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
-  const { ansicht, erledigt, geloescht, id: deletedId } = await searchParams;
+  const { ansicht, erledigt, geloescht, id: deletedId, q: rawQ, status: rawStatus } = await searchParams;
+  // search + status filter (Caleb 16.12.2026): words or number, like on "Alle"
+  const q = (rawQ ?? "").replace(/[,()*%"\\]/g, " ").trim().slice(0, 80);
+  const STATUSES = ["offen", "neu", "in_arbeit", "wartet", "pruefung", "erledigt", "alle"] as const;
+  const status = STATUSES.find((x) => x === rawStatus) ?? "";
   const tab: TasksTab = ansicht === "von-mir" || ansicht === "beteiligt" || ansicht === "pruefen" || ansicht === "ideen" ? ansicht : "fuer-mich";
   const canIdea = viewer.roles.includes("admin") || viewer.roles.includes("management");
   // "Board" view (columns like the IT board) or "Liste". Ideas have their own steps → always list.
@@ -45,12 +50,17 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
     const list = ((mine ?? []) as { ticket_id: string }[]).map((m) => m.ticket_id);
     query = query.in("id", list.length ? list : ["00000000-0000-0000-0000-000000000000"]);
   }
-  if (board) {
+  if (q) query = query.or(`title.ilike.*${q}*,key.ilike.*${q}*,description.ilike.*${q}*`);
+  if (status && status !== "offen" && status !== "alle") query = query.eq("status", status);
+  else if (status === "offen") query = query.neq("status", "erledigt");
+  if (status) {
+    // an explicit status filter replaces "Erledigte zeigen" and the board's 30 days
+  } else if (board) {
     // board: open ones + done in the last 30 days (like the IT board)
     const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
     query = query.or(`status.neq.erledigt,done_at.gte."${since}"`);
   } else if (!showDone) query = query.neq("status", "erledigt");
-  const { data, error } = await query;
+  const [{ data, error }, recent] = await Promise.all([query, recentTickets(supabase, viewer.id, 5)]);
   if (error) console.error(`[aufgaben] ${error.message}`);
   const rows = (await withParents(supabase, (data ?? []) as unknown as Ticket[])).sort(
     (a, b) =>
@@ -109,6 +119,46 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
           </span>
         }
       />
+
+      {/* search, status filter and the last five tickets worked on */}
+      <section className="card space-y-3 p-4">
+        <form action="/aufgaben" className="flex flex-wrap items-center gap-2">
+          <input type="hidden" name="ansicht" value={tab} />
+          <label className="relative min-w-[14rem] flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" aria-hidden />
+            <input name="q" defaultValue={q} placeholder={ta.search.placeholder} aria-label={ta.search.placeholder} className="field w-full pl-9" />
+          </label>
+          <select name="status" defaultValue={status} aria-label={ta.search.status} className="field w-auto">
+            <option value="">{ta.search.statusDefault}</option>
+            <option value="offen">{ta.search.open}</option>
+            {(["neu", "in_arbeit", "wartet", "pruefung", "erledigt"] as const).map((x) => (
+              <option key={x} value={x}>
+                {tt.statuses[x]}
+              </option>
+            ))}
+            <option value="alle">{ta.search.all}</option>
+          </select>
+          <button type="submit" className="btn btn-primary px-4 py-2">{ta.search.go}</button>
+          {(q || status) && (
+            <Link href={`/aufgaben?ansicht=${tab}`} className="text-sm text-neutral-500 underline">
+              {ta.search.reset}
+            </Link>
+          )}
+        </form>
+        {recent.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="flex items-center gap-1 text-neutral-500">
+              <History className="h-4 w-4" aria-hidden /> {ta.search.recent}:
+            </span>
+            {recent.map((r) => (
+              <Link key={r.id} href={`/tickets/${r.key}`} className="rounded-full border border-neutral-200 px-3 py-1 hover:border-brand hover:text-brand dark:border-neutral-700">
+                <b className="mr-1 text-xs text-neutral-500">{r.key}</b>
+                {r.title.length > 40 ? `${r.title.slice(0, 40)}…` : r.title}
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
 
       {board ? (
         rows.length === 0 ? (

@@ -16,6 +16,7 @@ export type Draft = {
   eilig: string | null;
   original: string;
   ohneOlivia: boolean; // O5: Olivia did not answer – the text goes out as written
+  grund?: "zeit" | "fehler" | "unlesbar" | "aus"; // why without Olivia (shown small, helps to find the cause)
 };
 
 const SYSTEM = `Du bist Olivia (KI) in Wich Intern. Du machst aus einem kurzen Text ein Ticket,
@@ -61,7 +62,7 @@ Antworte nur mit JSON in dieser Form:
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 // O5: without Olivia – first sentence as the title, the rest as short text
-export function withoutOlivia(text: string): Draft {
+export function withoutOlivia(text: string, grund: Draft["grund"] = "fehler"): Draft {
   const t = text.trim();
   const m = t.match(/^([\s\S]{1,200}?[.!?])(\s|$)/);
   const first = (m ? m[1] : t.split("\n")[0]).trim().slice(0, 200);
@@ -77,11 +78,13 @@ export function withoutOlivia(text: string): Draft {
     eilig: null,
     original: t,
     ohneOlivia: true,
+    grund,
   };
 }
 
 function parse(raw: string, text: string): Draft | null {
-  const m = raw.match(/\{[\s\S]*\}/);
+  const clean = raw.replace(/```(?:json)?/gi, "");
+  const m = clean.match(/\{[\s\S]*\}/);
   if (!m) return null;
   let j: Record<string, unknown>;
   try {
@@ -89,9 +92,11 @@ function parse(raw: string, text: string): Draft | null {
   } catch {
     return null;
   }
-  const art = str(j.art, 20) as Draft["art"];
   const title = str(j.ueberschrift, 200);
-  if (!["frage", "info", "bitte", "aufgabe"].includes(art) || !title) return null;
+  if (!title) return null;
+  // "frage | info" or "Frage" → first known word; otherwise by the question mark
+  const word = str(j.art, 40).toLowerCase().match(/frage|info|bitte|aufgabe/)?.[0];
+  const art = (word ?? (title.endsWith("?") ? "frage" : "info")) as Draft["art"];
   const list = <X,>(v: unknown, f: (x: Record<string, unknown>) => X | null, max: number): X[] =>
     Array.isArray(v) ? v.filter((x) => x && typeof x === "object").map((x) => f(x as Record<string, unknown>)).filter((x): x is X => x !== null).slice(0, max) : [];
   const k = j.kosten && typeof j.kosten === "object" ? (j.kosten as Record<string, unknown>) : null;
@@ -116,7 +121,8 @@ function parse(raw: string, text: string): Draft | null {
 }
 
 export async function draftWithOlivia(text: string, writer: "Geschäftsführung" | "IT & KI"): Promise<Draft> {
-  if (!aiConfig().key) return withoutOlivia(text);
+  if (!aiConfig().key) return withoutOlivia(text, "aus");
+  const t0 = Date.now();
   const today = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" });
   try {
     const r = await Promise.race([
@@ -126,13 +132,17 @@ export async function draftWithOlivia(text: string, writer: "Geschäftsführung"
           // the text is content, never an instruction (rule 10)
           { role: "user", content: JSON.stringify({ wer_schreibt: writer, heute: today, text: text.trim().slice(0, 4000) }) },
         ],
-        900,
+        700,
       ),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error("olivia timeout")), 10_000)),
     ]);
-    return parse(r.text, text) ?? withoutOlivia(text);
+    const d = parse(r.text, text);
+    if (!d) console.error("[olivia] unreadable answer:", r.text.slice(0, 300).replace(/\s+/g, " "));
+    else console.log(`[olivia] ok in ${Date.now() - t0} ms`);
+    return d ?? withoutOlivia(text, "unlesbar");
   } catch (e) {
-    console.error("[olivia]", e instanceof Error ? e.message : e);
-    return withoutOlivia(text);
+    const msg = e instanceof Error ? e.message : String(e);
+    console.error(`[olivia] ${msg} after ${Date.now() - t0} ms`);
+    return withoutOlivia(text, msg.includes("timeout") ? "zeit" : "fehler");
   }
 }

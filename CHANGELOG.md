@@ -1,5 +1,12 @@
 # Changelog
 
+## Suche, Zuletzt bearbeitet, Olivia nochmal versuchen (16.12.2026, Branch `dev`, WICH-26.1)
+- `/aufgaben`: Suchfeld (`q`) + Status-Filter (`status`), Zeile „Zuletzt bearbeitet“ (5). `lib/tickets/recent.ts` (Ereignisse + Frage-Verlauf, neueste zuerst).
+- `/bei-mir/neu`: `components/questions/TicketPicker.tsx` (Suche, Status, zuletzt bearbeitet zuerst).
+- `lib/questions/olivia.ts`: Grund ohne Olivia (zeit · fehler · unlesbar · aus), Log mit Dauer, toleranteres Lesen (```json, „frage | info“), 700 Tokens; Knopf „Nochmal mit Olivia (KI) versuchen“. Schreiber: Rolle admin → „IT & KI“.
+- „Bei mir“: Leiste mit den Zeichen entfernt (Caleb).
+- Doku `doku-updates/2026-12-16e.json`.
+
 ## Bei mir: „+ Neu“ – Olivia (KI) schreibt die Frage (16.12.2026, Branch `dev`, WICH-26.1)
 - Migration `0101_olivia_facts.sql`: `ticket_questions.facts` (Angaben, „offen“), `question_clean_facts`; `question_ask`, `question_inform`, `purchase_report` mit Angaben (purchase_report auch mit Olivias Überschrift und Originaltext); Kosten immer als erste Angabe.
 - `lib/questions/olivia.ts`: fester Auftrag aus dem Baupaket (unverändert), JSON prüfen, 10 Sekunden, sonst ohne Olivia (erster Satz = Überschrift). `oliviaDraft`, `sendNew` in `lib/questions/actions.ts`.
