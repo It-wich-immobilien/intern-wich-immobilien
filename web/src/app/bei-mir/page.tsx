@@ -14,6 +14,8 @@ import { DetailActions, type ActionMode } from "@/components/questions/DetailAct
 import { PendingButton } from "@/components/questions/PendingButton";
 import { Q_SELECT, personName, qTicket, questionWith, type Question } from "@/components/questions/types";
 import { setLimits, setRule } from "@/lib/questions/actions";
+import { LinkTicket } from "@/components/questions/LinkTicket";
+import { recentTicketIds } from "@/lib/tickets/recent";
 
 type Tab = "ich" | "andere" | "erledigt" | "regeln" | "geld";
 type Rule = { id: string; text: string; active: boolean; created_at: string };
@@ -75,6 +77,18 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const list = listFor[tab];
   const selected = list.find((q) => q.id === sp.f) ?? (sp.f ? all.find((q) => q.id === sp.f) : undefined) ?? list[0];
   const back = href(tab);
+  // the opened item has no ticket yet → offer to link one (Caleb 16.12.)
+  type LinkT = { id: string; key: string; title: string; status: string };
+  let linkTickets: LinkT[] = [];
+  let linkRecent: string[] = [];
+  if (selected && !qTicket(selected)) {
+    const [{ data: tk }, rid] = await Promise.all([
+      supabase.from("it_tickets").select("id, key, title, status").is("deleted_at", null).order("updated_at", { ascending: false }).limit(400),
+      recentTicketIds(supabase, me, 5),
+    ]);
+    linkTickets = (tk ?? []) as LinkT[];
+    linkRecent = rid;
+  }
 
   // what can be done with the opened item
   const modeOf = (q: Question): ActionMode => {
@@ -139,7 +153,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           {q.title}
           <small>
             {l.label}
-            {tk ? ` ${tv.onTicket.replace("{key}", tk.key)}` : ""} · {fmt(q.with_since)}
+            {tk ? ` ${tv.onTicket.replace("{key}", tk.key)}` : ` · ${tv.withoutTicket}`} · {fmt(q.with_since)}
           </small>
         </span>
         <em className="pf" aria-hidden="true">›</em>
@@ -183,6 +197,16 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
               </span>
               <em>{tv.openTicket}</em>
             </Link>
+          )}
+          {!tk && (
+            <LinkTicket
+              id={q.id}
+              back={href(tab, q.id)}
+              tickets={linkTickets}
+              recentIds={linkRecent}
+              statusLabel={t.tickets.statuses}
+              t={{ title: tv.linkTitle, link: tv.link, picker: tq.neu.picker }}
+            />
           )}
           <h3>{q.title}</h3>
           {q.short_text && <p className="t-kurz">{q.short_text}</p>}

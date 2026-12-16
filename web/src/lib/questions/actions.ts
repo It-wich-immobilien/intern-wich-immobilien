@@ -218,7 +218,8 @@ export async function sendNew(formData: FormData) {
   } catch {
     redirect(withParam(to, "frageFehler", "generic"));
   }
-  const ticket = String(formData.get("ticket") ?? "");
+  // without a ticket is allowed; it can be linked later (Caleb 16.12.)
+  const ticket = String(formData.get("ticket") ?? "") || null;
   const person = String(formData.get("to") ?? "");
   // what was missing: filled in → a fact; left empty → "Noch offen, klärt IT & KI" (O1)
   const facts: Fact[] = [
@@ -245,6 +246,18 @@ export async function sendNew(formData: FormData) {
   if (error) redirect(withParam(to, "frageFehler", code(error.message)));
   await afterChange();
   redirect("/bei-mir?tab=andere&gesendet=1");
+}
+
+// link a question to a ticket later (or move it)
+export async function linkTicket(formData: FormData) {
+  const to = back(formData.get("back"), "/bei-mir");
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("question_link_ticket", { p_question: String(formData.get("id") ?? ""), p_ticket: String(formData.get("ticket") ?? ""), p_as: as });
+  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+  revalidatePath("/", "layout");
+  redirect(withParam(to, "gesendet", "1"));
 }
 
 // ---- phone ----

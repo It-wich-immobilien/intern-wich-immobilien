@@ -3241,7 +3241,11 @@
       "kindRuleLabel": "Rule – question",
       "legend": "How to tell them apart",
       "newBtn": "+ New",
-      "fOpen": "Still open, IT & AI will clarify"
+      "fOpen": "Still open, IT & AI will clarify",
+      "noTicket": "Not linked to a ticket yet",
+      "linkTitle": "Not linked to a ticket yet – choose a ticket",
+      "link": "Link",
+      "withoutTicket": "without a ticket"
     },
     "neu": {
       "title": "What do you need?",
@@ -3280,15 +3284,13 @@
       "picker": {
         "search": "Search ticket: number or words",
         "recent": "Recently worked on",
-        "results": "Tickets",
+        "results": "Tickets found",
         "none": "No ticket found.",
-        "filters": {
-          "offen": "Open",
-          "in_arbeit": "In progress",
-          "pruefung": "In review",
-          "erledigt": "Done",
-          "alle": "All"
-        }
+        "open": "Open ticket ›",
+        "change": "Change",
+        "belongsTo": "Belongs to ticket",
+        "noTicket": "Without a ticket – link later",
+        "noTicketChosen": "Without a ticket – can be linked later"
       }
     }
   }

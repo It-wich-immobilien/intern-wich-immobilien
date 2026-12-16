@@ -1,5 +1,11 @@
 # Changelog
 
+## Ticket-Suchleiste, Frage ohne Ticket, Olivia liest abgeschnittene Antworten (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0102_question_without_ticket.sql`: `ticket_id` optional (Fragen, Verlauf, Käufe), `question_link_ticket` (beide Seiten, auch umhängen), Glocke ohne Ticketnummer.
+- `TicketPicker`: eine Suchleiste (leer: zuletzt bearbeitet, Tippen: Treffer mit ↗-Link), gewählt als Kasten mit „Ändern“, „Ohne Ticket – später zuordnen“. `LinkTicket` in „Bei mir“ für Einträge ohne Ticket.
+- Olivia: 1500 Tokens Obergrenze, Log mit Dauer/Tokens/finish_reason, abgeschnittene Antwort wird gerettet (Art, Überschrift, Kurztext). `complete()` gibt `finishReason` zurück.
+- Doku `doku-updates/2026-12-16f.json`.
+
 ## Suche, Zuletzt bearbeitet, Olivia nochmal versuchen (16.12.2026, Branch `dev`, WICH-26.1)
 - `/aufgaben`: Suchfeld (`q`) + Status-Filter (`status`), Zeile „Zuletzt bearbeitet“ (5). `lib/tickets/recent.ts` (Ereignisse + Frage-Verlauf, neueste zuerst).
 - `/bei-mir/neu`: `components/questions/TicketPicker.tsx` (Suche, Status, zuletzt bearbeitet zuerst).

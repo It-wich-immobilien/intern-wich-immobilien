@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { oliviaDraft, sendNew } from "@/lib/questions/actions";
 import type { Draft } from "@/lib/questions/olivia";
-import { TicketPicker, type PickTicket } from "./TicketPicker";
+import { NO_TICKET, TicketPicker, type PickTicket } from "./TicketPicker";
 
 type T = {
   title: string; placeholder: string; noCustomerData: string; ticket: string; to: string; next: string; thinking: string;
@@ -14,7 +14,7 @@ type T = {
   kinds: { frage: string; info: string; bitte: string; aufgabe: string };
   why: { zeit: string; fehler: string; unlesbar: string; aus: string };
   retry: string;
-  picker: { search: string; recent: string; results: string; none: string; filters: { offen: string; in_arbeit: string; pruefung: string; erledigt: string; alle: string } };
+  picker: { search: string; recent: string; results: string; none: string; open: string; change: string; belongsTo: string; noTicket: string; noTicketChosen: string };
 };
 
 function Send({ label }: { label: string }) {
@@ -46,7 +46,7 @@ export function NewQuestion({ tickets, recentIds, statusLabel, people, defaultTi
           <p className="ruhe" style={{ textAlign: "left", padding: 0, fontSize: 13 }}>{t.noCustomerData}</p>
           <div className="f-feld">
             <span>{t.ticket}</span>
-            <TicketPicker tickets={tickets} recentIds={recentIds} value={ticket} onChange={setTicket} statusLabel={statusLabel} t={t.picker} />
+            <TicketPicker tickets={tickets} recentIds={recentIds} value={ticket} onChange={setTicket} statusLabel={statusLabel} allowNone t={t.picker} />
           </div>
           {people.length > 1 && (
             <label className="f-feld">
@@ -81,7 +81,7 @@ export function NewQuestion({ tickets, recentIds, statusLabel, people, defaultTi
   return (
     <form action={sendNew} style={{ display: "contents" }}>
       <input type="hidden" name="draft" value={JSON.stringify(draft)} />
-      <input type="hidden" name="ticket" value={ticket} />
+      <input type="hidden" name="ticket" value={ticket === NO_TICKET ? "" : ticket} />
       <input type="hidden" name="to" value={person} />
       <div className={`t-inhalt ${z}`}>
         <div className="t-marke">

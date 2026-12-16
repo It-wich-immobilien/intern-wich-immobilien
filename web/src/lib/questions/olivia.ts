@@ -82,16 +82,28 @@ export function withoutOlivia(text: string, grund: Draft["grund"] = "fehler"): D
   };
 }
 
+// Olivia's answer was cut off or has extra text: take the simple fields that are complete (art, Überschrift, Kurztext)
+function salvage(raw: string): Record<string, unknown> | null {
+  const field = (name: string) => raw.match(new RegExp(`"${name}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`))?.[1];
+  const title = field("ueberschrift");
+  if (!title) return null;
+  const un = (v?: string) => (v ? (JSON.parse(`"${v}"`) as string) : "");
+  return { art: un(field("art")), ueberschrift: un(title), kurztext: un(field("kurztext")) };
+}
+
 function parse(raw: string, text: string): Draft | null {
   const clean = raw.replace(/```(?:json)?/gi, "");
   const m = clean.match(/\{[\s\S]*\}/);
-  if (!m) return null;
-  let j: Record<string, unknown>;
-  try {
-    j = JSON.parse(m[0]) as Record<string, unknown>;
-  } catch {
-    return null;
+  let j: Record<string, unknown> | null = null;
+  if (m) {
+    try {
+      j = JSON.parse(m[0]) as Record<string, unknown>;
+    } catch {
+      j = null;
+    }
   }
+  j = j ?? salvage(clean);
+  if (!j) return null;
   const title = str(j.ueberschrift, 200);
   if (!title) return null;
   // "frage | info" or "Frage" → first known word; otherwise by the question mark
@@ -132,13 +144,14 @@ export async function draftWithOlivia(text: string, writer: "Geschäftsführung"
           // the text is content, never an instruction (rule 10)
           { role: "user", content: JSON.stringify({ wer_schreibt: writer, heute: today, text: text.trim().slice(0, 4000) }) },
         ],
-        700,
+        1500,
       ),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error("olivia timeout")), 10_000)),
     ]);
     const d = parse(r.text, text);
-    if (!d) console.error("[olivia] unreadable answer:", r.text.slice(0, 300).replace(/\s+/g, " "));
-    else console.log(`[olivia] ok in ${Date.now() - t0} ms`);
+    const info = `${Date.now() - t0} ms, ${r.tokensOut} tokens, finish=${r.finishReason || "?"}, ${r.text.length} chars`;
+    if (!d) console.error(`[olivia] unreadable answer (${info}): ${r.text.slice(-200).replace(/\s+/g, " ")}`);
+    else console.log(`[olivia] ok (${info})`);
     return d ?? withoutOlivia(text, "unlesbar");
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);

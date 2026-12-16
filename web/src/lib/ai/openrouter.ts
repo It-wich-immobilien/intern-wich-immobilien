@@ -67,6 +67,7 @@ export async function complete(messages: AiMessage[], maxTokens = 80) {
     text: String(data?.choices?.[0]?.message?.content ?? ""),
     tokensIn: Number(data?.usage?.prompt_tokens ?? 0),
     tokensOut: Number(data?.usage?.completion_tokens ?? 0),
+    finishReason: String(data?.choices?.[0]?.finish_reason ?? ""),
   };
 }
 
