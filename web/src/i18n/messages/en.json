@@ -3092,7 +3092,8 @@
       "invalidAnswer": "This answer does not fit the question.",
       "notAllowed": "Not possible right now – the question is not with you.",
       "generic": "That did not work. Please try again.",
-      "costMissing": "For a purchase, please enter the amount."
+      "costMissing": "For a purchase, please enter the amount.",
+      "undoExpired": "It can no longer be taken back. Change the answer instead."
     },
     "ticketBox": {
       "title": "Questions on this ticket",
@@ -3246,7 +3247,20 @@
       "noTicket": "Not linked to a ticket yet",
       "linkTitle": "Not linked to a ticket yet – choose a ticket",
       "link": "Link",
-      "withoutTicket": "without a ticket"
+      "withoutTicket": "without a ticket",
+      "sentAs": "{answer} sent.",
+      "undo": "Undo",
+      "undone": "Answer taken back. The question is open again.",
+      "grDoneRecent": "Just done",
+      "grDoneEarlier": "Done earlier",
+      "doneAt": "done {date}",
+      "walk": "Go through one by one",
+      "walkStop": "Stop",
+      "walkLater": "Later ›",
+      "walkOf": "{i} of {n}",
+      "walkEndTitle": "All gone through.",
+      "walkEndText": "{done} done, {later} put off for later.",
+      "walkBack": "Back to “With me”"
     },
     "neu": {
       "title": "What do you need?",

@@ -3088,7 +3088,8 @@
       "invalidAnswer": "Diese Antwort passt nicht zur Frage.",
       "notAllowed": "Das geht gerade nicht – die Frage liegt nicht bei dir.",
       "generic": "Das hat nicht geklappt. Bitte noch einmal versuchen.",
-      "costMissing": "Bei einem Kauf bitte den Betrag eintragen."
+      "costMissing": "Bei einem Kauf bitte den Betrag eintragen.",
+      "undoExpired": "Zurücknehmen geht nicht mehr. Ändere die Antwort stattdessen."
     },
     "ticketBox": {
       "title": "Fragen zu diesem Ticket",
@@ -3242,7 +3243,20 @@
       "noTicket": "Noch keinem Ticket zugeordnet",
       "linkTitle": "Noch keinem Ticket zugeordnet – Ticket wählen",
       "link": "Zuordnen",
-      "withoutTicket": "ohne Ticket"
+      "withoutTicket": "ohne Ticket",
+      "sentAs": "{answer} gesendet.",
+      "undo": "Rückgängig",
+      "undone": "Antwort zurückgenommen. Die Frage ist wieder offen.",
+      "grDoneRecent": "Gerade erledigt",
+      "grDoneEarlier": "Früher erledigt",
+      "doneAt": "erledigt {date}",
+      "walk": "Der Reihe nach durchgehen",
+      "walkStop": "Beenden",
+      "walkLater": "Später ›",
+      "walkOf": "{i} von {n}",
+      "walkEndTitle": "Einmal durch.",
+      "walkEndText": "{done} erledigt, {later} auf später gelegt.",
+      "walkBack": "Zurück zu „Bei mir“"
     },
     "neu": {
       "title": "Was brauchst du?",

@@ -16,12 +16,13 @@ import { Q_SELECT, personName, qTicket, questionWith, type Question } from "@/co
 import { setLimits, setRule } from "@/lib/questions/actions";
 import { LinkTicket } from "@/components/questions/LinkTicket";
 import { recentTicketIds } from "@/lib/tickets/recent";
+import { UndoBar } from "@/components/questions/UndoBar";
 
 type Tab = "ich" | "andere" | "erledigt" | "regeln" | "geld";
 type Rule = { id: string; text: string; active: boolean; created_at: string };
 type Purchase = { id: string; what: string; amount: number; recurring: boolean; decided: string; status: string; created_at: string; created_by: string };
 
-export default async function InboxPage({ searchParams }: { searchParams: Promise<{ tab?: string; f?: string; frageFehler?: string; gesendet?: string }> }) {
+export default async function InboxPage({ searchParams }: { searchParams: Promise<{ tab?: string; f?: string; frageFehler?: string; gesendet?: string; rueck?: string; was?: string; um?: string; zurueck?: string; lauf?: string; skip?: string }> }) {
   const { t, locale } = await getMessages();
   const tq = t.questions;
   const tv = tq.v2;
@@ -50,10 +51,14 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const answered = withMe.filter((q) => q.status === "beantwortet");
   const infos = withMe.filter((q) => q.kind === "info" && q.status === "offen");
   const other = all.filter((q) => q.status !== "erledigt" && questionWith(q) !== me);
+  // Done: newest first by when it was finished, the last ten on top (Caleb 16.12.)
+  const doneAt = (q: Question) => q.updated_at ?? q.answered_at ?? q.with_since;
   const done = all
     .filter((q) => q.status === "erledigt")
-    .sort((a, b) => (b.answered_at ?? b.with_since).localeCompare(a.answered_at ?? a.with_since))
+    .sort((a, b) => doneAt(b).localeCompare(doneAt(a)))
     .slice(0, 50);
+  const doneRecent = done.slice(0, 10);
+  const doneEarlier = done.slice(10);
 
   const fmt = (d: string) =>
     new Date(d).toLocaleString(locale === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
@@ -75,8 +80,14 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   };
   const listFor: Record<Tab, Question[]> = { ich: [...needs, ...answered, ...infos], andere: other, erledigt: done, regeln: [], geld: [] };
   const list = listFor[tab];
-  const selected = list.find((q) => q.id === sp.f) ?? (sp.f ? all.find((q) => q.id === sp.f) : undefined) ?? list[0];
-  const back = href(tab);
+  // "Der Reihe nach durchgehen" (screens 1-13 / 1-14): one item after the other, "Später" puts it aside
+  const walkN = tab === "ich" ? Number(sp.lauf ?? 0) : 0;
+  const skips = (sp.skip ?? "").split(",").filter(Boolean);
+  const queue = walkN > 0 ? listFor.ich.filter((q) => !skips.includes(q.id)) : [];
+  const walkUrl = (n: number, sk: string[]) => `/bei-mir?tab=ich&lauf=${n}${sk.length ? `&skip=${sk.join(",")}` : ""}`;
+  const walkCurrent = walkN > 0 ? queue[0] : undefined;
+  const selected = walkN > 0 ? walkCurrent : list.find((q) => q.id === sp.f) ?? (sp.f ? all.find((q) => q.id === sp.f) : undefined) ?? list[0];
+  const back = walkN > 0 ? walkUrl(walkN, skips) : href(tab);
   // the opened item has no ticket yet → offer to link one (Caleb 16.12.)
   type LinkT = { id: string; key: string; title: string; status: string };
   let linkTickets: LinkT[] = [];
@@ -134,7 +145,22 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const monthly = sum(buys.filter((p) => p.recurring && p.status !== "gekuendigt"));
 
   const errorText = sp.frageFehler ? (tq.errors as Record<string, string>)[sp.frageFehler] ?? tq.errors.generic : null;
-  const banner = errorText ? <p className="ok fehler" role="alert">{errorText}</p> : sp.gesendet ? <p className="ok" role="status">{tq.sent}</p> : null;
+  const answerName = sp.was ? (tq.kinds as Record<string, string>)[sp.was] : undefined;
+  const banner = errorText ? (
+    <p className="ok fehler" role="alert">{errorText}</p>
+  ) : sp.rueck ? (
+    <UndoBar
+      id={sp.rueck}
+      back={walkN > 0 ? back : href(tab, sp.rueck)}
+      text={answerName ? tv.sentAs.replace("{answer}", answerName) : tq.sent}
+      undo={tv.undo}
+      at={Number(sp.um ?? 0)}
+    />
+  ) : sp.zurueck ? (
+    <p className="ok" role="status">{tv.undone}</p>
+  ) : sp.gesendet ? (
+    <p className="ok" role="status">{tq.sent}</p>
+  ) : null;
 
   const tabs: { k: Tab; label: string; n?: number }[] = [
     { k: "ich", label: tv.tabMe, n: withMe.length },
@@ -153,7 +179,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           {q.title}
           <small>
             {l.label}
-            {tk ? ` ${tv.onTicket.replace("{key}", tk.key)}` : ` · ${tv.withoutTicket}`} · {fmt(q.with_since)}
+            {tk ? ` ${tv.onTicket.replace("{key}", tk.key)}` : ` · ${tv.withoutTicket}`} ·{" "}
+            {tab === "erledigt" ? tv.doneAt.replace("{date}", fmt(doneAt(q))) : fmt(q.with_since)}
           </small>
         </span>
         <em className="pf" aria-hidden="true">›</em>
@@ -299,7 +326,50 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
             )}
           </nav>
 
-          {tab === "regeln" || tab === "geld" ? (
+          {walkN > 0 ? (
+            <div className="lap-k eine">
+              <div>
+                <div className="l-kopf">
+                  <div className="l-zeile">
+                    <Link href={href("ich")}>{tv.walkStop}</Link>
+                    <span>
+                      {walkCurrent
+                        ? tv.walkOf.replace("{i}", String(Math.min(walkN, Math.max(1, walkN - queue.length + 1)))).replace("{n}", String(walkN))
+                        : ""}
+                    </span>
+                    {walkCurrent ? <Link href={walkUrl(walkN, [...skips, walkCurrent.id])}>{tv.walkLater}</Link> : <span />}
+                  </div>
+                  <div className="l-balken" aria-hidden="true">
+                    {Array.from({ length: walkN }, (_, i) => {
+                      const pos = walkN - queue.length;
+                      return <i key={i} className={i < pos || !walkCurrent ? "voll" : i === pos ? "jetzt" : ""} />;
+                    })}
+                  </div>
+                </div>
+                {banner && <div style={{ padding: "8px 14px 0" }}>{banner}</div>}
+                {walkCurrent ? (
+                  detail(walkCurrent)
+                ) : (
+                  <>
+                    <div className="l-ende">
+                      <span className="l-haken">✓</span>
+                      <h3>{tv.walkEndTitle}</h3>
+                      <p>
+                        {tv.walkEndText
+                          .replace("{done}", String(Math.max(0, walkN - skips.length - queue.length)))
+                          .replace("{later}", String(skips.length))}
+                      </p>
+                    </div>
+                    <div className="t-unten">
+                      <Link href={href("ich")} className="kn h">
+                        {tv.walkBack}
+                      </Link>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          ) : tab === "regeln" || tab === "geld" ? (
             <div className="lap-k eine">
               <div>
                 <div className="s-inhalt">
@@ -422,6 +492,11 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                   {banner}
                   {tab === "ich" && (
                     <>
+                      {listFor.ich.length > 1 && (
+                        <Link href={walkUrl(listFor.ich.length, [])} className="kn h lauf">
+                          {tv.walk}
+                        </Link>
+                      )}
                       {group(tv.grNeedsYou, needs)}
                       {group(tv.grAnswered, answered)}
                       {group(tv.grRead, infos)}
@@ -429,7 +504,15 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                     </>
                   )}
                   {tab === "andere" && (other.length ? group(tv.grWaiting.replace("{name}", otherName), other) : <p className="ruhe">{tv.emptyOther}</p>)}
-                  {tab === "erledigt" && (done.length ? group(tv.grDone, done) : <p className="ruhe">{tv.emptyDone}</p>)}
+                  {tab === "erledigt" &&
+                    (done.length ? (
+                      <>
+                        {group(tv.grDoneRecent, doneRecent)}
+                        {group(tv.grDoneEarlier, doneEarlier)}
+                      </>
+                    ) : (
+                      <p className="ruhe">{tv.emptyDone}</p>
+                    ))}
                 </div>
               </div>
               <div className="lap-t">{selected ? detail(selected) : <div className="leer">{list.length ? tv.pick : null}</div>}</div>

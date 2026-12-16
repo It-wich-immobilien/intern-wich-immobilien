@@ -16,6 +16,7 @@ function code(message: string) {
   if (message.includes("reason required")) return "reasonRequired";
   if (message.includes("missing fields")) return "missingFields";
   if (message.includes("cost missing")) return "costMissing";
+  if (message.includes("undo expired")) return "undoExpired";
   if (message.includes("too many choices")) return "tooManyChoices";
   if (message.includes("invalid answer")) return "invalidAnswer";
   if (message.includes("not allowed")) return "notAllowed";
@@ -99,7 +100,22 @@ export async function answerQuestion(formData: FormData) {
       : await supabase.rpc("question_answer", { p_question: id, p_kind: kind, p_text: text, p_as: as });
   if (error) redirect(withParam(to, "frageFehler", code(error.message)));
   await afterChange();
-  redirect(withParam(to, "gesendet", "1"));
+  // screen 1-10: "Ja gesendet." with "Rückgängig" (a follow-up question is not an answer → no undo)
+  if (kind === "rueckfrage") redirect(withParam(to, "gesendet", "1"));
+  redirect(withParam(withParam(withParam(to, "rueck", id), "was", kind), "um", String(Date.now())));
+}
+
+// take an answer back (for 2 minutes, checked in the database)
+export async function undoAnswer(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const to = back(formData.get("back"), "/bei-mir");
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("question_answer_undo", { p_question: id, p_as: as });
+  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect(withParam(to, "zurueck", "1"));
 }
 
 export async function answerFollowup(formData: FormData) {

@@ -1,5 +1,10 @@
 # Changelog
 
+## Antwort zurücknehmen, Der Reihe nach durchgehen, Erledigt nach Zeit (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0104_answer_undo.sql`: `undo_state`/`undo_until` (Trigger merkt den Stand vor jeder Antwort), `question_answer_undo` (2 Minuten, nur wer geantwortet hat, nicht mehr nach Handlung der anderen Seite; Kauf-Status, Regel und Regel-Frage zurück; ungesendete Meldungen weg, schon gesendete → „Antwort zurückgenommen“), Verlauf `antwort_zurueckgenommen`, Meldung `frage_zurueck`.
+- `UndoBar` (Bildschirm 1-10), Durchgehen-Ansicht (1-13/1-14) in `app/bei-mir/page.tsx`, Erledigt nach `updated_at` mit Gruppen.
+- Doku `doku-updates/2026-12-16k.json`.
+
 ## Euro-Beträge im deutschen Format (16.12.2026, Branch `dev`, WICH-26.1)
 - Migration `0103_euro_format.sql`: `eur_text(numeric)` (Tausenderpunkt, Komma, Cent nur wenn nicht null; ab 1 Mio. kein „######“ mehr); `purchase_report` wie 0101, alle Beträge über `eur_text`.
 - Doku `doku-updates/2026-12-16j.json`.
