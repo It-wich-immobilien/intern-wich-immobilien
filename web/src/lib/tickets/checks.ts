@@ -65,13 +65,14 @@ Regeln
 
 Antworte nur mit JSON: {"punkte": [{"tun": "", "wo": "", "erscheint": ""}]}`;
 
-export async function checksDraft(ticketId: string): Promise<{ items?: CheckItem[]; error?: "notAllowed" | "confidential" | "failed" | "off" }> {
+export async function checksDraft(ticketId: string): Promise<{ items?: CheckItem[]; error?: "notAllowed" | "confidential" | "failed" | "off" | "empty" }> {
   const viewer = await getViewer();
   if (!viewer) return { error: "notAllowed" };
   const supabase = await createClient();
   const who = viewer.actingAs?.id ?? viewer.id;
   const { data: rights } = await supabase.rpc("ticket_rights", { p_ticket: ticketId, p_user: who });
-  if (!(rights as { manage?: boolean } | null)?.manage) return { error: "notAllowed" };
+  const r0 = rights as { manage?: boolean; review?: boolean } | null;
+  if (!r0?.manage && !r0?.review) return { error: "notAllowed" };
   const { data: t } = await supabase.from("it_tickets").select("key, title, description, answers, confidential").eq("id", ticketId).maybeSingle();
   if (!t) return { error: "notAllowed" };
   if (t.confidential) return { error: "confidential" };
@@ -80,6 +81,9 @@ export async function checksDraft(ticketId: string): Promise<{ items?: CheckItem
     supabase.from("it_tickets").select("key, title, description, status").eq("parent_id", ticketId).is("deleted_at", null).order("sub_number"),
     supabase.from("it_ticket_commits").select("message").eq("ticket_id", ticketId).order("committed_at", { ascending: false }).limit(10),
   ]);
+  // nothing to go on (only a title) → Olivia would only guess (Caleb 16.12., WICH-14.3)
+  const answersText = Object.values((t.answers ?? {}) as Record<string, unknown>).join(" ").trim();
+  if (String(t.description ?? "").trim().length < 20 && !answersText && !(subs ?? []).length && !(commits ?? []).length) return { error: "empty" };
   const payload = {
     ticket: t.key,
     titel: t.title,

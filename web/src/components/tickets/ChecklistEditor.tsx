@@ -3,16 +3,22 @@
 import { useState, useTransition } from "react";
 import { ClipboardCheck, Plus, Sparkles, X } from "lucide-react";
 import { checksDraft, saveChecks, type CheckItem } from "@/lib/tickets/checks";
+import { TextActions } from "@/components/ui/TextActions";
+import { checksText } from "@/lib/tickets/checkText";
+
+type TextLabels = { copy: string; copied: string; translate: string; translating: string; hide: string; note: string; unavailable: string; failed: string };
 
 type T = {
   edit: string; makerTitle: string; empty: string; olivia: string; oliviaBusy: string; byHand: string; add: string; remove: string;
   save: string; saved: string; doPh: string; wherePh: string; appearsPh: string; proposal: string; reject: string; confidential: string;
-  failed: string; off: string; newRound: string; notAllowed: string; generic: string;
+  failed: string; off: string; newRound: string; notAllowed: string; generic: string; empty_ticket: string; reviewerOlivia: string; where: string; appears: string;
 };
 
 const blank: CheckItem = { tun: "", wo: "", erscheint: "" };
 
-export function ChecklistEditor({ ticketId, ticketKey, initial, confidential, t }: { ticketId: string; ticketKey: string; initial: CheckItem[]; confidential: boolean; t: T }) {
+export function ChecklistEditor({ ticketId, ticketKey, initial, confidential, oliviaOnly = false, locale, textLabels, t }: {
+  ticketId: string; ticketKey: string; initial: CheckItem[]; confidential: boolean; oliviaOnly?: boolean; locale: string; textLabels: TextLabels; t: T;
+}) {
   const [items, setItems] = useState<CheckItem[]>(initial);
   const [open, setOpen] = useState(initial.length === 0);
   const [fromOlivia, setFromOlivia] = useState(false);
@@ -32,25 +38,25 @@ export function ChecklistEditor({ ticketId, ticketKey, initial, confidential, t 
   return (
     <div className="space-y-3 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
       <p className="text-sm font-semibold">{t.makerTitle}</p>
-      {items.length === 0 && <p className="text-sm text-neutral-600">{t.empty}</p>}
+      {items.length === 0 && <p className="text-sm text-neutral-600">{oliviaOnly ? t.reviewerOlivia : t.empty}</p>}
       {fromOlivia && <p className="rounded bg-brand/10 px-2 py-1 text-xs text-neutral-800">{t.proposal}</p>}
       {items.map((x, i) => (
         <div key={i} className="grid gap-1.5 rounded-md bg-neutral-50 p-2 dark:bg-neutral-900/40">
           <div className="flex items-start gap-2">
             <span className="mt-2 w-5 shrink-0 text-right font-mono text-xs text-neutral-500">{i + 1}.</span>
-            <input value={x.tun} maxLength={500} onChange={(e) => set(i, { tun: e.target.value })} placeholder={t.doPh} className="field block w-full py-1.5 text-sm" />
+            <textarea value={x.tun} rows={2} maxLength={500} onChange={(e) => set(i, { tun: e.target.value })} placeholder={t.doPh} className="field block w-full resize-y py-1.5 text-sm" />
             <button type="button" onClick={() => setItems(items.filter((_, k) => k !== i))} aria-label={t.remove} className="mt-1 rounded p-1 text-neutral-500 hover:bg-neutral-200">
               <X className="h-4 w-4" aria-hidden />
             </button>
           </div>
           <div className="grid gap-1.5 pl-7 pr-8 sm:grid-cols-2">
-            <input value={x.wo} maxLength={300} onChange={(e) => set(i, { wo: e.target.value })} placeholder={t.wherePh} className="field block w-full py-1 text-xs" />
-            <input value={x.erscheint} maxLength={500} onChange={(e) => set(i, { erscheint: e.target.value })} placeholder={t.appearsPh} className="field block w-full py-1 text-xs" />
+            <textarea value={x.wo} rows={2} maxLength={300} onChange={(e) => set(i, { wo: e.target.value })} placeholder={t.wherePh} className="field block w-full resize-y py-1 text-xs" />
+            <textarea value={x.erscheint} rows={2} maxLength={500} onChange={(e) => set(i, { erscheint: e.target.value })} placeholder={t.appearsPh} className="field block w-full resize-y py-1 text-xs" />
           </div>
         </div>
       ))}
       <div className="flex flex-wrap items-center gap-2">
-        {items.length < 10 && (
+        {items.length < 10 && !oliviaOnly && (
           <button type="button" onClick={() => setItems([...items, { ...blank }])} className="btn btn-secondary px-3 py-1.5 text-sm">
             <Plus className="h-4 w-4" aria-hidden /> {items.length ? t.add : t.byHand}
           </button>
@@ -66,7 +72,7 @@ export function ChecklistEditor({ ticketId, ticketKey, initial, confidential, t 
                 if (r.items) {
                   setItems(r.items);
                   setFromOlivia(true);
-                } else setMsg({ ok: false, text: r.error === "off" ? t.off : r.error === "confidential" ? t.confidential : r.error === "notAllowed" ? t.notAllowed : t.failed });
+                } else setMsg({ ok: false, text: r.error === "empty" ? t.empty_ticket : r.error === "off" ? t.off : r.error === "confidential" ? t.confidential : r.error === "notAllowed" ? t.notAllowed : t.failed });
               })
             }
             className="btn btn-secondary px-3 py-1.5 text-sm"
@@ -76,6 +82,7 @@ export function ChecklistEditor({ ticketId, ticketKey, initial, confidential, t 
         )}
       </div>
       {confidential && <p className="text-xs text-neutral-500">{t.confidential}</p>}
+      {locale === "en" && items.some((x) => x.tun.trim()) && <TextActions text={checksText(items, t.where, t.appears)} target="en" labels={textLabels} />}
       {initial.length > 0 && changed && <p className="text-xs text-neutral-500">{t.newRound}</p>}
       {msg && <p className={`text-sm ${msg.ok ? "text-green-700" : "text-red-700"}`} role="status">{msg.text}</p>}
       <div className="flex flex-wrap gap-2">

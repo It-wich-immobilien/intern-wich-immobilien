@@ -6,6 +6,8 @@ import { Check, ClipboardCheck, RotateCcw, X } from "lucide-react";
 import type { Messages } from "@/i18n/config";
 import { setCheck } from "@/lib/tickets/checks";
 import { ChecklistEditor } from "./ChecklistEditor";
+import { checksText } from "@/lib/tickets/checkText";
+import { TextActions } from "@/components/ui/TextActions";
 
 export type CheckRow = { id: string; pos: number; tun: string; wo: string; erscheint: string; result: "ok" | "nicht_ok" | null };
 
@@ -26,10 +28,10 @@ function Where({ wo }: { wo: string }) {
 }
 
 export function Checklist({
-  ticketId, ticketKey, checks, reviewing, canEdit, confidential, status, t,
+  ticketId, ticketKey, checks, reviewing, canEdit, confidential, status, locale, textLabels, t,
 }: {
   ticketId: string; ticketKey: string; checks: CheckRow[]; reviewing: boolean; canEdit: boolean; confidential: boolean; status: string;
-  t: Messages["tickets"]["checks"];
+  locale: string; textLabels: Messages["textActions"]; t: Messages["tickets"]["checks"];
 }) {
   if (!reviewing && !canEdit && checks.length === 0) return null;
   const done = checks.filter((c) => c.result).length;
@@ -42,6 +44,7 @@ export function Checklist({
         {checks.length > 0 && <span className="text-sm text-neutral-600">{t.progress.replace("{n}", String(done)).replace("{m}", String(checks.length))}</span>}
       </div>
       {reviewing && checks.length > 0 && <p className="text-sm text-neutral-600">{t.intro}</p>}
+      {reviewing && checks.length === 0 && <p className="text-sm text-neutral-600">{t.noneReviewer}</p>}
       {canEdit && status === "pruefung" && checks.length === 0 && <p className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-900">{t.missingOnReview}</p>}
       {checks.length > 0 && (
         <ol className="space-y-2">
@@ -104,12 +107,18 @@ export function Checklist({
           ))}
         </ol>
       )}
-      {canEdit && status !== "erledigt" && (
+      {checks.length > 0 && locale === "en" && (
+        <TextActions text={checksText(checks, t.where, t.appears)} target="en" labels={textLabels} />
+      )}
+      {((canEdit && status !== "erledigt") || (reviewing && checks.length === 0 && !confidential)) && (
         <ChecklistEditor
           ticketId={ticketId}
           ticketKey={ticketKey}
           initial={checks.map((c) => ({ tun: c.tun, wo: c.wo, erscheint: c.erscheint }))}
           confidential={confidential}
+          oliviaOnly={!canEdit}
+          locale={locale}
+          textLabels={textLabels}
           t={t}
         />
       )}

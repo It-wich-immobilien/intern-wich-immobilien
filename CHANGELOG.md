@@ -1,5 +1,10 @@
 # Changelog
 
+## Prüfliste: Übersetzen, prüfende Person mit Olivia, kein Raten bei leeren Tickets (16.12.2026, Branch `dev`, WICH-28)
+- Migration `0108_review_checklist_reviewer.sql`: `ticket_checks_save` erlaubt der prüfenden Person das erste Anlegen (nur solange keine Liste da ist).
+- `checksDraft`: auch für die prüfende Person; Fehler `empty`, wenn das Ticket kaum Inhalt hat. Editor: mehrzeilige Felder, Modus „nur Olivia“, `TextActions` (Übersetzen im Browser) auf Englisch; `lib/tickets/checkText.ts`.
+- Doku `doku-updates/2026-12-16p.json`.
+
 ## Prüfliste an jedem Ticket (16.12.2026, Branch `dev`, WICH-28)
 - Migration `0107_review_checklist.sql`: Tabelle `it_ticket_checks` (tun, wo, erscheint, Ergebnis), `ticket_checks_save` (Recht „manage“, ersetzt die Liste = neue Runde), `ticket_check_set` (Recht „review“). Hilfe, keine Sperre fürs Abnehmen.
 - `lib/tickets/checks.ts` (Speichern, Ankreuzen, Vorschlag von Olivia ohne Kommentare, nicht bei vertraulichen Tickets), `components/tickets/Checklist.tsx` + `ChecklistEditor.tsx`, Ticket-Seite: Kasten „So prüfst du“/„Prüfliste“, Zurückschicken mit „Passt nicht:“-Punkten vorausgefüllt.

@@ -1381,7 +1381,10 @@
       "notAllowed": "Das darfst du an diesem Ticket nicht.",
       "generic": "Das hat nicht geklappt. Bitte noch einmal versuchen.",
       "returnPrefill": "Passt nicht:",
-      "missingOnReview": "Dieses Ticket ist zur Prüfung, hat aber noch keine Prüfliste."
+      "missingOnReview": "Dieses Ticket ist zur Prüfung, hat aber noch keine Prüfliste.",
+      "empty_ticket": "Das Ticket hat kaum eine Beschreibung. Olivia (KI) würde nur raten – bitte zuerst kurz beschreiben, was fertig sein soll, oder von Hand schreiben.",
+      "reviewerOlivia": "Es gibt noch keine Prüfliste. Du kannst Olivia (KI) eine erstellen lassen – oder einfach so prüfen und abnehmen.",
+      "noneReviewer": "Für dieses Ticket gibt es keine Prüfliste. Du kannst trotzdem abnehmen oder zurückschicken."
     }
   },
   "tasks": {

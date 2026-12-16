@@ -357,6 +357,8 @@ export default async function TicketPage({
               canEdit={rights.manage && !rights.review}
               confidential={ticket.confidential}
               status={ticket.status}
+              locale={locale}
+              textLabels={t.textActions}
               t={tt.checks}
             />
           )}

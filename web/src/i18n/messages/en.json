@@ -1381,7 +1381,10 @@
       "notAllowed": "You are not allowed to do that on this ticket.",
       "generic": "That did not work. Please try again.",
       "returnPrefill": "Not fine:",
-      "missingOnReview": "This ticket is in review but has no checklist yet."
+      "missingOnReview": "This ticket is in review but has no checklist yet.",
+      "empty_ticket": "The ticket has hardly any description. Olivia (AI) would only guess – please first describe briefly what should be done, or write by hand.",
+      "reviewerOlivia": "There is no checklist yet. You can let Olivia (AI) make one – or just check and approve.",
+      "noneReviewer": "This ticket has no checklist. You can still approve it or send it back."
     }
   },
   "tasks": {
