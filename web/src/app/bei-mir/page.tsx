@@ -67,8 +67,11 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const href = (tb: Tab, f?: string) => `/bei-mir?tab=${tb}${f ? `&f=${f}` : ""}`;
 
   // what each item is (icon, colour, label) – colours from the build package: Frage blue, Antwort green, Info grey, red for undo
+  // an info after a cancellation/return points to its purchase question (0106) → € like the purchase
+  const hasBuy = (q: Question) => (Array.isArray(q.purchase) ? q.purchase.length > 0 : Boolean(q.purchase));
+  const withMoney = new Set(all.filter(hasBuy).map((q) => q.id));
   const look = (q: Question): { z: string; icon: string; label: string } => {
-    const money = Array.isArray(q.purchase) ? q.purchase.length > 0 : Boolean(q.purchase);
+    const money = hasBuy(q) || (q.kind === "info" && Boolean(q.source_question && withMoney.has(q.source_question)));
     if (q.status === "rueckgaengig") return { z: "z-eilig", icon: "↺", label: tv.kindUndo };
     if (q.status === "rueckfrage" && q.asked_by === me) return { z: "z-rueck", icon: "↩", label: tv.kindFollowup };
     if (q.kind === "info") return money ? { z: "z-geld", icon: "€", label: tv.kindMoneyInfo } : { z: "z-info", icon: "i", label: tv.kindInfo };
@@ -228,42 +231,67 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     return v;
   };
   const talk = (q: Question) => {
-    const lines = hist.filter((h) => (tv.h as Record<string, string>)[h.what]);
+    const label = (what: string) => (tv.h as Record<string, string>)[what];
+    // the first "Frage"/"Info" only repeats the heading above → left out
+    const lines = hist.filter((h, i) => label(h.what) && !(i === 0 && (h.what === "frage" || h.what === "info") && h.new_value === q.title));
     const other = q.asked_by === me ? personName(q.askee) : personName(q.asker);
     const canNote = q.status !== "erledigt" && (q.asked_by === me || q.asked_to === me) && modeOf(q) === "none";
-    if (lines.length < 2 && !canNote) return null;
+    if (lines.length === 0 && !canNote) return null;
     const chat = new Set(["frage", "info", "antwort", "antwort_geaendert", "rueckfrage", "rueckfrage_antwort", "nachtrag"]);
+    const tz = { timeZone: "Europe/Berlin" } as const;
+    const loc = locale === "de" ? "de-DE" : "en-GB";
+    const day = (d: string) => new Date(d).toLocaleDateString(loc, { ...tz, weekday: "short", day: "numeric", month: "long" });
+    const time = (d: string) => new Date(d).toLocaleTimeString(loc, { ...tz, hour: "2-digit", minute: "2-digit" });
+    const SHOW = 6;
+    const row = (h: Hist, i: number, arr: Hist[]) => {
+      const mine = h.who === me;
+      const text = said(h);
+      const newDay = i === 0 || day(arr[i - 1].at) !== day(h.at);
+      const prev = arr[i - 1];
+      const sameSender = !newDay && prev && chat.has(prev.what) && prev.who === h.who;
+      return (
+        <div key={h.id} style={{ display: "contents" }}>
+          {newDay && <p className="bl-tag">{day(h.at)}</p>}
+          {chat.has(h.what) ? (
+            <div className={`bl${mine ? " ich" : ""}`}>
+              {!sameSender && !mine && <b>{other}</b>}
+              {h.what !== "nachtrag" || !text ? <em>{label(h.what)}</em> : null}
+              {text && <span>{text}</span>}
+              <small>{time(h.at)}</small>
+            </div>
+          ) : (
+            <p className="bl-sys">
+              {label(h.what)}
+              {text && !["gesehen", "kauf_gebucht"].includes(h.what) ? ` – ${text}` : ""} · {time(h.at)}
+            </p>
+          )}
+        </div>
+      );
+    };
+    const older = lines.length > SHOW ? lines.slice(0, lines.length - SHOW) : [];
+    const recent = lines.slice(older.length);
     return (
       <div className="gespraech">
-        {lines.length > 1 && (
+        {lines.length > 0 && (
           <>
             <h4 className="gr">
               <span>{tv.talk}</span>
+              {lines.length}
             </h4>
-            {lines.map((h) => {
-              const mine = h.who === me;
-              const text = said(h);
-              return chat.has(h.what) ? (
-                <div key={h.id} className={`bl${mine ? " ich" : ""}`}>
-                  <small>
-                    {mine ? tv.you : other} · {(tv.h as Record<string, string>)[h.what]} · {fmt(h.at)}
-                  </small>
-                  {text && <span>{text}</span>}
-                </div>
-              ) : (
-                <p key={h.id} className="bl-sys">
-                  {(tv.h as Record<string, string>)[h.what]}
-                  {text && h.what !== "gesehen" ? `: ${text}` : ""} · {mine ? tv.you : other} · {fmt(h.at)}
-                </p>
-              );
-            })}
+            <div className="bl-box">
+              {older.length > 0 && (
+                <details className="bl-alt">
+                  <summary>{tv.talkOlder.replace("{n}", String(older.length))}</summary>
+                  <div className="bl-box innen">{older.map((h, i, arr) => row(h, i, arr))}</div>
+                </details>
+              )}
+              {recent.map((h, i, arr) => row(h, i, arr))}
+            </div>
           </>
         )}
         {canNote && (
-          <details>
-            <summary className="mehr" style={{ display: "inline-flex", alignItems: "center", listStyle: "none" }}>
-              {tv.noteAdd}
-            </summary>
+          <details className="bl-nachtrag">
+            <summary>{tv.noteAdd}</summary>
             <form action={addNote} className="reihe" style={{ marginTop: 10 }}>
               <input type="hidden" name="id" value={q.id} />
               <input type="hidden" name="back" value={walkN > 0 ? back : href(tab, q.id)} />

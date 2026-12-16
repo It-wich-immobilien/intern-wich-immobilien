@@ -3284,7 +3284,8 @@
         "kauf_bleibt": "Kauf bleibt",
         "regel_angelegt": "Regel angelegt",
         "ticket_verknuepft": "Ticket zugeordnet"
-      }
+      },
+      "talkOlder": "Ältere anzeigen ({n})"
     },
     "neu": {
       "title": "Was brauchst du?",

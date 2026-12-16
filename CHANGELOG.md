@@ -1,5 +1,11 @@
 # Changelog
 
+## Kleine Punkte 26.1 + Gespräch aufgeräumt (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0106_purchase_undo_info_link.sql`: `purchase_undo` verknüpft die Info (`source_question`) und gibt die Kosten als Angabe mit; „Bei mir“ zeigt sie als €.
+- `TicketQuestions` neu im Aussehen von „Bei mir“ (Liste → öffnet in „Bei mir“, Käufe als Posten); altes Fragen-/Kauf-Formular auf der Ticket-Seite entfällt (+ Neu mit Olivia).
+- Olivia: Kurztext ohne fehlende Angaben (Zusatz-Vorgabe). Gespräch: Kasten, Tages-Trenner, „Ältere anzeigen“, CSS `.bl-*`.
+- Doku `doku-updates/2026-12-16m.json`.
+
 ## Rückfrage zurücknehmen, Nachtrag, Gespräch im Eintrag, „Ist gekauft“ in Bei mir (16.12.2026, Branch `dev`, WICH-26.1)
 - Migration `0105_followup_undo_note.sql`: `question_followup_undo` (Rückfrage an offene Frage oder nach Antwort/Info, 2 Minuten), `question_note` (Nachtrag, Z1 bleibt), `question_unsend`, Verlauf `rueckfrage_zurueckgenommen`/`nachtrag`, Meldung `frage_nachtrag`; `purchase_booked` schließt die Frage (Fall 3, Schritt 4).
 - `app/bei-mir/page.tsx`: Gespräch aus `ticket_history`, Nachtrag-Formular für die wartende Seite, Modus `book`. `UndoBar` mit Art. CSS `.gespraech` in `tickets.css` (Zusatz).

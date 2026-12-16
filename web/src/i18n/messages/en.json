@@ -3288,7 +3288,8 @@
         "kauf_bleibt": "Purchase stays",
         "regel_angelegt": "Rule created",
         "ticket_verknuepft": "Linked to ticket"
-      }
+      },
+      "talkOlder": "Show older ({n})"
     },
     "neu": {
       "title": "What do you need?",

@@ -34,7 +34,9 @@ function extra(kind: Kind, english: boolean) {
   const en = english
     ? '\nSchreib zusätzlich das Feld "en" mit der englischen Übersetzung: { "ueberschrift": "", "kurztext": "", "angaben": [{ "name": "", "wert": "" }], "fehlt": ["die Frage auf Englisch, in derselben Reihenfolge wie fehlt"], "antworten_zum_antippen": [], "eilig": null }.'
     : "";
-  return `Vorgabe: ${art} Diese Vorgabe gilt, auch wenn Regel 5 oder 6 etwas anderes ergäbe.${en}`;
+  // the short text must not list what is missing: that is asked in "fehlt" and may be filled in before sending (Caleb 16.12.)
+  const kurz = 'Der Kurztext sagt nur, worum es geht und warum. Was fehlt, steht nur in "fehlt", nie im Kurztext.';
+  return `Vorgabe: ${art} Diese Vorgabe gilt, auch wenn Regel 5 oder 6 etwas anderes ergäbe. ${kurz}${en}`;
 }
 
 const SYSTEM = `Du bist Olivia (KI) in Wich Intern. Du machst aus einem kurzen Text ein Ticket,
