@@ -1,5 +1,11 @@
 # Changelog
 
+## Bei mir: „+ Neu“ – Olivia (KI) schreibt die Frage (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0101_olivia_facts.sql`: `ticket_questions.facts` (Angaben, „offen“), `question_clean_facts`; `question_ask`, `question_inform`, `purchase_report` mit Angaben (purchase_report auch mit Olivias Überschrift und Originaltext); Kosten immer als erste Angabe.
+- `lib/questions/olivia.ts`: fester Auftrag aus dem Baupaket (unverändert), JSON prüfen, 10 Sekunden, sonst ohne Olivia (erster Satz = Überschrift). `oliviaDraft`, `sendNew` in `lib/questions/actions.ts`.
+- `/bei-mir/neu` + `components/questions/NewQuestion.tsx`: Schreiben → Weiter → prüfen (Angaben, was fehlt, Antworten zum Antippen) → Senden / Text ändern. „+ Neu“ oben rechts in Bei mir, „Mit Olivia (KI) schreiben“ auf der Ticket-Seite; Angaben im geöffneten Eintrag.
+- Doku `doku-updates/2026-12-16d.json`.
+
 ## Bei mir: Arten klar unterscheidbar (16.12.2026, Branch `dev`, WICH-26.1)
 - Eigenes Zeichen und eigene Farbe je Art: ? Frage (blau) · ✓ Antwort (grün) · i Info (grau) · € Kauf (orange, „Kauf – Frage / Info / Antwort“) · § Regel (lila) · ↩ Rückfrage (petrol) · ↺ Rückgängig machen (rot). Erklärung als Leiste unter den Reitern.
 

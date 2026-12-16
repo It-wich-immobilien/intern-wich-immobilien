@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { sendPendingPush } from "@/lib/push/send";
 import { vapidKeys } from "@/lib/push/webpush";
+import { draftWithOlivia, type Draft, type Fact } from "@/lib/questions/olivia";
 
 function code(message: string) {
   if (message.includes("act as not allowed")) return "previewOnly";
@@ -197,6 +198,52 @@ export async function setRule(formData: FormData) {
   if (error) redirect(withParam(to, "frageFehler", code(error.message)));
   revalidatePath("/bei-mir");
   redirect(withParam(to, "gesendet", "1"));
+}
+
+// ---- "+ Neu": Olivia (KI) drafts, the person checks and sends (O3) ----
+export async function oliviaDraft(text: string): Promise<Draft | null> {
+  const viewer = await getViewer();
+  if (!viewer || !text.trim()) return null;
+  return draftWithOlivia(text, viewer.roles.includes("management") ? "Geschäftsführung" : "IT & KI");
+}
+
+export async function sendNew(formData: FormData) {
+  const to = "/bei-mir/neu";
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  let d: Draft;
+  try {
+    d = JSON.parse(String(formData.get("draft") ?? "")) as Draft;
+  } catch {
+    redirect(withParam(to, "frageFehler", "generic"));
+  }
+  const ticket = String(formData.get("ticket") ?? "");
+  const person = String(formData.get("to") ?? "");
+  // what was missing: filled in → a fact; left empty → "Noch offen, klärt IT & KI" (O1)
+  const facts: Fact[] = [
+    ...(d.angaben ?? []),
+    ...(d.fehlt ?? []).map((f, i) => {
+      const v = String(formData.get(`fehlt${i}`) ?? "").trim();
+      return { name: f.name, wert: v, offen: !v };
+    }),
+  ];
+  const more = d.ohneOlivia ? "" : d.original;
+  const supabase = await createClient();
+  const { error } =
+    d.kosten && d.kosten.euro > 0
+      ? await supabase.rpc("purchase_report", {
+          p_ticket: ticket, p_to: person, p_what: d.kosten.was || d.ueberschrift, p_amount: d.kosten.euro, p_recurring: d.kosten.monatlich,
+          p_why: d.kurztext, p_as: as, p_title: d.ueberschrift, p_more: more, p_facts: facts,
+        })
+      : d.art === "info"
+        ? await supabase.rpc("question_inform", { p_ticket: ticket, p_to: person, p_title: d.ueberschrift, p_short: d.kurztext, p_more: more, p_as: as, p_facts: facts })
+        : await supabase.rpc("question_ask", {
+            p_ticket: ticket, p_to: person, p_title: d.ueberschrift, p_short: d.kurztext, p_suggestion: "", p_choices: d.antworten ?? [],
+            p_more: more, p_as: as, p_facts: facts,
+          });
+  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect("/bei-mir?tab=andere&gesendet=1");
 }
 
 // ---- phone ----

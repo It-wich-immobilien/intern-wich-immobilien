@@ -3124,7 +3124,8 @@
       "buyAmount": "Amount in €",
       "buyRecurring": "Costs money regularly (e.g. every month)",
       "buyWhy": "What for? (one sentence, optional)",
-      "buySubmit": "Report purchase"
+      "buySubmit": "Report purchase",
+      "withOlivia": "Write with Olivia (AI)"
     },
     "push": {
       "title": "Notifications on your phone",
@@ -3228,7 +3229,37 @@
       "kindMoneyInfo": "Purchase – info",
       "kindMoneyAnswer": "Purchase – answer",
       "kindRuleLabel": "Rule – question",
-      "legend": "How to tell them apart"
+      "legend": "How to tell them apart",
+      "newBtn": "+ New",
+      "fOpen": "Still open, IT & AI will clarify"
+    },
+    "neu": {
+      "title": "What do you need?",
+      "placeholder": "Just start writing, the way you speak.",
+      "noCustomerData": "The text goes to Olivia (AI). Please do not write customer data into it.",
+      "ticket": "Belongs to ticket",
+      "to": "To",
+      "next": "Next",
+      "thinking": "Olivia (AI) is writing …",
+      "back": "‹ Back",
+      "send": "Send",
+      "changeText": "Change text",
+      "missing": "Olivia (AI) only asks what is still missing",
+      "missingCount": "{n} details",
+      "leaveEmpty": "Empty means: still open",
+      "open": "Still open, IT & AI will clarify",
+      "withoutOlivia": "Olivia (AI) could not be reached. Your text goes out as written, the first sentence is the title.",
+      "answersToTap": "Answers to tap",
+      "costs": "Cost",
+      "perMonth": "per month",
+      "once": "one-off",
+      "urgent": "Urgent",
+      "kinds": {
+        "frage": "Question",
+        "info": "Info",
+        "bitte": "Request",
+        "aufgabe": "Task"
+      }
     }
   }
 }

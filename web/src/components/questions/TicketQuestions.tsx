@@ -48,9 +48,14 @@ export async function TicketQuestions({
           <MessageCircleQuestion className="h-5 w-5 text-brand" aria-hidden /> {tb.title}
         </h2>
         {partner && (
-          <Link href="/bei-mir" className="text-sm text-brand hover:underline">
-            {tb.openInbox}
-          </Link>
+          <span className="flex flex-wrap gap-3 text-sm">
+            <Link href={`/bei-mir/neu?ticket=${ticketKey}`} className="font-semibold text-brand hover:underline">
+              {tb.withOlivia}
+            </Link>
+            <Link href="/bei-mir" className="text-brand hover:underline">
+              {tb.openInbox}
+            </Link>
+          </span>
         )}
       </div>
       {notice && <Alert kind="success">{notice}</Alert>}

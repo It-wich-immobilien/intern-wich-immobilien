@@ -3120,7 +3120,8 @@
       "buyAmount": "Betrag in €",
       "buyRecurring": "Kostet regelmäßig (z. B. jeden Monat)",
       "buyWhy": "Wofür? (ein Satz, freiwillig)",
-      "buySubmit": "Kauf melden"
+      "buySubmit": "Kauf melden",
+      "withOlivia": "Mit Olivia (KI) schreiben"
     },
     "push": {
       "title": "Meldungen aufs Handy",
@@ -3224,7 +3225,37 @@
       "kindMoneyInfo": "Kauf – Info",
       "kindMoneyAnswer": "Kauf – Antwort",
       "kindRuleLabel": "Regel – Frage",
-      "legend": "So erkennst du es"
+      "legend": "So erkennst du es",
+      "newBtn": "+ Neu",
+      "fOpen": "Noch offen, klärt IT & KI"
+    },
+    "neu": {
+      "title": "Was brauchst du?",
+      "placeholder": "Schreib einfach los, so wie du sprichst.",
+      "noCustomerData": "Der Text geht an Olivia (KI). Bitte keine Kundendaten hineinschreiben.",
+      "ticket": "Gehört zu Ticket",
+      "to": "An",
+      "next": "Weiter",
+      "thinking": "Olivia (KI) schreibt …",
+      "back": "‹ Zurück",
+      "send": "Senden",
+      "changeText": "Text ändern",
+      "missing": "Olivia (KI) fragt nur, was noch fehlt",
+      "missingCount": "{n} Angaben",
+      "leaveEmpty": "Leer heißt: noch offen",
+      "open": "Noch offen, klärt IT & KI",
+      "withoutOlivia": "Olivia (KI) war gerade nicht erreichbar. Dein Text geht so raus, der erste Satz ist die Überschrift.",
+      "answersToTap": "Antworten zum Antippen",
+      "costs": "Kosten",
+      "perMonth": "im Monat",
+      "once": "einmalig",
+      "urgent": "Eilig",
+      "kinds": {
+        "frage": "Frage",
+        "info": "Info",
+        "bitte": "Bitte",
+        "aufgabe": "Aufgabe"
+      }
     }
   }
 }

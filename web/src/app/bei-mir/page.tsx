@@ -197,6 +197,12 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           <h3>{q.title}</h3>
           {q.short_text && <p className="t-kurz">{q.short_text}</p>}
           <dl className="fakten">
+            {(q.facts ?? []).map((f) => (
+              <div key={f.name} className={f.offen ? "offen" : ""}>
+                <dt>{f.name}</dt>
+                <dd>{f.offen ? tv.fOpen : f.wert}</dd>
+              </div>
+            ))}
             {q.suggestion && (
               <div>
                 <dt>{tv.fSuggestion}</dt>
@@ -269,6 +275,14 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                 {x.n ? <i>{x.n}</i> : null}
               </Link>
             ))}
+            {partner && (
+              <>
+                <span className="frei" />
+                <Link href="/bei-mir/neu" className="plus">
+                  {tv.newBtn}
+                </Link>
+              </>
+            )}
           </nav>
           {(tab === "ich" || tab === "andere" || tab === "erledigt") && (
             <div className="legende" aria-label={tv.legend}>
