@@ -16,7 +16,7 @@ function Go({ label, disabled }: { label: string; disabled: boolean }) {
 
 export function LinkTicket({ id, back, tickets, recentIds, statusLabel, t }: {
   id: string; back: string; tickets: PickTicket[]; recentIds: string[]; statusLabel: Record<string, string>;
-  t: { title: string; link: string; picker: { search: string; recent: string; results: string; none: string; open: string; change: string; belongsTo: string; noTicket: string; noTicketChosen: string } };
+  t: { title: string; link: string; picker: { search: string; recent: string; results: string; none: string; open: string; change: string; belongsTo: string; noTicket: string; noTicketChosen: string; all: string; openOnly: string } };
 }) {
   const [ticket, setTicket] = useState("");
   return (
