@@ -1,5 +1,9 @@
 # Changelog
 
+## Euro-Beträge im deutschen Format (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0103_euro_format.sql`: `eur_text(numeric)` (Tausenderpunkt, Komma, Cent nur wenn nicht null; ab 1 Mio. kein „######“ mehr); `purchase_report` wie 0101, alle Beträge über `eur_text`.
+- Doku `doku-updates/2026-12-16j.json`.
+
 ## Betrag nur als Zahl, Senden-Fehler ohne Datenverlust (16.12.2026, Branch `dev`, WICH-26.1)
 - `NewQuestion`: Betragsfeld filtert auf Ziffern und ein Komma/Punkt (max. 2 Nachkommastellen); Senden gesperrt ohne gültigen Betrag; Fehler aus `sendNew` erscheinen im Formular (`useActionState`).
 - `sendNew` gibt `{ error }` zurück statt umzuleiten. Olivia-Log zeigt `en=yes/no`.
