@@ -3223,7 +3223,12 @@
       "limitsEdit": "Change amounts",
       "onTicket": "on {key}",
       "belongsTo": "Belongs to ticket",
-      "openTicket": "Open ticket ›"
+      "openTicket": "Open ticket ›",
+      "kindMoneyQuestion": "Purchase – question",
+      "kindMoneyInfo": "Purchase – info",
+      "kindMoneyAnswer": "Purchase – answer",
+      "kindRuleLabel": "Rule – question",
+      "legend": "How to tell them apart"
     }
   }
 }

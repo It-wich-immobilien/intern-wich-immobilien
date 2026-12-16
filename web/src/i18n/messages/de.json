@@ -3219,7 +3219,12 @@
       "limitsEdit": "Beträge ändern",
       "onTicket": "zu {key}",
       "belongsTo": "Gehört zu Ticket",
-      "openTicket": "Ticket öffnen ›"
+      "openTicket": "Ticket öffnen ›",
+      "kindMoneyQuestion": "Kauf – Frage",
+      "kindMoneyInfo": "Kauf – Info",
+      "kindMoneyAnswer": "Kauf – Antwort",
+      "kindRuleLabel": "Regel – Frage",
+      "legend": "So erkennst du es"
     }
   }
 }

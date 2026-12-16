@@ -1,5 +1,8 @@
 # Changelog
 
+## Bei mir: Arten klar unterscheidbar (16.12.2026, Branch `dev`, WICH-26.1)
+- Eigenes Zeichen und eigene Farbe je Art: ? Frage (blau) · ✓ Antwort (grün) · i Info (grau) · € Kauf (orange, „Kauf – Frage / Info / Antwort“) · § Regel (lila) · ↩ Rückfrage (petrol) · ↺ Rückgängig machen (rot). Erklärung als Leiste unter den Reitern.
+
 ## Bei mir: Frage und Ticket klar getrennt (16.12.2026, Branch `dev`, WICH-26.1)
 - Liste: „Frage zu WICH-15 · …“ statt Ticketnummer am Ende. Geöffnete Frage: eigener, gestrichelter Kasten „Gehört zu Ticket WICH-15 – Titel · Ticket öffnen ›“ über der Überschrift.
 

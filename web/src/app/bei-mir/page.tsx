@@ -61,13 +61,26 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
 
   // what each item is (icon, colour, label) – colours from the build package: Frage blue, Antwort green, Info grey, red for undo
   const look = (q: Question): { z: string; icon: string; label: string } => {
+    const money = Array.isArray(q.purchase) ? q.purchase.length > 0 : Boolean(q.purchase);
     if (q.status === "rueckgaengig") return { z: "z-eilig", icon: "↺", label: tv.kindUndo };
-    if (q.kind === "info") return { z: "z-info", icon: "i", label: tv.kindInfo };
-    if (q.status === "beantwortet" || q.status === "erledigt") return { z: "z-ansehen", icon: "✓", label: tv.kindAnswer };
-    if (q.status === "rueckfrage" && q.asked_by === me) return { z: "z-frage", icon: "?", label: tv.kindFollowup };
-    if (q.kind === "regel") return { z: "z-frage", icon: "§", label: tv.kindRule };
+    if (q.status === "rueckfrage" && q.asked_by === me) return { z: "z-rueck", icon: "↩", label: tv.kindFollowup };
+    if (q.kind === "info") return money ? { z: "z-geld", icon: "€", label: tv.kindMoneyInfo } : { z: "z-info", icon: "i", label: tv.kindInfo };
+    if (q.status === "beantwortet" || q.status === "erledigt")
+      return { z: "z-ansehen", icon: money ? "€" : "✓", label: money ? tv.kindMoneyAnswer : tv.kindAnswer };
+    if (money) return { z: "z-geld", icon: "€", label: tv.kindMoneyQuestion };
+    if (q.kind === "regel") return { z: "z-regel", icon: "§", label: tv.kindRuleLabel };
     return { z: "z-frage", icon: "?", label: tv.kindQuestion };
   };
+  // the legend under the tabs: every kind with its colour and sign
+  const legend: { z: string; icon: string; label: string }[] = [
+    { z: "z-frage", icon: "?", label: tv.kindQuestion },
+    { z: "z-ansehen", icon: "✓", label: tv.kindAnswer },
+    { z: "z-info", icon: "i", label: tv.kindInfo },
+    { z: "z-geld", icon: "€", label: tq.v2.tabMoney },
+    { z: "z-regel", icon: "§", label: tv.tabRules },
+    { z: "z-rueck", icon: "↩", label: tq.followup },
+    { z: "z-eilig", icon: "↺", label: tv.kindUndo },
+  ];
   const listFor: Record<Tab, Question[]> = { ich: [...needs, ...answered, ...infos], andere: other, erledigt: done, regeln: [], geld: [] };
   const list = listFor[tab];
   const selected = list.find((q) => q.id === sp.f) ?? (sp.f ? all.find((q) => q.id === sp.f) : undefined) ?? list[0];
@@ -257,6 +270,16 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
               </Link>
             ))}
           </nav>
+          {(tab === "ich" || tab === "andere" || tab === "erledigt") && (
+            <div className="legende" aria-label={tv.legend}>
+              {legend.map((x) => (
+                <span key={x.z} className={x.z}>
+                  <i className="zei" aria-hidden="true">{x.icon}</i>
+                  {x.label}
+                </span>
+              ))}
+            </div>
+          )}
 
           {tab === "regeln" || tab === "geld" ? (
             <div className="lap-k eine">

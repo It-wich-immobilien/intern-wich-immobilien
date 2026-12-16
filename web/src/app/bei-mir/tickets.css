@@ -461,6 +461,15 @@
 .bm a.zeile-r.tkt small{display:block;color:var(--muted);font-size:12.5px;font-weight:500}
 .bm a.zeile-r.tkt b{color:var(--ink);margin-right:4px}
 .bm a.zeile-r.tkt:hover{background:var(--soft)}
+.bm .z-geld{--zb:#b26a00;--zf:#9a5b00}
+.bm .z-regel{--zb:#7a4fc0;--zf:#6f46b3}
+.bm .z-rueck{--zb:#0f7b7b;--zf:#0f6e6e}
+:root.dark .bm .z-geld{--zf:#ffb340}
+:root.dark .bm .z-regel{--zf:#bda0f2}
+:root.dark .bm .z-rueck{--zf:#5fd4d4}
+.bm .legende{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--card);font-size:12.5px;color:var(--muted);flex:none}
+.bm .legende span{display:inline-flex;align-items:center;gap:6px}
+.bm .legende .zei{width:18px;height:18px;border-radius:5px;font-size:11px}
 .bm .leer{flex:1;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;color:var(--muted);padding:24px}
 @media (max-width:767px){
   .bm.lap{height:auto;min-height:0;border:0;border-radius:0;background:transparent}
