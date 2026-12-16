@@ -359,7 +359,8 @@
       "frage_antwort": "Answer",
       "frage_rueckfrage": "Follow-up question",
       "frage_info": "Info",
-      "frage_erinnerung": "Reminder"
+      "frage_erinnerung": "Reminder",
+      "frage_rueckgaengig": "Undo"
     },
     "close": "Close",
     "open": "Open",
@@ -3064,7 +3065,8 @@
       "offen": "Waiting for an answer",
       "rueckfrage": "Follow-up open",
       "beantwortet": "Answered",
-      "erledigt": "Done"
+      "erledigt": "Done",
+      "rueckgaengig": "To be undone"
     },
     "followupFrom": "Follow-up question from {name}",
     "followupAnswerPh": "Your answer to the follow-up question …",
@@ -3109,7 +3111,11 @@
         "offen": "waiting for an answer",
         "genehmigt": "approved",
         "abgelehnt": "declined",
-        "gebucht": "booked"
+        "gebucht": "booked",
+        "rueckgaengig": "being undone",
+        "gekuendigt": "cancelled",
+        "zurueckgegeben": "returned",
+        "bleibt": "stays"
       },
       "booked": "Booked",
       "buy": "Report a purchase",
@@ -3159,6 +3165,14 @@
       "activeLabel": "Applies",
       "on": "applies",
       "off": "switched off"
+    },
+    "undo": {
+      "title": "{what}: undo",
+      "hintRecurring": "The answer is now No. Please cancel it and report here – it runs until the end of the month.",
+      "hintOnce": "The answer is now No. Please return it if possible and report here.",
+      "gekuendigt": "Report cancelled",
+      "zurueckgegeben": "Returned",
+      "bleibt": "Cannot be returned"
     }
   }
 }

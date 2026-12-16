@@ -158,6 +158,18 @@ export async function bookPurchase(formData: FormData) {
   redirect(to);
 }
 
+// "Ja" became "Nein" after booking (A10): IT & KI reports how it was undone
+export async function undoPurchase(formData: FormData) {
+  const to = back(formData.get("back"), "/bei-mir");
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("purchase_undo", { p_purchase: String(formData.get("id") ?? ""), p_result: String(formData.get("result") ?? ""), p_as: as });
+  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect(withParam(to, "gesendet", "1"));
+}
+
 // ---- limits (G4) and rules (G7): only management ----
 export async function setLimits(formData: FormData) {
   const to = "/bei-mir#regeln";

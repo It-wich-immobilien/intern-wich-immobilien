@@ -359,7 +359,8 @@
       "frage_antwort": "Antwort",
       "frage_rueckfrage": "Rückfrage",
       "frage_info": "Info",
-      "frage_erinnerung": "Erinnerung"
+      "frage_erinnerung": "Erinnerung",
+      "frage_rueckgaengig": "Rückgängig machen"
     },
     "close": "Schließen",
     "open": "Öffnen",
@@ -3060,7 +3061,8 @@
       "offen": "Wartet auf Antwort",
       "rueckfrage": "Rückfrage offen",
       "beantwortet": "Beantwortet",
-      "erledigt": "Erledigt"
+      "erledigt": "Erledigt",
+      "rueckgaengig": "Rückgängig machen"
     },
     "followupFrom": "Rückfrage von {name}",
     "followupAnswerPh": "Deine Antwort auf die Rückfrage …",
@@ -3105,7 +3107,11 @@
         "offen": "wartet auf Antwort",
         "genehmigt": "genehmigt",
         "abgelehnt": "abgelehnt",
-        "gebucht": "gebucht"
+        "gebucht": "gebucht",
+        "rueckgaengig": "wird rückgängig gemacht",
+        "gekuendigt": "gekündigt",
+        "zurueckgegeben": "zurückgegeben",
+        "bleibt": "bleibt"
       },
       "booked": "Ist gebucht",
       "buy": "Kauf melden",
@@ -3155,6 +3161,14 @@
       "activeLabel": "Gilt",
       "on": "gilt",
       "off": "ausgeschaltet"
+    },
+    "undo": {
+      "title": "{what}: rückgängig machen",
+      "hintRecurring": "Die Antwort ist jetzt Nein. Bitte kündigen und dann hier melden – es läuft bis zum Monatsende.",
+      "hintOnce": "Die Antwort ist jetzt Nein. Bitte zurückgeben, wenn es geht, und hier melden.",
+      "gekuendigt": "Gekündigt melden",
+      "zurueckgegeben": "Ist zurückgegeben",
+      "bleibt": "Geht nicht zurück"
     }
   }
 }

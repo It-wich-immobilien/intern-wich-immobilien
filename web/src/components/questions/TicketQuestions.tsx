@@ -78,7 +78,7 @@ export async function TicketQuestions({
                 <span>{eur(p.amount)}{p.recurring ? ` · ${tb.recurringShort}` : ""}</span>
                 <span className="text-neutral-500">{p.decided === "selbst" ? tb.decidedSelf : tb.decidedAsked}</span>
                 <span className="ml-auto rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium dark:bg-neutral-800">
-                  {tb.purchaseStatus[p.status]}{p.booked_at ? ` · ${fmt(p.booked_at)}` : ""}
+                  {tb.purchaseStatus[p.status]}{p.ends_on ? ` · ${new Date(p.ends_on).toLocaleDateString("de-DE")}` : p.booked_at ? ` · ${fmt(p.booked_at)}` : ""}
                 </span>
                 {p.status === "genehmigt" && p.created_by === viewer.id && (
                   <form action={bookPurchase}>

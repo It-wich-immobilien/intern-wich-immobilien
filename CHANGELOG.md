@@ -1,5 +1,10 @@
 # Changelog
 
+## Bei mir: Kauf rückgängig machen (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0100_purchase_undo.sql`: Status `rueckgaengig` für Fragen und Käufe; `question_answer` – Nein nach dem Buchen → „Rückgängig machen“ bei IT & KI (Glocke/Handy `frage_rueckgaengig`); `purchase_undo` (gekuendigt · zurueckgegeben · bleibt) mit Info an die Geschäftsführung; `ends_on`; Monatsstand zählt Gekündigtes bis Monatsende; Erinnerung auch für offene „Rückgängig machen“.
+- UI: Karte „… rückgängig machen“ mit „Gekündigt melden“ bzw. „Ist zurückgegeben“ / „Geht nicht zurück“; Käufe-Liste zeigt „gekündigt · 31.12.2026“.
+- Doku `doku-updates/2026-12-16b.json` (mit Rückfrage nach einer Antwort).
+
 ## Bei mir: „Rückfrage“ auch nach einer Antwort (16.12.2026, Branch `dev`, WICH-26.1)
 - Migration `0099_followup_after_answer.sql`: `question_followup` – wer gefragt hat, kann nach einer Antwort statt „Gesehen“ eine Rückfrage stellen. Die beantwortete Frage wird erledigt, eine neue Frage geht an die andere Seite mit „Es geht um: … – Antwort: …“ (wie bei Infos, Regel A6).
 - `components/questions/SeenBox.tsx`: „Gesehen“ und „Rückfrage“ als zwei gleich große Knöpfe, für Infos und für Antworten.

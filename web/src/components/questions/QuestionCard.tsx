@@ -7,11 +7,11 @@ import Link from "next/link";
 import type { Messages } from "@/i18n/config";
 import { AnswerBox } from "./AnswerBox";
 import { SeenBox } from "./SeenBox";
-import { answerFollowup } from "@/lib/questions/actions";
+import { answerFollowup, undoPurchase } from "@/lib/questions/actions";
 import { GermanHint } from "@/components/ui/GermanHint";
 import { PendingButton } from "./PendingButton";
 import { personName, qTicket, questionWith, type Question } from "./types";
-import { CircleHelp, Info, Lightbulb, MessageSquareReply, Scale } from "lucide-react";
+import { CircleHelp, Info, Lightbulb, MessageSquareReply, RotateCcw, Scale, Undo2 } from "lucide-react";
 
 type TQ = Messages["questions"];
 
@@ -21,6 +21,7 @@ export function QuestionCard({ q, me, back, t, fmt, showTicket = true }: { q: Qu
   const iAsked = q.asked_by === me;
   const iAmAsked = q.asked_to === me;
   const isInfo = q.kind === "info";
+  const purchase = Array.isArray(q.purchase) ? q.purchase[0] : (q.purchase ?? null);
   const answerLabel = q.answer_kind ? (q.answer_kind === "auswahl" ? q.answer_text : t.kinds[q.answer_kind]) : null;
   const tone =
     q.status === "erledigt" ? "border-neutral-200" : withMe ? "border-brand/50 ring-1 ring-brand/20" : "border-neutral-200";
@@ -104,7 +105,29 @@ export function QuestionCard({ q, me, back, t, fmt, showTicket = true }: { q: Qu
         <SeenBox id={q.id} back={back} t={{ seen: t.seen, followup: t.followup, followupPh: isInfo ? t.followupPh : t.followupAfterPh, send: t.send, cancel: t.cancel }} />
       )}
 
-      {iAmAsked && !isInfo && (q.status === "beantwortet" || q.status === "erledigt") && (
+      {/* A10: "Ja" became "Nein" after booking – IT & KI cancels or returns it and reports how it went */}
+      {iAsked && q.status === "rueckgaengig" && purchase && (
+        <div className="space-y-2 rounded-lg bg-amber-50 px-3 py-3 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
+          <p className="flex items-center gap-1.5 text-sm font-semibold">
+            <Undo2 className="h-4 w-4" aria-hidden /> {t.undo.title.replace("{what}", purchase.what)}
+          </p>
+          <p className="text-sm">{purchase.recurring ? t.undo.hintRecurring : t.undo.hintOnce}</p>
+          <div className="flex flex-wrap gap-2">
+            {((purchase.recurring ? ["gekuendigt"] : ["zurueckgegeben", "bleibt"]) as ("gekuendigt" | "zurueckgegeben" | "bleibt")[]).map((r, i) => (
+              <form action={undoPurchase} key={r}>
+                <input type="hidden" name="id" value={purchase.id} />
+                <input type="hidden" name="result" value={r} />
+                <input type="hidden" name="back" value={back} />
+                <PendingButton className={`btn ${i === 0 ? "btn-primary" : "btn-secondary"} min-h-11 px-4 py-2.5 text-base`}>
+                  {i === 0 && <RotateCcw className="h-5 w-5" aria-hidden />} {t.undo[r]}
+                </PendingButton>
+              </form>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {iAmAsked && !isInfo && (q.status === "beantwortet" || q.status === "erledigt" || q.status === "rueckgaengig") && (
         <details className="text-sm">
           <summary className="cursor-pointer font-medium text-neutral-600 hover:text-brand">{t.changeAnswer}</summary>
           <div className="mt-2">
