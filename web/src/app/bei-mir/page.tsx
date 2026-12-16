@@ -1,27 +1,36 @@
-// /bei-mir – "Bei mir" (WICH-26.1, first part): everything between management and IT & KI that is with me right now.
-// Rule Z1: every open question is with exactly one side (calculated, see components/questions/types.ts).
-// Rule Z5: oldest first. Phone notifications are switched on here.
+// /bei-mir – "Bei mir" (WICH-26.1) in the look of the management's build package (Fassung 5.2, tickets.css):
+// tabs on top (Bei mir · Bei der anderen Seite · Erledigt · Regeln · Geld), list on the left, the opened item on the right.
+// On the phone the list and the item are separate pages (?f=… opens one).
+// Rule Z1: every open item is with exactly one side (calculated, components/questions/types.ts).
+// Rule Z5: in "Bei mir" what needs an answer first, then answers that arrived, then infos; the oldest first.
+import "./tickets.css";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
-import { Alert } from "@/components/ui/Alert";
 import { PushToggle } from "@/components/questions/PushToggle";
-import { QuestionCard } from "@/components/questions/QuestionCard";
-import { Q_SELECT, questionWith, type Question } from "@/components/questions/types";
-import { setLimits, setRule } from "@/lib/questions/actions";
-import { GermanHint } from "@/components/ui/GermanHint";
+import { DetailActions, type ActionMode } from "@/components/questions/DetailActions";
 import { PendingButton } from "@/components/questions/PendingButton";
-import { Inbox, Scale } from "lucide-react";
+import { Q_SELECT, personName, qTicket, questionWith, type Question } from "@/components/questions/types";
+import { setLimits, setRule } from "@/lib/questions/actions";
 
-export default async function InboxPage({ searchParams }: { searchParams: Promise<{ frageFehler?: string; gesendet?: string }> }) {
+type Tab = "ich" | "andere" | "erledigt" | "regeln" | "geld";
+type Rule = { id: string; text: string; active: boolean; created_at: string };
+type Purchase = { id: string; what: string; amount: number; recurring: boolean; decided: string; status: string; created_at: string; created_by: string };
+
+export default async function InboxPage({ searchParams }: { searchParams: Promise<{ tab?: string; f?: string; frageFehler?: string; gesendet?: string }> }) {
   const { t, locale } = await getMessages();
   const tq = t.questions;
+  const tv = tq.v2;
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
-  const { frageFehler: fehler, gesendet } = await searchParams;
+  const sp = await searchParams;
+  const tab: Tab = (["ich", "andere", "erledigt", "regeln", "geld"] as const).find((x) => x === sp.tab) ?? "ich";
   const me = viewer.id;
+  const isManagement = viewer.roles.includes("management");
   const supabase = await createClient();
+
   const since = new Date(Date.now() - 14 * 24 * 3600 * 1000).toISOString();
   const { data, error } = await supabase
     .from("ticket_questions")
@@ -29,153 +38,362 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     .or(`asked_by.eq.${me},asked_to.eq.${me}`)
     .or(`status.neq.erledigt,updated_at.gte.${since}`)
     .order("with_since", { ascending: true })
-    .limit(200);
+    .limit(300);
   if (error) console.error("[bei-mir]", error.message);
   const all = (data ?? []) as unknown as Question[];
-  // rule Z5: questions before infos, the oldest first
-  const withMe = all.filter((q) => questionWith(q) === me).sort((a, b) => Number(a.kind === "info") - Number(b.kind === "info"));
+
+  // groups (Z5)
+  const withMe = all.filter((q) => questionWith(q) === me);
+  const needs = withMe.filter((q) => q.status !== "beantwortet" && q.kind !== "info");
+  const answered = withMe.filter((q) => q.status === "beantwortet");
+  const infos = withMe.filter((q) => q.kind === "info" && q.status === "offen");
   const other = all.filter((q) => q.status !== "erledigt" && questionWith(q) !== me);
-  const done = all.filter((q) => q.status === "erledigt").reverse().slice(0, 10);
+  const done = all
+    .filter((q) => q.status === "erledigt")
+    .sort((a, b) => (b.answered_at ?? b.with_since).localeCompare(a.answered_at ?? a.with_since))
+    .slice(0, 50);
+
   const fmt = (d: string) =>
-    new Date(d).toLocaleString(locale === "de" ? "de-DE" : "en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
-  const back = "/bei-mir";
-  const isManagement = viewer.roles.includes("management");
+    new Date(d).toLocaleString(locale === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
+  const fmtDay = (d: string) => new Date(d).toLocaleDateString(locale === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "long", timeZone: "Europe/Berlin" });
+  const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
+  const href = (tb: Tab, f?: string) => `/bei-mir?tab=${tb}${f ? `&f=${f}` : ""}`;
+
+  // what each item is (icon, colour, label) – colours from the build package: Frage blue, Antwort green, Info grey, red for undo
+  const look = (q: Question): { z: string; icon: string; label: string } => {
+    if (q.status === "rueckgaengig") return { z: "z-eilig", icon: "↺", label: tv.kindUndo };
+    if (q.kind === "info") return { z: "z-info", icon: "i", label: tv.kindInfo };
+    if (q.status === "beantwortet" || q.status === "erledigt") return { z: "z-ansehen", icon: "✓", label: tv.kindAnswer };
+    if (q.status === "rueckfrage" && q.asked_by === me) return { z: "z-frage", icon: "?", label: tv.kindFollowup };
+    if (q.kind === "regel") return { z: "z-frage", icon: "§", label: tv.kindRule };
+    return { z: "z-frage", icon: "?", label: tv.kindQuestion };
+  };
+  const listFor: Record<Tab, Question[]> = { ich: [...needs, ...answered, ...infos], andere: other, erledigt: done, regeln: [], geld: [] };
+  const list = listFor[tab];
+  const selected = list.find((q) => q.id === sp.f) ?? (sp.f ? all.find((q) => q.id === sp.f) : undefined) ?? list[0];
+  const back = href(tab);
+
+  // what can be done with the opened item
+  const modeOf = (q: Question): ActionMode => {
+    if (q.status === "offen" && q.asked_to === me) return q.kind === "info" ? "seen" : "answer";
+    if (q.status === "rueckfrage" && q.asked_by === me) return "followup";
+    if (q.status === "beantwortet" && q.asked_by === me) return "seen";
+    if (q.status === "rueckgaengig" && q.asked_by === me) return "undo";
+    if (q.asked_to === me && q.kind !== "info" && (q.status === "beantwortet" || q.status === "erledigt" || q.status === "rueckgaengig")) return "change";
+    return "none";
+  };
+  const actionT = {
+    yes: tq.yes, yesNote: tq.yesNote, no: tq.no, followup: tq.followup, notePh: tq.notePh, noPh: tq.noPh, followupPh: tq.followupPh,
+    followupAfterPh: tq.followupAfterPh, followupAnswerPh: tq.followupAnswerPh, send: tq.send, cancel: tq.cancel, seen: tq.seen,
+    changeAnswer: tq.changeAnswer, undo: { gekuendigt: tq.undo.gekuendigt, zurueckgegeben: tq.undo.zurueckgegeben, bleibt: tq.undo.bleibt },
+  };
+  const otherName = (() => {
+    const q = other[0];
+    return q ? (q.asked_by === me ? personName(q.askee) : personName(q.asker)) : "";
+  })();
+
+  // money + rules (only for management and IT & KI)
   const partner = isManagement || viewer.viewAdmin;
-  type Limits = { single_limit: number; month_limit: number };
-  type Rule = { id: string; text: string; active: boolean; created_at: string };
-  let lim: Limits | null = null;
+  let lim: { single_limit: number; month_limit: number } | null = null;
   let rules: Rule[] = [];
-  let monthSum: number | null = null;
-  if (partner) {
-    const [l, r, m] = await Promise.all([
+  let buys: Purchase[] = [];
+  if (partner && (tab === "regeln" || tab === "geld")) {
+    const monthStart = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Berlin" }));
+    monthStart.setDate(1);
+    monthStart.setHours(0, 0, 0, 0);
+    const [l, r, p] = await Promise.all([
       supabase.from("ticket_settings").select("single_limit, month_limit").eq("id", 1).maybeSingle(),
       supabase.from("ticket_rules").select("id, text, active, created_at").order("created_at"),
-      isManagement ? Promise.resolve(null) : supabase.rpc("purchases_month_total", { p_user: me }),
+      supabase.from("it_purchases").select("id, what, amount, recurring, decided, status, created_at, created_by").gte("created_at", monthStart.toISOString()).order("created_at", { ascending: false }),
     ]);
-    lim = (l.data as Limits | null) ?? null;
+    lim = (l.data as { single_limit: number; month_limit: number } | null) ?? null;
     rules = (r.data ?? []) as Rule[];
-    monthSum = m && !m.error && m.data !== null ? Number(m.data) : null;
+    buys = (p.data ?? []) as Purchase[];
   }
-  const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
-  const tr = tq.rules;
-  const errorText = fehler ? (tq.errors as Record<string, string>)[fehler] ?? tq.errors.generic : null;
+  const counts = (p: Purchase) => ["genehmigt", "gebucht", "rueckgaengig", "gekuendigt", "bleibt"].includes(p.status);
+  const sum = (xs: Purchase[]) => xs.filter(counts).reduce((a, p) => a + Number(p.amount), 0);
+  const alone = sum(buys.filter((p) => p.decided === "selbst"));
+  const withYes = sum(buys.filter((p) => p.decided === "gefragt"));
+  const monthly = sum(buys.filter((p) => p.recurring && p.status !== "gekuendigt"));
+
+  const errorText = sp.frageFehler ? (tq.errors as Record<string, string>)[sp.frageFehler] ?? tq.errors.generic : null;
+  const banner = errorText ? <p className="ok fehler" role="alert">{errorText}</p> : sp.gesendet ? <p className="ok" role="status">{tq.sent}</p> : null;
+
+  const tabs: { k: Tab; label: string; n?: number }[] = [
+    { k: "ich", label: tv.tabMe, n: withMe.length },
+    { k: "andere", label: tv.tabOther, n: other.length },
+    { k: "erledigt", label: tv.tabDone },
+    ...(partner ? ([{ k: "regeln", label: tv.tabRules }, { k: "geld", label: tv.tabMoney }] as { k: Tab; label: string }[]) : []),
+  ];
+
+  const item = (q: Question) => {
+    const l = look(q);
+    const tk = qTicket(q);
+    return (
+      <Link key={q.id} href={href(tab, q.id)} className={`ball ${l.z}${selected?.id === q.id ? " gewaehlt" : ""}`} scroll={false}>
+        <i className="zei" aria-hidden="true">{l.icon}</i>
+        <span>
+          {q.title}
+          <small>
+            {l.label} · {tv.fSince.toLowerCase()} {fmt(q.with_since)}
+            {tk ? ` · ${tk.key}` : ""}
+          </small>
+        </span>
+        <em className="pf" aria-hidden="true">›</em>
+      </Link>
+    );
+  };
+  const group = (title: string, xs: Question[]) =>
+    xs.length > 0 && (
+      <>
+        <h4 className="gr">
+          <span>{title}</span>
+          {xs.length}
+        </h4>
+        {xs.map(item)}
+      </>
+    );
+
+  const detail = (q: Question) => {
+    const l = look(q);
+    const tk = qTicket(q);
+    const purchase = Array.isArray(q.purchase) ? q.purchase[0] : (q.purchase ?? null);
+    const answerLabel = q.answer_kind ? (q.answer_kind === "auswahl" ? q.answer_text : tq.kinds[q.answer_kind]) : null;
+    return (
+      <>
+        <div className={`t-inhalt ${l.z}`}>
+          <p className="t-kopf md:hidden" style={{ padding: 0 }}>
+            <Link href={href(tab)} className="kn t" style={{ justifyContent: "flex-start", width: "auto" }}>
+              {tv.back}
+            </Link>
+          </p>
+          <div className="t-marke">
+            <i className="zei" aria-hidden="true">{l.icon}</i>
+            {l.label}
+          </div>
+          <h3>{q.title}</h3>
+          {q.short_text && <p className="t-kurz">{q.short_text}</p>}
+          <dl className="fakten">
+            {q.suggestion && (
+              <div>
+                <dt>{tv.fSuggestion}</dt>
+                <dd>{q.suggestion}</dd>
+              </div>
+            )}
+            {answerLabel && q.status !== "offen" && q.status !== "rueckfrage" && (
+              <div>
+                <dt>{tv.fAnswer}</dt>
+                <dd>
+                  {answerLabel}
+                  {q.answer_text && q.answer_kind !== "auswahl" ? `: ${q.answer_text}` : ""}
+                  {q.answered_at && <small> · {fmt(q.answered_at)}</small>}
+                </dd>
+              </div>
+            )}
+            {q.status === "rueckfrage" && q.followup_text && (
+              <div>
+                <dt>{tv.fFollowup}</dt>
+                <dd>{q.followup_text}</dd>
+              </div>
+            )}
+            <div>
+              <dt>{q.asked_by === me ? tv.fTo : tv.fFrom}</dt>
+              <dd>{q.asked_by === me ? personName(q.askee) : personName(q.asker)}</dd>
+            </div>
+            <div>
+              <dt>{tv.fSince}</dt>
+              <dd>{fmt(q.with_since)}</dd>
+            </div>
+            {tk && (
+              <div>
+                <dt>{tv.fTicket}</dt>
+                <dd>
+                  <Link href={`/tickets/${tk.key}#fragen`}>{tk.key}</Link> {tk.title}
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt>{tv.fStatus}</dt>
+              <dd>{q.kind === "info" && q.status === "offen" ? tq.statusInfoUnread : tq.status[q.status]}</dd>
+            </div>
+          </dl>
+          {q.more_context && (
+            <details>
+              <summary className="mehr" style={{ display: "inline-flex", alignItems: "center", listStyle: "none" }}>
+                {tq.moreContext}
+              </summary>
+              <div className="mehrtext" style={{ marginTop: 12, whiteSpace: "pre-wrap" }}>
+                {q.more_context}
+              </div>
+            </details>
+          )}
+        </div>
+        <DetailActions
+          key={q.id}
+          mode={modeOf(q)}
+          id={q.id}
+          back={back}
+          choices={q.choices}
+          isInfo={q.kind === "info"}
+          purchase={purchase ? { id: purchase.id, recurring: purchase.recurring } : null}
+          t={actionT}
+        />
+      </>
+    );
+  };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <Inbox className="h-6 w-6 text-brand" aria-hidden /> {tq.title}
-          {withMe.length > 0 && <span className="rounded-full bg-brand px-2.5 py-0.5 text-sm font-semibold text-white">{withMe.length}</span>}
-        </h1>
-        <p className="mt-1 text-neutral-600">{tq.intro}</p>
-      </div>
-
-      {errorText && <Alert kind="error">{errorText}</Alert>}
-      {gesendet && !errorText && <Alert kind="success">{tq.sent}</Alert>}
-
+    <div className="mx-auto max-w-6xl space-y-4">
       <PushToggle t={tq.push} />
-
-      {withMe.length === 0 ? (
-        <p className="card p-6 text-neutral-600">{tq.empty}</p>
-      ) : (
-        <div className="space-y-4">
-          {withMe.map((q) => (
-            <QuestionCard key={q.id} q={q} me={me} back={`${back}#f-${q.id}`} t={tq} fmt={fmt} />
-          ))}
-        </div>
-      )}
-
-      {other.length > 0 && (
-        <details className="group">
-          <summary className="cursor-pointer font-semibold text-neutral-700 hover:text-brand">{tq.otherSide.replace("{n}", String(other.length))}</summary>
-          <div className="mt-3 space-y-3">
-            {other.map((q) => (
-              <QuestionCard key={q.id} q={q} me={me} back={`${back}#f-${q.id}`} t={tq} fmt={fmt} />
+      <div className="v2 lap bm">
+        <div className="lap-r">
+          <nav className="lap-o" aria-label={tq.title}>
+            {tabs.map((x) => (
+              <Link key={x.k} href={href(x.k)} className={tab === x.k ? "an" : ""} aria-current={tab === x.k ? "page" : undefined}>
+                {x.label}
+                {x.n ? <i>{x.n}</i> : null}
+              </Link>
             ))}
-          </div>
-        </details>
-      )}
+          </nav>
 
-      {partner && lim && (
-        <details id="regeln" className="scroll-mt-24">
-          <summary className="flex cursor-pointer items-center gap-2 font-semibold text-neutral-700 hover:text-brand">
-            <Scale className="h-4 w-4" aria-hidden /> {tr.title}
-          </summary>
-          <div className="mt-3 space-y-4">
-            <section className="card space-y-3 p-4">
-              <h2 className="font-semibold">{tr.limits}</h2>
-              {monthSum !== null && (
-                <p className="text-sm text-neutral-600">
-                  {tr.monthNow
-                    .replace("{month}", new Date().toLocaleString("de-DE", { month: "long", timeZone: "Europe/Berlin" }))
-                    .replace("{sum}", eur(Number(monthSum)))
-                    .replace("{limit}", eur(Number(lim.month_limit)))}
-                </p>
-              )}
-              {isManagement ? (
-                <form action={setLimits} className="flex flex-wrap items-end gap-3">
-                  <label className="text-sm font-medium">
-                    {tr.single}
-                    <input name="single" required inputMode="decimal" defaultValue={String(lim.single_limit).replace(".", ",")} className="field mt-1 block w-32" />
-                  </label>
-                  <label className="text-sm font-medium">
-                    {tr.month}
-                    <input name="month" required inputMode="decimal" defaultValue={String(lim.month_limit).replace(".", ",")} className="field mt-1 block w-32" />
-                  </label>
-                  <PendingButton>{tr.save}</PendingButton>
-                </form>
-              ) : (
-                <p className="text-sm">
-                  {tr.single}: <b>{eur(Number(lim.single_limit))}</b> · {tr.month}: <b>{eur(Number(lim.month_limit))}</b>
-                  <span className="block text-xs text-neutral-500">{tr.onlyManagement}</span>
-                </p>
-              )}
-            </section>
-            <section className="card space-y-3 p-4">
-              <h2 className="font-semibold">{tr.list}</h2>
-              <p className="text-xs text-neutral-500">{tr.intro}</p>
-              {rules.length === 0 ? (
-                <p className="text-sm text-neutral-600">{tr.none}</p>
-              ) : (
-                <ul className="space-y-3">
-                  {rules.map((r) =>
-                    isManagement ? (
-                      <li key={r.id}>
-                        <form action={setRule} className="space-y-2">
-                          <input type="hidden" name="id" value={r.id} />
-                          <textarea name="text" rows={2} required defaultValue={r.text} className="field block w-full" />
-                          <GermanHint />
-                          <div className="flex flex-wrap items-center gap-3">
-                            <label className="flex items-center gap-2 text-sm">
-                              <input type="checkbox" name="active" defaultChecked={r.active} /> {tr.activeLabel}
-                            </label>
-                            <PendingButton className="btn btn-secondary px-3 py-1.5 text-sm">{tr.save}</PendingButton>
+          {tab === "regeln" || tab === "geld" ? (
+            <div className="lap-k eine">
+              <div>
+                <div className="s-inhalt">
+                  {banner}
+                  {tab === "regeln" && lim && (
+                    <>
+                      <h3>{tv.rulesTitle}</h3>
+                      <div className="regel">
+                        {tv.ruleLimit.replace("{single}", eur(lim.single_limit)).replace("{month}", eur(lim.month_limit))}
+                        <small>{tv.ruleFixed}</small>
+                      </div>
+                      <div className="regel">
+                        {tv.ruleMonthly}
+                        <small>{tv.ruleFixed}</small>
+                      </div>
+                      {rules.map((r) =>
+                        isManagement ? (
+                          <details key={r.id} className={`regel${r.active ? "" : " aus"}`}>
+                            <summary style={{ listStyle: "none", cursor: "pointer" }}>
+                              {r.text}
+                              <small>
+                                {tv.ruleFrom.replace("{date}", fmtDay(r.created_at))}
+                                {r.active ? "" : ` · ${tv.ruleOff}`} · {tv.ruleEdit}
+                              </small>
+                            </summary>
+                            <form action={setRule} className="reihe" style={{ marginTop: 10 }}>
+                              <input type="hidden" name="id" value={r.id} />
+                              <textarea name="text" rows={2} required defaultValue={r.text} className="feld" />
+                              <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14 }}>
+                                <input type="checkbox" name="active" defaultChecked={r.active} /> {tq.rules.activeLabel}
+                              </label>
+                              <PendingButton className="kn h">{tq.rules.save}</PendingButton>
+                            </form>
+                          </details>
+                        ) : (
+                          <div key={r.id} className={`regel${r.active ? "" : " aus"}`}>
+                            {r.text}
+                            <small>
+                              {tv.ruleFrom.replace("{date}", fmtDay(r.created_at))}
+                              {r.active ? "" : ` · ${tv.ruleOff}`}
+                            </small>
                           </div>
-                        </form>
-                      </li>
-                    ) : (
-                      <li key={r.id} className={`text-sm ${r.active ? "" : "text-neutral-400 line-through"}`}>
-                        {r.text} <span className="text-xs text-neutral-500">({r.active ? tr.on : tr.off})</span>
-                      </li>
-                    ),
+                        ),
+                      )}
+                      {isManagement && (
+                        <details className="regel">
+                          <summary style={{ listStyle: "none", cursor: "pointer", color: "var(--ink)", fontWeight: 600 }}>{tv.limitsEdit}</summary>
+                          <form action={setLimits} className="reihe" style={{ marginTop: 10 }}>
+                            <label style={{ fontSize: 14 }}>
+                              {tq.rules.single}
+                              <input name="single" required inputMode="decimal" defaultValue={String(lim.single_limit).replace(".", ",")} className="feld" style={{ minHeight: 44 }} />
+                            </label>
+                            <label style={{ fontSize: 14 }}>
+                              {tq.rules.month}
+                              <input name="month" required inputMode="decimal" defaultValue={String(lim.month_limit).replace(".", ",")} className="feld" style={{ minHeight: 44 }} />
+                            </label>
+                            <PendingButton className="kn h">{tq.rules.save}</PendingButton>
+                          </form>
+                        </details>
+                      )}
+                    </>
                   )}
-                </ul>
-              )}
-            </section>
-          </div>
-        </details>
-      )}
 
-      {done.length > 0 && (
-        <details>
-          <summary className="cursor-pointer font-semibold text-neutral-700 hover:text-brand">{tq.done}</summary>
-          <div className="mt-3 space-y-3">
-            {done.map((q) => (
-              <QuestionCard key={q.id} q={q} me={me} back={`${back}#f-${q.id}`} t={tq} fmt={fmt} />
-            ))}
-          </div>
-        </details>
-      )}
+                  {tab === "geld" && lim && (
+                    <>
+                      <h3>
+                        {tv.moneyTitle}
+                        <small>{new Date().toLocaleString(locale === "de" ? "de-DE" : "en-GB", { month: "long", year: "numeric", timeZone: "Europe/Berlin" })}</small>
+                      </h3>
+                      <div className="topf">
+                        <div>
+                          <span>{tv.moneyAlone}</span>
+                          <b>
+                            {eur(alone)} / {eur(lim.month_limit)}
+                          </b>
+                        </div>
+                        <span className="balken">
+                          <i style={{ width: `${Math.min(100, (alone / Math.max(1, Number(lim.month_limit))) * 100)}%` }} />
+                        </span>
+                        <div>
+                          <span>{tv.moneyWithYes}</span>
+                          <b>{eur(withYes)}</b>
+                        </div>
+                        <div>
+                          <span>{tv.moneyTotal}</span>
+                          <b>{eur(alone + withYes)}</b>
+                        </div>
+                        <div>
+                          <span>{tv.moneyMonthly}</span>
+                          <b>{eur(monthly)}</b>
+                        </div>
+                      </div>
+                      {buys.length === 0 ? (
+                        <p className="ruhe">{tv.moneyNone}</p>
+                      ) : (
+                        buys.map((p) => (
+                          <div key={p.id} className="posten">
+                            <span>
+                              {p.what}
+                              <small>
+                                {fmtDay(p.created_at)}, {p.decided === "selbst" ? tv.moneyByAlone : tv.moneyByYes} · {tq.ticketBox.purchaseStatus[p.status as keyof typeof tq.ticketBox.purchaseStatus]}
+                              </small>
+                            </span>
+                            <b className={counts(p) ? "" : "weg"}>
+                              {eur(p.amount)}
+                              {p.recurring && <small>{tv.moneyPerMonth}</small>}
+                            </b>
+                          </div>
+                        ))
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="lap-k" data-offen={sp.f ? "1" : "0"}>
+              <div className="lap-liste">
+                <div className="s-inhalt">
+                  {banner}
+                  {tab === "ich" && (
+                    <>
+                      {group(tv.grNeedsYou, needs)}
+                      {group(tv.grAnswered, answered)}
+                      {group(tv.grRead, infos)}
+                      {withMe.length === 0 && <p className="ruhe">{tv.emptyMe}</p>}
+                    </>
+                  )}
+                  {tab === "andere" && (other.length ? group(tv.grWaiting.replace("{name}", otherName), other) : <p className="ruhe">{tv.emptyOther}</p>)}
+                  {tab === "erledigt" && (done.length ? group(tv.grDone, done) : <p className="ruhe">{tv.emptyDone}</p>)}
+                </div>
+              </div>
+              <div className="lap-t">{selected ? detail(selected) : <div className="leer">{list.length ? tv.pick : null}</div>}</div>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

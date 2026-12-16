@@ -1,5 +1,11 @@
 # Changelog
 
+## Bei mir im Aussehen des Baupakets (16.12.2026, Branch `dev`, WICH-26.1)
+- `app/bei-mir/tickets.css`: `tickets.css` aus dem Baupaket der Geschäftsführung, unverändert (nur `v2`); Dunkel folgt `html.dark`; Ergänzungen `.bm` (Seite statt Laptop-Rahmen, Handy: Liste und Ticket getrennt).
+- `app/bei-mir/page.tsx` neu: Reiter Bei mir · Bei der anderen Seite · Erledigt · Regeln · Geld; Liste (`ball`, Gruppen `gr`) links, Ticket (`t-inhalt`, `fakten`, `t-unten`) rechts; Auswahl über `?f=`.
+- `components/questions/DetailActions.tsx`: Knöpfe unten (Antworten, Gesehen/Rückfrage, Rückfrage beantworten, Rückgängig machen, Antwort ändern).
+- i18n `questions.v2`. Doku `doku-updates/2026-12-16c.json`.
+
 ## Bei mir: Kauf rückgängig machen (16.12.2026, Branch `dev`, WICH-26.1)
 - Migration `0100_purchase_undo.sql`: Status `rueckgaengig` für Fragen und Käufe; `question_answer` – Nein nach dem Buchen → „Rückgängig machen“ bei IT & KI (Glocke/Handy `frage_rueckgaengig`); `purchase_undo` (gekuendigt · zurueckgegeben · bleibt) mit Info an die Geschäftsführung; `ends_on`; Monatsstand zählt Gekündigtes bis Monatsende; Erinnerung auch für offene „Rückgängig machen“.
 - UI: Karte „… rückgängig machen“ mit „Gekündigt melden“ bzw. „Ist zurückgegeben“ / „Geht nicht zurück“; Käufe-Liste zeigt „gekündigt · 31.12.2026“.
