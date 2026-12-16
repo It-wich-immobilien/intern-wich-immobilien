@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Send } from "lucide-react";
 import { askQuestion } from "@/lib/questions/actions";
 import { GermanHint } from "@/components/ui/GermanHint";
+import { PendingButton } from "./PendingButton";
 
 type T = {
   to: string; kindLabel: string; kindQuestion: string; kindInfo: string; titleLabel: string; titlePh: string; infoTitleLabel: string;
@@ -68,9 +69,9 @@ export function AskForm({ ticketId, ticketKey, back, people, t }: { ticketId: st
       </label>
       <GermanHint />
       <p className="text-xs text-neutral-500">{info ? t.hintInfo : t.hint}</p>
-      <button type="submit" className="btn btn-primary px-5 py-2.5">
+      <PendingButton className="btn btn-primary px-5 py-2.5">
         <Send className="h-5 w-5" aria-hidden /> {info ? t.submitInfo : t.submit}
-      </button>
+      </PendingButton>
     </form>
   );
 }

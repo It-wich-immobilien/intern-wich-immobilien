@@ -7,6 +7,7 @@ import type { Viewer } from "@/lib/shell/viewer";
 import { bookPurchase, reportPurchase } from "@/lib/questions/actions";
 import { GermanHint } from "@/components/ui/GermanHint";
 import { AskForm } from "./AskForm";
+import { PendingButton } from "./PendingButton";
 import { Alert } from "@/components/ui/Alert";
 import { QuestionCard } from "./QuestionCard";
 import { Q_SELECT, type Purchase, type Question } from "./types";
@@ -83,9 +84,9 @@ export async function TicketQuestions({
                   <form action={bookPurchase}>
                     <input type="hidden" name="id" value={p.id} />
                     <input type="hidden" name="back" value={back} />
-                    <button type="submit" className="btn btn-secondary px-3 py-1.5 text-sm">
+                    <PendingButton className="btn btn-secondary px-3 py-1.5 text-sm">
                       <CheckCircle2 className="h-4 w-4" aria-hidden /> {tb.booked}
-                    </button>
+                    </PendingButton>
                   </form>
                 )}
               </li>
@@ -101,7 +102,7 @@ export async function TicketQuestions({
         </details>
       )}
 
-      {partner && managers.length > 0 && !viewer.roles.includes("management") && (
+      {viewer.viewAdmin && managers.length > 0 && (
         <details className="rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
           <summary className="flex cursor-pointer items-center gap-2 font-semibold text-brand">
             <ShoppingCart className="h-4 w-4" aria-hidden /> {tb.buy}
@@ -140,9 +141,9 @@ export async function TicketQuestions({
               <input name="why" maxLength={500} className="field mt-1 block w-full" />
             </label>
             <GermanHint />
-            <button type="submit" className="btn btn-primary px-5 py-2.5">
+            <PendingButton className="btn btn-primary px-5 py-2.5">
               <ShoppingCart className="h-5 w-5" aria-hidden /> {tb.buySubmit}
-            </button>
+            </PendingButton>
           </form>
         </details>
       )}

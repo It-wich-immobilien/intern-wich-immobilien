@@ -8,6 +8,7 @@ import type { Messages } from "@/i18n/config";
 import { AnswerBox } from "./AnswerBox";
 import { answerFollowup, answerQuestion, markSeen } from "@/lib/questions/actions";
 import { GermanHint } from "@/components/ui/GermanHint";
+import { PendingButton } from "./PendingButton";
 import { personName, qTicket, questionWith, type Question } from "./types";
 import { CheckCheck, CircleHelp, Info, Lightbulb, MessageSquareReply, Scale } from "lucide-react";
 
@@ -76,9 +77,9 @@ export function QuestionCard({ q, me, back, t, fmt, showTicket = true }: { q: Qu
               <input type="hidden" name="back" value={back} />
               <textarea name="text" rows={3} required placeholder={t.followupAnswerPh} className="field block w-full" />
               <GermanHint />
-              <button type="submit" className="btn btn-primary px-4 py-2.5">
+              <PendingButton>
                 <MessageSquareReply className="h-5 w-5" aria-hidden /> {t.send}
-              </button>
+              </PendingButton>
             </form>
           )}
         </div>
@@ -103,9 +104,9 @@ export function QuestionCard({ q, me, back, t, fmt, showTicket = true }: { q: Qu
           <form action={markSeen}>
             <input type="hidden" name="id" value={q.id} />
             <input type="hidden" name="back" value={back} />
-            <button type="submit" className="btn btn-primary min-h-11 px-4 py-2.5 text-base">
+            <PendingButton className="btn btn-primary min-h-11 px-4 py-2.5 text-base">
               <CheckCheck className="h-5 w-5" aria-hidden /> {t.seen}
-            </button>
+            </PendingButton>
           </form>
           <details className="text-sm">
             <summary className="cursor-pointer font-medium text-neutral-600 hover:text-brand">{t.followup}</summary>
@@ -115,7 +116,7 @@ export function QuestionCard({ q, me, back, t, fmt, showTicket = true }: { q: Qu
               <input type="hidden" name="kind" value="rueckfrage" />
               <textarea name="text" rows={3} required placeholder={t.followupPh} className="field block w-full" />
               <GermanHint />
-              <button type="submit" className="btn btn-primary px-4 py-2.5">{t.send}</button>
+              <PendingButton>{t.send}</PendingButton>
             </form>
           </details>
         </div>
@@ -125,9 +126,9 @@ export function QuestionCard({ q, me, back, t, fmt, showTicket = true }: { q: Qu
         <form action={markSeen}>
           <input type="hidden" name="id" value={q.id} />
           <input type="hidden" name="back" value={back} />
-          <button type="submit" className="btn btn-primary min-h-11 px-4 py-2.5 text-base">
+          <PendingButton className="btn btn-primary min-h-11 px-4 py-2.5 text-base">
             <CheckCheck className="h-5 w-5" aria-hidden /> {t.seen}
-          </button>
+          </PendingButton>
         </form>
       )}
 

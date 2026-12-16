@@ -1,5 +1,10 @@
 # Changelog
 
+## Bei mir: ein Klick = einmal gesendet, „Kauf melden“ sichtbar (16.12.2026, Branch `dev`, WICH-26.1)
+- `components/questions/PendingButton.tsx`: Knopf ist gesperrt, solange gesendet wird (vorher kam bei Doppelklick die Frage zweimal); in allen Formularen von „Bei mir“ und „Fragen zu diesem Ticket“.
+- `lib/questions/actions.ts`: Meldungen aufs Handy werden mit `after()` erst nach der Antwort an den Browser gesendet – der Klick reagiert sofort.
+- „Kauf melden“ für IT & KI (Rolle admin), auch wenn die Person zusätzlich die Rolle Geschäftsführung hat.
+
 ## Bei mir: Erinnerung, Infos, Käufe, Regeln (16.12.2026, Branch `dev`, WICH-26.1)
 - Migration `0098_questions_info_money_rules.sql`: `public_holidays` (Bayern bis Ende 2027), `is_working_day`, `next_working_day_8`; `ticket_questions.kind` (frage | info | regel), `remind_at` per Trigger, `question_remind_due` (genau einmal, für den geplanten Lauf); `question_inform`; `question_answer`/`question_followup`/`question_seen` neu (Info, Kauf-Entscheid, G6-Regelfrage); `ticket_settings` (50 € / 200 €), `it_purchases`, `purchases_month_total`, `purchase_report`, `purchase_booked`, `ticket_limits_set`; `ticket_rules` + `ticket_rule_set`; `question_partners` mit `management`.
 - `/api/cron`: Schritt 5 – Erinnerungen + offene Handy-Meldungen senden.

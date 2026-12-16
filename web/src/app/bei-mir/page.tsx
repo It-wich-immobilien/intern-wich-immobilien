@@ -11,6 +11,7 @@ import { QuestionCard } from "@/components/questions/QuestionCard";
 import { Q_SELECT, questionWith, type Question } from "@/components/questions/types";
 import { setLimits, setRule } from "@/lib/questions/actions";
 import { GermanHint } from "@/components/ui/GermanHint";
+import { PendingButton } from "@/components/questions/PendingButton";
 import { Inbox, Scale } from "lucide-react";
 
 export default async function InboxPage({ searchParams }: { searchParams: Promise<{ frageFehler?: string; gesendet?: string }> }) {
@@ -121,7 +122,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                     {tr.month}
                     <input name="month" required inputMode="decimal" defaultValue={String(lim.month_limit).replace(".", ",")} className="field mt-1 block w-32" />
                   </label>
-                  <button type="submit" className="btn btn-primary px-4 py-2.5">{tr.save}</button>
+                  <PendingButton>{tr.save}</PendingButton>
                 </form>
               ) : (
                 <p className="text-sm">
@@ -148,7 +149,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                             <label className="flex items-center gap-2 text-sm">
                               <input type="checkbox" name="active" defaultChecked={r.active} /> {tr.activeLabel}
                             </label>
-                            <button type="submit" className="btn btn-secondary px-3 py-1.5 text-sm">{tr.save}</button>
+                            <PendingButton className="btn btn-secondary px-3 py-1.5 text-sm">{tr.save}</PendingButton>
                           </div>
                         </form>
                       </li>

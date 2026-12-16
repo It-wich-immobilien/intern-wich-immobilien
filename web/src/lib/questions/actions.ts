@@ -3,6 +3,7 @@
 // and the phone registration. Every rule is checked again in the database (functions question_*).
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { sendPendingPush } from "@/lib/push/send";
@@ -38,12 +39,15 @@ const withParam = (url: string, key: string, value: string) => {
 
 async function afterChange() {
   revalidatePath("/", "layout");
-  // send right away; a failure must never block the answer itself
-  try {
-    await sendPendingPush();
-  } catch (e) {
-    console.error("[push]", e instanceof Error ? e.message : e);
-  }
+  // send the phone messages AFTER the answer went back to the browser: the click feels instant,
+  // and a slow push service never blocks it. Missed ones are sent by the scheduled job (/api/cron).
+  after(async () => {
+    try {
+      await sendPendingPush();
+    } catch (e) {
+      console.error("[push]", e instanceof Error ? e.message : e);
+    }
+  });
 }
 
 export async function askQuestion(formData: FormData) {
