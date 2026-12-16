@@ -3091,7 +3091,8 @@
       "tooManyChoices": "At most three answers to tap.",
       "invalidAnswer": "This answer does not fit the question.",
       "notAllowed": "Not possible right now – the question is not with you.",
-      "generic": "That did not work. Please try again."
+      "generic": "That did not work. Please try again.",
+      "costMissing": "For a purchase, please enter the amount."
     },
     "ticketBox": {
       "title": "Questions on this ticket",
@@ -3272,7 +3273,8 @@
         "frage": "Question",
         "info": "Info",
         "bitte": "Request",
-        "aufgabe": "Task"
+        "aufgabe": "Task",
+        "kauf": "Purchase"
       },
       "why": {
         "zeit": "Olivia (AI) did not answer within 10 seconds.",
@@ -3294,7 +3296,12 @@
         "all": "All",
         "openOnly": "Open"
       },
-      "sendOpen": "Send – {n} still open"
+      "sendOpen": "Send – {n} still open",
+      "kindAsk": "What is it?",
+      "kindHint": "You choose the type, Olivia (AI) writes it to fit.",
+      "costAsk": "What does it cost?",
+      "costOncePick": "one-off",
+      "costMonthPick": "per month"
     }
   }
 }

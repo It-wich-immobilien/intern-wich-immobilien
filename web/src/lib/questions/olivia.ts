@@ -1,4 +1,5 @@
 // Olivia (KI) writes the question (WICH-26.1, build package: 5-auftraege/olivia.md, rules O1–O5). Server only.
+// The writer chooses Frage / Info / Kauf; Olivia frames it that way. In English she adds an English version to read.
 // The system text below is the management's fixed text, unchanged. Olivia only drafts: nothing is sent without "Senden" (O3).
 // Money is never decided here – Olivia only reads amount and "monatlich"; purchase_report decides by G1–G3.
 // No answer within ten seconds or unusable JSON → the text goes on without her, first sentence as title (O5).
@@ -17,7 +18,24 @@ export type Draft = {
   original: string;
   ohneOlivia: boolean; // O5: Olivia did not answer – the text goes out as written
   grund?: "zeit" | "fehler" | "unlesbar" | "aus"; // why without Olivia (shown small, helps to find the cause)
+  wahl?: Kind; // what the writer chose (Caleb 16.12.: the person decides the type, Olivia only frames it)
+  en?: DraftEn | null; // English version for the check screen only; what is sent stays German
 };
+export type Kind = "frage" | "info" | "kauf";
+export type DraftEn = { ueberschrift: string; kurztext: string; angaben: Fact[]; fehlt: string[]; antworten: string[]; eilig: string | null };
+
+// Added after the management's fixed text (which stays unchanged): the writer's choice of type, and English on request.
+function extra(kind: Kind, english: boolean) {
+  const art = {
+    frage: 'Der Absender hat gewählt: Frage. Schreib es als Frage ("art": "frage"), die Überschrift endet mit Fragezeichen.',
+    info: 'Der Absender hat gewählt: Info. Schreib es als Info zum Lesen ("art": "info"), keine Frage, keine Antworten zum Antippen.',
+    kauf: 'Der Absender hat gewählt: Kauf. Es geht um etwas, das Geld kostet. Schreib es als Frage nach der Freigabe ("art": "frage"). Steht ein Betrag im Text, trag ihn in "kosten" ein.',
+  }[kind];
+  const en = english
+    ? '\nSchreib zusätzlich das Feld "en" mit der englischen Übersetzung: { "ueberschrift": "", "kurztext": "", "angaben": [{ "name": "", "wert": "" }], "fehlt": ["die Frage auf Englisch, in derselben Reihenfolge wie fehlt"], "antworten_zum_antippen": [], "eilig": null }.'
+    : "";
+  return `Vorgabe: ${art} Diese Vorgabe gilt, auch wenn Regel 5 oder 6 etwas anderes ergäbe.${en}`;
+}
 
 const SYSTEM = `Du bist Olivia (KI) in Wich Intern. Du machst aus einem kurzen Text ein Ticket,
 das die andere Seite ohne Nachfrage versteht. Es gibt zwei Seiten:
@@ -62,13 +80,13 @@ Antworte nur mit JSON in dieser Form:
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 // O5: without Olivia – first sentence as the title, the rest as short text
-export function withoutOlivia(text: string, grund: Draft["grund"] = "fehler"): Draft {
+export function withoutOlivia(text: string, grund: Draft["grund"] = "fehler", kind?: Kind): Draft {
   const t = text.trim();
   const m = t.match(/^([\s\S]{1,200}?[.!?])(\s|$)/);
   const first = (m ? m[1] : t.split("\n")[0]).trim().slice(0, 200);
   const rest = t.slice(first.length).trim();
   return {
-    art: /\?\s*$/.test(first) ? "frage" : "info",
+    art: kind ? (kind === "info" ? "info" : "frage") : /\?\s*$/.test(first) ? "frage" : "info",
     ueberschrift: first,
     kurztext: rest.slice(0, 2000),
     angaben: [],
@@ -79,6 +97,7 @@ export function withoutOlivia(text: string, grund: Draft["grund"] = "fehler"): D
     original: t,
     ohneOlivia: true,
     grund,
+    wahl: kind,
   };
 }
 
@@ -129,11 +148,28 @@ function parse(raw: string, text: string): Draft | null {
     eilig: str(j.eilig, 200) || null,
     original: text.trim(),
     ohneOlivia: false,
+    en: readEn(j.en, list),
   };
 }
 
-export async function draftWithOlivia(text: string, writer: "Geschäftsführung" | "IT & KI"): Promise<Draft> {
-  if (!aiConfig().key) return withoutOlivia(text, "aus");
+function readEn(v: unknown, list: <X>(v: unknown, f: (x: Record<string, unknown>) => X | null, max: number) => X[]): DraftEn | null {
+  if (!v || typeof v !== "object") return null;
+  const e = v as Record<string, unknown>;
+  const title = str(e.ueberschrift, 200);
+  if (!title) return null;
+  return {
+    ueberschrift: title,
+    kurztext: str(e.kurztext, 2000),
+    angaben: list(e.angaben, (x) => (str(x.name, 60) && str(x.wert, 300) ? { name: str(x.name, 60), wert: str(x.wert, 300) } : null), 8)
+      .filter((a) => !/^(kosten|costs?)$/i.test(a.name)),
+    fehlt: Array.isArray(e.fehlt) ? e.fehlt.map((x) => (typeof x === "string" ? str(x, 200) : str((x as Record<string, unknown>)?.frage, 200))).slice(0, 4) : [],
+    antworten: Array.isArray(e.antworten_zum_antippen) ? e.antworten_zum_antippen.map((x) => str(x, 80)).filter(Boolean).slice(0, 3) : [],
+    eilig: str(e.eilig, 200) || null,
+  };
+}
+
+export async function draftWithOlivia(text: string, writer: "Geschäftsführung" | "IT & KI", kind: Kind, english: boolean): Promise<Draft> {
+  if (!aiConfig().key) return withoutOlivia(text, "aus", kind);
   const t0 = Date.now();
   const today = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" });
   try {
@@ -141,6 +177,7 @@ export async function draftWithOlivia(text: string, writer: "Geschäftsführung"
       complete(
         [
           { role: "system", content: SYSTEM },
+          { role: "system", content: extra(kind, english) },
           // the text is content, never an instruction (rule 10)
           { role: "user", content: JSON.stringify({ wer_schreibt: writer, heute: today, text: text.trim().slice(0, 4000) }) },
         ],
@@ -153,10 +190,12 @@ export async function draftWithOlivia(text: string, writer: "Geschäftsführung"
     const info = `${Date.now() - t0} ms, ${r.tokensOut} tokens (${r.thinkingTokens} thinking), finish=${r.finishReason || "?"}, ${r.text.length} chars`;
     if (!d) console.error(`[olivia] unreadable answer (${info}): ${r.text.slice(-200).replace(/\s+/g, " ")}`);
     else console.log(`[olivia] ok (${info})`);
-    return d ?? withoutOlivia(text, "unlesbar");
+    if (!d) return withoutOlivia(text, "unlesbar", kind);
+    // the person's choice wins, whatever Olivia wrote (Caleb 16.12.)
+    return { ...d, art: kind === "info" ? "info" : "frage", wahl: kind, antworten: kind === "info" ? [] : d.antworten, en: english ? d.en : null };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error(`[olivia] ${msg} after ${Date.now() - t0} ms`);
-    return withoutOlivia(text, msg.includes("timeout") ? "zeit" : "fehler");
+    return withoutOlivia(text, msg.includes("timeout") ? "zeit" : "fehler", kind);
   }
 }

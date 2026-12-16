@@ -8,12 +8,14 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { sendPendingPush } from "@/lib/push/send";
 import { vapidKeys } from "@/lib/push/webpush";
-import { draftWithOlivia, type Draft, type Fact } from "@/lib/questions/olivia";
+import { draftWithOlivia, type Draft, type Fact, type Kind } from "@/lib/questions/olivia";
+import { getLocale } from "@/i18n/server";
 
 function code(message: string) {
   if (message.includes("act as not allowed")) return "previewOnly";
   if (message.includes("reason required")) return "reasonRequired";
   if (message.includes("missing fields")) return "missingFields";
+  if (message.includes("cost missing")) return "costMissing";
   if (message.includes("too many choices")) return "tooManyChoices";
   if (message.includes("invalid answer")) return "invalidAnswer";
   if (message.includes("not allowed")) return "notAllowed";
@@ -201,11 +203,11 @@ export async function setRule(formData: FormData) {
 }
 
 // ---- "+ Neu": Olivia (KI) drafts, the person checks and sends (O3) ----
-export async function oliviaDraft(text: string): Promise<Draft | null> {
+export async function oliviaDraft(text: string, kind: Kind): Promise<Draft | null> {
   const viewer = await getViewer();
-  if (!viewer || !text.trim()) return null;
+  if (!viewer || !text.trim() || !["frage", "info", "kauf"].includes(kind)) return null;
   // IT & KI first: someone with both roles writes as IT & KI here (Caleb)
-  return draftWithOlivia(text, viewer.viewAdmin ? "IT & KI" : "Geschäftsführung");
+  return draftWithOlivia(text, viewer.viewAdmin ? "IT & KI" : "Geschäftsführung", kind, (await getLocale()) === "en");
 }
 
 export async function sendNew(formData: FormData) {
@@ -230,14 +232,24 @@ export async function sendNew(formData: FormData) {
     }),
   ];
   const more = d.ohneOlivia ? "" : d.original;
+  // the writer's choice decides the way (Caleb 16.12.); older drafts without a choice: as before
+  const kind: Kind = d.wahl ?? (d.kosten && d.kosten.euro > 0 ? "kauf" : d.art === "info" ? "info" : "frage");
+  if (kind === "kauf") {
+    // amount typed in on the check screen (when Olivia found none in the text)
+    const typed = Number(String(formData.get("kostenEuro") ?? "").replace(",", "."));
+    if (Number.isFinite(typed) && typed > 0) {
+      d.kosten = { euro: Math.round(typed * 100) / 100, monatlich: formData.get("kostenMonat") === "1", schon_bezahlt: false, was: d.kosten?.was ?? "" };
+    }
+    if (!d.kosten || !(d.kosten.euro > 0)) redirect(withParam(to, "frageFehler", "costMissing"));
+  }
   const supabase = await createClient();
   const { error } =
-    d.kosten && d.kosten.euro > 0
+    kind === "kauf" && d.kosten
       ? await supabase.rpc("purchase_report", {
           p_ticket: ticket, p_to: person, p_what: d.kosten.was || d.ueberschrift, p_amount: d.kosten.euro, p_recurring: d.kosten.monatlich,
           p_why: d.kurztext, p_as: as, p_title: d.ueberschrift, p_more: more, p_facts: facts,
         })
-      : d.art === "info"
+      : kind === "info"
         ? await supabase.rpc("question_inform", { p_ticket: ticket, p_to: person, p_title: d.ueberschrift, p_short: d.kurztext, p_more: more, p_as: as, p_facts: facts })
         : await supabase.rpc("question_ask", {
             p_ticket: ticket, p_to: person, p_title: d.ueberschrift, p_short: d.kurztext, p_suggestion: "", p_choices: d.antworten ?? [],

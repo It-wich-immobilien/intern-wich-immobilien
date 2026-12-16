@@ -3087,7 +3087,8 @@
       "tooManyChoices": "Höchstens drei Antworten zum Antippen.",
       "invalidAnswer": "Diese Antwort passt nicht zur Frage.",
       "notAllowed": "Das geht gerade nicht – die Frage liegt nicht bei dir.",
-      "generic": "Das hat nicht geklappt. Bitte noch einmal versuchen."
+      "generic": "Das hat nicht geklappt. Bitte noch einmal versuchen.",
+      "costMissing": "Bei einem Kauf bitte den Betrag eintragen."
     },
     "ticketBox": {
       "title": "Fragen zu diesem Ticket",
@@ -3268,7 +3269,8 @@
         "frage": "Frage",
         "info": "Info",
         "bitte": "Bitte",
-        "aufgabe": "Aufgabe"
+        "aufgabe": "Aufgabe",
+        "kauf": "Kauf"
       },
       "why": {
         "zeit": "Olivia (KI) hat nicht in 10 Sekunden geantwortet.",
@@ -3290,7 +3292,12 @@
         "all": "Alle",
         "openOnly": "Offen"
       },
-      "sendOpen": "Senden – {n} noch offen"
+      "sendOpen": "Senden – {n} noch offen",
+      "kindAsk": "Was ist es?",
+      "kindHint": "Du wählst die Art, Olivia (KI) schreibt es passend.",
+      "costAsk": "Was kostet es?",
+      "costOncePick": "einmalig",
+      "costMonthPick": "im Monat"
     }
   }
 }

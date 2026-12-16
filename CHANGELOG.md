@@ -1,5 +1,11 @@
 # Changelog
 
+## Art wählen (Frage, Info, Kauf), Olivia auf Englisch (16.12.2026, Branch `dev`, WICH-26.1)
+- `NewQuestion`: Pflichtauswahl „Was ist es?“; bei Kauf ohne Betrag Eingabe Betrag + einmalig/im Monat. Prüfschritt zeigt `draft.en`, wenn vorhanden.
+- `olivia.ts`: zweite Systemnachricht nach dem festen Text der Geschäftsführung (Vorgabe der Art, bei Englisch Feld `en`); die Wahl überschreibt `art`. `oliviaDraft(text, kind)` liest die Sprache.
+- `sendNew`: Weg nach der Wahl (Kauf → `purchase_report`, Info → `question_inform`, Frage → `question_ask`); Kauf ohne Betrag → Fehler `costMissing`.
+- Doku `doku-updates/2026-12-16h.json`.
+
 ## Ticket-Filter, Text gesperrt während Olivia schreibt, Olivia ohne Denk-Tokens (16.12.2026, Branch `dev`, WICH-26.1)
 - `TicketPicker`: „Ohne Ticket“ oben, Status-Filter (Alle, Offen, je Status).
 - `NewQuestion`: Text, Ticket und Empfänger gesperrt, solange Olivia schreibt; Senden-Knopf zeigt, wie viele Angaben noch offen sind.
