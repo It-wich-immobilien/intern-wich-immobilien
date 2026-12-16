@@ -25,6 +25,7 @@ import { LAST_LIST_COOKIE } from "@/lib/shell/lastList";
 import { RouteBox } from "@/components/ki-team/RouteBox";
 import { AntonPunkte } from "@/components/ki-team/AntonPunkte";
 import { TicketQuestions } from "@/components/questions/TicketQuestions";
+import { Checklist, type CheckRow } from "@/components/tickets/Checklist";
 import { TextActions } from "@/components/ui/TextActions";
 import { agentName } from "@/lib/ki-team/route";
 import { agentLabel } from "@/lib/ai/agents";
@@ -126,6 +127,10 @@ export default async function TicketPage({
   // Marketing-Aufgabe auf dem Weg (WICH-7.3): Status, Prüfung und Freigabe laufen über den Kasten „Weg der Aufgabe“
   const isRoute = Boolean(ticket.route_step);
   const reviewing = rights.review && ticket.status === "pruefung" && !isRoute;
+  // review checklist (WICH-28)
+  const { data: checkRows } = await supabase.from("it_ticket_checks").select("id, pos, tun, wo, erscheint, result").eq("ticket_id", ticket.id).order("pos");
+  const checks = (checkRows ?? []) as CheckRow[];
+  const failedChecks = checks.filter((c) => c.result === "nicht_ok");
   // Ideas: own steps; the creator decides. Links idea ↔ ticket made from it.
   const isIdea = ticket.series === "IDEE";
   const idea = isIdea ? ideaState(ticket) : null;
@@ -343,6 +348,18 @@ export default async function TicketPage({
               </p>
             </section>
           )}
+          {ticket.series !== "IDEE" && !isRoute && (
+            <Checklist
+              ticketId={ticket.id}
+              ticketKey={ticket.key}
+              checks={checks}
+              reviewing={reviewing}
+              canEdit={rights.manage && !rights.review}
+              confidential={ticket.confidential}
+              status={ticket.status}
+              t={tt.checks}
+            />
+          )}
           {reviewing && (
             <section className="card space-y-3 border-2 border-brand p-4 md:p-5">
               <h2 className="flex items-center gap-2 font-semibold">
@@ -363,7 +380,14 @@ export default async function TicketPage({
                   <input type="hidden" name="id" value={ticket.id} />
                   <input type="hidden" name="key" value={ticket.key} />
                   <input type="hidden" name="status" value="in_arbeit" />
-                  <textarea name="comment" required rows={2} placeholder={tt.returnPh} className="field block w-full" />
+                  <textarea
+                    name="comment"
+                    required
+                    rows={failedChecks.length ? Math.min(6, failedChecks.length + 1) : 2}
+                    placeholder={tt.returnPh}
+                    defaultValue={failedChecks.length ? `${tt.checks.returnPrefill}\n${failedChecks.map((c) => `${c.pos}. ${c.tun}`).join("\n")}` : undefined}
+                    className="field block w-full"
+                  />
                   <GermanHint />
                   <button type="submit" className="btn btn-secondary">
                     <Undo2 className="h-4 w-4" aria-hidden /> {tt.returnTo.replace("{person}", nameOf(ticket.assignee))}

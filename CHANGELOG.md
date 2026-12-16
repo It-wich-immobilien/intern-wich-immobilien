@@ -1,5 +1,10 @@
 # Changelog
 
+## Prüfliste an jedem Ticket (16.12.2026, Branch `dev`, WICH-28)
+- Migration `0107_review_checklist.sql`: Tabelle `it_ticket_checks` (tun, wo, erscheint, Ergebnis), `ticket_checks_save` (Recht „manage“, ersetzt die Liste = neue Runde), `ticket_check_set` (Recht „review“). Hilfe, keine Sperre fürs Abnehmen.
+- `lib/tickets/checks.ts` (Speichern, Ankreuzen, Vorschlag von Olivia ohne Kommentare, nicht bei vertraulichen Tickets), `components/tickets/Checklist.tsx` + `ChecklistEditor.tsx`, Ticket-Seite: Kasten „So prüfst du“/„Prüfliste“, Zurückschicken mit „Passt nicht:“-Punkten vorausgefüllt.
+- Doku `doku-updates/2026-12-16o.json`.
+
 ## Unteraufgaben mit allen Feldern aus dem Chat (16.12.2026, Branch `dev`)
 - `wich_vorschlag`: `unteraufgaben` als Objekte (titel, beschreibung, prioritaet, faellig, pruefer, beteiligte); alte Antworten mit reinen Titeln gehen weiter (Priorität/Beteiligte vom Haupt-Ticket).
 - `WichDraftCard`: je Unteraufgabe aufklappbar mit allen Feldern; `createWichFromChat` legt sie mit Beschreibung, Priorität, Fälligkeit, Prüfer:in und Beteiligten an (`it_subticket` konnte das schon).
