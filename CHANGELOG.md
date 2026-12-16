@@ -1,5 +1,10 @@
 # Changelog
 
+## Unteraufgaben mit allen Feldern aus dem Chat (16.12.2026, Branch `dev`)
+- `wich_vorschlag`: `unteraufgaben` als Objekte (titel, beschreibung, prioritaet, faellig, pruefer, beteiligte); alte Antworten mit reinen Titeln gehen weiter (Priorität/Beteiligte vom Haupt-Ticket).
+- `WichDraftCard`: je Unteraufgabe aufklappbar mit allen Feldern; `createWichFromChat` legt sie mit Beschreibung, Priorität, Fälligkeit, Prüfer:in und Beteiligten an (`it_subticket` konnte das schon).
+- Doku `doku-updates/2026-12-16n.json`.
+
 ## Kleine Punkte 26.1 + Gespräch aufgeräumt (16.12.2026, Branch `dev`, WICH-26.1)
 - Migration `0106_purchase_undo_info_link.sql`: `purchase_undo` verknüpft die Info (`source_question`) und gibt die Kosten als Angabe mit; „Bei mir“ zeigt sie als €.
 - `TicketQuestions` neu im Aussehen von „Bei mir“ (Liste → öffnet in „Bei mir“, Käufe als Posten); altes Fragen-/Kauf-Formular auf der Ticket-Seite entfällt (+ Neu mit Olivia).

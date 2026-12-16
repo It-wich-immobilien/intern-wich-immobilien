@@ -486,7 +486,7 @@
       "people": "People involved",
       "addPerson": "+ Person",
       "removePerson": "Remove person",
-      "subtaskHint": "People involved also apply to all subtasks. Reviewer and due date apply only to the main ticket.",
+      "subtaskHint": "Each subtask has its own fields – open it to edit. With a reviewer, that person has to approve the subtask on its own.",
       "editProposal": "Change proposal",
       "editTitle": "Change:",
       "notFound": "This ticket doesn't exist or you can't see it.",
@@ -509,7 +509,9 @@
       "peopleLoading": "Loading colleagues …",
       "peopleFailed": "The list of colleagues could not be loaded.",
       "peopleReload": "Reload",
-      "slow": "This is taking unusually long. Please check under Tasks & tickets whether the ticket was already created before you try again."
+      "slow": "This is taking unusually long. Please check under Tasks & tickets whether the ticket was already created before you try again.",
+      "subtaskEdit": "Edit",
+      "subtaskNoTitle": "No title"
     }
   },
   "admin": {

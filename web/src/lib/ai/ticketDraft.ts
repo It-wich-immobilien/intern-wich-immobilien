@@ -150,7 +150,9 @@ export function parseDraft(raw: string): TicketDraft | null {
 // ---------- Lena (WICH-8) ----------
 // pruefer/beteiligte: Namen, wie Lena sie verstanden hat – die Karte ordnet sie den Kolleg:innen zu
 export type TaskDraft = { title: string; description: string; for: string; due: string | null; priority: (typeof PRIORITIES)[number]; reviewer: string; people: string[] };
-export type WichDraft = { title: string; description: string; priority: (typeof PRIORITIES)[number]; due: string | null; subtasks: string[]; reviewer: string; people: string[] };
+// Unteraufgabe mit allen Feldern wie das Haupt-Ticket (Caleb 16.12.); pruefer/beteiligte als Namen
+export type SubDraft = { title: string; description: string; priority: (typeof PRIORITIES)[number]; due: string | null; reviewer: string; people: string[] };
+export type WichDraft = { title: string; description: string; priority: (typeof PRIORITIES)[number]; due: string | null; subtasks: SubDraft[]; reviewer: string; people: string[] };
 // Änderung an einem vorhandenen Ticket: undefined = unverändert; due/reviewer "keine"/"keins" = entfernen
 export type EditDraft = {
   ticket: string;
@@ -197,14 +199,33 @@ export function parseWichDraft(raw: string): WichDraft | null {
   const title = j ? str(j.titel ?? j.title, 200) : "";
   if (!j || !title) return null;
   const subs = Array.isArray(j.unteraufgaben ?? j.subtasks) ? ((j.unteraufgaben ?? j.subtasks) as unknown[]) : [];
+  const priority = oneOf(PRIORITIES, j.prioritaet ?? j.priority, "normal");
+  const people = names(j.beteiligte ?? j.people);
+  // older answers: just a title per sub-task → the rest from the main ticket (priority, people)
+  const sub = (x: unknown): SubDraft | null => {
+    if (typeof x === "string") return str(x, 200) ? { title: str(x, 200), description: "", priority, due: null, reviewer: "", people } : null;
+    if (!x || typeof x !== "object") return null;
+    const o = x as Record<string, unknown>;
+    const t = str(o.titel ?? o.title, 200);
+    if (!t) return null;
+    const ppl = names(o.beteiligte ?? o.people);
+    return {
+      title: t,
+      description: str(o.beschreibung ?? o.description, 10000),
+      priority: oneOf(PRIORITIES, o.prioritaet ?? o.priority, priority),
+      due: isoDate(o.faellig ?? o.due),
+      reviewer: str(o.pruefer ?? o.reviewer, 120),
+      people: ppl.length ? ppl : people,
+    };
+  };
   return {
     title,
     description: str(j.beschreibung ?? j.description, 10000),
-    priority: oneOf(PRIORITIES, j.prioritaet ?? j.priority, "normal"),
+    priority,
     due: isoDate(j.faellig ?? j.due),
-    subtasks: subs.map((x) => str(x, 200)).filter(Boolean).slice(0, 10),
+    subtasks: subs.map(sub).filter((x): x is SubDraft => x !== null).slice(0, 10),
     reviewer: str(j.pruefer ?? j.reviewer, 120),
-    people: names(j.beteiligte ?? j.people),
+    people,
   };
 }
 

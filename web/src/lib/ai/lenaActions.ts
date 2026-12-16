@@ -75,10 +75,11 @@ export async function createWichFromChat(input: {
   title: string;
   description: string;
   priority: string;
-  due: string | null; // nur am Haupt-Ticket
-  subtasks: string[];
-  reviewer: string; // Prüfer:in – nur am Haupt-Ticket (Unteraufgaben bleiben ohne, sonst müsste sie jede einzeln abnehmen)
-  people: string[]; // Beteiligte – für Haupt-Ticket und alle Unteraufgaben
+  due: string | null;
+  // each sub-task with its own fields (Caleb 16.12.): reviewer/people as ids, empty = none
+  subtasks: { title: string; description: string; priority: string; due: string | null; reviewer: string; people: string[] }[];
+  reviewer: string;
+  people: string[];
   locale: "de" | "en";
 }): Promise<Done> {
   if (!input.title.trim()) return { ok: false, error: "missingFields" };
@@ -96,18 +97,18 @@ export async function createWichFromChat(input: {
   // Unteraufgaben nacheinander (WICH-9.1, 9.2 …) – gleiche Rechte wie „Unteraufgabe anlegen“
   const subKeys: string[] = [];
   let subFailed = 0;
-  for (const title of input.subtasks.map((x) => x.trim()).filter(Boolean).slice(0, 10)) {
+  for (const s of input.subtasks.filter((x) => x.title.trim()).slice(0, 10)) {
     const sd = new FormData();
     sd.set("parent", res.id);
-    sd.set("title", title);
-    sd.set("description", "");
-    sd.set("priority", input.priority);
-    // Prüfer:in und Fälligkeit bewusst nur am Haupt-Ticket: Unteraufgaben ohne Prüfer:in kann die
-    // verantwortliche Person selbst erledigen; die Prüfer:in nimmt am Ende nur das Haupt-Ticket ab.
+    sd.set("title", s.title.trim());
+    sd.set("description", s.description);
+    sd.set("priority", s.priority || input.priority);
+    if (s.due) sd.set("due", s.due);
+    if (s.reviewer) sd.set("reviewer", s.reviewer);
     const r = await createSubticketResult(sd);
     if (r.ok) {
       subKeys.push(r.key);
-      if (input.people.length) await addPeopleResult(r.id, input.people);
+      if (s.people.length) await addPeopleResult(r.id, s.people.slice(0, 20));
     } else subFailed++;
   }
 

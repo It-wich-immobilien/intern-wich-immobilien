@@ -486,7 +486,7 @@
       "people": "Beteiligte",
       "addPerson": "+ Person",
       "removePerson": "Person entfernen",
-      "subtaskHint": "Beteiligte gelten auch für alle Unteraufgaben. Prüfer:in und Fälligkeit gelten nur für das Haupt-Ticket.",
+      "subtaskHint": "Jede Unteraufgabe hat eigene Felder – zum Bearbeiten aufklappen. Mit Prüfer:in muss diese die Unteraufgabe einzeln abnehmen.",
       "editProposal": "Änderungs-Vorschlag",
       "editTitle": "Ändern:",
       "notFound": "Dieses Ticket gibt es nicht oder du darfst es nicht sehen.",
@@ -509,7 +509,9 @@
       "peopleLoading": "Kolleg:innen werden geladen …",
       "peopleFailed": "Die Liste der Kolleg:innen konnte nicht geladen werden.",
       "peopleReload": "Erneut laden",
-      "slow": "Das dauert ungewöhnlich lange. Sieh bitte unter Aufgaben & Tickets nach, ob das Ticket schon angelegt ist, bevor du es noch einmal versuchst."
+      "slow": "Das dauert ungewöhnlich lange. Sieh bitte unter Aufgaben & Tickets nach, ob das Ticket schon angelegt ist, bevor du es noch einmal versuchst.",
+      "subtaskEdit": "Bearbeiten",
+      "subtaskNoTitle": "Ohne Titel"
     }
   },
   "admin": {

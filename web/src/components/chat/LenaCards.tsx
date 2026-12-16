@@ -8,6 +8,9 @@ import { ListChecks, ListTodo, Paperclip, PencilLine, Plus, X } from "lucide-rea
 import { PRIORITIES, STATUSES } from "@/lib/tickets/types";
 import { ticketForEdit, type EditableTicket } from "@/lib/ai/lenaActions";
 import { isNoneName, type EditDraft, type TaskDraft, type WichDraft } from "@/lib/ai/ticketDraft";
+
+// a sub-task in the card: reviewer and people already as ids
+type SubForm = { title: string; description: string; priority: Prio; due: string; reviewer: string; people: string[] };
 import type { PersonOption } from "@/lib/tickets/people";
 import type { Messages } from "@/i18n/config";
 
@@ -319,13 +322,18 @@ export function WichDraftCard({
   files: File[];
   t: T;
   priorities: Record<string, string>;
-  onCreate: (d: { title: string; description: string; due: string | null; priority: Prio; subtasks: string[]; reviewer: string; people: string[] }) => Promise<string>;
+  onCreate: (d: {
+    title: string; description: string; due: string | null; priority: Prio; reviewer: string; people: string[];
+    subtasks: { title: string; description: string; priority: Prio; due: string | null; reviewer: string; people: string[] }[];
+  }) => Promise<string>;
 }) {
   const [title, setTitle] = useState(draft.title);
   const [description, setDescription] = useState(draft.description);
   const [priority, setPriority] = useState<Prio>(draft.priority);
   const [due, setDue] = useState(draft.due ?? "");
-  const [subtasks, setSubtasks] = useState<string[]>(draft.subtasks);
+  const [subtasks, setSubtasks] = useState<SubForm[]>(() =>
+    draft.subtasks.map((x) => ({ title: x.title, description: x.description, priority: x.priority, due: x.due ?? "", reviewer: "", people: [] })),
+  );
   const { people, me, ready, failed, reload } = usePeople(active);
   const [reviewer, setReviewer] = useState("");
   const [involved, setInvolved] = useState<string[]>([]);
@@ -336,7 +344,17 @@ export function WichDraftCard({
     if (!ready) return;
     setReviewer(draft.reviewer ? match(people, "", draft.reviewer) : "");
     setInvolved(ids(people, me, draft.people));
-  }, [ready, people, me, draft.reviewer, draft.people]);
+    // names from Olivia → colleagues, once the list is there
+    setSubtasks((cur) =>
+      cur.map((x, i) => {
+        const d = draft.subtasks[i];
+        if (!d) return x;
+        return { ...x, reviewer: d.reviewer ? match(people, "", d.reviewer) : x.reviewer, people: x.people.length ? x.people : ids(people, me, d.people) };
+      }),
+    );
+  }, [ready, people, me, draft.reviewer, draft.people, draft.subtasks]);
+
+  const setSub = (i: number, patch: Partial<SubForm>) => setSubtasks((cur) => cur.map((x, k) => (k === i ? { ...x, ...patch } : x)));
 
   if (!active) return <Inactive text={`${t.wichProposal}: ${draft.title}`} />;
   return (
@@ -351,28 +369,6 @@ export function WichDraftCard({
         <GermanHint />
       </label>
       <PrioDue priority={priority} due={due} onPriority={setPriority} onDue={setDue} t={t} priorities={priorities} />
-      <div className="space-y-1">
-        <p className="text-xs font-medium text-neutral-700">{t.subtasks}</p>
-        {subtasks.map((s, i) => (
-          <div key={i} className="flex items-center gap-1">
-            <span className="w-6 shrink-0 text-right font-mono text-[11px] text-neutral-500">.{i + 1}</span>
-            <input
-              value={s}
-              maxLength={200}
-              onChange={(e) => setSubtasks(subtasks.map((x, k) => (k === i ? e.target.value : x)))}
-              className="field block w-full py-1 text-sm"
-            />
-            <button type="button" onClick={() => setSubtasks(subtasks.filter((_, k) => k !== i))} aria-label={t.removeSubtask} className="rounded p-1 text-neutral-500 hover:bg-neutral-200">
-              <X className="h-3.5 w-3.5" aria-hidden />
-            </button>
-          </div>
-        ))}
-        {subtasks.length < 10 && (
-          <button type="button" onClick={() => setSubtasks([...subtasks, ""])} className="inline-flex items-center gap-1 text-xs text-brand hover:underline">
-            <Plus className="h-3.5 w-3.5" aria-hidden /> {t.addSubtask}
-          </button>
-        )}
-      </div>
       <ReviewerPeople
         people={people}
         me={me}
@@ -381,11 +377,64 @@ export function WichDraftCard({
         involved={involved}
         onInvolved={setInvolved}
         t={t}
-        hint={subtasks.some((x) => x.trim()) ? t.subtaskHint : undefined}
         loading={!ready}
         failed={failed}
         onReload={reload}
       />
+      <div className="space-y-2">
+        <p className="text-xs font-medium text-neutral-700">{t.subtasks}</p>
+        {subtasks.map((s, i) => (
+          <details key={i} className="rounded-md border border-neutral-200 bg-white/60 p-2 dark:border-neutral-700 dark:bg-neutral-900/40">
+            <summary className="flex cursor-pointer list-none items-center gap-1">
+              <span className="w-6 shrink-0 text-right font-mono text-[11px] text-neutral-500">.{i + 1}</span>
+              <span className="min-w-0 flex-1 truncate text-sm font-medium">{s.title || t.subtaskNoTitle}</span>
+              <span className="shrink-0 text-[11px] text-neutral-500">{t.subtaskEdit}</span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setSubtasks(subtasks.filter((_, k) => k !== i));
+                }}
+                aria-label={t.removeSubtask}
+                className="rounded p-1 text-neutral-500 hover:bg-neutral-200"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden />
+              </button>
+            </summary>
+            <div className="mt-2 space-y-2">
+              <label className="block text-xs font-medium text-neutral-700">
+                {t.title}
+                <input value={s.title} maxLength={200} onChange={(e) => setSub(i, { title: e.target.value })} className={field} />
+              </label>
+              <label className="block text-xs font-medium text-neutral-700">
+                {t.description}
+                <textarea value={s.description} rows={3} maxLength={10000} onChange={(e) => setSub(i, { description: e.target.value })} className={field} />
+              </label>
+              <PrioDue priority={s.priority} due={s.due} onPriority={(p) => setSub(i, { priority: p })} onDue={(d) => setSub(i, { due: d })} t={t} priorities={priorities} />
+              <ReviewerPeople
+                people={people}
+                me={me}
+                reviewer={s.reviewer}
+                onReviewer={(r) => setSub(i, { reviewer: r })}
+                involved={s.people}
+                onInvolved={(p) => setSub(i, { people: p })}
+                t={t}
+                loading={!ready}
+              />
+            </div>
+          </details>
+        ))}
+        {subtasks.length < 10 && (
+          <button
+            type="button"
+            onClick={() => setSubtasks([...subtasks, { title: "", description: "", priority, due: "", reviewer: "", people: involved }])}
+            className="inline-flex items-center gap-1 text-xs text-brand hover:underline"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden /> {t.addSubtask}
+          </button>
+        )}
+        {subtasks.length > 0 && <p className="text-[11px] text-neutral-500">{t.subtaskHint}</p>}
+      </div>
       <Footer
         busy={busy}
         disabled={!title.trim()}
@@ -396,7 +445,10 @@ export function WichDraftCard({
           setBusy(true);
           setError("");
           const err = await withLimit(
-            onCreate({ title, description, due: due || null, priority, subtasks: subtasks.filter((x) => x.trim()), reviewer, people: involved }),
+            onCreate({
+              title, description, due: due || null, priority, reviewer, people: involved,
+              subtasks: subtasks.filter((x) => x.title.trim()).map((x) => ({ ...x, due: x.due || null })),
+            }),
             t.slow,
           );
           if (err) {
