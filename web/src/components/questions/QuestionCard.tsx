@@ -6,11 +6,12 @@
 import Link from "next/link";
 import type { Messages } from "@/i18n/config";
 import { AnswerBox } from "./AnswerBox";
-import { answerFollowup, answerQuestion, markSeen } from "@/lib/questions/actions";
+import { SeenBox } from "./SeenBox";
+import { answerFollowup } from "@/lib/questions/actions";
 import { GermanHint } from "@/components/ui/GermanHint";
 import { PendingButton } from "./PendingButton";
 import { personName, qTicket, questionWith, type Question } from "./types";
-import { CheckCheck, CircleHelp, Info, Lightbulb, MessageSquareReply, Scale } from "lucide-react";
+import { CircleHelp, Info, Lightbulb, MessageSquareReply, Scale } from "lucide-react";
 
 type TQ = Messages["questions"];
 
@@ -98,38 +99,9 @@ export function QuestionCard({ q, me, back, t, fmt, showTicket = true }: { q: Qu
 
       {iAmAsked && q.status === "offen" && !isInfo && <AnswerBox id={q.id} back={back} choices={q.choices} t={boxT} />}
 
-      {/* info: "Gesehen" closes it; "Rückfrage" closes it and opens a new question (A6) */}
-      {iAmAsked && q.status === "offen" && isInfo && (
-        <div className="space-y-2">
-          <form action={markSeen}>
-            <input type="hidden" name="id" value={q.id} />
-            <input type="hidden" name="back" value={back} />
-            <PendingButton className="btn btn-primary min-h-11 px-4 py-2.5 text-base">
-              <CheckCheck className="h-5 w-5" aria-hidden /> {t.seen}
-            </PendingButton>
-          </form>
-          <details className="text-sm">
-            <summary className="cursor-pointer font-medium text-neutral-600 hover:text-brand">{t.followup}</summary>
-            <form action={answerQuestion} className="mt-2 space-y-2">
-              <input type="hidden" name="id" value={q.id} />
-              <input type="hidden" name="back" value={back} />
-              <input type="hidden" name="kind" value="rueckfrage" />
-              <textarea name="text" rows={3} required placeholder={t.followupPh} className="field block w-full" />
-              <GermanHint />
-              <PendingButton>{t.send}</PendingButton>
-            </form>
-          </details>
-        </div>
-      )}
-
-      {iAsked && q.status === "beantwortet" && !isInfo && (
-        <form action={markSeen}>
-          <input type="hidden" name="id" value={q.id} />
-          <input type="hidden" name="back" value={back} />
-          <PendingButton className="btn btn-primary min-h-11 px-4 py-2.5 text-base">
-            <CheckCheck className="h-5 w-5" aria-hidden /> {t.seen}
-          </PendingButton>
-        </form>
+      {/* info (recipient) and answer (asker): "Gesehen" closes it; "Rückfrage" closes it and opens a new question (A6) */}
+      {((iAmAsked && q.status === "offen" && isInfo) || (iAsked && q.status === "beantwortet" && !isInfo)) && (
+        <SeenBox id={q.id} back={back} t={{ seen: t.seen, followup: t.followup, followupPh: isInfo ? t.followupPh : t.followupAfterPh, send: t.send, cancel: t.cancel }} />
       )}
 
       {iAmAsked && !isInfo && (q.status === "beantwortet" || q.status === "erledigt") && (

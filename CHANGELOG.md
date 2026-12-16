@@ -1,5 +1,9 @@
 # Changelog
 
+## Bei mir: „Rückfrage“ auch nach einer Antwort (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0099_followup_after_answer.sql`: `question_followup` – wer gefragt hat, kann nach einer Antwort statt „Gesehen“ eine Rückfrage stellen. Die beantwortete Frage wird erledigt, eine neue Frage geht an die andere Seite mit „Es geht um: … – Antwort: …“ (wie bei Infos, Regel A6).
+- `components/questions/SeenBox.tsx`: „Gesehen“ und „Rückfrage“ als zwei gleich große Knöpfe, für Infos und für Antworten.
+
 ## Bei mir: ein Klick = einmal gesendet, „Kauf melden“ sichtbar (16.12.2026, Branch `dev`, WICH-26.1)
 - `components/questions/PendingButton.tsx`: Knopf ist gesperrt, solange gesendet wird (vorher kam bei Doppelklick die Frage zweimal); in allen Formularen von „Bei mir“ und „Fragen zu diesem Ticket“.
 - `lib/questions/actions.ts`: Meldungen aufs Handy werden mit `after()` erst nach der Antwort an den Browser gesendet – der Klick reagiert sofort.

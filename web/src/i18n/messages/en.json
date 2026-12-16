@@ -3048,6 +3048,7 @@
     "notePh": "Your note …",
     "noPh": "Why not? What instead?",
     "followupPh": "What do you still need to decide?",
+    "followupAfterPh": "What else do you want to know or add?",
     "send": "Send",
     "cancel": "Cancel",
     "changeAnswer": "Change answer",
