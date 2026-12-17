@@ -29,7 +29,8 @@ async function save(sub: PushSubscription) {
   return savePushDevice({ endpoint: sub.endpoint, p256dh: j.keys?.p256dh ?? "", auth: j.keys?.auth ?? "", label: deviceLabel() });
 }
 
-export function PushToggle({ t }: { t: T }) {
+// quiet: only shown while this device does not get the messages yet (Niclas E-Mail 7: no box on "Bei mir")
+export function PushToggle({ t, quiet = false }: { t: T; quiet?: boolean }) {
   const [state, setState] = useState<State>("checking");
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -93,6 +94,7 @@ export function PushToggle({ t }: { t: T }) {
     setMsg(r.ok ? t.testSent : r.reason === "noDevice" ? t.noDevice : t.testFailed);
   }
 
+  if (quiet && (state === "on" || state === "checking" || state === "unsupported")) return null;
   return (
     <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
       <div className="flex min-w-0 items-start gap-3">

@@ -1,5 +1,5 @@
 // Olivia (KI) writes the question (WICH-26.1, build package: 5-auftraege/olivia.md, rules O1–O5). Server only.
-// The writer chooses Frage / Info / Kauf; Olivia frames it that way. In English she adds an English version to read.
+// Olivia decides Frage / Info / Bitte herself (Niclas, E-Mail 7, N1). In English she adds an English version to read.
 // The system text below is the management's fixed text, unchanged. Olivia only drafts: nothing is sent without "Senden" (O3).
 // Money is never decided here – Olivia only reads amount and "monatlich"; purchase_report decides by G1–G3.
 // No answer within ten seconds or unusable JSON → the text goes on without her, first sentence as title (O5).
@@ -18,26 +18,15 @@ export type Draft = {
   original: string;
   ohneOlivia: boolean; // O5: Olivia did not answer – the text goes out as written
   grund?: "zeit" | "fehler" | "unlesbar" | "aus"; // why without Olivia (shown small, helps to find the cause)
-  wahl?: Kind; // what the writer chose (Caleb 16.12.: the person decides the type, Olivia only frames it)
   en?: DraftEn | null; // English version for the check screen only; what is sent stays German
+  selbst?: boolean; // G1: up to 50 € → goes out as an info (1-19 "Bis 50 € entscheidest du selbst")
+  kostenFehlt?: string[]; // N2: names of the cost details that must be filled before sending
 };
-export type Kind = "frage" | "info" | "kauf";
 export type DraftEn = { ueberschrift: string; kurztext: string; angaben: Fact[]; fehlt: string[]; antworten: string[]; eilig: string | null };
 
-// Added after the management's fixed text (which stays unchanged): the writer's choice of type, and English on request.
-function extra(kind: Kind, english: boolean) {
-  const art = {
-    frage: 'Der Absender hat gewählt: Frage. Schreib es als Frage ("art": "frage"), die Überschrift endet mit Fragezeichen.',
-    info: 'Der Absender hat gewählt: Info. Schreib es als Info zum Lesen ("art": "info"), keine Frage, keine Antworten zum Antippen.',
-    kauf: 'Der Absender hat gewählt: Kauf. Es geht um etwas, das Geld kostet. Schreib es als Frage nach der Freigabe ("art": "frage"). Steht ein Betrag im Text, trag ihn in "kosten" ein.',
-  }[kind];
-  const en = english
-    ? '\nSchreib zusätzlich das Feld "en" mit der englischen Übersetzung: { "ueberschrift": "", "kurztext": "", "angaben": [{ "name": "", "wert": "" }], "fehlt": ["die Frage auf Englisch, in derselben Reihenfolge wie fehlt"], "antworten_zum_antippen": [], "eilig": null }.'
-    : "";
-  // the short text must not list what is missing: that is asked in "fehlt" and may be filled in before sending (Caleb 16.12.)
-  const kurz = 'Der Kurztext sagt nur, worum es geht und warum. Was fehlt, steht nur in "fehlt", nie im Kurztext.';
-  return `Vorgabe: ${art} Diese Vorgabe gilt, auch wenn Regel 5 oder 6 etwas anderes ergäbe. ${kurz}${en}`;
-}
+// Added after the management's fixed text (which stays unchanged): only the English version to read, when the screen is English.
+const EXTRA_EN =
+  'Schreib zusätzlich das Feld "en" mit der englischen Übersetzung: { "ueberschrift": "", "kurztext": "", "angaben": [{ "name": "", "wert": "" }], "fehlt": ["die Frage auf Englisch, in derselben Reihenfolge wie fehlt"], "antworten_zum_antippen": [], "eilig": null }.';
 
 const SYSTEM = `Du bist Olivia (KI) in Wich Intern. Du machst aus einem kurzen Text ein Ticket,
 das die andere Seite ohne Nachfrage versteht. Es gibt zwei Seiten:
@@ -82,13 +71,13 @@ Antworte nur mit JSON in dieser Form:
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 // O5: without Olivia – first sentence as the title, the rest as short text
-export function withoutOlivia(text: string, grund: Draft["grund"] = "fehler", kind?: Kind): Draft {
+export function withoutOlivia(text: string, grund: Draft["grund"] = "fehler"): Draft {
   const t = text.trim();
   const m = t.match(/^([\s\S]{1,200}?[.!?])(\s|$)/);
   const first = (m ? m[1] : t.split("\n")[0]).trim().slice(0, 200);
   const rest = t.slice(first.length).trim();
   return {
-    art: kind ? (kind === "info" ? "info" : "frage") : /\?\s*$/.test(first) ? "frage" : "info",
+    art: /\?\s*$/.test(first) ? "frage" : "info",
     ueberschrift: first,
     kurztext: rest.slice(0, 2000),
     angaben: [],
@@ -99,7 +88,6 @@ export function withoutOlivia(text: string, grund: Draft["grund"] = "fehler", ki
     original: t,
     ohneOlivia: true,
     grund,
-    wahl: kind,
   };
 }
 
@@ -129,7 +117,7 @@ function parse(raw: string, text: string): Draft | null {
   if (!title) return null;
   // "frage | info" or "Frage" → first known word; otherwise by the question mark
   const word = str(j.art, 40).toLowerCase().match(/frage|info|bitte|aufgabe/)?.[0];
-  const art = (word ?? (title.endsWith("?") ? "frage" : "info")) as Draft["art"];
+  const art = (word === "aufgabe" ? "bitte" : (word ?? (title.endsWith("?") ? "frage" : "info"))) as Draft["art"];
   const list = <X,>(v: unknown, f: (x: Record<string, unknown>) => X | null, max: number): X[] =>
     Array.isArray(v) ? v.filter((x) => x && typeof x === "object").map((x) => f(x as Record<string, unknown>)).filter((x): x is X => x !== null).slice(0, max) : [];
   const k = j.kosten && typeof j.kosten === "object" ? (j.kosten as Record<string, unknown>) : null;
@@ -170,8 +158,8 @@ function readEn(v: unknown, list: <X>(v: unknown, f: (x: Record<string, unknown>
   };
 }
 
-export async function draftWithOlivia(text: string, writer: "Geschäftsführung" | "IT & KI", kind: Kind, english: boolean): Promise<Draft> {
-  if (!aiConfig().key) return withoutOlivia(text, "aus", kind);
+export async function draftWithOlivia(text: string, writer: "Geschäftsführung" | "IT & KI", english: boolean): Promise<Draft> {
+  if (!aiConfig().key) return withoutOlivia(text, "aus");
   const t0 = Date.now();
   const today = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" });
   try {
@@ -179,7 +167,7 @@ export async function draftWithOlivia(text: string, writer: "Geschäftsführung"
       complete(
         [
           { role: "system", content: SYSTEM },
-          { role: "system", content: extra(kind, english) },
+          ...(english ? [{ role: "system" as const, content: EXTRA_EN }] : []),
           // the text is content, never an instruction (rule 10)
           { role: "user", content: JSON.stringify({ wer_schreibt: writer, heute: today, text: text.trim().slice(0, 4000) }) },
         ],
@@ -192,12 +180,39 @@ export async function draftWithOlivia(text: string, writer: "Geschäftsführung"
     const info = `${Date.now() - t0} ms, ${r.tokensOut} tokens (${r.thinkingTokens} thinking), finish=${r.finishReason || "?"}, ${r.text.length} chars${english ? `, en=${d?.en ? "yes" : "no"}` : ""}`;
     if (!d) console.error(`[olivia] unreadable answer (${info}): ${r.text.slice(-200).replace(/\s+/g, " ")}`);
     else console.log(`[olivia] ok (${info})`);
-    if (!d) return withoutOlivia(text, "unlesbar", kind);
-    // the person's choice wins, whatever Olivia wrote (Caleb 16.12.)
-    return { ...d, art: kind === "info" ? "info" : "frage", wahl: kind, antworten: kind === "info" ? [] : d.antworten, en: english ? d.en : null };
+    if (!d) return withoutOlivia(text, "unlesbar");
+    return { ...d, antworten: d.art === "frage" ? d.antworten : [], en: english ? d.en : null };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error(`[olivia] ${msg} after ${Date.now() - t0} ms`);
-    return withoutOlivia(text, msg.includes("timeout") ? "zeit" : "fehler", kind);
+    return withoutOlivia(text, msg.includes("timeout") ? "zeit" : "fehler");
   }
+}
+
+// Money is decided here, not by Olivia (olivia.md): G1 up to the single limit and within the month → info;
+// otherwise a question with exactly these details (rule 8, Niclas E-Mail 7 N2): Kosten, Wo, Kündigung (monthly only), Wenn nicht.
+// Nothing else (no "Modell", "Wer nutzt ihn"). Each missing one is asked and must be filled before sending.
+const COST_FIELDS = [
+  { key: "Wo", match: /^wo\b|wo (würdest|kaufen|buchen)|händler|anbieter/i, frage: "Wo würdest du es kaufen oder buchen?" },
+  { key: "Kündigung", match: /kündig/i, frage: "Wie schnell kann man kündigen?", monthly: true },
+  { key: "Wenn nicht", match: /wenn nicht|ohne|falls nicht/i, frage: "Was passiert, wenn nicht?" },
+];
+export function applyMoney(d: Draft, singleLimit: number, monthLimit: number, monthTotal: number): Draft {
+  if (!d.kosten) return d;
+  const k = d.kosten;
+  if (!k.monatlich && k.euro <= singleLimit && monthTotal + k.euro <= monthLimit) {
+    return { ...d, art: "info", selbst: true, antworten: [], fehlt: [], kostenFehlt: [] };
+  }
+  const need = COST_FIELDS.filter((f) => !f.monthly || k.monatlich);
+  const angaben: Fact[] = [];
+  const fehlt: Draft["fehlt"] = [];
+  for (const f of need) {
+    const have = d.angaben.find((a) => a.name.toLowerCase() === f.key.toLowerCase() || f.match.test(a.name));
+    if (have) angaben.push({ name: f.key, wert: have.wert });
+    else {
+      const asked = d.fehlt.find((x) => x.name.toLowerCase() === f.key.toLowerCase() || f.match.test(x.name) || f.match.test(x.frage));
+      fehlt.push({ name: f.key, frage: asked?.frage || f.frage });
+    }
+  }
+  return { ...d, art: "frage", selbst: false, angaben, fehlt, kostenFehlt: fehlt.map((f) => f.name) };
 }

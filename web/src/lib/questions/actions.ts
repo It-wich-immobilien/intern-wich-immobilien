@@ -8,7 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { sendPendingPush } from "@/lib/push/send";
 import { vapidKeys } from "@/lib/push/webpush";
-import { draftWithOlivia, type Draft, type Fact, type Kind } from "@/lib/questions/olivia";
+import { applyMoney, draftWithOlivia, type Draft, type Fact } from "@/lib/questions/olivia";
+import { serviceClient } from "@/lib/supabase/service";
 import { getLocale } from "@/i18n/server";
 
 function code(message: string) {
@@ -16,6 +17,7 @@ function code(message: string) {
   if (message.includes("reason required")) return "reasonRequired";
   if (message.includes("missing fields")) return "missingFields";
   if (message.includes("cost missing")) return "costMissing";
+  if (message.includes("cost details missing")) return "costDetailsMissing";
   if (message.includes("undo expired")) return "undoExpired";
   if (message.includes("too many choices")) return "tooManyChoices";
   if (message.includes("invalid answer")) return "invalidAnswer";
@@ -54,38 +56,6 @@ async function afterChange() {
   });
 }
 
-export async function askQuestion(formData: FormData) {
-  const key = String(formData.get("key") ?? "");
-  const to = back(formData.get("back"), `/tickets/${key}`);
-  const { as, blocked } = await actingFor();
-  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
-  const choices = [1, 2, 3].map((i) => String(formData.get(`choice${i}`) ?? "").trim()).filter(Boolean);
-  const supabase = await createClient();
-  const info = formData.get("kind") === "info";
-  const { error } = info
-    ? await supabase.rpc("question_inform", {
-        p_ticket: String(formData.get("ticket") ?? ""),
-        p_to: String(formData.get("to") ?? ""),
-        p_title: String(formData.get("title") ?? ""),
-        p_short: String(formData.get("short") ?? ""),
-        p_more: String(formData.get("more") ?? ""),
-        p_as: as,
-      })
-    : await supabase.rpc("question_ask", {
-        p_ticket: String(formData.get("ticket") ?? ""),
-        p_to: String(formData.get("to") ?? ""),
-        p_title: String(formData.get("title") ?? ""),
-        p_short: String(formData.get("short") ?? ""),
-        p_suggestion: String(formData.get("suggestion") ?? ""),
-        p_choices: choices,
-        p_more: String(formData.get("more") ?? ""),
-        p_as: as,
-      });
-  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
-  await afterChange();
-  redirect(withParam(to, "frage", info ? "info" : "gestellt"));
-}
-
 export async function answerQuestion(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const to = back(formData.get("back"), "/bei-mir");
@@ -94,14 +64,38 @@ export async function answerQuestion(formData: FormData) {
   const kind = String(formData.get("kind") ?? "");
   const text = String(formData.get("text") ?? "");
   const supabase = await createClient();
-  const { error } =
-    kind === "rueckfrage"
-      ? await supabase.rpc("question_followup", { p_question: id, p_text: text, p_as: as })
-      : await supabase.rpc("question_answer", { p_question: id, p_kind: kind, p_text: text, p_as: as });
+  let immer: string | null = null;
+  let error: { message: string } | null = null;
+  if (kind === "rueckfrage") {
+    // A4: IT & KI gives one or two ready answers (w1*, w2); the management writes freely
+    const choices = [formData.get("w1"), formData.get("w2")].map((x) => String(x ?? "").trim()).filter(Boolean);
+    ({ error } = await supabase.rpc("question_followup", { p_question: id, p_text: text, p_as: as, p_choices: choices }));
+  } else if (kind === "bitte_ok" || kind === "bitte_nein") {
+    ({ error } = await supabase.rpc("question_bitte_done", { p_question: id, p_ok: kind === "bitte_ok", p_text: text, p_as: as }));
+  } else {
+    const r = await supabase.rpc("question_answer", { p_question: id, p_kind: kind, p_text: text, p_as: as });
+    error = r.error;
+    immer = (r.data as string | null) ?? null;
+  }
   if (error) redirect(withParam(to, "frageFehler", code(error.message)));
   await afterChange();
-  // screen 1-10: "Ja gesendet." with "Rückgängig" – also for a Rückfrage (Caleb 16.12.)
+  // 1-16: "immer" in the answer → ask right away whether it should always apply (G6)
+  if (immer) redirect(withParam(withParam("/bei-mir", "immer", id), "satz", immer));
+  // 1-10: "Ja gesendet." with "Rückgängig"
   redirect(withParam(withParam(withParam(to, "rueck", id), "was", kind), "um", String(Date.now())));
+}
+
+// 1-16: "Ja, ab jetzt immer" / "Text ändern" → rule; "Nur dieses Mal" → nothing (G6, G7)
+export async function ruleFromAnswer(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(withParam("/bei-mir", "frageFehler", "previewOnly"));
+  if (formData.get("mode") === "nein") redirect("/bei-mir");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("question_rule_from_answer", { p_question: id, p_text: String(formData.get("text") ?? ""), p_as: as });
+  if (error) redirect(withParam(withParam("/bei-mir", "immer", id), "frageFehler", code(error.message)));
+  revalidatePath("/bei-mir");
+  redirect("/bei-mir?tab=regeln");
 }
 
 // take an answer back (for 2 minutes, checked in the database)
@@ -118,19 +112,6 @@ export async function undoAnswer(formData: FormData) {
   if (error) redirect(withParam(to, "frageFehler", code(error.message)));
   await afterChange();
   redirect(withParam(to, "zurueck", "1"));
-}
-
-// Nachtrag: add a note while the other side is on it (who is on it does not change)
-export async function addNote(formData: FormData) {
-  const id = String(formData.get("id") ?? "");
-  const to = back(formData.get("back"), "/bei-mir");
-  const { as, blocked } = await actingFor();
-  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("question_note", { p_question: id, p_text: String(formData.get("text") ?? ""), p_as: as });
-  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
-  await afterChange();
-  redirect(withParam(to, "gesendet", "1"));
 }
 
 export async function answerFollowup(formData: FormData) {
@@ -157,30 +138,6 @@ export async function markSeen(formData: FormData) {
   redirect(to);
 }
 
-// ---- money (G1–G5) ----
-export async function reportPurchase(formData: FormData) {
-  const key = String(formData.get("key") ?? "");
-  const to = back(formData.get("back"), `/tickets/${key}`);
-  const { as, blocked } = await actingFor();
-  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
-  const raw = String(formData.get("amount") ?? "").trim();
-  // German "1.234,50" or "49,90"; also "49.90"
-  const amount = Number(raw.includes(",") ? raw.replace(/\./g, "").replace(",", ".") : raw);
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("purchase_report", {
-    p_ticket: String(formData.get("ticket") ?? ""),
-    p_to: String(formData.get("to") ?? ""),
-    p_what: String(formData.get("what") ?? ""),
-    p_amount: Number.isFinite(amount) ? amount : 0,
-    p_recurring: formData.get("recurring") === "on",
-    p_why: String(formData.get("why") ?? ""),
-    p_as: as,
-  });
-  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
-  await afterChange();
-  redirect(withParam(to, "kauf", String(data ?? "info")));
-}
-
 export async function bookPurchase(formData: FormData) {
   const to = back(formData.get("back"), "/bei-mir");
   const { as, blocked } = await actingFor();
@@ -204,21 +161,8 @@ export async function undoPurchase(formData: FormData) {
   redirect(withParam(to, "gesendet", "1"));
 }
 
-// ---- limits (G4) and rules (G7): only management ----
-export async function setLimits(formData: FormData) {
-  const to = "/bei-mir#regeln";
-  const { as, blocked } = await actingFor();
-  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
-  const num = (k: string) => Number(String(formData.get(k) ?? "").replace(",", "."));
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("ticket_limits_set", { p_single: num("single"), p_month: num("month"), p_as: as });
-  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
-  revalidatePath("/bei-mir");
-  redirect(withParam(to, "gesendet", "1"));
-}
-
 export async function setRule(formData: FormData) {
-  const to = "/bei-mir#regeln";
+  const to = "/bei-mir?tab=regeln";
   const { as, blocked } = await actingFor();
   if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
   const supabase = await createClient();
@@ -233,74 +177,115 @@ export async function setRule(formData: FormData) {
   redirect(withParam(to, "gesendet", "1"));
 }
 
-// ---- "+ Neu": Olivia (KI) drafts, the person checks and sends (O3) ----
-export async function oliviaDraft(text: string, kind: Kind): Promise<Draft | null> {
-  const viewer = await getViewer();
-  if (!viewer || !text.trim() || !["frage", "info", "kauf"].includes(kind)) return null;
-  // IT & KI first: someone with both roles writes as IT & KI here (Caleb)
-  return draftWithOlivia(text, viewer.viewAdmin ? "IT & KI" : "Geschäftsführung", kind, (await getLocale()) === "en");
+export async function addRule(formData: FormData) {
+  const to = "/bei-mir?tab=regeln";
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("ticket_rule_add", { p_text: String(formData.get("text") ?? ""), p_as: as });
+  if (error) redirect(withParam(withParam(to, "regel", "neu"), "frageFehler", code(error.message)));
+  revalidatePath("/bei-mir");
+  redirect(to);
 }
 
-// Returns an error code instead of leaving the page, so the check screen keeps everything (Caleb 16.12.)
+// ---- "+ Neu": Olivia (KI) drafts, the person checks and sends (O3) ----
+export async function oliviaDraft(text: string): Promise<Draft | null> {
+  const viewer = await getViewer();
+  if (!viewer || !text.trim()) return null;
+  // IT & KI first: someone with both roles writes as IT & KI here (Caleb)
+  const d = await draftWithOlivia(text, viewer.viewAdmin ? "IT & KI" : "Geschäftsführung", (await getLocale()) === "en");
+  if (!d.kosten) return d;
+  // money: G1 → info, otherwise a question with exactly Kosten, Wo, Kündigung, Wenn nicht (decided here, not by Olivia)
+  const supabase = await createClient();
+  const [{ data: s }, { data: total }] = await Promise.all([
+    supabase.from("ticket_settings").select("single_limit, month_limit").eq("id", 1).maybeSingle(),
+    supabase.rpc("purchases_month_total", { p_user: viewer.actingAs?.id ?? viewer.id }),
+  ]);
+  return applyMoney(d, Number(s?.single_limit ?? 50), Number(s?.month_limit ?? 200), Number(total ?? 0));
+}
+
+// "Bild dazu": one picture, made small in the browser (JPEG data URL); stored under fragen/<question>/… (service key)
+async function saveImage(questionId: string, dataUrl: string): Promise<string | null> {
+  const m = dataUrl.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+  if (!m) return null;
+  const bytes = Buffer.from(m[1], "base64");
+  if (bytes.length > 2_000_000) return null;
+  const path = `fragen/${questionId}/${crypto.randomUUID()}.jpg`;
+  const db = serviceClient();
+  const { error } = await db.storage.from("ticket-files").upload(path, bytes, { contentType: "image/jpeg", upsert: false });
+  if (error) {
+    console.error("[bild dazu]", error.message);
+    return null;
+  }
+  await db.from("ticket_questions").update({ images: [path] }).eq("id", questionId);
+  return path;
+}
+
 export async function sendNew(_prev: { error: string } | null, formData: FormData): Promise<{ error: string } | null> {
   const { as, blocked } = await actingFor();
   if (blocked) return { error: "previewOnly" };
+  const viewer = await getViewer();
+  if (!viewer) return { error: "notAllowed" };
   let d: Draft;
   try {
     d = JSON.parse(String(formData.get("draft") ?? "")) as Draft;
   } catch {
     return { error: "generic" };
   }
-  // without a ticket is allowed; it can be linked later (Caleb 16.12.)
-  const ticket = String(formData.get("ticket") ?? "") || null;
-  const person = String(formData.get("to") ?? "");
-  // what was missing: filled in → a fact; left empty → "Noch offen, klärt IT & KI" (O1)
-  const facts: Fact[] = [
-    ...(d.angaben ?? []),
-    ...(d.fehlt ?? []).map((f, i) => {
-      const v = String(formData.get(`fehlt${i}`) ?? "").trim();
-      return { name: f.name, wert: v, offen: !v };
-    }),
-  ];
-  const more = d.ohneOlivia ? "" : d.original;
-  // the writer's choice decides the way (Caleb 16.12.); older drafts without a choice: as before
-  const kind: Kind = d.wahl ?? (d.kosten && d.kosten.euro > 0 ? "kauf" : d.art === "info" ? "info" : "frage");
-  if (kind === "kauf") {
-    // amount typed in on the check screen (when Olivia found none in the text)
-    const typed = Number(String(formData.get("kostenEuro") ?? "").replace(",", "."));
-    if (Number.isFinite(typed) && typed > 0) {
-      d.kosten = { euro: Math.round(typed * 100) / 100, monatlich: formData.get("kostenMonat") === "1", schon_bezahlt: false, was: d.kosten?.was ?? "" };
-    }
-    if (!d.kosten || !(d.kosten.euro > 0)) return { error: "costMissing" };
-  }
   const supabase = await createClient();
-  const { error } =
-    kind === "kauf" && d.kosten
+  const me = viewer.actingAs?.id ?? viewer.id;
+  // who gets it: the management (1-17 has no choice); with two people in management the first other one
+  const { data: partners } = await supabase.rpc("question_partners");
+  const person = ((partners ?? []) as { id: string; management: boolean }[]).find((p) => p.management && p.id !== me)?.id;
+  if (!person) return { error: "notAllowed" };
+
+  // what was missing (1-18): filled in → a detail; empty → "noch offen" – except the cost details (N2): then nothing goes out
+  const filled = (d.fehlt ?? []).map((f, i) => ({ name: f.name, wert: String(formData.get(`fehlt${i}`) ?? "").trim() }));
+  if ((d.kostenFehlt ?? []).some((n) => !filled.find((f) => f.name === n)?.wert)) return { error: "costDetailsMissing" };
+  const facts: Fact[] = [...(d.angaben ?? []), ...filled.map((f) => ({ name: f.name, wert: f.wert, offen: !f.wert }))];
+
+  // "Es geht um …" (Niclas E-Mail 7, A4): only when written from a task's page; then that is the one line
+  const ticketKey = String(formData.get("ticket") ?? "");
+  let ticket: string | null = null;
+  let kurz = d.kurztext;
+  let more = d.ohneOlivia ? "" : d.original;
+  if (ticketKey) {
+    const { data: t } = await supabase.from("it_tickets").select("id, title").eq("key", ticketKey).is("deleted_at", null).maybeSingle();
+    if (t) {
+      ticket = t.id;
+      kurz = `Es geht um „${t.title}“.`;
+      more = [d.kurztext, more].filter(Boolean).join("\n\n");
+    }
+  }
+
+  const { data: rid, error } =
+    d.kosten && d.kosten.euro > 0
       ? await supabase.rpc("purchase_report", {
           p_ticket: ticket, p_to: person, p_what: d.kosten.was || d.ueberschrift, p_amount: d.kosten.euro, p_recurring: d.kosten.monatlich,
-          p_why: d.kurztext, p_as: as, p_title: d.ueberschrift, p_more: more, p_facts: facts,
+          p_why: kurz, p_as: as, p_title: d.ueberschrift, p_more: more, p_facts: facts,
         })
-      : kind === "info"
-        ? await supabase.rpc("question_inform", { p_ticket: ticket, p_to: person, p_title: d.ueberschrift, p_short: d.kurztext, p_more: more, p_as: as, p_facts: facts })
+      : d.art === "info"
+        ? await supabase.rpc("question_inform", { p_ticket: ticket, p_to: person, p_title: d.ueberschrift, p_short: kurz, p_more: more, p_as: as, p_facts: facts })
         : await supabase.rpc("question_ask", {
-            p_ticket: ticket, p_to: person, p_title: d.ueberschrift, p_short: d.kurztext, p_suggestion: "", p_choices: d.antworten ?? [],
-            p_more: more, p_as: as, p_facts: facts,
+            p_ticket: ticket, p_to: person, p_title: d.ueberschrift, p_short: kurz, p_suggestion: "",
+            p_choices: d.art === "frage" ? (d.antworten ?? []) : [], p_more: more, p_as: as, p_facts: facts,
+            p_kind: d.art === "bitte" ? "bitte" : "frage",
           });
   if (error) return { error: code(error.message) };
-  await afterChange();
-  redirect("/bei-mir?tab=andere&gesendet=1");
-}
 
-// link a question to a ticket later (or move it)
-export async function linkTicket(formData: FormData) {
-  const to = back(formData.get("back"), "/bei-mir");
-  const { as, blocked } = await actingFor();
-  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("question_link_ticket", { p_question: String(formData.get("id") ?? ""), p_ticket: String(formData.get("ticket") ?? ""), p_as: as });
-  if (error) redirect(withParam(to, "frageFehler", code(error.message)));
-  revalidatePath("/", "layout");
-  redirect(withParam(to, "gesendet", "1"));
+  const image = String(formData.get("bild") ?? "");
+  if (image) {
+    // purchase_report answers "info"/"frage", the others the id → find the new one by title
+    let qid = typeof rid === "string" && /^[0-9a-f-]{36}$/.test(rid) ? rid : null;
+    if (!qid) {
+      const { data: q } = await supabase.from("ticket_questions").select("id").eq("asked_by", me).eq("title", d.ueberschrift)
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      qid = q?.id ?? null;
+    }
+    if (qid) await saveImage(qid, image);
+  }
+  await afterChange();
+  redirect("/bei-mir?gesendet=1");
 }
 
 // ---- phone ----

@@ -1,24 +1,24 @@
 "use client";
-// "+ Neu" (WICH-26.1, build package: screens 1-17 / 1-18, case 3): write as you speak → "Weiter" → Olivia (KI) makes a
-// clear question out of it and asks only what is still missing → check → "Senden". Nothing goes out before "Senden" (O3).
+// "+ Neu" for IT & KI (WICH-26.1), screens 1-17, 1-18 and 1-19 of the build package:
+//   1-17  "Was brauchst du?" – one text field, "Bild dazu", "Weiter" (Olivia (KI) writes, she decides Frage / Info / Bitte)
+//   1-18  check: what Olivia wrote, "Olivia (KI) fragt nur, was noch fehlt", the fields, "Senden" or "Text ändern"
+//   1-19  a small purchase goes out as an info: "Bis 50 € entscheidest du selbst. Es geht als Info raus."
+// With costs exactly Kosten, Wo, Kündigung (monthly only), Wenn nicht – without them it does not go out (Niclas, E-Mail 7, N2).
+// Nothing is sent without "Senden" (O3). The picture is made small here and never goes to Olivia.
 import { useActionState, useState, useTransition } from "react";
+import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import { oliviaDraft, sendNew } from "@/lib/questions/actions";
-import type { Draft, Kind } from "@/lib/questions/olivia";
-import { NO_TICKET, TicketPicker, type PickTicket } from "./TicketPicker";
+import type { Draft } from "@/lib/questions/olivia";
 
 type T = {
-  title: string; placeholder: string; noCustomerData: string; ticket: string; to: string; next: string; thinking: string;
-  back: string; send: string; changeText: string; missing: string; missingCount: string; leaveEmpty: string; open: string;
-  withoutOlivia: string; answersToTap: string; costs: string; perMonth: string; once: string; urgent: string;
-  kinds: { frage: string; info: string; bitte: string; aufgabe: string; kauf: string };
-  kindAsk: string; kindHint: string; costAsk: string; costOnlyNumbers: string; costOncePick: string; costMonthPick: string;
-  why: { zeit: string; fehler: string; unlesbar: string; aus: string };
-  retry: string; sendOpen: string;
-  picker: { search: string; recent: string; results: string; none: string; open: string; change: string; belongsTo: string; noTicket: string; noTicketChosen: string; all: string; openOnly: string };
+  zurueck: string; titel: string; ph: string; bild: string; bildWeg: string; weiter: string; schreibt: string; kundendaten: string;
+  esGehtUm: string; art: { frage: string; info: string; aufgabe: string }; kifrage: string; angabe: string; angaben: string;
+  leerOffen: string; hierSchreiben: string; kuendPh: string; selbst: string; senden: string; textAendern: string; pflicht: string;
+  einmalig: string; imMonat: string; kosten: string; ohneOlivia: string; nochmal: string;
 };
 
-function Send({ label, ready = true }: { label: string; ready?: boolean }) {
+function Send({ label, ready }: { label: string; ready: boolean }) {
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending || !ready} aria-busy={pending} className="kn h">
@@ -27,202 +27,125 @@ function Send({ label, ready = true }: { label: string; ready?: boolean }) {
   );
 }
 
-const eur = (n: number) => `${n.toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
-
-// amount: digits and one comma or dot, at most two decimals (no letters can be typed)
-function cleanAmount(v: string) {
-  const only = v.replace(/[^0-9.,]/g, "");
-  const i = only.search(/[.,]/);
-  if (i < 0) return only.slice(0, 7);
-  return (only.slice(0, i).slice(0, 7) + only[i] + only.slice(i + 1).replace(/[.,]/g, "").slice(0, 2));
+// make the picture small (longest side 1280 px, JPEG) so it fits through the form
+async function shrink(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, bad) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = bad;
+      i.src = url;
+    });
+    const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * k);
+    c.height = Math.round(img.height * k);
+    c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.75);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
-const amountValue = (v: string) => Number(v.replace(",", "."));
 
-export function NewQuestion({ tickets, recentIds, statusLabel, people, defaultTicket, errors, t }: {
-  tickets: PickTicket[]; recentIds: string[]; statusLabel: Record<string, string>; people: { id: string; name: string }[]; defaultTicket?: string;
-  errors: Record<string, string>; t: T;
-}) {
+export function NewQuestion({ ticketKey, ticketTitle, errors, t }: { ticketKey?: string; ticketTitle?: string; errors: Record<string, string>; t: T }) {
   const [text, setText] = useState("");
-  const [ticket, setTicket] = useState(defaultTicket ?? "");
-  const [person, setPerson] = useState(people.length === 1 ? people[0].id : "");
+  const [bild, setBild] = useState<{ name: string; data: string } | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, start] = useTransition();
-  const [kind, setKind] = useState<Kind | "">("");
-  const [amount, setAmount] = useState("");
+  const [filled, setFilled] = useState<Record<number, string>>({});
   const [sent, sendAction] = useActionState(sendNew, null);
-  const [filled, setFilled] = useState<Record<number, boolean>>({});
+  const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
 
+  // ---------- 1-17 ----------
   if (!draft) {
     return (
-      <>
+      <div style={{ display: "contents" }}>
+        <div className="t-kopf"><Link href="/bei-mir">{t.zurueck}</Link></div>
         <div className="t-inhalt">
-          <h3>{t.title}</h3>
-          <textarea className="feld" rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={t.placeholder} autoFocus readOnly={busy} aria-busy={busy} style={busy ? { opacity: 0.6 } : undefined} />
-          <p className="ruhe" style={{ textAlign: "left", padding: 0, fontSize: 13 }}>{t.noCustomerData}</p>
-          <div className="f-feld" style={busy ? { opacity: 0.6, pointerEvents: "none" } : undefined}>
-            <span>{t.kindAsk}</span>
-            <div className="chips" role="radiogroup" aria-label={t.kindAsk}>
-              {(["frage", "info", "kauf"] as const).map((k) => (
-                <button key={k} type="button" role="radio" aria-checked={kind === k} className={kind === k ? "an" : ""} onClick={() => setKind(k)}>
-                  {t.kinds[k]}
-                </button>
-              ))}
-            </div>
-            <small className="ruhe" style={{ textAlign: "left", padding: 0, fontSize: 12.5 }}>{t.kindHint}</small>
+          <h3>{t.titel}</h3>
+          <textarea className="feld" rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={t.ph} autoFocus readOnly={busy} />
+          {ticketTitle && <p className="ruhe li">{t.esGehtUm.replace("{t}", ticketTitle)}</p>}
+          <p className="ruhe li">{t.kundendaten}</p>
+          <div className="n-zeile">
+            {bild ? (
+              <>
+                <span className="dazu k">{bild.name}</span>
+                <button type="button" onClick={() => setBild(null)}>{t.bildWeg}</button>
+              </>
+            ) : (
+              <label className="dazu">
+                {t.bild}
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    if (f) setBild({ name: f.name, data: await shrink(f) });
+                  }}
+                />
+              </label>
+            )}
           </div>
-          <div className="f-feld" style={busy ? { opacity: 0.6, pointerEvents: "none" } : undefined}>
-            <span>{t.ticket}</span>
-            <TicketPicker tickets={tickets} recentIds={recentIds} value={ticket} onChange={setTicket} statusLabel={statusLabel} allowNone t={t.picker} />
-          </div>
-          {people.length > 1 && (
-            <label className="f-feld">
-              <span>{t.to}</span>
-              <select className="feld ein" value={person} onChange={(e) => setPerson(e.target.value)} required disabled={busy} style={{ minHeight: 46 }}>
-                <option value="">–</option>
-                {people.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
         </div>
         <div className="t-unten">
-          <button
-            type="button"
-            className="kn h"
-            disabled={busy || !text.trim() || !ticket || !person || !kind}
-            onClick={() => kind && start(async () => { setFilled({}); setAmount(""); setDraft(await oliviaDraft(text, kind)); })}
-          >
-            {busy ? t.thinking : t.next}
+          <button type="button" className="kn h" disabled={busy || !text.trim()} aria-busy={busy}
+            onClick={() => start(async () => { setFilled({}); setDraft(await oliviaDraft(text)); })}>
+            {busy ? t.schreibt : t.weiter}
           </button>
         </div>
-      </>
+      </div>
     );
   }
 
-  // Empty fields are allowed (build package screen 1-18: "Leer heißt: noch offen"), but the button says so.
-  const stillOpen = draft.fehlt.filter((_, i) => !filled[i]).length;
-  // English version to read (only when the screen is English); what is sent stays German for the other side
+  // ---------- 1-18 / 1-19 ----------
+  const art = draft.art === "info" ? "info" : draft.art === "bitte" ? "aufgabe" : "frage";
+  const zei = { frage: "?", info: "i", aufgabe: "+" }[art];
   const en = draft.en ?? null;
-  const show = {
-    ueberschrift: en?.ueberschrift || draft.ueberschrift,
-    kurztext: en ? en.kurztext : draft.kurztext,
-    angaben: en && en.angaben.length === draft.angaben.length ? en.angaben : draft.angaben,
-    antworten: en && en.antworten.length === draft.antworten.length ? en.antworten : draft.antworten,
-    eilig: draft.eilig === "fehlt" ? draft.eilig : en?.eilig || draft.eilig,
-    frage: (i: number) => en?.fehlt[i] || draft.fehlt[i]?.frage,
-  };
-  const needAmount = (draft.wahl ?? "") === "kauf" && !draft.kosten;
-  const amountOk = !needAmount || amountValue(amount) > 0;
-  const wahl: Kind = draft.wahl ?? (draft.kosten ? "kauf" : draft.art === "info" ? "info" : "frage");
-  const z = wahl === "info" ? "z-info" : wahl === "kauf" ? "z-geld" : "z-frage";
-  const icon = wahl === "info" ? "i" : wahl === "kauf" ? "€" : "?";
+  const kurz = ticketTitle ? t.esGehtUm.replace("{t}", ticketTitle) : en ? en.kurztext : draft.kurztext;
+  const angaben = en && en.angaben.length === draft.angaben.length && !draft.kosten ? en.angaben : draft.angaben;
+  const facts = [
+    ...(draft.kosten && !draft.selbst ? [{ name: t.kosten, wert: `${eur(draft.kosten.euro)} ${draft.kosten.monatlich ? t.imMonat : t.einmalig}` }] : []),
+    ...angaben,
+  ];
+  const need = draft.kostenFehlt ?? [];
+  const ready = draft.fehlt.every((f, i) => !need.includes(f.name) || (filled[i] ?? "").trim() !== "");
   return (
     <form action={sendAction} style={{ display: "contents" }}>
       <input type="hidden" name="draft" value={JSON.stringify(draft)} />
-      <input type="hidden" name="ticket" value={ticket === NO_TICKET ? "" : ticket} />
-      <input type="hidden" name="to" value={person} />
-      <div className={`t-inhalt ${z}`}>
-        <div className="t-marke">
-          <i className="zei" aria-hidden="true">{icon}</i>
-          {t.kinds[wahl]}
-        </div>
-        <h3>{show.ueberschrift}</h3>
-        {show.kurztext && <p className="t-kurz">{show.kurztext}</p>}
-        {wahl === "kauf" && !draft.kosten && (
-          <div className="f-feld">
-            <span>{t.costAsk}</span>
-            <div style={{ display: "flex", gap: 8 }}>
-              <input
-                className="feld ein"
-                name="kostenEuro"
-                inputMode="decimal"
-                required
-                placeholder="€"
-                autoComplete="off"
-                value={amount}
-                onChange={(e) => setAmount(cleanAmount(e.target.value))}
-                aria-describedby="betrag-hinweis"
-                style={{ flex: 1 }}
-              />
-              <select className="feld ein" name="kostenMonat" defaultValue="0" style={{ width: "auto" }}>
-                <option value="0">{t.costOncePick}</option>
-                <option value="1">{t.costMonthPick}</option>
-              </select>
-            </div>
-            <small id="betrag-hinweis" className="ruhe" style={{ textAlign: "left", padding: 0, fontSize: 12.5 }}>{t.costOnlyNumbers}</small>
-          </div>
+      {ticketKey && <input type="hidden" name="ticket" value={ticketKey} />}
+      {bild && <input type="hidden" name="bild" value={bild.data} />}
+      <div className="t-kopf"><button type="button" onClick={() => setDraft(null)}>{t.zurueck}</button></div>
+      <div className={`t-inhalt z-${art}`}>
+        <div className="t-marke"><i className="zei" aria-hidden="true">{zei}</i>{t.art[art]}</div>
+        <h3>{en?.ueberschrift || draft.ueberschrift}</h3>
+        {kurz && <p className="t-kurz">{kurz}</p>}
+        {facts.length > 0 && (
+          <dl className="fakten">{facts.map((f, i) => <div key={i}><dt>{f.name}</dt><dd>{f.wert}</dd></div>)}</dl>
         )}
+        {draft.selbst && <p className="ruhe li">{t.selbst}</p>}
         {draft.ohneOlivia && (
-          <div className="kifrage" style={{ display: "grid", gap: 8 }}>
-            <small>{draft.grund ? t.why[draft.grund] : ""}</small>
-            {t.withoutOlivia}
-            <button type="button" className="kn" disabled={busy} onClick={() => kind && start(async () => setDraft(await oliviaDraft(text, kind)))}>
-              {busy ? t.thinking : t.retry}
-            </button>
-          </div>
-        )}
-        {(draft.kosten || show.angaben.length > 0 || draft.eilig) && (
-          <dl className="fakten">
-            {draft.kosten && (
-              <div>
-                <dt>{t.costs}</dt>
-                <dd>{eur(draft.kosten.euro)} {draft.kosten.monatlich ? t.perMonth : t.once}</dd>
-              </div>
-            )}
-            {show.angaben.map((a) => (
-              <div key={a.name}>
-                <dt>{a.name}</dt>
-                <dd>{a.wert}</dd>
-              </div>
-            ))}
-            {draft.eilig && (
-              <div className={draft.eilig === "fehlt" ? "offen" : ""}>
-                <dt>{t.urgent}</dt>
-                <dd>{draft.eilig === "fehlt" ? t.open : show.eilig}</dd>
-              </div>
-            )}
-          </dl>
-        )}
-        {show.antworten.length > 0 && (
-          <div>
-            <p className="ruhe" style={{ textAlign: "left", padding: "0 0 6px", fontSize: 13 }}>{t.answersToTap}</p>
-            <div className="chips">
-              {show.antworten.map((a) => (
-                <button key={a} type="button" tabIndex={-1}>
-                  {a}
-                </button>
-              ))}
-            </div>
-          </div>
+          <p className="ruhe li">{t.ohneOlivia} <button type="button" className="f-hilfe" onClick={() => start(async () => setDraft(await oliviaDraft(text)))}>{t.nochmal}</button></p>
         )}
         {draft.fehlt.length > 0 && (
-          <>
-            <div className="kifrage">
-              <small>{t.missing}</small>
-              {t.missingCount.replace("{n}", String(draft.fehlt.length))}
-            </div>
-            {draft.fehlt.map((f, i) => (
-              <label key={f.name} className="f-feld">
-                <span>{show.frage(i)}</span>
-                <input className="feld ein" name={`fehlt${i}`} placeholder={t.leaveEmpty} autoComplete="off" onChange={(e) => setFilled((m) => ({ ...m, [i]: e.target.value.trim() !== "" }))} />
-              </label>
-            ))}
-          </>
+          <div className="kifrage"><small>{t.kifrage}</small>{draft.fehlt.length === 1 ? t.angabe : t.angaben.replace("{n}", String(draft.fehlt.length))}</div>
         )}
+        {draft.fehlt.map((f, i) => (
+          <label key={f.name + i} className="f-feld">
+            <span>{(!draft.kosten && en?.fehlt[i]) || f.frage}</span>
+            <input className="feld ein" name={`fehlt${i}`} autoComplete="off" value={filled[i] ?? ""}
+              onChange={(e) => setFilled((m) => ({ ...m, [i]: e.target.value }))}
+              placeholder={need.includes(f.name) ? (f.name === "Kündigung" ? t.kuendPh : t.hierSchreiben) : t.leerOffen} />
+          </label>
+        ))}
       </div>
       <div className="t-unten">
-        {sent?.error && (
-          <p className="ok fehler" role="alert" style={{ margin: 0 }}>
-            {errors[sent.error] ?? errors.generic}
-          </p>
+        {(sent?.error || (!ready && need.length > 0)) && (
+          <div className="fehl" role="alert">{sent?.error ? (errors[sent.error] ?? errors.generic) : t.pflicht}</div>
         )}
-        <Send label={stillOpen ? t.sendOpen.replace("{n}", String(stillOpen)) : t.send} ready={amountOk} />
-        <button type="button" className="kn" onClick={() => setDraft(null)}>
-          {t.changeText}
-        </button>
+        <Send label={t.senden} ready={ready} />
+        <button type="button" className="kn" onClick={() => setDraft(null)}>{t.textAendern}</button>
       </div>
     </form>
   );

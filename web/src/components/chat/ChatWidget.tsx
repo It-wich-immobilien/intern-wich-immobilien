@@ -8,6 +8,7 @@
 //    zum Prüfen und „Ticket anlegen“ – angelegt wird erst mit diesem Klick, die Dateien kommen an das Ticket.
 import { oneQuestion } from "@/lib/ai/oneQuestion";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { Messages } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/client";
@@ -115,6 +116,8 @@ export function ChatWidget({
   voiceLanguages: string[];
 }) {
   const [ui, setUi] = useState<Ui | null>(null); // null until loaded in the browser
+  // Niclas (E-Mail 7, S1): the button covers the answers on "Bei mir" on the phone → not on these pages
+  const onInbox = (usePathname() ?? "").startsWith("/bei-mir");
   const [view, setView] = useState<"chat" | "list">("chat");
   const [chats, setChats] = useState<ChatItem[]>([]);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -667,6 +670,7 @@ export function ChatWidget({
   const current = chats.find((c) => c.id === ui.chatId);
   const iconBtn = "rounded p-1.5 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-40";
 
+  if (onInbox) return null;
   return (
     <div ref={panelRef} className={`${frame} flex flex-col overflow-hidden border-neutral-200 bg-white`} style={style} role="dialog" aria-label={t.title}>
       {/* Title bar: drag here to move the floating window */}

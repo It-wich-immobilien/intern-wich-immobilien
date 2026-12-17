@@ -1,5 +1,12 @@
 # Changelog
 
+## Bei mir genau nach Baupaket, Schritt 1 (17.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0109_baupaket_schritt1.sql`: Arten frage/info/bitte, Status offen/beantwortet/erledigt/rueckgaengig_machen/ungelesen, Rückfrage als Felder (`followup_by`, `followup_choices`, `followup_last`), Bilder (`images`). Alte Einträge werden umgestellt (rueckfrage → offen mit Rückfrage, rueckgaengig → rueckgaengig_machen, Info offen → ungelesen, regel → frage). Neue Funktionen `question_bitte_done`, `question_rule_from_answer`, `ticket_rule_add`; Grenzen kommen aus der Regel „grenzen“.
+- `app/bei-mir/page.tsx` neu nach 1-01 bis 1-24 (Liste, Der Reihe nach, Antwort ändern, Soll das immer gelten, Regeln, Geld). Logik in `lib/questions/view.ts` (wie `sicht()` der Vorführung), Knöpfe in `DetailActions.tsx`.
+- `+ Neu` nach 1-17 bis 1-19: Olivia (KI) wählt die Art, `applyMoney` entscheidet Info oder Frage, Kostenangaben Pflicht, Bild dazu (Route `bei-mir/bild`).
+- Entfernt: QuestionCard, AnswerBox, SeenBox, AskForm, TicketPicker, LinkTicket, Aktionen `askQuestion`, `reportPurchase`, `setLimits`, `addNote`, `linkTicket`. Kein Meldungs-Kasten und kein Chat-Knopf auf /bei-mir.
+- Doku `doku-updates/2026-12-17a.json`.
+
 ## Prüfliste: Übersetzen, prüfende Person mit Olivia, kein Raten bei leeren Tickets (16.12.2026, Branch `dev`, WICH-28)
 - Migration `0108_review_checklist_reviewer.sql`: `ticket_checks_save` erlaubt der prüfenden Person das erste Anlegen (nur solange keine Liste da ist).
 - `checksDraft`: auch für die prüfende Person; Fehler `empty`, wenn das Ticket kaum Inhalt hat. Editor: mehrzeilige Felder, Modus „nur Olivia“, `TextActions` (Übersetzen im Browser) auf Englisch; `lib/tickets/checkText.ts`.

@@ -7,6 +7,7 @@ import type { Messages } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
 import type { Viewer } from "@/lib/shell/viewer";
 import { Q_SELECT, type Purchase, type Question } from "./types";
+import { ZEI, artOf } from "@/lib/questions/view";
 
 export async function TicketQuestions({
   ticketId, ticketKey, viewer, t, locale, notice, error,
@@ -21,27 +22,18 @@ export async function TicketQuestions({
   const purchases = (buys ?? []) as Purchase[];
   if (!partner && list.length === 0) return null;
   const tb = t.ticketBox;
-  const tv = t.v2;
   const me = viewer.id;
   const fmt = (d: string) =>
     new Date(d).toLocaleString(locale === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
   const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
   const errorText = error ? (t.errors as Record<string, string>)[error] : null;
 
-  // same signs and colours as in "Bei mir"
-  const withMoney = new Set(list.filter((q) => (Array.isArray(q.purchase) ? q.purchase.length > 0 : Boolean(q.purchase))).map((q) => q.id));
-  const look = (q: Question): { z: string; icon: string; label: string } => {
-    const money = withMoney.has(q.id) || Boolean(q.source_question && withMoney.has(q.source_question) && q.kind === "info");
-    if (q.status === "rueckgaengig") return { z: "z-eilig", icon: "↺", label: tv.kindUndo };
-    if (q.status === "rueckfrage") return { z: "z-rueck", icon: "↩", label: tv.kindFollowup };
-    if (q.kind === "info") return money ? { z: "z-geld", icon: "€", label: tv.kindMoneyInfo } : { z: "z-info", icon: "i", label: tv.kindInfo };
-    if (q.status === "beantwortet" || q.status === "erledigt")
-      return { z: "z-ansehen", icon: money ? "€" : "✓", label: money ? tv.kindMoneyAnswer : tv.kindAnswer };
-    if (money) return { z: "z-geld", icon: "€", label: tv.kindMoneyQuestion };
-    if (q.kind === "regel") return { z: "z-regel", icon: "§", label: tv.kindRuleLabel };
-    return { z: "z-frage", icon: "?", label: tv.kindQuestion };
+  // same signs and colours as in "Bei mir" (package: Frage ?, Info i, Bitte as Aufgabe +)
+  const look = (q: Question) => {
+    const a = artOf(q);
+    return { z: `z-${a}`, icon: ZEI[a], label: t.bp.art[a] };
   };
-  const status = (q: Question) => (q.kind === "info" && q.status === "offen" ? t.statusInfoUnread : t.status[q.status]);
+  const status = (q: Question) => (q.followup_at ? t.bp.statusRueckfrage : (t.bp.status as Record<string, string>)[q.status] ?? q.status);
   const counts = (p: Purchase) => ["genehmigt", "gebucht", "rueckgaengig", "gekuendigt", "bleibt"].includes(p.status);
 
   return (

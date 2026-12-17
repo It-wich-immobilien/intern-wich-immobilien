@@ -1,0 +1,150 @@
+// What each side sees of a Frage, Info or Bitte (WICH-26.1) – the same as sicht() in the management's demo
+// (Baupaket 7-vorfuehrung/quelle/3-seiten.js) and the button table in 3-knoepfe.md. No React here, the page renders it.
+import type { Question } from "@/components/questions/types";
+
+export type Side = "gf" | "it";
+export type Art = "frage" | "info" | "aufgabe";
+export type Mode =
+  | "gf_frage" | "gf_wahl" | "gf_bitte" | "gf_aendern" | "gf_aendern_nur"
+  | "seen" | "it_seen" | "it_book" | "it_kuend" | "it_zurueck"
+  | "rf_wahl" | "rf_text" | "none";
+export type View = {
+  art: Art;
+  kopf: string;
+  kurz: string;
+  facts: { name: string; wert: string; offen?: boolean }[];
+  neukarte: { wer: Side; text: string; frage: string } | null;
+  mode: Mode;
+  choices: string[];
+  withMe: boolean;
+};
+
+export type ViewText = {
+  art: Record<Art, string>;
+  wer: Record<Side, string>;
+  f: {
+    vorschlag: string; liegtBei: string; offeneFrage: string; antwort: string; deineAntwort: string; dazu: string; grund: string;
+    stand: string; gebucht: string; gekauft: string; am: string; gebuchtAm: string; gekauftAm: string; gekuendigtZum: string;
+    liegtIT: string; itKuendigt: string; offen: string;
+  };
+  kurzBeantwortet: string; kurzJetzt: string; anders: string; kuendigen: string; zurueckgeben: string; esGehtUm: string;
+  liegtBeiKurz: string; ja: string; nein: string;
+};
+
+const one = <X,>(v: X | X[] | null | undefined): X | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
+export const purchaseOf = (q: Question) => one(q.purchase);
+
+// rule Z1 (1-speichern.md, "Wer dran ist") – the same as public.question_with
+export function withWhom(q: Question): string | null {
+  if (q.status === "erledigt") return null;
+  if (q.followup_at) return q.followup_by === q.asked_by ? q.asked_to : q.asked_by;
+  if (q.kind === "info") return q.asked_to;
+  if ((q.kind === "frage" || q.kind === "bitte") && q.status === "offen") return q.asked_to;
+  return q.asked_by;
+}
+
+// which side someone is on for this item: in step 1 IT & KI asks, the management answers
+export const sideOf = (q: Question, user: string | null): Side => (user && user === q.asked_to && q.kind !== "info" ? "gf" : q.kind === "info" ? (user === q.asked_by ? "it" : "gf") : "it");
+
+// art (demo: art()): a Bitte shows as "Aufgabe" (+), a follow-up question as "Frage"
+export const artOf = (q: Question): Art => (q.kind === "info" ? "info" : q.followup_at || q.kind === "frage" ? "frage" : "aufgabe");
+export const ZEI: Record<Art, string> = { frage: "?", info: "i", aufgabe: "+" };
+
+export function answerText(q: Pick<Question, "answer_kind" | "answer_text">, t: ViewText) {
+  return q.answer_kind === "ja" || q.answer_kind === "ja_zusatz" ? t.ja : q.answer_kind === "nein" ? t.nein : (q.answer_text ?? "");
+}
+
+export function view(q: Question, me: string, t: ViewText, fmtDate: (d: string) => string, changed: boolean): View {
+  const w = withWhom(q);
+  const m = w === me;
+  const r: Side = me === q.asked_to && q.kind !== "info" ? "gf" : me === q.asked_by ? "it" : "gf";
+  const facts = [...(q.facts ?? [])].map((f) => ({ ...f, wert: f.wert || t.f.offen }));
+  const buy = purchaseOf(q);
+  const art = artOf(q);
+  const wSide: Side = w === q.asked_to ? "gf" : "it";
+  const v: View = { art, kopf: q.title, kurz: q.short_text, facts, neukarte: null, mode: "none", choices: [], withMe: m };
+  const fb = q.followup_last;
+  if (fb && m && fb.by !== me) v.neukarte = { wer: fb.by === q.asked_to ? "gf" : "it", text: fb.text, frage: fb.frage };
+
+  if (q.kind === "info") {
+    if (m && q.status === "ungelesen") v.mode = "seen";
+    return v;
+  }
+  // an open Rückfrage
+  if (q.followup_at) {
+    if (!m) {
+      v.kurz = t.liegtBeiKurz.replace("{wer}", t.wer[wSide]);
+      v.facts = [{ name: t.f.offeneFrage, wert: q.followup_text ?? "" }, ...facts];
+      return v;
+    }
+    v.kopf = q.followup_text ?? q.title;
+    v.kurz = t.esGehtUm.replace("{t}", q.title);
+    if (q.followup_choices?.length) {
+      v.facts = [];
+      v.mode = "rf_wahl";
+      v.choices = q.followup_choices;
+    } else {
+      v.facts = [];
+      v.mode = "rf_text";
+    }
+    v.neukarte = null;
+    return v;
+  }
+  if (q.status === "offen") {
+    if (!m) {
+      v.facts = [{ name: t.f.liegtBei, wert: t.wer[wSide] }, ...facts];
+      return v;
+    }
+    if (q.kind === "bitte") {
+      v.mode = "gf_bitte";
+      return v;
+    }
+    if (q.suggestion) v.facts = [{ name: t.f.vorschlag, wert: q.suggestion }, ...facts];
+    v.mode = q.choices?.length ? "gf_wahl" : "gf_frage";
+    v.choices = q.choices ?? [];
+    return v;
+  }
+  const antw = answerText(q, t) + (q.answered_at ? t.f.am.replace("{d}", fmtDate(q.answered_at)) : "");
+  const zusatz = q.answer_kind === "ja_zusatz" || q.answer_kind === "nein" ? q.answer_text : null;
+  const zusatzF = zusatz ? [{ name: q.answer_kind === "nein" ? t.f.grund : t.f.dazu, wert: zusatz }] : [];
+  if (q.status === "erledigt") {
+    if (q.kind === "bitte") return v;
+    const stand = buy?.booked_at
+      ? [{ name: t.f.stand, wert: (buy.recurring ? t.f.gebuchtAm : t.f.gekauftAm).replace("{d}", fmtDate(buy.booked_at))
+          + (buy.ends_on ? t.f.gekuendigtZum.replace("{d}", fmtDate(buy.ends_on)) : "") }]
+      : [];
+    v.facts = [...facts, ...(q.answer_kind ? [{ name: r === "it" ? t.f.antwort : t.f.deineAntwort, wert: antw }] : []), ...zusatzF, ...stand];
+    if (r === "gf" && me === q.asked_to && q.answer_kind) v.mode = "gf_aendern_nur";
+    return v;
+  }
+  // beantwortet or rueckgaengig_machen: with IT & KI
+  if (r === "gf") {
+    v.facts = [...facts, { name: t.f.deineAntwort, wert: antw }, ...zusatzF,
+      { name: t.f.stand, wert: q.status === "rueckgaengig_machen" ? t.f.itKuendigt : t.f.liegtIT }];
+    v.mode = "gf_aendern";
+    return v;
+  }
+  if (q.status === "rueckgaengig_machen" && buy) {
+    v.kopf = (buy.recurring ? t.kuendigen : t.zurueckgeben).replace("{w}", buy.what);
+    v.kurz = t.kurzJetzt.replace("{a}", t.nein);
+    v.facts = [...zusatzF.map((f) => ({ ...f, name: t.f.grund })),
+      ...(buy.booked_at ? [{ name: buy.recurring ? t.f.gebucht : t.f.gekauft, wert: t.f.am.replace(", ", "").replace("{d}", fmtDate(buy.booked_at)) }] : [])];
+    v.mode = buy.recurring ? "it_kuend" : "it_zurueck";
+    return v;
+  }
+  v.kurz = changed
+    ? t.kurzJetzt.replace("{a}", q.answer_kind === "nein" ? t.nein : q.answer_kind === "auswahl" ? t.anders : t.ja)
+    : t.kurzBeantwortet;
+  v.facts = [{ name: t.f.antwort, wert: answerText(q, t) }, ...zusatzF, ...facts.filter((f) => f.name === "Kosten")];
+  v.mode = buy && buy.status === "genehmigt" && (q.answer_kind === "ja" || q.answer_kind === "ja_zusatz") ? "it_book" : "it_seen";
+  return v;
+}
+
+// demo: seitW – " · Seit gestern", older " · Seit 14. Dezember", today nothing
+export function sinceText(withSince: string, now: Date, yesterday: string, since: string, fmtDate: (d: string) => string) {
+  const day = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+  const a = new Date(`${day(new Date(withSince))}T00:00:00Z`).getTime();
+  const b = new Date(`${day(now)}T00:00:00Z`).getTime();
+  const n = Math.round((b - a) / 86_400_000);
+  return n === 1 ? yesterday : n > 1 ? since.replace("{d}", fmtDate(withSince)) : "";
+}

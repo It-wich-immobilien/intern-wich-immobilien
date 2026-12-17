@@ -1,37 +1,51 @@
 "use client";
-// The buttons at the bottom of an opened item on "Bei mir" (WICH-26.1), in the management's look (tickets.css: t-unten, kn, feld).
-//   answer   – Ja · answers to tap · Ja, mit Zusatz · Nein · Rückfrage (the last three open a text field that must not be empty)
-//   seen     – Gesehen · Rückfrage (info, or an answer that arrived)
-//   followup – answer the follow-up question of the other side
-//   undo     – "Ja" became "Nein" after booking: Gekündigt melden · Ist zurückgegeben · Geht nicht zurück
-//   change   – the person asked can change the answer at any time (both answers stay with date)
+// The buttons at the bottom of an opened Frage, Info or Bitte (WICH-26.1), exactly as in the build package:
+// button table 3-knoepfe.md, screens 1-04 to 1-21, the forms of the demo (MOD: header, "Abbrechen", field, send button).
+// An empty required field is not sent: "Schreib kurz etwas in das Feld." (1-11).
 import { useState } from "react";
+import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import { answerFollowup, answerQuestion, bookPurchase, markSeen, undoPurchase } from "@/lib/questions/actions";
+import type { Mode } from "@/lib/questions/view";
 
-export type ActionMode = "answer" | "seen" | "book" | "followup" | "undo" | "change" | "none";
-type T = {
-  yes: string; yesNote: string; no: string; followup: string; notePh: string; noPh: string; followupPh: string; followupAfterPh: string;
-  followupAnswerPh: string; send: string; cancel: string; seen: string; changeAnswer: string; bought: string;
-  undo: { gekuendigt: string; zurueckgegeben: string; bleibt: string };
+type ModT = string[]; // [title, send label] – from the JSON, so typed as a list
+export type ActionT = {
+  ja: string; jaZusatz: string; nein: string; rueckfrage: string; etwasAnderes: string; gesehen: string; erledigt: string;
+  erledigtZusatz: string; gehtNicht: string; istGekauft: string; istGebucht: string; gekuendigt: string; zurueckgegeben: string;
+  bleibt: string; antwortAendern: string; abbrechen: string; hierSchreiben: string; leerFehler: string; zusatzPh: string;
+  deineAntwort: string; antwortSenden: string;
+  mod: { zusatz: ModT; nein: ModT; frage: ModT; anders: ModT; ezusatz: ModT; gehtnicht: ModT };
 };
+type Form = keyof ActionT["mod"];
 
-function Kn({ children, primary = false }: { children: React.ReactNode; primary?: boolean }) {
+function Kn({ children, primary = false, name, value }: { children: React.ReactNode; primary?: boolean; name?: string; value?: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} aria-busy={pending} className={`kn${primary ? " h" : ""}`}>
+    <button type="submit" name={name} value={value} disabled={pending} aria-busy={pending} className={`kn${primary ? " h" : ""}`}>
       {children}
     </button>
   );
 }
 
+// demo: knoepfe() – up to three buttons below each other, from four on the last two side by side
+function Buttons({ items }: { items: React.ReactNode[] }) {
+  if (items.length < 4) return <>{items}</>;
+  return (
+    <>
+      {items.slice(0, -2)}
+      <div className="reihe zwei">{items.slice(-2)}</div>
+    </>
+  );
+}
+
 export function DetailActions({
-  mode, id, back, choices = [], isInfo = false, purchase, t,
+  mode, id, back, choices = [], purchase, aendernHref, rfrageHref, t,
 }: {
-  mode: ActionMode; id: string; back: string; choices?: string[]; isInfo?: boolean;
-  purchase?: { id: string; recurring: boolean } | null; t: T;
+  mode: Mode; id: string; back: string; choices?: string[];
+  purchase?: { id: string; recurring: boolean } | null; aendernHref?: string; rfrageHref?: string; t: ActionT;
 }) {
-  const [open, setOpen] = useState<null | "ja_zusatz" | "nein" | "rueckfrage" | "change">(null);
+  const [open, setOpen] = useState<Form | null>(null);
+  const [empty, setEmpty] = useState(false);
   if (mode === "none") return null;
   const hidden = (kind?: string) => (
     <>
@@ -41,121 +55,133 @@ export function DetailActions({
     </>
   );
 
-  // a text field is open: write, then send or cancel
-  if (open && open !== "change") {
-    const ph = open === "nein" ? t.noPh : open === "ja_zusatz" ? t.notePh : mode === "seen" || mode === "book" ? (isInfo ? t.followupPh : t.followupAfterPh) : t.followupPh;
+  // a form is open (MOD): header with "Abbrechen", field, send button
+  if (open) {
+    const kind = { zusatz: "ja_zusatz", nein: "nein", frage: "rueckfrage", anders: "auswahl", ezusatz: "bitte_ok", gehtnicht: "bitte_nein" }[open];
+    const optional = open === "ezusatz";
+    const action = mode === "rf_wahl" && open === "anders" ? answerFollowup : answerQuestion;
     return (
-      <form action={answerQuestion} className="t-unten">
-        {hidden(open)}
-        <textarea name="text" rows={3} required autoFocus placeholder={ph} className="feld" />
-        <div className="reihe">
-          <Kn primary>{t.send}</Kn>
-          <button type="button" className="kn t" onClick={() => setOpen(null)}>
-            {t.cancel}
+      <form
+        action={action}
+        className="t-unten"
+        onSubmit={(e) => {
+          const v = String(new FormData(e.currentTarget).get("text") ?? "").trim();
+          if (!optional && !v) {
+            e.preventDefault();
+            setEmpty(true);
+          }
+        }}
+      >
+        {hidden(kind)}
+        <div className="s-kopf">
+          <b>{t.mod[open][0]}</b>
+          <button type="button" onClick={() => { setOpen(null); setEmpty(false); }}>
+            {t.abbrechen}
           </button>
         </div>
+        <textarea name="text" rows={2} autoFocus className="feld" placeholder={open === "zusatz" ? t.zusatzPh : t.hierSchreiben} onInput={() => setEmpty(false)} />
+        {empty && <div className="fehl" role="alert">{t.leerFehler}</div>}
+        <Kn primary>{t.mod[open][1]}</Kn>
       </form>
     );
   }
 
-  if (mode === "followup") {
+  const R = rfrageHref ? (
+    <Link key="r" href={rfrageHref} className="kn">{t.rueckfrage}</Link>
+  ) : (
+    <button key="r" type="button" className="kn" onClick={() => setOpen("frage")}>{t.rueckfrage}</button>
+  );
+  const one = (kind: string, label: string, primary = false, text?: string, act: typeof answerQuestion = answerQuestion) => (
+    <form key={kind + label} action={act}>
+      {hidden(kind)}
+      {text != null && <input type="hidden" name="text" value={text} />}
+      <Kn primary={primary}>{label}</Kn>
+    </form>
+  );
+  const btn = (f: Form, label: string) => (
+    <button key={f} type="button" className="kn" onClick={() => setOpen(f)}>{label}</button>
+  );
+
+  // IT & KI answers a free Rückfrage of the management (demo: feld "Deine Antwort" → "Antwort senden")
+  if (mode === "rf_text") {
     return (
-      <form action={answerFollowup} className="t-unten">
+      <form
+        action={answerFollowup}
+        className="t-unten"
+        onSubmit={(e) => {
+          if (!String(new FormData(e.currentTarget).get("text") ?? "").trim()) {
+            e.preventDefault();
+            setEmpty(true);
+          }
+        }}
+      >
         {hidden()}
-        <textarea name="text" rows={3} required placeholder={t.followupAnswerPh} className="feld" />
-        <Kn primary>{t.send}</Kn>
+        <div className="s-kopf"><b>{t.deineAntwort}</b></div>
+        <textarea name="text" rows={2} className="feld" placeholder={t.hierSchreiben} onInput={() => setEmpty(false)} />
+        {empty && <div className="fehl" role="alert">{t.leerFehler}</div>}
+        <Kn primary>{t.antwortSenden}</Kn>
       </form>
     );
   }
 
-  if (mode === "undo" && purchase) {
-    const results = (purchase.recurring ? ["gekuendigt"] : ["zurueckgegeben", "bleibt"]) as ("gekuendigt" | "zurueckgegeben" | "bleibt")[];
-    return (
-      <div className="t-unten wahl">
-        <div className="reihe">
-          {results.map((r, i) => (
-            <form action={undoPurchase} key={r}>
-              <input type="hidden" name="id" value={purchase.id} />
-              <input type="hidden" name="result" value={r} />
-              <input type="hidden" name="back" value={back} />
-              <Kn primary={i === 0}>{t.undo[r]}</Kn>
-            </form>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  // screen 1-20: the purchase was approved → "Ist gekauft" (closes it) or Rückfrage
-  if (mode === "book" && purchase) {
-    return (
-      <div className="t-unten wahl">
-        <div className="reihe">
-          <form action={bookPurchase}>
-            <input type="hidden" name="id" value={purchase.id} />
-            <input type="hidden" name="back" value={back} />
-            <Kn primary>{t.bought}</Kn>
-          </form>
-          <button type="button" className="kn" onClick={() => setOpen("rueckfrage")}>
-            {t.followup}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (mode === "seen") {
-    return (
-      <div className="t-unten wahl">
-        <div className="reihe">
-          <form action={markSeen}>
-            {hidden()}
-            <Kn primary>{t.seen}</Kn>
-          </form>
-          <button type="button" className="kn" onClick={() => setOpen("rueckfrage")}>
-            {t.followup}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // answer (or change the answer)
-  if (mode === "change" && open !== "change") {
-    return (
-      <div className="t-unten">
-        <button type="button" className="kn t" onClick={() => setOpen("change")}>
-          {t.changeAnswer}
-        </button>
-      </div>
-    );
+  let items: React.ReactNode[] = [];
+  switch (mode) {
+    case "gf_frage": // 1-04
+      items = [one("ja", t.ja, true), btn("zusatz", t.jaZusatz), btn("nein", t.nein), R];
+      break;
+    case "gf_wahl": // 1-09: answers to tap, "Etwas anderes", Rückfrage
+      items = [...choices.map((c, i) => one("auswahl", c, i === 0, c)), btn("anders", t.etwasAnderes), R];
+      break;
+    case "rf_wahl": // the answer to a Rückfrage of IT & KI, by tapping
+      items = [...choices.map((c, i) => one("", c, i === 0, c, answerFollowup)), btn("anders", t.etwasAnderes)];
+      break;
+    case "gf_bitte":
+      items = [one("bitte_ok", t.erledigt, true), btn("ezusatz", t.erledigtZusatz), btn("gehtnicht", t.gehtNicht), R];
+      break;
+    case "seen": // 1-12
+      items = [
+        <form key="g" action={markSeen}>{hidden()}<Kn primary>{t.gesehen}</Kn></form>,
+        R,
+      ];
+      break;
+    case "it_seen":
+      items = [<form key="g" action={markSeen}>{hidden()}<Kn primary>{t.gesehen}</Kn></form>, R];
+      break;
+    case "it_book": // 1-20
+      items = [
+        <form key="b" action={bookPurchase}>
+          <input type="hidden" name="id" value={purchase?.id ?? ""} />
+          <input type="hidden" name="back" value={back} />
+          <Kn primary>{purchase?.recurring ? t.istGebucht : t.istGekauft}</Kn>
+        </form>,
+        R,
+      ];
+      break;
+    case "it_kuend": // 1-21
+    case "it_zurueck": {
+      const results: ["gekuendigt" | "zurueckgegeben" | "bleibt", string][] =
+        mode === "it_kuend" ? [["gekuendigt", t.gekuendigt]] : [["zurueckgegeben", t.zurueckgegeben], ["bleibt", t.bleibt]];
+      items = results.map(([res, label], i) => (
+        <form key={res} action={undoPurchase}>
+          <input type="hidden" name="id" value={purchase?.id ?? ""} />
+          <input type="hidden" name="result" value={res} />
+          <input type="hidden" name="back" value={back} />
+          <Kn primary={i === 0}>{label}</Kn>
+        </form>
+      ));
+      if (mode === "it_kuend") items.push(R);
+      break;
+    }
+    case "gf_aendern":
+      items = [<Link key="a" href={aendernHref ?? back} className="kn">{t.antwortAendern}</Link>, R];
+      break;
+    case "gf_aendern_nur":
+      items = [<Link key="a" href={aendernHref ?? back} className="kn">{t.antwortAendern}</Link>];
+      break;
   }
   return (
     <div className="t-unten wahl">
-      <div className="reihe">
-        <form action={answerQuestion}>
-          {hidden("ja")}
-          <Kn primary>{t.yes}</Kn>
-        </form>
-        {choices.map((c) => (
-          <form action={answerQuestion} key={c}>
-            {hidden("auswahl")}
-            <input type="hidden" name="text" value={c} />
-            <Kn>{c}</Kn>
-          </form>
-        ))}
-        <button type="button" className="kn" onClick={() => setOpen("ja_zusatz")}>
-          {t.yesNote}
-        </button>
-        <button type="button" className="kn" onClick={() => setOpen("nein")}>
-          {t.no}
-        </button>
-        {mode === "answer" && (
-          <button type="button" className="kn" onClick={() => setOpen("rueckfrage")}>
-            {t.followup}
-          </button>
-        )}
-      </div>
+      <Buttons items={items} />
     </div>
   );
 }

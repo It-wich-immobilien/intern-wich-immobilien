@@ -457,19 +457,6 @@
 .bm .ok.fehler{background:rgba(215,0,21,.1);color:var(--red)}
 .bm .topf .balken{display:block}
 .bm .s-inhalt>h3 small{font-size:14px;font-weight:400;color:var(--muted)}
-.bm a.zeile-r.tkt{text-decoration:none;color:inherit;border:1px dashed var(--line);background:transparent}
-.bm a.zeile-r.tkt small{display:block;color:var(--muted);font-size:12.5px;font-weight:500}
-.bm a.zeile-r.tkt b{color:var(--ink);margin-right:4px}
-.bm a.zeile-r.tkt:hover{background:var(--soft)}
-.bm .z-geld{--zb:#b26a00;--zf:#9a5b00}
-.bm .z-regel{--zb:#7a4fc0;--zf:#6f46b3}
-.bm .z-rueck{--zb:#0f7b7b;--zf:#0f6e6e}
-:root.dark .bm .z-geld{--zf:#ffb340}
-:root.dark .bm .z-regel{--zf:#bda0f2}
-:root.dark .bm .z-rueck{--zf:#5fd4d4}
-.bm .legende{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--card);font-size:12.5px;color:var(--muted);flex:none}
-.bm .legende span{display:inline-flex;align-items:center;gap:6px}
-.bm .legende .zei{width:18px;height:18px;border-radius:5px;font-size:11px}
 .bm .lap-o a.plus{background:var(--knopf);color:#fff;font-weight:600}
 .bm .lap-o .frei{flex:1}
 .bm .leer{flex:1;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;color:var(--muted);padding:24px}
@@ -483,20 +470,24 @@
   .bm .t-unten{position:sticky;bottom:0}
 }
 
-/* Wich Intern addition (16.12.): the conversation inside an item – colours of the build package */
-.bm .gespraech{display:grid;gap:8px;margin-top:10px}
-.bm .gespraech .gr{display:flex;justify-content:space-between;margin:0 2px;font-size:13.5px;font-weight:600;color:var(--muted)}
-.bm .bl-box{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
-.bm .bl-box.innen{padding:6px 0 0;background:none;box-shadow:none}
-.bm .bl{max-width:82%;align-self:flex-start;display:grid;gap:2px;padding:8px 12px 6px;border-radius:16px 16px 16px 5px;background:var(--fill);font-size:14.5px;line-height:1.4}
-.bm .bl.ich{align-self:flex-end;border-radius:16px 16px 5px 16px;background:var(--soft)}
-.bm .bl b{font-size:12.5px;font-weight:600;color:var(--ink)}
-.bm .bl em{font-style:normal;font-size:12px;font-weight:600;color:var(--muted)}
-.bm .bl span{white-space:pre-wrap;overflow-wrap:anywhere}
-.bm .bl small{justify-self:end;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-.bm .bl-sys{align-self:center;max-width:90%;text-align:center;font-size:12.5px;color:var(--muted);margin:2px 0}
-.bm .bl-tag{align-self:center;font-size:12px;font-weight:600;color:var(--muted);padding:2px 10px;border-radius:10px;background:var(--fill);margin:4px 0 2px}
-.bm .bl-alt summary,.bm .bl-nachtrag summary{list-style:none;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink)}
-.bm .bl-alt summary::-webkit-details-marker,.bm .bl-nachtrag summary::-webkit-details-marker{display:none}
-.bm .bl-alt summary{align-self:center;text-align:center;font-size:13px}
-.bm .bl-nachtrag summary{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:19px;background:var(--fill)}
+/* Wich Intern (17.12.): some buttons of the package are links here (they change the address) – same look */
+.bm a.kn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.bm .t-kopf a,.bm .l-zeile a,.bm .s-kopf a{min-height:34px;display:inline-flex;align-items:center;color:var(--ink);font-weight:500;text-decoration:none}
+.bm .s-kopf a{min-height:32px;font-size:14.5px}
+.bm a.regel,.bm div.regel{color:inherit;text-decoration:none}
+.bm a.f-hilfe{display:inline-flex;align-items:center;text-decoration:none}
+.bm .per a{min-height:34px;display:inline-flex;align-items:center;font-size:14px;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;text-decoration:none}
+.bm .per a.an{color:var(--fg);font-weight:600;border-color:var(--brand)}
+.bm .pager a,.bm .pager button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--ink);background:var(--fill);text-decoration:none}
+.bm .pager button:disabled{opacity:.35}
+.bm .l-nav a{min-height:54px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none}
+.bm .l-nav a.an{color:var(--ink);font-weight:600}
+.bm .l-nav a.plus{min-height:40px;margin:7px 0;padding:0 14px;border-radius:20px;background:var(--knopf);color:#fff;font-weight:600}
+.bm .l-nav a i{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--knopf);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center}
+.bm img.foto{max-width:100%;border-radius:12px}
+.bm .bm-unten{display:none}
+@media (max-width:767px){
+  /* 1-01: on the phone the bar is at the bottom, not the tabs on top */
+  .bm .lap-o{display:none}
+  .bm .bm-unten{display:grid;position:sticky;bottom:0;z-index:5}
+}

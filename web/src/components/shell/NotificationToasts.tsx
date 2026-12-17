@@ -7,7 +7,7 @@
 // (unread, not closed, last 3 days); this component only asks every 15 seconds while the tab is visible.
 // The chime plays only for pop-ups this browser has not seen yet (remembered locally), not on every reload.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, Bell, X } from "lucide-react";
 import { playChime, unlockAudio } from "@/lib/notify/sound";
 import { SoundToggle } from "@/components/shell/SoundToggle";
@@ -47,6 +47,8 @@ export function NotificationToasts({
   soundOffLabel?: string;
 }) {
   const router = useRouter();
+  // Niclas (E-Mail 7, S1): on "Bei mir" the pop-ups cover the answers on the phone → not on these pages
+  const onInbox = (usePathname() ?? "").startsWith("/bei-mir");
   const [toasts, setToasts] = useState<Item[]>([]);
   const gone = useRef(new Set<string>()); // closed or opened in this tab – never shown again, even before the server knows
   const lastUnread = useRef(unread);
@@ -102,7 +104,7 @@ export function NotificationToasts({
     router.push(n.href);
   };
 
-  if (toasts.length === 0) return null;
+  if (toasts.length === 0 || onInbox) return null;
   return (
     <div className="pointer-events-none fixed inset-x-3 bottom-20 z-50 flex flex-col gap-2 md:inset-x-6" aria-live="polite">
       {toasts.map((n) => (
