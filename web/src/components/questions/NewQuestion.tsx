@@ -10,13 +10,14 @@ import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import { oliviaDraft, sendNew } from "@/lib/questions/actions";
 import type { Draft } from "@/lib/questions/olivia";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { TicketPicker, type PickTicket } from "./TicketPicker";
 
 type T = {
   zurueck: string; titel: string; ph: string; bild: string; bildWeg: string; weiter: string; schreibt: string; kundendaten: string;
   esGehtUm: string; art: { frage: string; info: string; aufgabe: string }; kifrage: string; angabe: string; angaben: string;
   leerOffen: string; hierSchreiben: string; kuendPh: string; selbst: string; senden: string; textAendern: string; pflicht: string;
-  einmalig: string; imMonat: string; kosten: string; ohneOlivia: string; nochmal: string; verknuepfen: string; verknuepfenWeg: string;
+  einmalig: string; imMonat: string; kosten: string; ohneOlivia: string; nochmal: string; verknuepfen: string;
 };
 type PickerT = Parameters<typeof TicketPicker>[0]["t"];
 
@@ -151,15 +152,17 @@ export function NewQuestion({ ticketKey, ticketTitle, tickets, recentIds, status
           </label>
         ))}
         {!ticketKey && (
-          pickOpen || picked ? (
-            <TicketPicker tickets={tickets} recentIds={recentIds} value={picked} statusLabel={statusLabel} t={pickerT}
-              onChange={(id) => { setPicked(id); if (!id) setPickOpen(true); }} />
-          ) : (
-            <button type="button" className="kn" onClick={() => setPickOpen(true)}>{t.verknuepfen}</button>
-          )
-        )}
-        {!ticketKey && pickOpen && !picked && (
-          <button type="button" className="f-hilfe" onClick={() => setPickOpen(false)}>{t.verknuepfenWeg}</button>
+          <>
+            {/* text link that opens and closes the ticket search (Caleb 17.12.) */}
+            <button type="button" className="f-hilfe verkn" aria-expanded={pickOpen} onClick={() => setPickOpen(!pickOpen)}>
+              {pickedTicket ? `${pickedTicket.key} ${pickedTicket.title}` : t.verknuepfen}
+              {pickOpen ? <ChevronUp className="h-4 w-4" aria-hidden /> : <ChevronDown className="h-4 w-4" aria-hidden />}
+            </button>
+            {pickOpen && (
+              <TicketPicker tickets={tickets} recentIds={recentIds} value={picked} statusLabel={statusLabel} t={pickerT}
+                onChange={(id) => { setPicked(id); if (id) setPickOpen(false); }} />
+            )}
+          </>
         )}
       </div>
       <div className="t-unten">

@@ -497,3 +497,4 @@
 .bm .zeile-r.tkt small{display:block;color:var(--muted);font-size:12.5px;font-weight:500}
 .bm .zeile-r.tkt b{color:var(--ink);margin-right:4px}
 .bm .zeile-r.tkt a{text-decoration:none}
+.bm .verkn{display:inline-flex;align-items:center;gap:6px;background:none;padding:0;text-align:left}
