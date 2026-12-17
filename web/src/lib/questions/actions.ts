@@ -81,8 +81,20 @@ export async function answerQuestion(formData: FormData) {
   await afterChange();
   // 1-16: "immer" in the answer → ask right away whether it should always apply (G6)
   if (immer) redirect(withParam(withParam("/bei-mir", "immer", id), "satz", immer));
-  // 1-10: "Ja gesendet." with "Rückgängig"
-  redirect(withParam(withParam(withParam(to, "rueck", id), "was", kind), "um", String(Date.now())));
+  // the words of the demo (4-bedienen.js): "Ja gesendet.", "Geändert auf Nein.", "Deine Rückfrage ist bei IT & KI." …
+  let m = kind === "ja" || kind === "ja_zusatz" || kind === "nein" ? kind : "gesendet";
+  if (formData.get("wechsel")) m = kind === "nein" ? "auf_nein" : kind === "ja" ? "auf_ja" : "geaendert";
+  if (kind === "rueckfrage") m = (await askerIsMe(supabase, id, as)) ? "rf_it" : "rf_gf";
+  if (kind === "bitte_ok" || kind === "bitte_nein") redirect(withParam(to, "m", m));
+  // 1-10: the message with "Rückgängig"
+  redirect(withParam(withParam(withParam(withParam(to, "rueck", id), "was", kind), "um", String(Date.now())), "m", m));
+}
+
+// true when the acting person asked the question (IT & KI side); used for the right message
+async function askerIsMe(supabase: Awaited<ReturnType<typeof createClient>>, id: string, as: string | null) {
+  const me = as ?? (await supabase.auth.getUser()).data.user?.id ?? "";
+  const { data } = await supabase.from("ticket_questions").select("asked_by").eq("id", id).maybeSingle();
+  return Boolean(data && data.asked_by === me);
 }
 
 // 1-16: "Ja, ab jetzt immer" / "Text ändern" → rule; "Nur dieses Mal" → nothing (G6, G7)
@@ -90,12 +102,12 @@ export async function ruleFromAnswer(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const { as, blocked } = await actingFor();
   if (blocked) redirect(withParam("/bei-mir", "frageFehler", "previewOnly"));
-  if (formData.get("mode") === "nein") redirect("/bei-mir");
+  if (formData.get("mode") === "nein") redirect("/bei-mir?m=diesmal");
   const supabase = await createClient();
   const { error } = await supabase.rpc("question_rule_from_answer", { p_question: id, p_text: String(formData.get("text") ?? ""), p_as: as });
   if (error) redirect(withParam(withParam("/bei-mir", "immer", id), "frageFehler", code(error.message)));
   revalidatePath("/bei-mir");
-  redirect("/bei-mir?tab=regeln");
+  redirect("/bei-mir?m=immer");
 }
 
 // take an answer back (for 2 minutes, checked in the database)
@@ -111,7 +123,7 @@ export async function undoAnswer(formData: FormData) {
       : await supabase.rpc("question_answer_undo", { p_question: id, p_as: as });
   if (error) redirect(withParam(to, "frageFehler", code(error.message)));
   await afterChange();
-  redirect(withParam(to, "zurueck", "1"));
+  redirect(withParam(to, "m", "zurueckgeholt"));
 }
 
 export async function answerFollowup(formData: FormData) {
@@ -122,8 +134,10 @@ export async function answerFollowup(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.rpc("question_followup_answer", { p_question: id, p_text: String(formData.get("text") ?? ""), p_as: as });
   if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+  // demo: the management answering gets "Gesendet.", IT & KI answering "Antwort gesendet."
+  const it = await askerIsMe(supabase, id, as);
   await afterChange();
-  redirect(withParam(to, "gesendet", "1"));
+  redirect(withParam(to, "m", it ? "antwort" : "gesendet"));
 }
 
 export async function markSeen(formData: FormData) {
@@ -135,7 +149,7 @@ export async function markSeen(formData: FormData) {
   const { error } = await supabase.rpc("question_seen", { p_question: id, p_as: as });
   if (error) redirect(withParam(to, "frageFehler", code(error.message)));
   revalidatePath("/", "layout");
-  redirect(to);
+  redirect(withParam(to, "m", "gesehen"));
 }
 
 export async function bookPurchase(formData: FormData) {
@@ -143,10 +157,12 @@ export async function bookPurchase(formData: FormData) {
   const { as, blocked } = await actingFor();
   if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
   const supabase = await createClient();
-  const { error } = await supabase.rpc("purchase_booked", { p_purchase: String(formData.get("id") ?? ""), p_as: as });
+  const pid = String(formData.get("id") ?? "");
+  const { error } = await supabase.rpc("purchase_booked", { p_purchase: pid, p_as: as });
   if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+  const { data: pu } = await supabase.from("it_purchases").select("recurring").eq("id", pid).maybeSingle();
   revalidatePath("/", "layout");
-  redirect(to);
+  redirect(withParam(to, "m", pu?.recurring ? "gebucht" : "gekauft"));
 }
 
 // "Ja" became "Nein" after booking (A10): IT & KI reports how it was undone
@@ -158,7 +174,7 @@ export async function undoPurchase(formData: FormData) {
   const { error } = await supabase.rpc("purchase_undo", { p_purchase: String(formData.get("id") ?? ""), p_result: String(formData.get("result") ?? ""), p_as: as });
   if (error) redirect(withParam(to, "frageFehler", code(error.message)));
   await afterChange();
-  redirect(withParam(to, "gesendet", "1"));
+  redirect(withParam(to, "m", "gesendet"));
 }
 
 export async function setRule(formData: FormData) {
@@ -174,7 +190,7 @@ export async function setRule(formData: FormData) {
   });
   if (error) redirect(withParam(to, "frageFehler", code(error.message)));
   revalidatePath("/bei-mir");
-  redirect(withParam(to, "gesendet", "1"));
+  redirect(withParam(to, "m", "gespeichert"));
 }
 
 export async function addRule(formData: FormData) {
@@ -185,7 +201,7 @@ export async function addRule(formData: FormData) {
   const { error } = await supabase.rpc("ticket_rule_add", { p_text: String(formData.get("text") ?? ""), p_as: as });
   if (error) redirect(withParam(withParam(to, "regel", "neu"), "frageFehler", code(error.message)));
   revalidatePath("/bei-mir");
-  redirect(to);
+  redirect(withParam(to, "m", "gespeichert"));
 }
 
 // ---- "+ Neu": Olivia (KI) drafts, the person checks and sends (O3) ----
@@ -285,7 +301,7 @@ export async function sendNew(_prev: { error: string } | null, formData: FormDat
     if (qid) await saveImage(qid, image);
   }
   await afterChange();
-  redirect("/bei-mir?gesendet=1");
+  redirect("/bei-mir?m=gesendet");
 }
 
 // ---- phone ----

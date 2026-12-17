@@ -1,5 +1,14 @@
 # Changelog
 
+## Bei mir: Abgleich mit den Bildschirmen 1-01 bis 1-24 (17.12.2026, Branch `dev`, WICH-26.1)
+- Meldung unten (`.meld`) nach jeder Aktion mit den Wörtern der Vorführung; Parameter `m` statt `gesendet`/`zurueck`. „Rückgängig“ nur, wo die Datenbank es kann (Antworten, Rückfragen).
+- „Antwort ändern“ meldet „Geändert auf Nein/Ja.“ (`wechsel`).
+- „Der Reihe nach“, Schluss: Zahlwörter wie die Vorführung („Zwei Sachen erledigt.“).
+- E-Mail-Adressen mit `class="fest"` in Angaben, Antworten, Regeln.
+- 1-19: kleiner Kauf ohne Angaben im Prüfschritt.
+- Handy: Seite „Regeln & Geld“ (`?tab=mehr`), Regeln und Geld mit „‹ Zurück“.
+- Doku `doku-updates/2026-12-17d.json`.
+
 ## + Neu: Mit Ticket verknüpfen (17.12.2026, Branch `dev`, WICH-26.1)
 - Im Prüfschritt (1-18) Knopf „Mit Ticket verknüpfen“, öffnet `TicketPicker` (zurückgeholt, ohne „Ohne Ticket“). Gewähltes Ticket → Zeile „Es geht um …“. Abweichung vom Baupaket, gilt bis Schritt 2.
 - Doku `doku-updates/2026-12-17c.json`.

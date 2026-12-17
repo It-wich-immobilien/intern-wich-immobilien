@@ -17,17 +17,22 @@ import { Q_SELECT, type Question } from "@/components/questions/types";
 import { addRule, answerQuestion, answerFollowup, ruleFromAnswer, setRule } from "@/lib/questions/actions";
 import { ZEI, answerText, artOf, purchaseOf, sinceText, view, withWhom, type Side } from "@/lib/questions/view";
 
-type Tab = "ich" | "regeln" | "geld";
+type Tab = "ich" | "regeln" | "geld" | "mehr";
 type Rule = { id: string; text: string; active: boolean; created_at: string; key: string | null };
 type Buy = { id: string; what: string; amount: number; recurring: boolean; decided: string; status: string; created_at: string; ends_on: string | null };
 type SP = {
   tab?: string; f?: string; frageFehler?: string; gesendet?: string; rueck?: string; was?: string; um?: string; zurueck?: string;
   lauf?: string; skip?: string; aendern?: string; rfrage?: string; immer?: string; satz?: string; edit?: string; regel?: string;
-  per?: string; p?: string; erledigt?: string;
+  per?: string; p?: string; erledigt?: string; m?: string;
 };
 
 const MONTHS_DE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+// e-mail addresses stand out, like mitMail() in the demo (class "fest")
+function withMail(text: string): React.ReactNode {
+  const parts = text.split(/(\S+@\S+)/g);
+  return parts.length === 1 ? text : parts.map((x, i) => (i % 2 ? <span key={i} className="fest">{x}</span> : x));
+}
 const ymOf = (d: string | Date) => new Date(d).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }).slice(0, 7);
 
 export default async function InboxPage({ searchParams }: { searchParams: Promise<SP> }) {
@@ -37,7 +42,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
   const sp = await searchParams;
-  const tab: Tab = (["ich", "regeln", "geld"] as const).find((x) => x === sp.tab) ?? "ich";
+  const tab: Tab = (["ich", "regeln", "geld", "mehr"] as const).find((x) => x === sp.tab) ?? "ich";
   const me = viewer.id;
   const isGf = viewer.roles.includes("management") && !viewer.viewAdmin;
   const r: Side = isGf ? "gf" : "it";
@@ -121,17 +126,15 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
 
   const banner = sp.frageFehler ? (
     <p className="ok fehler" role="alert">{(tq.errors as Record<string, string>)[sp.frageFehler] ?? tq.errors.generic}</p>
-  ) : sp.zurueck ? (
-    <p className="ok" role="status">{b.zurueckgenommen}</p>
-  ) : sp.gesendet ? (
-    <p className="ok" role="status">{b.gesendetOk}</p>
   ) : null;
-  // 1-10: "Ja gesendet." with "Rückgängig" at the bottom
-  const answerName: Record<string, string> = { ja: b.ja, ja_zusatz: b.jaZusatz, nein: b.nein, auswahl: b.antwort, rueckfrage: b.rueckfrage, bitte_ok: b.erledigt, bitte_nein: b.gehtNicht };
-  const undoBar = sp.rueck && sp.was !== "bitte_ok" && sp.was !== "bitte_nein" ? (
+  // the black bar at the bottom after every action, with the words of the demo (1-10); "Rückgängig" where an undo exists
+  const meldText = sp.m ? (b.meld as Record<string, string>)[sp.m] : undefined;
+  const undoBar = !meldText ? null : sp.rueck ? (
     <UndoBar id={sp.rueck} kind={sp.was} back={walkN > 0 ? walkUrl(walkN, skips) : href("ich")}
-      text={b.gesendet.replace("{a}", answerName[sp.was ?? ""] ?? b.antwort)} undo={b.rueckgaengig} at={Number(sp.um ?? 0)} />
-  ) : null;
+      text={meldText} undo={b.rueckgaengig} at={Number(sp.um ?? 0)} />
+  ) : (
+    <div className="meld" role="status"><span>{meldText}</span></div>
+  );
 
   // ---------- one item (demo: ticket()) ----------
   const detail = (q: Question) => {
@@ -145,7 +148,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           {v.neukarte && (
             <div className="neukarte">
               <small>{b.antwortet.replace("{wer}", b.wer[v.neukarte.wer])}</small>
-              <p>{v.neukarte.text}</p>
+              <p>{withMail(v.neukarte.text)}</p>
               <small>{b.gefragtWar.replace("{f}", v.neukarte.frage)}</small>
             </div>
           )}
@@ -153,7 +156,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           {v.facts.length > 0 && (
             <dl className="fakten">
               {v.facts.map((f, i) => (
-                <div key={i}><dt>{f.name}</dt><dd>{f.wert}</dd></div>
+                <div key={i}><dt>{f.name}</dt><dd>{withMail(f.wert)}</dd></div>
               ))}
             </dl>
           )}
@@ -168,7 +171,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           )}
           {pairs.length > 0 && !(q.followup_at && pairs.length === 1 && !pairs[0][1]) && (
             <MoreToggle open={b.frueher} close={b.frueherZu}>
-              <div className="paare">{pairs.map(([fr, an], i) => <div key={i}><b>{fr}</b>{an}</div>)}</div>
+              <div className="paare">{pairs.map(([fr, an], i) => <div key={i}><b>{fr}</b>{withMail(an)}</div>)}</div>
             </MoreToggle>
           )}
         </div>
@@ -217,6 +220,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         <form action={answerQuestion} className="t-unten">
           <input type="hidden" name="id" value={q.id} />
           <input type="hidden" name="back" value={href("ich")} />
+          <input type="hidden" name="wechsel" value="1" />
           <div className="s-kopf"><b>{jn ? b.warumFrei : b.neueAntwort}</b><Link href={href("ich", `f=${q.id}`)}>{b.abbrechen}</Link></div>
           {jn ? (
             <>
@@ -265,7 +269,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       <div className="t-inhalt erst">
         <div className="n-ok"><span className="l-haken">✓</span><span>{b.schonGesendet}</span></div>
         <h3>{b.immerTitel}</h3>
-        {sp.edit ? null : <div className="regelkarte">{satz}</div>}
+        {sp.edit ? null : <div className="regelkarte">{withMail(satz)}</div>}
       </div>
       {sp.edit ? (
         <form action={ruleFromAnswer} className="t-unten">
@@ -357,7 +361,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         <div className="t-kopf"><Link href={href("regeln")}>{b.zurueck}</Link></div>
         <div className="t-inhalt">
           <h3>{b.regelnTitel}</h3>
-          <div className="regelkarte">{open1.text}</div>
+          <div className="regelkarte">{withMail(open1.text)}</div>
           <p className="ruhe li">{vom(open1.created_at)}</p>
         </div>
         <form action={setRule} className="t-unten">
@@ -379,18 +383,21 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         </form>
       </>
     ) : (
+      <>
+      <div className="t-kopf md:hidden"><Link href={href("mehr")}>{b.zurueck}</Link></div>
       <div className="s-inhalt">
         <div className="kopfz"><h3>{b.regelnTitel}</h3></div>
         {banner}
         {rules.map((x) =>
           isGf ? (
-            <Link key={x.id} className="regel" href={href("regeln", `regel=${x.id}`)}>{x.text}<small>{vom(x.created_at)}</small></Link>
+            <Link key={x.id} className="regel" href={href("regeln", `regel=${x.id}`)}>{withMail(x.text)}<small>{vom(x.created_at)}</small></Link>
           ) : (
-            <div key={x.id} className="regel">{x.text}<small>{vom(x.created_at)}</small></div>
+            <div key={x.id} className="regel">{withMail(x.text)}<small>{vom(x.created_at)}</small></div>
           ),
         )}
         {isGf && <Link className="f-hilfe" href={href("regeln", "regel=neu")}>{b.neueRegelPlus}</Link>}
       </div>
+      </>
     );
   }
 
@@ -439,6 +446,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     const next = i >= 0 && i < keys.length - 1 ? keys[i + 1] : null;
     const perHref = (p: string, k?: string | null) => href("geld", `per=${p}${k ? `&p=${k}` : ""}`);
     geld = (
+      <>
+      <div className="t-kopf md:hidden"><Link href={href("mehr")}>{b.zurueck}</Link></div>
       <div className="s-inhalt">
         <div className="kopfz"><h3>{b.geldTitel}</h3></div>
         <div className="per">
@@ -468,6 +477,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           </div>
         ))}
       </div>
+      </>
     );
   }
 
@@ -486,7 +496,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     <nav className="l-nav drei3 bm-unten" aria-label={b.beiMir}>
       <Link href={href("ich")} className={tab === "ich" ? "an" : ""}>{b.beiMir}{count > 0 && <i>{count}</i>}</Link>
       <Link href="/bei-mir/neu" className="plus">{b.neuKnopf}</Link>
-      <Link href={href("regeln")} className={tab !== "ich" ? "an" : ""}>{b.regelnGeld}</Link>
+      <Link href={href("mehr")} className={tab !== "ich" ? "an" : ""}>{b.regelnGeld}</Link>
     </nav>
   );
 
@@ -500,8 +510,9 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   } else if (walkN > 0) {
     const pos = walkN - queue.length;
     const done = Math.max(0, walkN - skips.length - queue.length);
+    // demo: ZAHL = Nichts, Eine Sache, Zwei Sachen …
     const words = b.zahlen as string[];
-    const n2w = (n: number) => words[n] ?? String(n);
+    const n2w = (n: number) => words[n] ?? b.nSachen.replace("{n}", String(n));
     body = (
       <div className="lap-k eine">
         <div>
@@ -525,8 +536,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                 <span className="l-haken">✓</span>
                 <h3>{b.einmalDurch}</h3>
                 <p>
-                  {done === 0 ? b.nichtsErledigt : b.nErledigt.replace("{n}", String(done))}{" "}
-                  {skips.length === 1 ? b.eineSpaeter : skips.length > 1 ? b.nSpaeter.replace("{n}", n2w(skips.length)) : ""}
+                  {b.nErledigt.replace("{n}", n2w(done))}
+                  {skips.length > 0 ? " " + b.nSpaeter.replace("{n}", n2w(skips.length)) : ""}
                 </p>
               </div>
               <div className="t-unten"><Link href={href("ich")} className="kn h">{b.zurueckZuBeiMir}</Link></div>
@@ -549,6 +560,19 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           ) : (
             <div className="leer" />
           )}
+        </div>
+      </div>
+    );
+  } else if (tab === "mehr") {
+    // phone, third button until step 4 brings "Aufgaben der IT": the way to Regeln and Geld
+    body = (
+      <div className="lap-k eine">
+        <div>
+          <div className="s-inhalt">
+            <div className="kopfz"><h3>{b.regelnGeld}</h3></div>
+            <Link className="regel" href={href("regeln")}>{b.regeln}</Link>
+            <Link className="regel" href={href("geld")}>{b.geld}</Link>
+          </div>
         </div>
       </div>
     );

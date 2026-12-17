@@ -133,7 +133,8 @@ export function NewQuestion({ ticketKey, ticketTitle, tickets, recentIds, status
         <div className="t-marke"><i className="zei" aria-hidden="true">{zei}</i>{t.art[art]}</div>
         <h3>{en?.ueberschrift || draft.ueberschrift}</h3>
         {kurz && <p className="t-kurz">{kurz}</p>}
-        {facts.length > 0 && (
+        {/* 1-19: a small purchase shows only heading, one sentence and the note */}
+        {facts.length > 0 && !draft.selbst && (
           <dl className="fakten">{facts.map((f, i) => <div key={i}><dt>{f.name}</dt><dd>{f.wert}</dd></div>)}</dl>
         )}
         {draft.selbst && <p className="ruhe li">{t.selbst}</p>}
