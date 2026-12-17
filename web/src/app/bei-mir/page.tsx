@@ -15,15 +15,16 @@ import { PendingButton } from "@/components/questions/PendingButton";
 import { UndoBar } from "@/components/questions/UndoBar";
 import { Q_SELECT, type Question } from "@/components/questions/types";
 import { addRule, answerQuestion, answerFollowup, ruleFromAnswer, setRule } from "@/lib/questions/actions";
+import { find, ruleFor, sentence, type Ticket as STicket } from "@/lib/questions/search";
 import { ZEI, answerText, artOf, purchaseOf, sinceText, view, withWhom, type Side } from "@/lib/questions/view";
 
-type Tab = "ich" | "regeln" | "geld" | "mehr";
+type Tab = "ich" | "regeln" | "geld" | "mehr" | "such";
 type Rule = { id: string; text: string; active: boolean; created_at: string; key: string | null };
 type Buy = { id: string; what: string; amount: number; recurring: boolean; decided: string; status: string; created_at: string; ends_on: string | null };
 type SP = {
   tab?: string; f?: string; frageFehler?: string; gesendet?: string; rueck?: string; was?: string; um?: string; zurueck?: string;
   lauf?: string; skip?: string; aendern?: string; rfrage?: string; immer?: string; satz?: string; edit?: string; regel?: string;
-  per?: string; p?: string; erledigt?: string; m?: string;
+  per?: string; p?: string; erledigt?: string; m?: string; q?: string;
 };
 
 const MONTHS_DE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
@@ -42,7 +43,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
   const sp = await searchParams;
-  const tab: Tab = (["ich", "regeln", "geld", "mehr"] as const).find((x) => x === sp.tab) ?? "ich";
+  const tab: Tab = (["ich", "regeln", "geld", "mehr", "such"] as const).find((x) => x === sp.tab) ?? "ich";
   const me = viewer.id;
   const isGf = viewer.roles.includes("management") && !viewer.viewAdmin;
   const r: Side = isGf ? "gf" : "it";
@@ -299,7 +300,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const group = (q: Question) => (lesen(q) ? b.grLesen : r === "gf" ? b.grAntwort : b.grTun);
   const liste = (
     <div className="s-inhalt">
-      <div className="kopfz"><h3>{b.beiMir}</h3></div>
+      <div className="kopfz"><h3>{b.beiMir}</h3><Link className="lupe md:hidden" href={href("such")}>{b.suchen}</Link></div>
       {banner}
       <PushToggle quiet t={tq.push} />
       {ich.length === 0 ? (
@@ -325,7 +326,6 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           })}
         </>
       )}
-      <Link className="f-hilfe" href="/bei-mir?erledigt=1">{b.erledigtLink}</Link>
     </div>
   );
 
@@ -481,6 +481,76 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     );
   }
 
+  // ---------- 4-11 to 4-14: Suchen (built early, Caleb 17.12.) ----------
+  let suche: React.ReactNode = null;
+  if (tab === "such") {
+    const q = (sp.q ?? "").trim().slice(0, 200);
+    const short = (d: string) => new Date(d).toLocaleDateString(loc, { day: "numeric", month: "short", timeZone: "Europe/Berlin" }).replace(/\.$/, "");
+    const treffer = (key: string, link: string, title: string, right: string) => (
+      <Link key={key} className="treffer" href={link}><span className="t-o"><span>{title}</span><em>{right}</em></span></Link>
+    );
+    const sv = b.such;
+    let e: React.ReactNode;
+    if (!q) {
+      // "Zuletzt beantwortet": questions of IT & KI with an answer, newest answer first
+      const { data: z } = await supabase
+        .from("ticket_questions").select(Q_SELECT).or(`asked_by.eq.${me},asked_to.eq.${me}`)
+        .not("answer_kind", "is", null).order("answered_at", { ascending: false }).limit(4);
+      const last = (z ?? []) as unknown as Question[];
+      e = (
+        <>
+          <p className="klein-t">{sv.beispiel}</p>
+          <div className="bsp-w">
+            {(sv.bsp as string[]).slice(isGf ? 0 : 1).map((x) => <Link key={x} href={href("such", `q=${encodeURIComponent(x)}`)}>{x}</Link>)}
+          </div>
+          {last.length > 0 && <p className="klein-t">{sv.zuletzt}</p>}
+          {last.map((x) => treffer(x.id, `/bei-mir?f=${x.id}`, x.title, answerText(x, vt)))}
+        </>
+      );
+    } else {
+      const [{ data: qs }, { data: tk }, { data: rl }] = await Promise.all([
+        supabase.from("ticket_questions").select(Q_SELECT).or(`asked_by.eq.${me},asked_to.eq.${me}`).order("created_at", { ascending: false }).limit(500),
+        supabase.from("it_tickets").select("id, key, title, description, status, created_at, done_at").is("deleted_at", null).order("created_at", { ascending: false }).limit(1000),
+        supabase.from("ticket_rules").select("text").eq("active", true),
+      ]);
+      const hits = find(q, (qs ?? []) as unknown as Question[], (tk ?? []) as STicket[]);
+      const rule = !hits.length || hits[0].n < 3 ? ruleFor(q, (rl ?? []) as { text: string }[]) : undefined;
+      const top = hits.length ? hits.filter((h) => h.n === hits[0].n) : [];
+      const link = (h: (typeof hits)[number]) =>
+        h.kind === "frage" ? treffer(h.q.id, `/bei-mir?f=${h.q.id}`, h.q.title, short(h.at)) : treffer(h.t.id, `/tickets/${h.t.key}`, h.t.title, short(h.at));
+      const say = (x: string) => <div className="antwort"><small>{b.oliviaKi}</small>{withMail(x)}</div>;
+      if (rule) e = say((isGf ? sv.deineRegel : sv.dieRegel) + rule.text);
+      else if (!hits.length) e = say(sv.nichts);
+      else if (top.length > 1) e = <>{say(sv.mehrere.replace("{n}", String(top.length)))}{top.slice(0, 8).map(link)}</>;
+      else {
+        const more = hits.slice(1, 3).filter((h) => h.n >= 3);
+        e = (
+          <>
+            {say(sentence(hits[0], me, isGf, sv.satz, fmtDate, withWhom))}
+            <p className="klein-t">{sv.diesesTicket}</p>
+            {link(hits[0])}
+            {more.length > 0 && <p className="klein-t">{sv.vielleicht}</p>}
+            {more.map(link)}
+          </>
+        );
+      }
+    }
+    suche = (
+      <>
+        <div className="t-kopf md:hidden"><Link href={href("ich")}>{b.zurueck}</Link></div>
+        <div className="s-inhalt">
+          <div className="kopfz"><h3>{b.suchen}</h3></div>
+          <form className="such" action="/bei-mir" method="get">
+            <input type="hidden" name="tab" value="such" />
+            <input name="q" defaultValue={q} placeholder={sv.ph} autoComplete="off" enterKeyHint="search" aria-label={b.suchen} />
+            <button type="submit" aria-label={sv.fragen}>→</button>
+          </form>
+          {e}
+        </div>
+      </>
+    );
+  }
+
   // ---------- frame: laptop tabs on top, phone bar at the bottom ----------
   const count = ich.length;
   const tabs = (
@@ -489,6 +559,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       <Link href={href("regeln")} className={tab === "regeln" ? "an" : ""}>{b.regeln}</Link>
       <Link href={href("geld")} className={tab === "geld" ? "an" : ""}>{b.geld}</Link>
       <span className="frei" />
+      <Link href={href("such")} className={tab === "such" ? "an" : ""}>{b.suchen}</Link>
       <Link href="/bei-mir/neu" className="plus">{b.neuKnopf}</Link>
     </nav>
   );
@@ -496,7 +567,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     <nav className="l-nav drei3 bm-unten" aria-label={b.beiMir}>
       <Link href={href("ich")} className={tab === "ich" ? "an" : ""}>{b.beiMir}{count > 0 && <i>{count}</i>}</Link>
       <Link href="/bei-mir/neu" className="plus">{b.neuKnopf}</Link>
-      <Link href={href("mehr")} className={tab !== "ich" ? "an" : ""}>{b.regelnGeld}</Link>
+      <Link href={href("mehr")} className={tab !== "ich" && tab !== "such" ? "an" : ""}>{b.regelnGeld}</Link>
     </nav>
   );
 
@@ -563,6 +634,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         </div>
       </div>
     );
+  } else if (tab === "such") {
+    body = <div className="lap-k eine"><div>{suche}</div></div>;
   } else if (tab === "mehr") {
     // phone, third button until step 4 brings "Aufgaben der IT": the way to Regeln and Geld
     body = (

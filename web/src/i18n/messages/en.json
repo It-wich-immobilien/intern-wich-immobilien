@@ -3631,7 +3631,46 @@
         "gespeichert": "Saved. IT & AI knows.",
         "zurueckgeholt": "Taken back."
       },
-      "nSachen": "{n} things"
+      "nSachen": "{n} things",
+      "suchen": "Search",
+      "oliviaKi": "Olivia (AI)",
+      "such": {
+        "ph": "What do you want to know?",
+        "fragen": "Ask",
+        "beispiel": "For example",
+        "bsp": [
+          "What did I say about the screen?",
+          "Where is the USB stick?",
+          "When will the phone list be done?"
+        ],
+        "zuletzt": "Recently answered",
+        "nichts": "I find nothing on that. I don't guess.",
+        "mehrere": "I find {n} tickets on that. Which one do you mean?",
+        "diesesTicket": "It's in this ticket",
+        "vielleicht": "Might also fit",
+        "deineRegel": "Your rule: ",
+        "dieRegel": "The rule: ",
+        "satz": {
+          "du": "You ",
+          "gf": "The management ",
+          "amD": "on {d}",
+          "gesagt": "said {a} on {d}.",
+          "geantwortet": "answered „{a}“ on {d}.",
+          "vorher": "Before it was {a}.",
+          "dazu": "Note: „{z}“.",
+          "offen": "The question is still open. It is with: {wer}.",
+          "dir": "you",
+          "bitteFertig": "„{t}“ is done.",
+          "fertigSeit": "„{t}“ has been done since {d}.",
+          "nochNicht": "„{t}“ is not done yet.",
+          "ja": "yes",
+          "nein": "no",
+          "wer": {
+            "gf": "Management",
+            "it": "IT & AI"
+          }
+        }
+      }
     }
   }
 }

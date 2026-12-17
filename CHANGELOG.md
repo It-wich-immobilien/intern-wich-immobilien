@@ -1,5 +1,10 @@
 # Changelog
 
+## Bei mir: Suchen (17.12.2026, Branch `dev`, WICH-26)
+- Bildschirme 4-11 bis 4-14 aus Schritt 4 vorgezogen: Reiter „Suchen“ (Laptop), Knopf „Suchen“ in „Bei mir“ (Handy). `lib/questions/search.ts` nach `finde()`/`satz()` der Vorführung: Wörter gegen Fragen, Tickets und Regeln, Antwortsatz aus den Daten, nichts an die KI. Beispiele, „Zuletzt beantwortet“, „Dazu finde ich nichts. Ich rate nicht.“, mehrere Treffer.
+- Link „Erledigt (letzte 14 Tage)“ entfernt (galt bis zur Suche).
+- Doku `doku-updates/2026-12-17e.json`.
+
 ## Bei mir: Abgleich mit den Bildschirmen 1-01 bis 1-24 (17.12.2026, Branch `dev`, WICH-26.1)
 - Meldung unten (`.meld`) nach jeder Aktion mit den Wörtern der Vorführung; Parameter `m` statt `gesendet`/`zurueck`. „Rückgängig“ nur, wo die Datenbank es kann (Antworten, Rückfragen).
 - „Antwort ändern“ meldet „Geändert auf Nein/Ja.“ (`wechsel`).

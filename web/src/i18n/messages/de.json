@@ -3627,7 +3627,46 @@
         "gespeichert": "Gespeichert. IT & KI weiß Bescheid.",
         "zurueckgeholt": "Zurückgeholt."
       },
-      "nSachen": "{n} Sachen"
+      "nSachen": "{n} Sachen",
+      "suchen": "Suchen",
+      "oliviaKi": "Olivia (KI)",
+      "such": {
+        "ph": "Was willst du wissen?",
+        "fragen": "Fragen",
+        "beispiel": "Zum Beispiel",
+        "bsp": [
+          "Was habe ich zum Bildschirm gesagt?",
+          "Wo liegt der USB-Stick?",
+          "Wann ist die Telefonliste fertig?"
+        ],
+        "zuletzt": "Zuletzt beantwortet",
+        "nichts": "Dazu finde ich nichts. Ich rate nicht.",
+        "mehrere": "Dazu finde ich {n} Tickets. Welches meinst du?",
+        "diesesTicket": "Das steht in diesem Ticket",
+        "vielleicht": "Passt vielleicht auch",
+        "deineRegel": "Deine Regel: ",
+        "dieRegel": "Die Regel: ",
+        "satz": {
+          "du": "Du hast ",
+          "gf": "Die Geschäftsführung hat ",
+          "amD": "am {d}",
+          "gesagt": "am {d} {a} gesagt.",
+          "geantwortet": "am {d} „{a}“ geantwortet.",
+          "vorher": "Vorher war es {a}.",
+          "dazu": "Dazu: „{z}“.",
+          "offen": "Die Frage ist noch offen. Sie liegt bei: {wer}.",
+          "dir": "dir",
+          "bitteFertig": "„{t}“ ist erledigt.",
+          "fertigSeit": "„{t}“ ist seit dem {d} fertig.",
+          "nochNicht": "„{t}“ ist noch nicht fertig.",
+          "ja": "Ja",
+          "nein": "Nein",
+          "wer": {
+            "gf": "Geschäftsführung",
+            "it": "IT & KI"
+          }
+        }
+      }
     }
   }
 }
