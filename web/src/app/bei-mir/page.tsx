@@ -443,13 +443,13 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       <Link href={href("regeln")} className={tab === "regeln" ? "an" : ""}>{b.regeln}</Link>
       <Link href={href("geld")} className={tab === "geld" ? "an" : ""}>{b.geld}</Link>
       <span className="frei" />
-      <Link href="/bei-mir/neu" className="plus">{b.neu}</Link>
+      <Link href="/bei-mir/neu" className="plus">{b.neuKnopf}</Link>
     </nav>
   );
   const phoneNav = (
     <nav className="l-nav drei3 bm-unten" aria-label={b.beiMir}>
       <Link href={href("ich")} className={tab === "ich" ? "an" : ""}>{b.beiMir}{count > 0 && <i>{count}</i>}</Link>
-      <Link href="/bei-mir/neu" className="plus">{b.neu}</Link>
+      <Link href="/bei-mir/neu" className="plus">{b.neuKnopf}</Link>
       <Link href={href("regeln")} className={tab !== "ich" ? "an" : ""}>{b.regelnGeld}</Link>
     </nav>
   );

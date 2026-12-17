@@ -3614,7 +3614,8 @@
         "rueckgaengig_machen": "To be undone",
         "ungelesen": "Unread"
       },
-      "statusRueckfrage": "Question back open"
+      "statusRueckfrage": "Question back open",
+      "neuKnopf": "+ New"
     }
   }
 }

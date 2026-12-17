@@ -3610,7 +3610,8 @@
         "rueckgaengig_machen": "Rückgängig machen",
         "ungelesen": "Ungelesen"
       },
-      "statusRueckfrage": "Rückfrage offen"
+      "statusRueckfrage": "Rückfrage offen",
+      "neuKnopf": "+ Neu"
     }
   }
 }
