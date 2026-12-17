@@ -10,13 +10,15 @@ import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import { oliviaDraft, sendNew } from "@/lib/questions/actions";
 import type { Draft } from "@/lib/questions/olivia";
+import { TicketPicker, type PickTicket } from "./TicketPicker";
 
 type T = {
   zurueck: string; titel: string; ph: string; bild: string; bildWeg: string; weiter: string; schreibt: string; kundendaten: string;
   esGehtUm: string; art: { frage: string; info: string; aufgabe: string }; kifrage: string; angabe: string; angaben: string;
   leerOffen: string; hierSchreiben: string; kuendPh: string; selbst: string; senden: string; textAendern: string; pflicht: string;
-  einmalig: string; imMonat: string; kosten: string; ohneOlivia: string; nochmal: string;
+  einmalig: string; imMonat: string; kosten: string; ohneOlivia: string; nochmal: string; verknuepfen: string; verknuepfenWeg: string;
 };
+type PickerT = Parameters<typeof TicketPicker>[0]["t"];
 
 function Send({ label, ready }: { label: string; ready: boolean }) {
   const { pending } = useFormStatus();
@@ -48,13 +50,22 @@ async function shrink(file: File): Promise<string> {
   }
 }
 
-export function NewQuestion({ ticketKey, ticketTitle, errors, t }: { ticketKey?: string; ticketTitle?: string; errors: Record<string, string>; t: T }) {
+export function NewQuestion({ ticketKey, ticketTitle, tickets, recentIds, statusLabel, pickerT, errors, t }: {
+  ticketKey?: string; ticketTitle?: string; tickets: PickTicket[]; recentIds: string[]; statusLabel: Record<string, string>; pickerT: PickerT;
+  errors: Record<string, string>; t: T;
+}) {
   const [text, setText] = useState("");
   const [bild, setBild] = useState<{ name: string; data: string } | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, start] = useTransition();
   const [filled, setFilled] = useState<Record<number, string>>({});
   const [sent, sendAction] = useActionState(sendNew, null);
+  // "Mit Ticket verknüpfen": closed → button; open → search; chosen → card with "Ändern"
+  const [pickOpen, setPickOpen] = useState(false);
+  const [picked, setPicked] = useState("");
+  const pickedTicket = tickets.find((x) => x.id === picked);
+  const linkKey = ticketKey ?? pickedTicket?.key;
+  const linkTitle = ticketTitle ?? pickedTicket?.title;
   const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
 
   // ---------- 1-17 ----------
@@ -103,7 +114,7 @@ export function NewQuestion({ ticketKey, ticketTitle, errors, t }: { ticketKey?:
   const art = draft.art === "info" ? "info" : draft.art === "bitte" ? "aufgabe" : "frage";
   const zei = { frage: "?", info: "i", aufgabe: "+" }[art];
   const en = draft.en ?? null;
-  const kurz = ticketTitle ? t.esGehtUm.replace("{t}", ticketTitle) : en ? en.kurztext : draft.kurztext;
+  const kurz = linkTitle ? t.esGehtUm.replace("{t}", linkTitle) : en ? en.kurztext : draft.kurztext;
   const angaben = en && en.angaben.length === draft.angaben.length && !draft.kosten ? en.angaben : draft.angaben;
   const facts = [
     ...(draft.kosten && !draft.selbst ? [{ name: t.kosten, wert: `${eur(draft.kosten.euro)} ${draft.kosten.monatlich ? t.imMonat : t.einmalig}` }] : []),
@@ -114,7 +125,7 @@ export function NewQuestion({ ticketKey, ticketTitle, errors, t }: { ticketKey?:
   return (
     <form action={sendAction} style={{ display: "contents" }}>
       <input type="hidden" name="draft" value={JSON.stringify(draft)} />
-      {ticketKey && <input type="hidden" name="ticket" value={ticketKey} />}
+      {linkKey && <input type="hidden" name="ticket" value={linkKey} />}
       {bild && <input type="hidden" name="bild" value={bild.data} />}
       <div className="t-kopf"><button type="button" onClick={() => setDraft(null)}>{t.zurueck}</button></div>
       <div className={`t-inhalt z-${art}`}>
@@ -139,6 +150,17 @@ export function NewQuestion({ ticketKey, ticketTitle, errors, t }: { ticketKey?:
               placeholder={need.includes(f.name) ? (f.name === "Kündigung" ? t.kuendPh : t.hierSchreiben) : t.leerOffen} />
           </label>
         ))}
+        {!ticketKey && (
+          pickOpen || picked ? (
+            <TicketPicker tickets={tickets} recentIds={recentIds} value={picked} statusLabel={statusLabel} t={pickerT}
+              onChange={(id) => { setPicked(id); if (!id) setPickOpen(true); }} />
+          ) : (
+            <button type="button" className="kn" onClick={() => setPickOpen(true)}>{t.verknuepfen}</button>
+          )
+        )}
+        {!ticketKey && pickOpen && !picked && (
+          <button type="button" className="f-hilfe" onClick={() => setPickOpen(false)}>{t.verknuepfenWeg}</button>
+        )}
       </div>
       <div className="t-unten">
         {(sent?.error || (!ready && need.length > 0)) && (

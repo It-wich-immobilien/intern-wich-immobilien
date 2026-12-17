@@ -3416,7 +3416,9 @@
         "imMonat": "im Monat",
         "kosten": "Kosten",
         "ohneOlivia": "Olivia (KI) hat gerade nicht geantwortet. Der Text geht so raus.",
-        "nochmal": "Nochmal mit Olivia (KI)"
+        "nochmal": "Nochmal mit Olivia (KI)",
+        "verknuepfen": "Mit Ticket verknüpfen",
+        "verknuepfenWeg": "Abbrechen"
       },
       "regelnGeld": "Regeln & Geld",
       "lauf": "Der Reihe nach durchgehen",

@@ -1,5 +1,9 @@
 # Changelog
 
+## + Neu: Mit Ticket verknüpfen (17.12.2026, Branch `dev`, WICH-26.1)
+- Im Prüfschritt (1-18) Knopf „Mit Ticket verknüpfen“, öffnet `TicketPicker` (zurückgeholt, ohne „Ohne Ticket“). Gewähltes Ticket → Zeile „Es geht um …“. Abweichung vom Baupaket, gilt bis Schritt 2.
+- Doku `doku-updates/2026-12-17c.json`.
+
 ## Bei mir: Erledigt (letzte 14 Tage) (17.12.2026, Branch `dev`, WICH-26.1)
 - Niclas E-Mail 8, Nr. 3: Link „Erledigt (letzte 14 Tage)“ unter der Liste, Ansicht `/bei-mir?erledigt=1`. Fällt weg, sobald „Suchen“ in Schritt 4 läuft.
 - Ebenfalls von Niclas bestätigt (Nr. 1, 2): Kasten „Fragen zu diesem Ticket“ bis Schritt 2; Meldungen-Kasten nur solange aus, ohne Ausschalten.
