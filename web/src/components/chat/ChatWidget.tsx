@@ -640,6 +640,8 @@ export function ChatWidget({
   }, [ui?.mode, ui?.open, small]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!ui) return null;
+  // S1 (Niclas): on "Bei mir" the button lies over the answers on the phone, so no chat there – open or closed
+  if (onInbox) return null;
 
   // ---------- closed: round button ----------
   if (!ui.open) {
@@ -670,7 +672,6 @@ export function ChatWidget({
   const current = chats.find((c) => c.id === ui.chatId);
   const iconBtn = "rounded p-1.5 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-40";
 
-  if (onInbox) return null;
   return (
     <div ref={panelRef} className={`${frame} flex flex-col overflow-hidden border-neutral-200 bg-white`} style={style} role="dialog" aria-label={t.title}>
       {/* Title bar: drag here to move the floating window */}

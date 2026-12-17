@@ -1,5 +1,9 @@
 # Changelog
 
+## Bei mir: Chat-Knopf auch geschlossen weg, Überschriften fett (17.12.2026, Branch `dev`, WICH-26.1)
+- `ChatWidget`: auf /bei-mir auch der geschlossene Knopf „KI-Assistent“ weg (S1); die Prüfung stand vorher nur beim offenen Chat.
+- `tickets.css`: Überschriften (h3) fett wie in der Vorlage.
+
 ## Bei mir: Suchen (17.12.2026, Branch `dev`, WICH-26)
 - Bildschirme 4-11 bis 4-14 aus Schritt 4 vorgezogen: Reiter „Suchen“ (Laptop), Knopf „Suchen“ in „Bei mir“ (Handy). `lib/questions/search.ts` nach `finde()`/`satz()` der Vorführung: Wörter gegen Fragen, Tickets und Regeln, Antwortsatz aus den Daten, nichts an die KI. Beispiele, „Zuletzt beantwortet“, „Dazu finde ich nichts. Ich rate nicht.“, mehrere Treffer.
 - Link „Erledigt (letzte 14 Tage)“ entfernt (galt bis zur Suche).
