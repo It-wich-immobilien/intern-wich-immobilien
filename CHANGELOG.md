@@ -1,5 +1,10 @@
 # Changelog
 
+## Bei mir: Erledigt (letzte 14 Tage) (17.12.2026, Branch `dev`, WICH-26.1)
+- Niclas E-Mail 8, Nr. 3: Link „Erledigt (letzte 14 Tage)“ unter der Liste, Ansicht `/bei-mir?erledigt=1`. Fällt weg, sobald „Suchen“ in Schritt 4 läuft.
+- Ebenfalls von Niclas bestätigt (Nr. 1, 2): Kasten „Fragen zu diesem Ticket“ bis Schritt 2; Meldungen-Kasten nur solange aus, ohne Ausschalten.
+- Doku `doku-updates/2026-12-17b.json`.
+
 ## Bei mir genau nach Baupaket, Schritt 1 (17.12.2026, Branch `dev`, WICH-26.1)
 - Migration `0109_baupaket_schritt1.sql`: Arten frage/info/bitte, Status offen/beantwortet/erledigt/rueckgaengig_machen/ungelesen, Rückfrage als Felder (`followup_by`, `followup_choices`, `followup_last`), Bilder (`images`). Alte Einträge werden umgestellt (rueckfrage → offen mit Rückfrage, rueckgaengig → rueckgaengig_machen, Info offen → ungelesen, regel → frage). Neue Funktionen `question_bitte_done`, `question_rule_from_answer`, `ticket_rule_add`; Grenzen kommen aus der Regel „grenzen“.
 - `app/bei-mir/page.tsx` neu nach 1-01 bis 1-24 (Liste, Der Reihe nach, Antwort ändern, Soll das immer gelten, Regeln, Geld). Logik in `lib/questions/view.ts` (wie `sicht()` der Vorführung), Knöpfe in `DetailActions.tsx`.

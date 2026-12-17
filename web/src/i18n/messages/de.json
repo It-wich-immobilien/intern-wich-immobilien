@@ -3611,7 +3611,11 @@
         "ungelesen": "Ungelesen"
       },
       "statusRueckfrage": "Rückfrage offen",
-      "neuKnopf": "+ Neu"
+      "neuKnopf": "+ Neu",
+      "erledigtLink": "Erledigt (letzte 14 Tage)",
+      "erledigtTitel": "Erledigt",
+      "erledigtLeer": "In den letzten 14 Tagen ist nichts erledigt worden.",
+      "erledigtAm": "Erledigt am {d}"
     }
   }
 }

@@ -3615,7 +3615,11 @@
         "ungelesen": "Unread"
       },
       "statusRueckfrage": "Question back open",
-      "neuKnopf": "+ New"
+      "neuKnopf": "+ New",
+      "erledigtLink": "Done (last 14 days)",
+      "erledigtTitel": "Done",
+      "erledigtLeer": "Nothing was done in the last 14 days.",
+      "erledigtAm": "Done on {d}"
     }
   }
 }

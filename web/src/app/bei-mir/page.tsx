@@ -23,7 +23,7 @@ type Buy = { id: string; what: string; amount: number; recurring: boolean; decid
 type SP = {
   tab?: string; f?: string; frageFehler?: string; gesendet?: string; rueck?: string; was?: string; um?: string; zurueck?: string;
   lauf?: string; skip?: string; aendern?: string; rfrage?: string; immer?: string; satz?: string; edit?: string; regel?: string;
-  per?: string; p?: string;
+  per?: string; p?: string; erledigt?: string;
 };
 
 const MONTHS_DE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
@@ -64,6 +64,21 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     direct = (one ?? undefined) as unknown as Question | undefined;
   }
 
+  // "Erledigt (letzte 14 Tage)" – agreed by Niclas (E-Mail 8, Nr. 3) until "Suchen" runs in step 4, then it goes away
+  let done: Question[] = [];
+  if (sp.erledigt) {
+    const since = new Date(Date.now() - 14 * 86400000).toISOString();
+    const { data: dn } = await supabase
+      .from("ticket_questions")
+      .select(Q_SELECT)
+      .or(`asked_by.eq.${me},asked_to.eq.${me}`)
+      .eq("status", "erledigt")
+      .gte("updated_at", since)
+      .order("updated_at", { ascending: false })
+      .limit(200);
+    done = (dn ?? []) as unknown as Question[];
+  }
+
   // "Bei mir" (Z4, Z5): what is with me – questions and requests first, then infos; the oldest first
   const mine = open.filter((q) => withWhom(q) === me);
   const lesen = (q: Question) => q.kind === "info";
@@ -87,7 +102,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const walkUrl = (n: number, sk: string[]) => `/bei-mir?lauf=${n}${sk.length ? `&skip=${sk.join(",")}` : ""}`;
   const walkCurrent = walkN > 0 ? queue[0] : undefined;
   const all = direct ? [...open, direct] : open;
-  const selected = walkN > 0 ? walkCurrent : all.find((q) => q.id === wanted) ?? (tab === "ich" ? ich[0] : undefined);
+  const selected = walkN > 0 ? walkCurrent : all.find((q) => q.id === wanted) ?? (tab === "ich" && !sp.erledigt ? ich[0] : undefined);
   const back = walkN > 0 ? walkUrl(walkN, skips) : href("ich"); // 1-10: after the answer the list with "… gesendet."
 
   // earlier questions and answers of the opened item ("Frühere Fragen ansehen") and whether the answer was changed
@@ -306,6 +321,27 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           })}
         </>
       )}
+      <Link className="f-hilfe" href="/bei-mir?erledigt=1">{b.erledigtLink}</Link>
+    </div>
+  );
+
+  const erledigtListe = (
+    <div className="s-inhalt">
+      <div className="kopfz"><h3>{b.erledigtTitel}</h3></div>
+      {done.length === 0 ? (
+        <p className="ruhe li">{b.erledigtLeer}</p>
+      ) : (
+        done.map((q) => {
+          const a = artOf(q);
+          return (
+            <Link key={q.id} href={`/bei-mir?erledigt=1&f=${q.id}`} className={`ball z-${a}${sp.f === q.id ? " gewaehlt" : ""}`}>
+              <i className="zei" aria-hidden="true">{ZEI[a]}</i>
+              <span>{q.title}<small>{b.art[a]} · {b.erledigtAm.replace("{d}", fmtDate(q.updated_at ?? q.created_at))}</small></span>
+              <em className="pf" aria-hidden="true">›</em>
+            </Link>
+          );
+        })
+      )}
     </div>
   );
 
@@ -497,6 +533,22 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
             </>
           )}
           {undoBar}
+        </div>
+      </div>
+    );
+  } else if (sp.erledigt) {
+    body = (
+      <div className="lap-k" data-offen={sp.f ? "1" : "0"}>
+        <div className="lap-liste">{erledigtListe}</div>
+        <div className="lap-t">
+          {selected ? (
+            <>
+              <div className="t-kopf md:hidden"><Link href="/bei-mir?erledigt=1">{b.zurueck}</Link></div>
+              {detail(selected)}
+            </>
+          ) : (
+            <div className="leer" />
+          )}
         </div>
       </div>
     );
