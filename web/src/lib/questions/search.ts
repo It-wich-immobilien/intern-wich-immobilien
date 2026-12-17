@@ -60,8 +60,10 @@ export function ruleFor(query: string, rules: Rule[]): Rule | undefined {
 export type SentenceT = {
   du: string; gf: string; amD: string; gesagt: string; geantwortet: string; vorher: string; dazu: string; offen: string; dir: string;
   bitteFertig: string; fertigSeit: string; nochNicht: string; ja: string; nein: string; wer: { gf: string; it: string };
+  kuendigen: string; gekuendigt: string; gebucht: string; gekauft: string;
 };
 const noEnd = (s: string) => s.replace(/[.!?]+$/, "");
+const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { maximumFractionDigits: 2 })} €`;
 
 // one sentence from the data (demo: satz())
 export function sentence(h: Hit, me: string, isGf: boolean, t: SentenceT, fmt: (d: string) => string, withWhom: (q: Question) => string | null): string {
@@ -80,6 +82,12 @@ export function sentence(h: Hit, me: string, isGf: boolean, t: SentenceT, fmt: (
     const jn = q.answer_kind === "ja" || q.answer_kind === "ja_zusatz" || q.answer_kind === "nein";
     const what = jn ? (q.answer_kind === "nein" ? t.nein : t.ja) : noEnd(q.answer_text ?? "");
     let s = who + (jn ? t.gesagt : t.geantwortet).replace("{d}", d).replace("{a}", what);
+    // demo: what happened with the purchase after the answer
+    const p = Array.isArray(q.purchase) ? q.purchase[0] : q.purchase;
+    if (q.status === "rueckgaengig_machen") s += " " + t.kuendigen;
+    else if (p?.ends_on) s += " " + t.gekuendigt.replace("{d}", fmt(p.ends_on));
+    else if (p?.booked_at)
+      s += " " + (p.recurring ? t.gebucht.replace("{e}", eur(p.amount)) : t.gekauft).replace("{d}", fmt(p.booked_at));
     if (jn && q.answer_text) s += " " + t.dazu.replace("{z}", noEnd(q.answer_text));
     return s;
   }

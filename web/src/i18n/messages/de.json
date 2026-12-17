@@ -3664,7 +3664,11 @@
           "wer": {
             "gf": "Geschäftsführung",
             "it": "IT & KI"
-          }
+          },
+          "kuendigen": "IT & KI kümmert sich jetzt darum.",
+          "gekuendigt": "Gekündigt ist es zum {d}.",
+          "gebucht": "Gebucht ist es seit dem {d} und kostet {e} im Monat.",
+          "gekauft": "Gekauft ist es seit dem {d}."
         }
       }
     }

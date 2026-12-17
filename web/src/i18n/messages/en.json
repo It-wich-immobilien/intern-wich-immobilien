@@ -3668,7 +3668,11 @@
           "wer": {
             "gf": "Management",
             "it": "IT & AI"
-          }
+          },
+          "kuendigen": "IT & AI is taking care of it now.",
+          "gekuendigt": "It is cancelled as of {d}.",
+          "gebucht": "It has been booked since {d} and costs {e} a month.",
+          "gekauft": "It was bought on {d}."
         }
       }
     }
