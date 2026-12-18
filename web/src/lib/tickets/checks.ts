@@ -28,12 +28,12 @@ export async function saveChecks(ticketId: string, key: string, items: CheckItem
   if (blocked) return { ok: false, error: "previewOnly" };
   const supabase = await createClient();
   const { error } = await supabase.rpc("ticket_checks_save", { p_ticket: ticketId, p_items: clean(items), p_as: as });
-  if (error) return { ok: false, error: error.message.includes("not allowed") ? "notAllowed" : "generic" };
+  if (error) return { ok: false, error: error.message.includes("not allowed") ? "notAllowed" : error.message.includes("checklist locked") ? "locked" : "generic" };
   revalidatePath(`/tickets/${key}`);
   return { ok: true };
 }
 
-// the reviewer: "passt" / "passt nicht" / reset
+// the reviewer: "passt" (comment optional) / "passt nicht" (comment required) / reset
 export async function setCheck(formData: FormData) {
   const key = String(formData.get("key") ?? "");
   const to = `/tickets/${key}#pruefliste`;
@@ -44,10 +44,12 @@ export async function setCheck(formData: FormData) {
   const { error } = await supabase.rpc("ticket_check_set", {
     p_check: String(formData.get("id") ?? ""),
     p_result: result === "ok" || result === "nicht_ok" ? result : null,
+    p_note: String(formData.get("note") ?? "").trim().slice(0, 500) || null,
     p_as: as,
   });
   revalidatePath(`/tickets/${key}`);
-  redirect(error ? `/tickets/${key}?fehler=notAllowed` : to);
+  const why = !error ? "" : error.message.includes("comment required") ? "commentRequired" : error.message.includes("checklist locked") ? "checklistLocked" : "notAllowed";
+  redirect(error ? `/tickets/${key}?fehler=${why}#pruefliste` : to);
 }
 
 const SYSTEM = `Du bist Olivia (KI) in Wich Intern. Du schreibst eine Prüfliste für die Person, die ein Ticket abnimmt.

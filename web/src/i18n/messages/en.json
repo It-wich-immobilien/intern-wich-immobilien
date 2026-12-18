@@ -1204,7 +1204,10 @@
       "ideaNotAccepted": "Only accepted ideas can become a ticket.",
       "solutionRequired": "IT tickets need a solution when closing – please enter briefly under \"Solution\" what helped.",
       "missingFields": "Please fill in all required fields.",
-      "notYourTurn": "It is not your turn on this route right now."
+      "notYourTurn": "It is not your turn on this route right now.",
+      "checksOpen": "You can approve only when every point of the checklist is \"OK\".",
+      "commentRequired": "For \"Not OK\", please write briefly what is wrong.",
+      "checklistLocked": "The ticket is done. The checklist can no longer be changed."
     },
     "responsible": "responsible:",
     "dueOn": "due",
@@ -1352,14 +1355,14 @@
     "checks": {
       "title": "How to check",
       "titleAll": "Review checklist",
-      "intro": "Go through the points one by one and mark each. You can still approve at any time – the list is a help.",
+      "intro": "Go through the points in order. \"Not OK\" needs a comment. You can approve only when every point is \"OK\".",
       "progress": "{n} of {m} checked",
       "ok": "Fine",
       "notOk": "Not fine",
       "undo": "reset",
       "where": "Where",
       "appears": "You should see",
-      "edit": "Edit checklist",
+      "edit": "Edit",
       "makerTitle": "Checklist for the reviewer",
       "empty": "No checklist yet. Write down what the reviewer should do, where, and what must appear then.",
       "olivia": "Let Olivia (AI) propose",
@@ -1384,7 +1387,15 @@
       "missingOnReview": "This ticket is in review but has no checklist yet.",
       "empty_ticket": "The ticket has hardly any description. Olivia (AI) would only guess – please first describe briefly what should be done, or write by hand.",
       "reviewerOlivia": "There is no checklist yet. You can let Olivia (AI) make one – or just check and approve.",
-      "noneReviewer": "This ticket has no checklist. You can still approve it or send it back."
+      "noneReviewer": "This ticket has no checklist. You can approve or send it back as before.",
+      "notePh": "What is not OK? For example: the price is missing.",
+      "noteNeeded": "For \"Not OK\", please write briefly what is wrong.",
+      "noteAdd": "Comment",
+      "noteSave": "save",
+      "cancel": "Cancel",
+      "note": "Comment",
+      "approveLocked": "You can approve only when every point of the checklist is \"OK\".",
+      "locked": "The ticket is done. The checklist can no longer be changed."
     }
   },
   "tasks": {

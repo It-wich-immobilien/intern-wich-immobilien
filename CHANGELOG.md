@@ -1,5 +1,10 @@
 # Changelog
 
+## Prüfliste entscheidet beim Abnehmen, Doku für die Live-Version (18.12.2026, Branch `dev`, WICH-28 / WICH-26.1)
+- Migration `0110_checklist_review.sql`: Kommentar je Punkt (`note`), „Passt nicht“ nur mit Kommentar, Abnehmen aus „Zur Prüfung“ nur wenn alle Punkte „Passt“ (Trigger `it_tickets_checks_gate`), nach Erledigt keine Änderung der Liste (`it_ticket_checks_locked`). Zurück zur Prüfung: nur „Passt nicht“-Punkte wieder offen.
+- Ticket-Seite: `CheckMark` je Punkt; „Abnehmen“ gesperrt bis alles „Passt“; „Zurückschicken“ nur bei „Passt nicht“, Grund mit Kommentaren. Editor schließt nach dem Speichern („Bearbeiten“).
+- Doku `doku-updates/2026-12-18b.json`: neue Seite „Bei mir“, „Aufgaben und Tickets“ (Prüfliste), „Ticketsystem (technisch)“ (Bei mir, Prüfliste), Entscheidungslog, Neuigkeiten.
+
 ## Bei mir: Zahl im Menü und am App-Symbol, Bild mit Strg + V (18.12.2026, Branch `dev`, WICH-26.1)
 - Niclas 18.12. (Ja): Zahl neben „Bei mir“ im linken Menü (`Sidebar` `counts`) und am App-Symbol (`AppBadge`, Badging API). Zählung `lib/questions/inbox-count.ts` nach derselben Regel wie die Liste (`withWhom`). Jede Handy-Meldung trägt die aktuelle Zahl (`badge`), `sw.js` setzt sie. In „Ansicht als“ zeigt das Symbol die eigene Zahl.
 - Niclas 18.12.: keine Dateien, aber „Bild dazu“ auch mit Strg + V.

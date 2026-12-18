@@ -11,7 +11,7 @@ type TextLabels = { copy: string; copied: string; translate: string; translating
 type T = {
   edit: string; makerTitle: string; empty: string; olivia: string; oliviaBusy: string; byHand: string; add: string; remove: string;
   save: string; saved: string; doPh: string; wherePh: string; appearsPh: string; proposal: string; reject: string; confidential: string;
-  failed: string; off: string; newRound: string; notAllowed: string; generic: string; empty_ticket: string; reviewerOlivia: string; where: string; appears: string;
+  failed: string; off: string; newRound: string; notAllowed: string; generic: string; empty_ticket: string; reviewerOlivia: string; where: string; appears: string; locked: string;
 };
 
 const blank: CheckItem = { tun: "", wo: "", erscheint: "" };
@@ -30,9 +30,12 @@ export function ChecklistEditor({ ticketId, ticketKey, initial, confidential, ol
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="btn btn-secondary px-3 py-1.5 text-sm">
-        <ClipboardCheck className="h-4 w-4" aria-hidden /> {t.edit}
-      </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={() => { setMsg(null); setOpen(true); }} className="btn btn-secondary px-3 py-1.5 text-sm">
+          <ClipboardCheck className="h-4 w-4" aria-hidden /> {t.edit}
+        </button>
+        {msg?.ok && <span className="text-sm text-green-700" role="status">{msg.text}</span>}
+      </div>
     );
   }
   return (
@@ -92,8 +95,12 @@ export function ChecklistEditor({ ticketId, ticketKey, initial, confidential, ol
           onClick={() =>
             save(async () => {
               const r = await saveChecks(ticketId, ticketKey, items);
-              setMsg(r.ok ? { ok: true, text: t.saved } : { ok: false, text: r.error === "notAllowed" ? t.notAllowed : t.generic });
-              if (r.ok) setFromOlivia(false);
+              setMsg(r.ok ? { ok: true, text: t.saved } : { ok: false, text: r.error === "notAllowed" ? t.notAllowed : r.error === "locked" ? t.locked : t.generic });
+              // after saving only the list and "Bearbeiten" (Caleb 16.12.)
+              if (r.ok) {
+                setFromOlivia(false);
+                setOpen(false);
+              }
             })
           }
           className="btn btn-primary px-4 py-2 text-sm"

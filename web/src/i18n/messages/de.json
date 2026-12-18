@@ -1204,7 +1204,10 @@
       "ideaNotAccepted": "Nur angenommene Ideen können ein Ticket werden.",
       "solutionRequired": "IT-Tickets brauchen beim Schließen eine Lösung – bitte unter „Lösung“ kurz eintragen, was geholfen hat.",
       "missingFields": "Bitte alle Pflichtfelder ausfüllen.",
-      "notYourTurn": "Gerade ist jemand anderes auf dem Weg dran."
+      "notYourTurn": "Gerade ist jemand anderes auf dem Weg dran.",
+      "checksOpen": "Abnehmen geht erst, wenn jeder Punkt der Prüfliste „Passt“ hat.",
+      "commentRequired": "Bei „Passt nicht“ bitte kurz schreiben, was nicht passt.",
+      "checklistLocked": "Das Ticket ist erledigt. Die Prüfliste lässt sich nicht mehr ändern."
     },
     "responsible": "verantwortlich:",
     "dueOn": "fällig",
@@ -1352,14 +1355,14 @@
     "checks": {
       "title": "So prüfst du",
       "titleAll": "Prüfliste",
-      "intro": "Geh die Punkte der Reihe nach durch und markiere jeden. Abnehmen kannst du trotzdem jederzeit – die Liste ist eine Hilfe.",
+      "intro": "Geh die Punkte der Reihe nach durch. „Passt nicht“ geht nur mit Kommentar. Abnehmen geht erst, wenn jeder Punkt „Passt“ hat.",
       "progress": "{n} von {m} geprüft",
       "ok": "Passt",
       "notOk": "Passt nicht",
       "undo": "zurücksetzen",
       "where": "Wo",
       "appears": "Es erscheint",
-      "edit": "Prüfliste bearbeiten",
+      "edit": "Bearbeiten",
       "makerTitle": "Prüfliste für die prüfende Person",
       "empty": "Noch keine Prüfliste. Schreib auf, was die prüfende Person tun soll, wo, und was dann erscheinen muss.",
       "olivia": "Olivia (KI) vorschlagen lassen",
@@ -1384,7 +1387,15 @@
       "missingOnReview": "Dieses Ticket ist zur Prüfung, hat aber noch keine Prüfliste.",
       "empty_ticket": "Das Ticket hat kaum eine Beschreibung. Olivia (KI) würde nur raten – bitte zuerst kurz beschreiben, was fertig sein soll, oder von Hand schreiben.",
       "reviewerOlivia": "Es gibt noch keine Prüfliste. Du kannst Olivia (KI) eine erstellen lassen – oder einfach so prüfen und abnehmen.",
-      "noneReviewer": "Für dieses Ticket gibt es keine Prüfliste. Du kannst trotzdem abnehmen oder zurückschicken."
+      "noneReviewer": "Für dieses Ticket gibt es keine Prüfliste. Du kannst wie bisher abnehmen oder zurückschicken.",
+      "notePh": "Was passt nicht? Zum Beispiel: Der Preis fehlt.",
+      "noteNeeded": "Bei „Passt nicht“ bitte kurz schreiben, was nicht passt.",
+      "noteAdd": "Kommentar",
+      "noteSave": "speichern",
+      "cancel": "Abbrechen",
+      "note": "Kommentar",
+      "approveLocked": "Abnehmen geht erst, wenn jeder Punkt der Prüfliste „Passt“ hat.",
+      "locked": "Das Ticket ist erledigt. Die Prüfliste lässt sich nicht mehr ändern."
     }
   },
   "tasks": {

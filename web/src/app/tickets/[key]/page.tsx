@@ -128,9 +128,12 @@ export default async function TicketPage({
   const isRoute = Boolean(ticket.route_step);
   const reviewing = rights.review && ticket.status === "pruefung" && !isRoute;
   // review checklist (WICH-28)
-  const { data: checkRows } = await supabase.from("it_ticket_checks").select("id, pos, tun, wo, erscheint, result").eq("ticket_id", ticket.id).order("pos");
+  const { data: checkRows } = await supabase.from("it_ticket_checks").select("id, pos, tun, wo, erscheint, result, note").eq("ticket_id", ticket.id).order("pos");
   const checks = (checkRows ?? []) as CheckRow[];
   const failedChecks = checks.filter((c) => c.result === "nicht_ok");
+  // WICH-28 (0110): with a checklist, "Abnehmen" only when every point is "Passt", "Zurückschicken" only with a "Passt nicht"
+  const allOk = checks.length === 0 || checks.every((c) => c.result === "ok");
+  const canReturn = checks.length === 0 || failedChecks.length > 0;
   // Ideas: own steps; the creator decides. Links idea ↔ ticket made from it.
   const isIdea = ticket.series === "IDEE";
   const idea = isIdea ? ideaState(ticket) : null;
@@ -374,10 +377,17 @@ export default async function TicketPage({
                   <input type="hidden" name="key" value={ticket.key} />
                   <input type="hidden" name="status" value="erledigt" />
                   {isSupport(ticket.series) && <SolutionFields ticket={ticket} tt={tt} />}
-                  <button type="submit" disabled={openSubs > 0} title={openSubs > 0 ? tt.errors.openSubs : undefined} className="btn bg-green-700 text-white hover:bg-green-800">
+                  <button
+                    type="submit"
+                    disabled={openSubs > 0 || !allOk}
+                    title={openSubs > 0 ? tt.errors.openSubs : !allOk ? tt.checks.approveLocked : undefined}
+                    className="btn bg-green-700 text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
                     <Check className="h-4 w-4" aria-hidden /> {tt.approve}
                   </button>
+                  {!allOk && <p className="mt-2 max-w-64 text-xs text-neutral-600">{tt.checks.approveLocked}</p>}
                 </form>
+                {canReturn && (
                 <form action={updateTicketForm} className="min-w-64 flex-1 space-y-2">
                   <input type="hidden" name="id" value={ticket.id} />
                   <input type="hidden" name="key" value={ticket.key} />
@@ -387,7 +397,7 @@ export default async function TicketPage({
                     required
                     rows={failedChecks.length ? Math.min(6, failedChecks.length + 1) : 2}
                     placeholder={tt.returnPh}
-                    defaultValue={failedChecks.length ? `${tt.checks.returnPrefill}\n${failedChecks.map((c) => `${c.pos}. ${c.tun}`).join("\n")}` : undefined}
+                    defaultValue={failedChecks.length ? `${tt.checks.returnPrefill}\n${failedChecks.map((c) => `${c.pos}. ${c.tun}${c.note ? ` – ${c.note}` : ""}`).join("\n")}` : undefined}
                     className="field block w-full"
                   />
                   <GermanHint />
@@ -395,6 +405,7 @@ export default async function TicketPage({
                     <Undo2 className="h-4 w-4" aria-hidden /> {tt.returnTo.replace("{person}", nameOf(ticket.assignee))}
                   </button>
                 </form>
+                )}
               </div>
             </section>
           )}

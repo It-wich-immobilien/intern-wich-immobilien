@@ -1,15 +1,15 @@
 // "So prüfst du" (WICH-28): the review checklist on the ticket page.
-//   reviewer (ticket "Zur Prüfung")  → tick each point "Passt" / "Passt nicht"; a help, "Abnehmen" is not locked
+//   reviewer (ticket "Zur Prüfung")  → mark each point "Passt" / "Passt nicht" (with comment); "Abnehmen" only when all "Passt" (0110)
 //   person doing the work            → write / change it (by hand or with Olivia), see the ticks
 //   everybody else who sees the ticket → read only
-import { Check, ClipboardCheck, RotateCcw, X } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
 import type { Messages } from "@/i18n/config";
-import { setCheck } from "@/lib/tickets/checks";
+import { CheckMark } from "./CheckMark";
 import { ChecklistEditor } from "./ChecklistEditor";
 import { checksText } from "@/lib/tickets/checkText";
 import { TextActions } from "@/components/ui/TextActions";
 
-export type CheckRow = { id: string; pos: number; tun: string; wo: string; erscheint: string; result: "ok" | "nicht_ok" | null };
+export type CheckRow = { id: string; pos: number; tun: string; wo: string; erscheint: string; result: "ok" | "nicht_ok" | null; note: string | null };
 
 // "Bei mir – /bei-mir" → link to /bei-mir, text stays
 function Where({ wo }: { wo: string }) {
@@ -82,26 +82,13 @@ export function Checklist({
                   )}
                 </dl>
               )}
+              {c.note && (
+                <p className={`mt-1 pl-5 text-xs ${c.result === "nicht_ok" ? "text-red-800" : "text-neutral-700"}`}>
+                  <span className="font-medium">{t.note}:</span> {c.note}
+                </p>
+              )}
               {reviewing && (
-                <div className="mt-2 flex flex-wrap gap-2 pl-5">
-                  {(["ok", "nicht_ok"] as const).map((r) => (
-                    <form key={r} action={setCheck}>
-                      <input type="hidden" name="id" value={c.id} />
-                      <input type="hidden" name="key" value={ticketKey} />
-                      <input type="hidden" name="result" value={c.result === r ? "" : r} />
-                      <button
-                        type="submit"
-                        aria-pressed={c.result === r}
-                        className={`btn px-3 py-1 text-xs ${
-                          c.result === r ? (r === "ok" ? "bg-green-700 text-white" : "bg-red-700 text-white") : "btn-secondary"
-                        }`}
-                      >
-                        {c.result === r ? <RotateCcw className="h-3.5 w-3.5" aria-hidden /> : r === "ok" ? <Check className="h-3.5 w-3.5" aria-hidden /> : <X className="h-3.5 w-3.5" aria-hidden />}
-                        {c.result === r ? `${r === "ok" ? t.ok : t.notOk} · ${t.undo}` : r === "ok" ? t.ok : t.notOk}
-                      </button>
-                    </form>
-                  ))}
-                </div>
+                <CheckMark id={c.id} ticketKey={ticketKey} result={c.result} note={c.note} t={t} />
               )}
             </li>
           ))}
