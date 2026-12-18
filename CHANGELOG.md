@@ -1,5 +1,8 @@
 # Changelog
 
+## Livegang 18.12.2026: Server-Doku (Betrieb)
+- Doku `doku-updates/2026-12-18c.json`: „Server und Domain“ mit Tabelle „Geplante Läufe“ (prod und dev), Schlüssel in `.env` und `.env.production.local`, Migrationen 0001–0111, Vergleich von Schlüsseln und crontab vor jedem Pull Request, `tail -n`. Entscheidungslog: welche Läufe auf wich-prod laufen.
+
 ## Prüfliste: „Abbrechen“ im Editor (18.12.2026, Branch `dev`, WICH-28)
 - Nach „Bearbeiten“ steht „Abbrechen“ sofort da, auch ohne Änderung. Vorher kam der Knopf erst nach einer Änderung. Bei einem Vorschlag von Olivia heißt er weiter „Verwerfen“.
 
