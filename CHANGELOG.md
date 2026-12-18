@@ -1,5 +1,8 @@
 # Changelog
 
+## + Neu: Prüfschritt ganz auf Englisch (18.12.2026, Branch `dev`, WICH-26.1)
+- `translateDraft` (olivia.ts): bei englischer Oberfläche wird der fertige Entwurf nach der Geldprüfung in einem zweiten kurzen Aufruf übersetzt (Überschrift, Kurztext, Angaben, Fragen der Felder). Vorher fehlte das „en“-Feld von Olivia oft, und bei Kosten blieben die Feldfragen deutsch. Gespeichert und gesendet wird weiter deutsch.
+
 ## Bei mir: Chat-Knopf auch geschlossen weg, Überschriften fett (17.12.2026, Branch `dev`, WICH-26.1)
 - `ChatWidget`: auf /bei-mir auch der geschlossene Knopf „KI-Assistent“ weg (S1); die Prüfung stand vorher nur beim offenen Chat.
 - `tickets.css`: Überschriften (h3) fett wie in der Vorlage.

@@ -116,7 +116,7 @@ export function NewQuestion({ ticketKey, ticketTitle, tickets, recentIds, status
   const zei = { frage: "?", info: "i", aufgabe: "+" }[art];
   const en = draft.en ?? null;
   const kurz = linkTitle ? t.esGehtUm.replace("{t}", linkTitle) : en ? en.kurztext : draft.kurztext;
-  const angaben = en && en.angaben.length === draft.angaben.length && !draft.kosten ? en.angaben : draft.angaben;
+  const angaben = en && en.angaben.length === draft.angaben.length ? en.angaben : draft.angaben;
   const facts = [
     ...(draft.kosten && !draft.selbst ? [{ name: t.kosten, wert: `${eur(draft.kosten.euro)} ${draft.kosten.monatlich ? t.imMonat : t.einmalig}` }] : []),
     ...angaben,
@@ -146,7 +146,7 @@ export function NewQuestion({ ticketKey, ticketTitle, tickets, recentIds, status
         )}
         {draft.fehlt.map((f, i) => (
           <label key={f.name + i} className="f-feld">
-            <span>{(!draft.kosten && en?.fehlt[i]) || f.frage}</span>
+            <span>{(en && en.fehlt.length === draft.fehlt.length && en.fehlt[i]) || f.frage}</span>
             <input className="feld ein" name={`fehlt${i}`} autoComplete="off" value={filled[i] ?? ""}
               onChange={(e) => setFilled((m) => ({ ...m, [i]: e.target.value }))}
               placeholder={need.includes(f.name) ? (f.name === "Kündigung" ? t.kuendPh : t.hierSchreiben) : t.leerOffen} />

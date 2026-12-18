@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { sendPendingPush } from "@/lib/push/send";
 import { vapidKeys } from "@/lib/push/webpush";
-import { applyMoney, draftWithOlivia, type Draft, type Fact } from "@/lib/questions/olivia";
+import { applyMoney, draftWithOlivia, translateDraft, type Draft, type Fact } from "@/lib/questions/olivia";
 import { serviceClient } from "@/lib/supabase/service";
 import { getLocale } from "@/i18n/server";
 
@@ -209,15 +209,18 @@ export async function oliviaDraft(text: string): Promise<Draft | null> {
   const viewer = await getViewer();
   if (!viewer || !text.trim()) return null;
   // IT & KI first: someone with both roles writes as IT & KI here (Caleb)
-  const d = await draftWithOlivia(text, viewer.viewAdmin ? "IT & KI" : "Geschäftsführung", (await getLocale()) === "en");
-  if (!d.kosten) return d;
+  const english = (await getLocale()) === "en";
+  const d = await draftWithOlivia(text, viewer.viewAdmin ? "IT & KI" : "Geschäftsführung", english);
+  if (!d.kosten) return english ? translateDraft(d) : d;
   // money: G1 → info, otherwise a question with exactly Kosten, Wo, Kündigung, Wenn nicht (decided here, not by Olivia)
   const supabase = await createClient();
   const [{ data: s }, { data: total }] = await Promise.all([
     supabase.from("ticket_settings").select("single_limit, month_limit").eq("id", 1).maybeSingle(),
     supabase.rpc("purchases_month_total", { p_user: viewer.actingAs?.id ?? viewer.id }),
   ]);
-  return applyMoney(d, Number(s?.single_limit ?? 50), Number(s?.month_limit ?? 200), Number(total ?? 0));
+  const money = applyMoney(d, Number(s?.single_limit ?? 50), Number(s?.month_limit ?? 200), Number(total ?? 0));
+  // English screen: translate the finished draft, so the cost fields are English too
+  return english ? translateDraft(money) : money;
 }
 
 // "Bild dazu": one picture, made small in the browser (JPEG data URL); stored under fragen/<question>/… (service key)
