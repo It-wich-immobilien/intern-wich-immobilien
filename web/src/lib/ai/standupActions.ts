@@ -28,6 +28,6 @@ export async function refreshStandup(): Promise<{ ok: true } | { ok: false; erro
     console.error("[Stand-up]", e instanceof Error ? e.message : e);
     return { ok: false, error: "failed" };
   }
-  revalidatePath("/ki-agenten");
+  revalidatePath("/ki-team");
   return { ok: true };
 }

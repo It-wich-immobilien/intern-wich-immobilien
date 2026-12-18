@@ -6,6 +6,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { serviceClient } from "@/lib/supabase/service";
 import { getViewer } from "@/lib/shell/viewer";
 import { emailTicketNotifications } from "@/lib/notify/email";
 import { CATEGORIES, PRIORITIES, SEVERITIES, SEVERITY_PRIORITY, STATUSES } from "./types";
@@ -15,6 +16,7 @@ type Result = { ok: true; id: string; key: string } | { ok: false; error: string
 function code(message: string) {
   if (message.includes("act as not allowed")) return "previewOnly";
   if (message.includes("open subtickets")) return "openSubs";
+  if (message.includes("checks open")) return "checksOpen";
   if (message.includes("review required")) return "reviewRequired";
   if (message.includes("reason required")) return "reasonRequired";
   if (message.includes("solution required")) return "solutionRequired";
@@ -369,19 +371,21 @@ export async function commentTicket(
   ticketId: string,
   body: string,
   mentions: string[] = [],
-): Promise<{ ok: boolean; error?: string; notVisible?: string[] }> {
+  withFiles = false, // files follow → the comment may be without text (0048)
+): Promise<{ ok: boolean; error?: string; notVisible?: string[]; commentId?: string }> {
   const { as, blocked } = await actingFor();
   if (blocked) return { ok: false, error: "previewOnly" };
-  if (!body.trim()) return { ok: true };
+  if (!body.trim() && !withFiles) return { ok: true };
   const supabase = await createClient();
   const ids = [...new Set(mentions.filter((m) => /^[0-9a-f-]{36}$/i.test(m)))].slice(0, 20);
-  const { data, error } = await supabase.rpc("it_comment", { p_ticket: ticketId, p_body: body.slice(0, 10000), p_as: as, p_mentions: ids });
+  const { data, error } = await supabase.rpc("it_comment", { p_ticket: ticketId, p_body: body.slice(0, 10000), p_as: as, p_mentions: ids, p_files: withFiles });
   revalidatePath("/", "layout");
   if (error) return { ok: false, error: code(error.message) };
-  return { ok: true, notVisible: ((data as { not_visible?: string[] } | null)?.not_visible ?? []).map(String) };
+  const res = data as { id?: string; not_visible?: string[] } | null;
+  return { ok: true, commentId: res?.id ? String(res.id) : undefined, notVisible: (res?.not_visible ?? []).map(String) };
 }
 
-export async function registerTicketFile(ticketId: string, path: string, name: string, mime: string, size: number) {
+export async function registerTicketFile(ticketId: string, path: string, name: string, mime: string, size: number, commentId?: string) {
   const { as, blocked } = await actingFor();
   if (blocked) return { ok: false };
   const supabase = await createClient();
@@ -392,6 +396,7 @@ export async function registerTicketFile(ticketId: string, path: string, name: s
     p_mime: mime,
     p_size: size,
     p_as: as,
+    p_comment: commentId ?? null,
   });
   return { ok: !error };
 }
@@ -441,20 +446,45 @@ export async function ideaToTicketForm(formData: FormData) {
   redirect(`/tickets/${(data as { key: string }).key}?neu=1`);
 }
 
-// ---------- Delete (admins only, can be restored under Admin → Papierkorb) ----------
+// ---------- Delete (admins only, 0052). 30 days in Admin → Papierkorb; undo right after ----------
 export async function deleteTicketForm(formData: FormData) {
   const key = String(formData.get("key") ?? "");
   const supabase = await createClient();
   const { error } = await supabase.rpc("it_delete", { p_ticket: String(formData.get("id") ?? "") });
   revalidatePath("/", "layout");
   if (error) redirect(`/tickets/${key}?fehler=${code(error.message)}`);
-  redirect(`/aufgaben?geloescht=${encodeURIComponent(key)}`);
+  redirect(`/aufgaben?geloescht=${encodeURIComponent(key)}&id=${encodeURIComponent(String(formData.get("id") ?? ""))}`);
+}
+
+// ---------- Delete a comment (everyone who may edit the ticket, 0052) ----------
+// Text and files are gone for good; "Kommentar gelöscht" stays in its place. The database checks the right and
+// returns the comment's file paths; only then are the files removed from storage (with the secret key).
+export async function deleteCommentForm(formData: FormData) {
+  const key = String(formData.get("key") ?? "");
+  const { as, blocked } = await actingFor();
+  if (blocked) redirect(`/tickets/${key}?fehler=previewOnly`);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("it_comment_delete", { p_comment: String(formData.get("comment") ?? ""), p_as: as });
+  if (error) redirect(`/tickets/${key}?fehler=${code(error.message)}`);
+  const paths = ((data ?? []) as string[]).filter(Boolean);
+  if (paths.length) {
+    const { error: removeError } = await serviceClient().storage.from("ticket-files").remove(paths);
+    if (removeError) console.error("[Kommentar löschen] Dateien:", removeError.message);
+  }
+  revalidatePath("/", "layout");
+  redirect(`/tickets/${key}`);
 }
 
 export async function restoreTicketForm(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.rpc("it_restore", { p_ticket: String(formData.get("id") ?? "") });
   revalidatePath("/", "layout");
+  const key = String(formData.get("key") ?? "");
+  // "Rückgängig" right after deleting → back to the ticket; from the bin → stay in the bin
+  if (formData.get("back") === "ticket") {
+    if (error) redirect(`/aufgaben?fehler=${code(error.message)}`);
+    redirect(`/tickets/${encodeURIComponent(key)}`);
+  }
   if (error) redirect(`/admin/papierkorb?fehler=${code(error.message)}`);
-  redirect(`/admin/papierkorb?ok=${encodeURIComponent(String(formData.get("key") ?? ""))}`);
+  redirect(`/admin/papierkorb?ok=${encodeURIComponent(key)}`);
 }

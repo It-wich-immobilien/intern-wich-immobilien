@@ -17,8 +17,10 @@ export function Sidebar({
   items,
   labels,
   footer,
+  counts = {},
 }: {
   items: NavItem[];
+  counts?: Record<string, number>; // number next to an entry, e.g. "Bei mir" (Niclas 18.12.)
   labels: Record<string, string>; // menu entries + group headings ("group_knowledge" …)
   footer: React.ReactNode;
 }) {
@@ -104,7 +106,13 @@ export function Sidebar({
                     >
                       <NavIcon name={item.icon} />
                       <span className="min-w-0 flex-1 truncate">{labels[item.key] ?? item.key}</span>
-                      {pending === item.href && <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />}
+                      {pending === item.href ? (
+                        <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />
+                      ) : (counts[item.key] ?? 0) > 0 ? (
+                        <span className="min-w-5 shrink-0 rounded-full bg-brand px-1.5 text-center text-[11px] font-semibold leading-5 text-white">
+                          {counts[item.key] > 99 ? "99+" : counts[item.key]}
+                        </span>
+                      ) : null}
                     </Link>
                   ),
                 )}

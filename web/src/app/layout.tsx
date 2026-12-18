@@ -7,6 +7,7 @@ import { cookies } from "next/headers";
 import "./globals.css";
 import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
+import { NotificationToasts } from "@/components/shell/NotificationToasts";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { voiceLanguages } from "@/lib/ai/openrouter";
@@ -14,8 +15,12 @@ import { getViewer, OfflineError, type Viewer } from "@/lib/shell/viewer";
 import { OfflineBar, RememberViewer } from "@/components/shell/OfflineBar";
 import { menuFor } from "@/lib/shell/nav";
 import { Sidebar, MenuButton } from "@/components/shell/Sidebar";
+import { AppBadge } from "@/components/shell/AppBadge";
+import { inboxCount } from "@/lib/questions/inbox-count";
+import { BackButton } from "@/components/shell/BackButton";
 import { ThemeToggle, THEME_COOKIE } from "@/components/shell/ThemeToggle";
 import { ViewAsBanner } from "@/components/shell/ViewAsBanner";
+import { StickyTop } from "@/components/shell/StickyTop";
 import { BrandLogo } from "@/components/shell/BrandLogo";
 import { signOut } from "@/lib/auth/actions";
 import { Bell, FlaskConical } from "lucide-react";
@@ -78,8 +83,19 @@ export default async function RootLayout({
     unread = count ?? 0;
   }
 
+  // "Bei mir": the number next to the entry in the menu and on the app icon (Niclas 18.12.)
+  let inbox = 0;
+  let myInbox = 0;
+  if (viewer && !offline && viewer.id && (viewer.roles.includes("management") || viewer.roles.includes("admin"))) {
+    const supabase = await createClient();
+    inbox = await inboxCount(supabase, viewer.id);
+    // the app icon belongs to this device, so it shows the logged-in person, also while viewing as someone else
+    myInbox = viewer.actingAs ? await inboxCount(supabase, viewer.realId) : inbox;
+  }
+
   const bar = (
     <div className="flex shrink-0 items-center gap-1 md:gap-3">
+      {viewer && !offline && <NotificationToasts unread={unread} kinds={t.notifications.kinds} closeLabel={t.notifications.close} openLabel={t.notifications.open} soundOnLabel={t.notifications.soundOn} soundOffLabel={t.notifications.soundOff} />}
       {viewer && (
         <Link
           href="/benachrichtigungen"
@@ -111,8 +127,10 @@ export default async function RootLayout({
         )}
         {viewer ? (
           <div className="flex min-h-screen">
+            {!offline && <AppBadge count={myInbox} />}
             <Sidebar
               items={menuFor(viewer.roles, viewer.viewAdmin)}
+              counts={{ inbox }}
               labels={t.shell.nav}
               footer={
                 <div className="space-y-2 px-2 text-sm">
@@ -128,22 +146,26 @@ export default async function RootLayout({
               }
             />
             <div className="flex min-w-0 flex-1 flex-col">
-              {offline && <OfflineBar t={t.shell.offline} />}
               {!offline && !viewer.actingAs && (
                 <RememberViewer value={JSON.stringify({ n: viewer.realName, r: viewer.roles, a: viewer.isAdmin })} />
               )}
-              {viewer.actingAs && (
-                <ViewAsBanner name={viewer.actingAs.name} isTest={viewer.actingAs.isTest} isPlaceholder={viewer.actingAs.isPlaceholder} mode={viewer.actMode} t={t.shell.viewAs} />
-              )}
-              <header className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-white px-3 py-2.5 md:gap-4 md:px-8">
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <MenuButton label={t.shell.menu} />
-                  <Link href="/" className="md:hidden" aria-label={t.app.name}>
-                    <BrandLogo variant="symbol" />
-                  </Link>
-                </div>
-                {bar}
-              </header>
+              {/* WICH-22.2: banners and top bar stay at the top while scrolling */}
+              <StickyTop>
+                {offline && <OfflineBar t={t.shell.offline} />}
+                {viewer.actingAs && (
+                  <ViewAsBanner name={viewer.actingAs.name} isTest={viewer.actingAs.isTest} isPlaceholder={viewer.actingAs.isPlaceholder} mode={viewer.actMode} t={t.shell.viewAs} />
+                )}
+                <header className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-white px-3 py-2.5 md:gap-4 md:px-8">
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <MenuButton label={t.shell.menu} />
+                    <BackButton label={t.shell.back} />
+                    <Link href="/" className="md:hidden" aria-label={t.app.name}>
+                      <BrandLogo variant="symbol" />
+                    </Link>
+                  </div>
+                  {bar}
+                </header>
+              </StickyTop>
               <main className="w-full flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
             </div>
           </div>

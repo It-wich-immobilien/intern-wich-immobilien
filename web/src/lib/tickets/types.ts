@@ -42,6 +42,8 @@ export type Ticket = {
   cause?: string | null; // IT: woran es lag (optional) – Lösungsgedächtnis, WICH-6.4
   solution?: string | null; // IT: was geholfen hat (Pflicht beim Schließen)
   solution_at?: string | null;
+  team_task?: number | null; // KI-Team: Nummer im Aufgaben-Katalog (WICH-7.3, 0049)
+  route_step?: "ki" | "pruefung" | "freigabe" | "umsetzen" | "erledigt" | null; // Weg der Aufgabe; Status nur über den Weg
 };
 
 // Adds key + title of the parent ticket. (Loaded separately: a ticket table pointing to itself
@@ -56,7 +58,7 @@ export async function withParents<T extends Ticket>(supabase: any, tickets: T[])
 }
 
 export const TICKET_SELECT =
-  "id, key, series, number, title, description, category, answers, priority, status, created_at, updated_at, done_at, reporter:profiles!it_tickets_reporter_fkey(id, full_name, email), due_date, assignee:profiles!it_tickets_assignee_fkey(id, full_name, email), parent_id, confidential, reviewer:profiles!it_tickets_reviewer_fkey(id, full_name, email), idea_outcome, from_idea, cause, solution, solution_at, old_key";
+  "id, key, series, number, title, description, category, answers, priority, status, created_at, updated_at, done_at, reporter:profiles!it_tickets_reporter_fkey(id, full_name, email), due_date, assignee:profiles!it_tickets_assignee_fkey(id, full_name, email), parent_id, confidential, reviewer:profiles!it_tickets_reviewer_fkey(id, full_name, email), idea_outcome, from_idea, cause, solution, solution_at, old_key, team_task, route_step";
 
 export const nameOf = (p: Person) => p?.full_name || p?.email || "–";
 

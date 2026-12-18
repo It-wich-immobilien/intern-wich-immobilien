@@ -6,16 +6,18 @@
 //  • Links in answers open the page behind the chat – the chat stays open (on phones it minimises).
 //  • IT-Hilfe (WICH-6.2): Dateien/Screenshots anhängen; schlägt die KI ein IT-Ticket vor, erscheint eine Karte
 //    zum Prüfen und „Ticket anlegen“ – angelegt wird erst mit diesem Klick, die Dateien kommen an das Ticket.
+import { oneQuestion } from "@/lib/ai/oneQuestion";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { Messages } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/client";
 import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { FilePicker } from "@/components/tickets/FilePicker";
-import { agentOfTurn, brokenDraft, parseDraft, parseEditDraft, parseTaskDraft, parseWichDraft, visibleText, type TicketDraft } from "@/lib/ai/ticketDraft";
+import { agentOfTurn, brokenDraft, parseChoices, parseDraft, parseEditDraft, parseTaskDraft, parseWichDraft, visibleText, type TicketDraft } from "@/lib/ai/ticketDraft";
 import { EditDraftCard, TaskDraftCard, WichDraftCard } from "@/components/chat/LenaCards";
 import { createTaskFromChat, createWichFromChat, editTicketFromChat } from "@/lib/ai/lenaActions";
-import { AGENTS, agentLabel } from "@/lib/ai/agents";
+import { AGENTS, agentLabel, agentPath } from "@/lib/ai/agents";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { createTicketFromChat } from "@/lib/ai/chatTicket";
 import { uploadTicketFiles } from "@/lib/tickets/files";
@@ -23,9 +25,11 @@ import { imagesForAI, isImage } from "@/lib/ai/chatImages";
 import { CATEGORIES, PRIORITIES, SEVERITIES } from "@/lib/tickets/types";
 import { SpeechQueue, startRecording, transcribeBlob, type Recorder } from "@/lib/voice/recorder";
 import { detectLang } from "@/lib/voice/lang";
+import { CHAT_LANG_KEY } from "@/lib/ai/answerLang";
 import { isNetworkError, sleep } from "@/lib/net";
 import { AppWindow, AudioLines, Bug, LifeBuoy, Paperclip, Maximize2, Menu, Minimize2, MessageCircle, Mic, PanelRight, Pencil, Plus, RotateCw, SendHorizontal, Trash2, Volume2, WifiOff, X } from "lucide-react";
 
+import { GermanHint } from "@/components/ui/GermanHint";
 type Source = { n: number; title: string; path: string };
 type Turn = {
   role: "user" | "assistant";
@@ -87,7 +91,7 @@ const LANG_NAMES: Record<string, string> = {
   de: "Deutsch", en: "English", fr: "Français", es: "Español", it: "Italiano", pt: "Português", nl: "Nederlands",
   pl: "Polski", tr: "Türkçe", ru: "Русский", uk: "Українська", ar: "العربية", hi: "हिन्दी", zh: "中文", ja: "日本語", ko: "한국어",
 };
-const VOICE_LANG_KEY = "ki-chat-voice-lang";
+const VOICE_LANG_KEY = CHAT_LANG_KEY; // also the answer language of every assistant (Caleb, 15.12.2026)
 
 // Texte aus dem Ticket-Bereich, die der Chat für Anhänge und die Ticket-Karte braucht
 export type ChatTicketTexts = {
@@ -112,6 +116,8 @@ export function ChatWidget({
   voiceLanguages: string[];
 }) {
   const [ui, setUi] = useState<Ui | null>(null); // null until loaded in the browser
+  // Niclas (E-Mail 7, S1): the button covers the answers on "Bei mir" on the phone → not on these pages
+  const onInbox = (usePathname() ?? "").startsWith("/bei-mir");
   const [view, setView] = useState<"chat" | "list">("chat");
   const [chats, setChats] = useState<ChatItem[]>([]);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -306,7 +312,7 @@ export function ChatWidget({
           res = await fetch("/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chatId: chatIdRef.current, message: q, locale, attachments: attached, images }),
+            body: JSON.stringify({ chatId: chatIdRef.current, message: q, locale, lang: voiceLangRef.current, attachments: attached, images }),
           });
         } catch (e) {
           if (attempt === 1 || !isNetworkError(e)) throw e;
@@ -544,7 +550,8 @@ export function ChatWidget({
       }
       if (!result.text) continue; // nothing understood → listen again
       // 3. answer: read aloud sentence by sentence WHILE it is still being written
-      const voice = new SpeechQueue(detectLang(result.text, locale));
+      const spoken = voiceLangRef.current;
+      const voice = new SpeechQueue(spoken === "de" || spoken === "en" ? spoken : detectLang(result.text, locale));
       speaker.current = voice;
       let started = false;
       const answer = await ask(result.text, (piece) => {
@@ -633,6 +640,8 @@ export function ChatWidget({
   }, [ui?.mode, ui?.open, small]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!ui) return null;
+  // S1 (Niclas): on "Bei mir" the button lies over the answers on the phone, so no chat there – open or closed
+  if (onInbox) return null;
 
   // ---------- closed: round button ----------
   if (!ui.open) {
@@ -826,7 +835,7 @@ export function ChatWidget({
                 {/* Antwortet ein KI-Agent (z. B. Felix bei IT-Problemen), steht er mit Bild und Name darüber (WICH-6.7) */}
                 {agentOfTurn(turn.content) && (
                   <Link
-                    href={`/ki-agenten/${agentOfTurn(turn.content)}`}
+                    href={agentPath(agentOfTurn(turn.content)!)}
                     className="mb-1.5 flex w-fit items-center gap-2 text-xs font-semibold text-neutral-800 hover:text-brand"
                   >
                     <AgentAvatar agent={AGENTS[agentOfTurn(turn.content)!]} size="sm" />
@@ -837,7 +846,7 @@ export function ChatWidget({
                   </Link>
                 )}
                 {visibleText(turn.content) ? (
-                  <MarkdownContent markdown={visibleText(turn.content)} />
+                  <MarkdownContent markdown={oneQuestion(visibleText(turn.content))} />
                 ) : turn.pending ? (
                   // Wartetext je nach Schritt: erst „Einen Moment …“, nach der Suche „Liest 3 Wiki-Seiten …“ bzw. „Schreibt …“
                   <p className="animate-pulse text-neutral-500">
@@ -912,6 +921,21 @@ export function ChatWidget({
                     priorities={tt.priorities}
                     onCreate={async (d) => afterCreate(await createWichFromChat({ chatId: chatIdRef.current, ...d, locale }))}
                   />
+                )}
+                {/* Antwort-Knöpfe unter der letzten Rückfrage (<auswahl>) – Klick schickt den Text; frei antworten geht weiter */}
+                {!turn.pending && turn.role === "assistant" && i === turns.length - 1 && !busy && parseChoices(turn.content).length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {parseChoices(turn.content).map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => ask(c)}
+                        className="rounded-full border border-brand/40 bg-white px-3 py-1 text-xs font-medium text-brand hover:bg-brand/10"
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
                 )}
                 {/* Block begonnen, aber abgeschnitten oder unlesbar: sagen statt still nichts zeigen (Bug 30.11.2026) */}
                 {!turn.pending && brokenDraft(turn.content) && (
@@ -1028,6 +1052,7 @@ export function ChatWidget({
             (dictation === "recording" ? "border-red-400" : "border-neutral-300")
           }
         />
+        <GermanHint />
         {/* Screenshots/Dateien: klicken, in das Chatfenster ziehen oder mit Strg + V einfügen – sie kommen an das Ticket */}
         <FilePicker
           files={files}

@@ -4,13 +4,16 @@ import { getMessages } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { MarkNotificationsRead } from "@/components/MarkNotificationsRead";
 import { Bell } from "lucide-react";
+import { notificationHref } from "@/lib/notify/link";
+import { SoundToggle } from "@/components/shell/SoundToggle";
 
 type Row = {
   id: string;
   kind:
     | "request_new" | "request_approved" | "request_rejected" | "docsync_conflict" | "ticket_new" | "ticket_status" | "ticket_comment"
     | "task_new" | "ticket_added" | "ticket_review" | "ticket_returned" | "reviewer_removed"
-    | "idea_new" | "idea_returned" | "idea_decided" | "note_reminder" | "news" | "mention";
+    | "idea_new" | "idea_returned" | "idea_decided" | "note_reminder" | "news" | "mention"
+    | "route_approve" | "route_question" | "route_implement" | "route_knowledge" | "kampagne_neu" | "morgen_check" | "frage_neu" | "frage_antwort" | "frage_rueckfrage" | "frage_info" | "frage_erinnerung" | "frage_rueckgaengig";
   title: string;
   created_at: string;
   read_at: string | null;
@@ -34,18 +37,18 @@ export default async function NotificationsPage() {
   const linkFor = (r: Row) => {
     const page = Array.isArray(r.page) ? r.page[0] : r.page;
     const ticket = Array.isArray(r.ticket) ? r.ticket[0] : r.ticket;
-    if (r.kind.startsWith("ticket_") || r.kind.startsWith("idea_") || r.kind === "task_new" || r.kind === "reviewer_removed" || r.kind === "mention") return ticket ? `/tickets/${ticket.key}` : "/tickets";
-    if (r.kind === "note_reminder") return "/#notizen";
-    if (r.kind === "news") return page ? `/wiki/${page.path}` : "/wiki";
-    if (r.kind === "request_new" || r.kind === "docsync_conflict") return "/wiki/freigaben";
-    if (r.kind === "request_approved" && page) return `/wiki/${page.path}`;
-    return "/wiki/vorschlaege";
+    return notificationHref(r.kind, ticket?.key ?? null, page?.path ?? null);
   };
 
   return (
     <div className="mx-auto max-w-3xl card p-6 md:p-8">
       <MarkNotificationsRead hasUnread={rows.some((r) => !r.read_at)} />
-      <h1 className="flex items-center gap-2 text-2xl font-bold"><Bell className="h-6 w-6 text-brand" aria-hidden /> {tn.title}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="flex items-center gap-2 text-2xl font-bold"><Bell className="h-6 w-6 text-brand" aria-hidden /> {tn.title}</h1>
+        {/* sound for new notifications, per browser (WICH-16.4) */}
+        <SoundToggle onLabel={tn.soundOn} offLabel={tn.soundOff} withText />
+      </div>
+      <p className="mt-1 text-xs text-neutral-500">{tn.soundHint}</p>
       {rows.length === 0 ? (
         <p className="mt-6 text-neutral-600">{tn.empty}</p>
       ) : (

@@ -9,7 +9,7 @@ import type { Messages } from "@/i18n/config";
 import { SubtaskBulk } from "@/components/tickets/SubtaskBulk";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
-import { addPeople, createSubticketResult, deleteTicketForm, ideaStatusForm, ideaToTicketForm, moveToBugForm, removePerson, setConfidential, updateTicketForm } from "@/lib/tickets/actions";
+import { addPeople, createSubticketResult, deleteTicketForm, ideaStatusForm, ideaToTicketForm, moveToBugForm, removePerson, setConfidential, updateTicketForm, deleteCommentForm } from "@/lib/tickets/actions";
 import { ideaState } from "@/lib/tickets/types";
 import { isSupport } from "@/lib/tickets/types";
 import { FilesForm, FormFiles } from "@/components/tickets/FilesForm";
@@ -22,11 +22,19 @@ import { CommentBox } from "@/components/tickets/CommentBox";
 import { DiffText } from "@/components/tickets/DiffText";
 import { Alert } from "@/components/ui/Alert";
 import { LAST_LIST_COOKIE } from "@/lib/shell/lastList";
-import { ArrowLeft, ArrowRight, Bug, Check, ChevronRight, Eye, FileText, Wrench, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X } from "lucide-react";
+import { RouteBox } from "@/components/ki-team/RouteBox";
+import { AntonPunkte } from "@/components/ki-team/AntonPunkte";
+import { TicketQuestions } from "@/components/questions/TicketQuestions";
+import { Checklist, type CheckRow } from "@/components/tickets/Checklist";
+import { TextActions } from "@/components/ui/TextActions";
+import { agentName } from "@/lib/ki-team/route";
+import { agentLabel } from "@/lib/ai/agents";
+import { ArrowLeft, ArrowRight, Bug, Check, ChevronRight, Eye, FileText, Wrench, GitCommitHorizontal, Lightbulb, ListTree, Lock, MessagesSquare, Paperclip, Pencil, Plus, Trash2, Undo2, Users, X, Languages } from "lucide-react";
 
-type Comment = { id: string; body: string; created_at: string; author: Person | Person[]; acted: Person | Person[] };
+import { GermanHint } from "@/components/ui/GermanHint";
+type Comment = { id: string; body: string; created_at: string; author: Person | Person[]; acted: Person | Person[]; deleted_at: string | null; deleted: Person | Person[] };
 type Event = { id: number; kind: string; old_value: string | null; new_value: string | null; at: string; actor: Person | Person[]; as_user: Person | Person[] };
-type FileRow = { id: string; path: string; name: string; mime: string | null; created_at: string };
+type FileRow = { id: string; path: string; name: string; mime: string | null; created_at: string; comment_id: string | null };
 type Participant = { user_id: string; person: Person | Person[] };
 type Commit = { id: string; ticket_id: string; sha: string; message: string; author: string | null; url: string | null; repo: string | null; branch: string | null; committed_at: string | null; created_at: string; fromKey?: string };
 
@@ -35,7 +43,7 @@ export default async function TicketPage({
   searchParams,
 }: {
   params: Promise<{ key: string }>;
-  searchParams: Promise<{ neu?: string; fehler?: string; verschoben?: string }>;
+  searchParams: Promise<{ neu?: string; fehler?: string; verschoben?: string; frage?: string; frageFehler?: string; kauf?: string }>;
 }) {
   const { t, locale } = await getMessages();
   const tt = t.tickets;
@@ -43,7 +51,7 @@ export default async function TicketPage({
   if (!viewer) redirect("/anmelden");
   const { key: rawKey } = await params;
   const key = decodeURIComponent(rawKey).toUpperCase();
-  const { neu, fehler, verschoben } = await searchParams;
+  const { neu, fehler, verschoben, frage, frageFehler, kauf } = await searchParams;
   const supabase = await createClient();
 
   const { data: ticketRow, error: ticketError } = isKey(key)
@@ -70,7 +78,7 @@ export default async function TicketPage({
   const [{ data: c }, { data: e }, { data: f }, { data: pp }, { data: rightsRow }, { data: subData }, { data: cm }] = await Promise.all([
     supabase
       .from("it_ticket_comments")
-      .select("id, body, created_at, author:profiles!it_ticket_comments_author_fkey(id, full_name, email), acted:profiles!it_ticket_comments_acted_by_fkey(id, full_name, email)")
+      .select("id, body, created_at, deleted_at, author:profiles!it_ticket_comments_author_fkey(id, full_name, email), acted:profiles!it_ticket_comments_acted_by_fkey(id, full_name, email), deleted:profiles!it_ticket_comments_deleted_by_fkey(id, full_name, email)")
       .eq("ticket_id", ticket.id)
       .order("created_at"),
     supabase
@@ -79,7 +87,7 @@ export default async function TicketPage({
       .eq("ticket_id", ticket.id)
       .neq("kind", "comment") // comments are shown with their full text
       .order("id"),
-    supabase.from("it_ticket_files").select("id, path, name, mime, created_at").eq("ticket_id", ticket.id).order("created_at"),
+    supabase.from("it_ticket_files").select("id, path, name, mime, created_at, comment_id").eq("ticket_id", ticket.id).order("created_at"),
     supabase
       .from("it_ticket_participants")
       .select("user_id, person:profiles!it_ticket_participants_user_id_fkey(id, full_name, email)")
@@ -116,7 +124,21 @@ export default async function TicketPage({
     finish: boolean; // may set "Erledigt" (with a supervisor: only the supervisor)
     review: boolean; // is the supervisor of this ticket
   };
-  const reviewing = rights.review && ticket.status === "pruefung";
+  // Marketing-Aufgabe auf dem Weg (WICH-7.3): Status, Prüfung und Freigabe laufen über den Kasten „Weg der Aufgabe“
+  const isRoute = Boolean(ticket.route_step);
+  const reviewing = rights.review && ticket.status === "pruefung" && !isRoute;
+  // review checklist (WICH-28)
+  const [{ data: checkRows }, { data: lockRow }] = await Promise.all([
+    supabase.from("it_ticket_checks").select("id, pos, tun, wo, erscheint, result, note").eq("ticket_id", ticket.id).order("pos"),
+    // locked from "Erledigt" until the ticket is back in "Zur Prüfung" (0111)
+    supabase.from("it_tickets").select("checks_locked").eq("id", ticket.id).maybeSingle(),
+  ]);
+  const checksLocked = Boolean((lockRow as { checks_locked?: boolean } | null)?.checks_locked);
+  const checks = (checkRows ?? []) as CheckRow[];
+  const failedChecks = checks.filter((c) => c.result === "nicht_ok");
+  // WICH-28 (0110): with a checklist, "Abnehmen" only when every point is "Passt", "Zurückschicken" only with a "Passt nicht"
+  const allOk = checks.length === 0 || checks.every((c) => c.result === "ok");
+  const canReturn = checks.length === 0 || failedChecks.length > 0;
   // Ideas: own steps; the creator decides. Links idea ↔ ticket made from it.
   const isIdea = ticket.series === "IDEE";
   const idea = isIdea ? ideaState(ticket) : null;
@@ -142,7 +164,9 @@ export default async function TicketPage({
     : { data: [] };
   const nameById = new Map(((named ?? []) as { id: string; full_name: string | null; email: string }[]).map((p) => [p.id, p.full_name || p.email]));
   const personName = (id: string | null) => (id ? nameById.get(id) ?? "–" : "–");
-  const files = (f ?? []) as FileRow[];
+  const allFiles = (f ?? []) as FileRow[];
+  const files = allFiles.filter((x) => !x.comment_id); // ticket attachments; files of a comment show in the comment (0048)
+  const filesOf = (commentId: string) => allFiles.filter((x) => x.comment_id === commentId);
 
   const admin = viewer.isAdmin && viewer.viewAdmin; // not while viewing as a non-admin
   const involved = involvedIds.includes(viewer.id);
@@ -217,6 +241,26 @@ export default async function TicketPage({
         return t.ideas.ev.restored;
       case "solution":
         return ev.new_value ? tt.ev.solution : tt.ev.solutionRemoved;
+      // Weg einer Aufgabe (WICH-7.3, 0049)
+      case "route_step":
+        return tt.ev.routeStep.replace("{to}", ev.new_value && ev.new_value in t.route.steps ? t.route.steps[ev.new_value as keyof typeof t.route.steps] : ev.new_value ?? "");
+      case "route_version":
+        return tt.ev.routeVersion.replace("{nr}", ev.new_value ?? "");
+      case "route_check":
+        return tt.ev.routeCheck.replace("{result}", ev.new_value === "frei" ? t.route.free : t.route.notFree);
+      case "route_change":
+        return tt.ev.routeChange.replace("{text}", ev.new_value ?? "");
+      case "route_message": {
+        const [msg, ...rest] = (ev.new_value ?? "").split(": ");
+        const label = msg in t.route.messages ? t.route.messages[msg as keyof typeof t.route.messages] : msg;
+        return tt.ev.routeMessage.replace("{text}", rest.length ? `${label}: ${rest.join(": ")}` : label);
+      }
+      case "route_answer":
+        return tt.ev.routeAnswer.replace("{text}", ev.new_value ?? "");
+      case "comment_deleted":
+        return tt.ev.commentDeleted;
+      case "route_approver":
+        return tt.ev.routeApprover.replace("{person}", personName(ev.new_value));
       default:
         return tt.ev.description;
     }
@@ -288,6 +332,14 @@ export default async function TicketPage({
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {/* ---------- left: content, sub-tickets, history ---------- */}
         <div className="min-w-0 space-y-5">
+          {locale !== "de" && (
+            <p className="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <Languages className="h-4 w-4 shrink-0" aria-hidden /> {t.translation.ticketsGerman} <b>{t.translation.binding}</b>
+            </p>
+          )}
+          {isRoute && <RouteBox ticketId={ticket.id} viewer={viewer} />}
+          {/* Anton's ad review: feedback per ad for admins (0064) */}
+          {admin && ticket.team_task === 9 && <AntonPunkte ticketId={ticket.id} ticketKey={ticket.key} />}
           {/* Lösung (WICH-6.4): für alle sichtbar, die das Ticket sehen – so sieht auch die meldende Person, was geholfen hat */}
           {isSupport(ticket.series) && ticket.solution && (
             <section className="card space-y-2 border-green-200 bg-green-50/40 p-4 md:p-5">
@@ -304,6 +356,21 @@ export default async function TicketPage({
               </p>
             </section>
           )}
+          {ticket.series !== "IDEE" && !isRoute && (
+            <Checklist
+              ticketId={ticket.id}
+              ticketKey={ticket.key}
+              checks={checks}
+              reviewing={reviewing}
+              canEdit={(rights.manage || rights.review) && !checksLocked}
+              locked={checksLocked}
+              confidential={ticket.confidential}
+              status={ticket.status}
+              locale={locale}
+              textLabels={t.textActions}
+              t={tt.checks}
+            />
+          )}
           {reviewing && (
             <section className="card space-y-3 border-2 border-brand p-4 md:p-5">
               <h2 className="flex items-center gap-2 font-semibold">
@@ -316,19 +383,35 @@ export default async function TicketPage({
                   <input type="hidden" name="key" value={ticket.key} />
                   <input type="hidden" name="status" value="erledigt" />
                   {isSupport(ticket.series) && <SolutionFields ticket={ticket} tt={tt} />}
-                  <button type="submit" disabled={openSubs > 0} title={openSubs > 0 ? tt.errors.openSubs : undefined} className="btn bg-green-700 text-white hover:bg-green-800">
+                  <button
+                    type="submit"
+                    disabled={openSubs > 0 || !allOk}
+                    title={openSubs > 0 ? tt.errors.openSubs : !allOk ? tt.checks.approveLocked : undefined}
+                    className="btn bg-green-700 text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
                     <Check className="h-4 w-4" aria-hidden /> {tt.approve}
                   </button>
+                  {!allOk && <p className="mt-2 max-w-64 text-xs text-neutral-600">{tt.checks.approveLocked}</p>}
                 </form>
+                {canReturn && (
                 <form action={updateTicketForm} className="min-w-64 flex-1 space-y-2">
                   <input type="hidden" name="id" value={ticket.id} />
                   <input type="hidden" name="key" value={ticket.key} />
                   <input type="hidden" name="status" value="in_arbeit" />
-                  <textarea name="comment" required rows={2} placeholder={tt.returnPh} className="field block w-full" />
+                  <textarea
+                    name="comment"
+                    required
+                    rows={failedChecks.length ? Math.min(6, failedChecks.length + 1) : 2}
+                    placeholder={tt.returnPh}
+                    defaultValue={failedChecks.length ? `${tt.checks.returnPrefill}\n${failedChecks.map((c) => `${c.pos}. ${c.tun}${c.note ? ` – ${c.note}` : ""}`).join("\n")}` : undefined}
+                    className="field block w-full"
+                  />
+                  <GermanHint />
                   <button type="submit" className="btn btn-secondary">
                     <Undo2 className="h-4 w-4" aria-hidden /> {tt.returnTo.replace("{person}", nameOf(ticket.assignee))}
                   </button>
                 </form>
+                )}
               </div>
             </section>
           )}
@@ -348,7 +431,10 @@ export default async function TicketPage({
               </dl>
             )}
             {ticket.description ? (
-              <p className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed">{ticket.description}</p>
+              <>
+                <p className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed">{ticket.description}</p>
+                <TextActions text={ticket.description} target={locale === "en" ? "en" : "de"} labels={t.textActions} />
+              </>
             ) : (
               answers.length === 0 && <p className="mt-3 text-sm text-neutral-400">–</p>
             )}
@@ -357,20 +443,7 @@ export default async function TicketPage({
                 <p className="label-sm mb-2 flex items-center gap-1">
                   <Paperclip className="h-3.5 w-3.5" aria-hidden /> {tt.attachments}
                 </p>
-                <div className="flex flex-wrap gap-3">
-                  {files.map((x) => (
-                    <a key={x.id} href={ticketFileUrl(x.path)} target="_blank" rel="noreferrer" className="block rounded-lg border border-neutral-200 p-1 hover:border-brand">
-                      {x.mime?.startsWith("image/") ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={ticketFileUrl(x.path)} alt={x.name} className="h-28 max-w-56 rounded object-cover" />
-                      ) : (
-                        <span className="flex items-center gap-2 px-3 py-2 text-sm">
-                          <FileText className="h-4 w-4" aria-hidden /> {x.name}
-                        </span>
-                      )}
-                    </a>
-                  ))}
-                </div>
+                <FileList files={files} />
               </div>
             )}
             {rights.manage && !reviewing && (
@@ -383,6 +456,7 @@ export default async function TicketPage({
                   <input type="hidden" name="key" value={ticket.key} />
                   <input name="title" defaultValue={ticket.title} maxLength={200} className="field block w-full" />
                   <textarea name="description" defaultValue={ticket.description} rows={6} className="field block w-full" />
+                  <GermanHint />
                   <button type="submit" className="btn btn-primary">
                     {tt.save}
                   </button>
@@ -408,7 +482,7 @@ export default async function TicketPage({
               </div>
               {openSubs > 0 && rights.manage && <p className="text-xs text-neutral-500">{tt.subsRule}</p>}
               {/* Alle Unteraufgaben erledigt → Hauptticket zur Prüfung geben (ein Klick) */}
-              {rights.manage && subtickets.length > 0 && openSubs === 0 && ["neu", "in_arbeit", "wartet"].includes(ticket.status) && (
+              {rights.manage && !isRoute && subtickets.length > 0 && openSubs === 0 && ["neu", "in_arbeit", "wartet"].includes(ticket.status) && (
                 <form action={updateTicketForm} className="flex flex-wrap items-center gap-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm">
                   <input type="hidden" name="id" value={ticket.id} />
                   <input type="hidden" name="key" value={ticket.key} />
@@ -460,6 +534,7 @@ export default async function TicketPage({
                     <input type="hidden" name="parent_key" value={ticket.key} />
                     <input name="title" required maxLength={200} placeholder={tt.fields.title} className="field md:col-span-2" />
                     <textarea name="description" rows={3} placeholder={tt.fields.description} className="field md:col-span-2" />
+                    <GermanHint className="md:col-span-2" />
                     <label className="text-sm">
                       {t.tasks.forWhom}
                       <select name="assignee" defaultValue={isSupport(ticket.series) ? "" : viewer.id} className="field mt-1 block w-full">
@@ -515,6 +590,9 @@ export default async function TicketPage({
             </section>
           )}
 
+          {/* questions between management and IT & KI, always on a ticket (WICH-26.1) */}
+          <TicketQuestions ticketId={ticket.id} ticketKey={ticket.key} viewer={viewer} t={t.questions} locale={locale} notice={frage === "gestellt" ? t.questions.asked : frage === "info" ? t.questions.infoSent : kauf === "info" ? t.questions.buyInfo : kauf === "frage" ? t.questions.buyQuestion : null} error={frageFehler} />
+
           <section className="card p-4 md:p-6">
             <h2 className="mb-4 flex items-center gap-2 font-semibold">
               <MessagesSquare className="h-5 w-5 text-neutral-500" aria-hidden /> {tt.history}
@@ -557,13 +635,49 @@ export default async function TicketPage({
                         </b>{" "}
                         · {fmt(item.at)}
                       </p>
-                      <p className="mt-1 whitespace-pre-wrap text-sm">{withMentions(item.comment.body, mentionPeople)}</p>
+                      {item.comment.deleted_at ? (
+                        <p className="mt-1 flex items-center gap-1.5 text-sm italic text-neutral-500">
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                          {tt.commentDeleted.replace("{name}", nameOf(one(item.comment.deleted))).replace("{at}", fmt(item.comment.deleted_at))}
+                        </p>
+                      ) : (
+                        <>
+                          {item.comment.body && <p className="mt-1 whitespace-pre-wrap text-sm">{withMentions(item.comment.body, mentionPeople)}</p>}
+                          {item.comment.body && <TextActions text={item.comment.body} target={locale === "en" ? "en" : "de"} labels={t.textActions} />}
+                          {filesOf(item.comment.id).length > 0 && (
+                            <div className="mt-2">
+                              <FileList files={filesOf(item.comment.id)} small />
+                            </div>
+                          )}
+                          {/* Löschen: wer das Ticket bearbeiten darf (0052); zweiter Klick zur Bestätigung, kein Browser-Dialog */}
+                          {(viewer.isAdmin || rights.manage) && (
+                            <details className="mt-2 text-xs">
+                              <summary className="inline-flex cursor-pointer items-center gap-1 text-neutral-400 hover:text-red-700">
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden /> {tt.deleteComment}
+                              </summary>
+                              <form action={deleteCommentForm} className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-red-50 p-2 text-red-900">
+                                <input type="hidden" name="comment" value={item.comment.id} />
+                                <input type="hidden" name="key" value={ticket.key} />
+                                <span>{tt.deleteCommentConfirm}</span>
+                                <button type="submit" className="rounded-md bg-red-700 px-2 py-1 font-medium text-white hover:bg-red-800">
+                                  {tt.deleteCommentYes}
+                                </button>
+                              </form>
+                            </details>
+                          )}
+                        </>
+                      )}
                     </div>
                   </li>
                 ) : (
                   <li key={`e${i}`} className="relative text-xs text-neutral-500">
                     <span className="absolute -left-[25px] top-1 h-2 w-2 rounded-full bg-neutral-300" aria-hidden />
-                    <b className="text-neutral-700">{who(item.event!.actor, item.event!.as_user)}</b> {eventText(item.event!)} · {fmt(item.at)}
+                    <b className="text-neutral-700">
+                      {(item.event!.kind === "route_message" || item.event!.kind === "route_check") && item.event!.old_value
+                        ? agentLabel({ name: agentName(item.event!.old_value) ?? item.event!.old_value })
+                        : who(item.event!.actor, item.event!.as_user)}
+                    </b>{" "}
+                    {eventText(item.event!)} · {fmt(item.at)}
                     {/* Title: old → new, with the changed letters/words marked */}
                     {item.event!.kind === "title" && (
                       <p className="mt-1 text-sm text-neutral-800">
@@ -591,7 +705,7 @@ export default async function TicketPage({
         </div>
 
         {/* ---------- right: details (like Jira) ---------- */}
-        <aside className="space-y-5 lg:sticky lg:top-4">
+        <aside className="space-y-5 lg:sticky lg:top-[calc(var(--topbar-h)+1rem)]">
           <section className="card p-4">
             <h2 className="label-sm mb-2">{tt.details}</h2>
 
@@ -632,6 +746,7 @@ export default async function TicketPage({
                     <input type="hidden" name="key" value={ticket.key} />
                     <input type="hidden" name="state" value="zurueck" />
                     <textarea name="comment" required rows={2} placeholder={t.ideas.returnPh} className="field block w-full" />
+                    <GermanHint />
                     <button type="submit" className="btn btn-secondary w-full">
                       <Undo2 className="h-4 w-4" aria-hidden /> {t.ideas.actions.zurueck.replace("{person}", nameOf(ticket.reporter))}
                     </button>
@@ -664,7 +779,13 @@ export default async function TicketPage({
                 >
                   <input type="hidden" name="id" value={ticket.id} />
                   <input type="hidden" name="key" value={ticket.key} />
-                  {!isIdea && (
+                  {!isIdea && isRoute && (
+                    <Row label={tt.status}>
+                      <input type="hidden" name="status" value={ticket.status} />
+                      <span className="py-1.5 text-sm font-medium">{statusLabel(ticket.status)}</span>
+                    </Row>
+                  )}
+                  {!isIdea && !isRoute && (
                     <Row label={tt.status}>
                       <select name="status" defaultValue={ticket.status} className="field w-full py-1.5 font-medium">
                         {STATUSES.map((st) => (
@@ -825,7 +946,7 @@ export default async function TicketPage({
               </form>
             </details>
           )}
-          {/* delete – admins only, can be restored under Admin → Papierkorb */}
+          {/* delete – admins only (0052); 30 days in Admin → Papierkorb, undo right after */}
           {viewer.isAdmin && (
             <details className="card p-4 text-sm">
               <summary className="inline-flex cursor-pointer items-center gap-2 font-medium text-red-700">
@@ -843,6 +964,26 @@ export default async function TicketPage({
           )}
         </aside>
       </div>
+    </div>
+  );
+}
+
+// Attachments: images as preview, everything else (PDF, Word, Excel, PowerPoint) as a chip with its name
+function FileList({ files, small = false }: { files: FileRow[]; small?: boolean }) {
+  return (
+    <div className="flex flex-wrap gap-3">
+      {files.map((x) => (
+        <a key={x.id} href={ticketFileUrl(x.path)} target="_blank" rel="noreferrer" className="block rounded-lg border border-neutral-200 p-1 hover:border-brand">
+          {x.mime?.startsWith("image/") ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={ticketFileUrl(x.path)} alt={x.name} className={`${small ? "h-20 max-w-40" : "h-28 max-w-56"} rounded object-cover`} />
+          ) : (
+            <span className="flex items-center gap-2 px-3 py-2 text-sm">
+              <FileText className="h-4 w-4" aria-hidden /> {x.name}
+            </span>
+          )}
+        </a>
+      ))}
     </div>
   );
 }
@@ -865,21 +1006,27 @@ function withMentions(body: string, people: { name: string }[]) {
 }
 
 // Ursache + Lösung bei IT-Tickets (WICH-6.4) – im Details-Formular und beim Freigeben durch die Prüfer:in.
-// Pflicht beim Schließen ist nur die Lösung; die Datenbank prüft das (Fehler „solutionRequired“).
+// Pflicht beim Schließen ist nur die Lösung – bei IT; bei BUG freiwillig mit Erinnerung (0046). Die Datenbank prüft das (Fehler „solutionRequired“).
 function SolutionFields({ ticket, tt }: { ticket: Ticket; tt: Messages["tickets"] }) {
   return (
     <div id="loesung" className="w-full min-w-64 scroll-mt-24 space-y-2 rounded-md border border-neutral-200 p-3">
       <p className="flex items-center gap-1.5 text-sm font-semibold">
         <Wrench className="h-4 w-4 text-neutral-500" aria-hidden /> {tt.solutionTitle}
       </p>
+      {/* BUG: Lösung freiwillig (0046) – nur Erinnerung, wenn erledigt und noch leer */}
+      {ticket.series === "BUG" && ticket.status === "erledigt" && !ticket.solution && (
+        <p className="rounded-md bg-amber-50 px-2 py-1.5 text-xs text-amber-900">{tt.solutionRemindBug}</p>
+      )}
       <p className="text-[11px] text-neutral-500">{ticket.series === "BUG" ? tt.solutionHintBug : tt.solutionHint}</p>
       <label className="block text-xs font-medium text-neutral-700">
         {tt.causeLabel} <span className="font-normal text-neutral-500">({tt.optional})</span>
         <textarea name="cause" rows={2} maxLength={4000} defaultValue={ticket.cause ?? ""} placeholder={tt.causePh} className="field mt-1 block w-full py-1.5 text-sm" />
+        <GermanHint />
       </label>
       <label className="block text-xs font-medium text-neutral-700">
         {tt.solutionLabel}
         <textarea name="solution" rows={3} maxLength={4000} defaultValue={ticket.solution ?? ""} placeholder={tt.solutionPh} className="field mt-1 block w-full py-1.5 text-sm" />
+        <GermanHint />
       </label>
     </div>
   );

@@ -87,16 +87,33 @@ export function agentOf(raw: string): AgentId | null {
 
 // Sichtbarer Text: ohne Agent-Markierung und ohne Ticket-Block – auch während des Streamens,
 // wenn erst "[[fe" oder "<ticket_vo" angekommen ist
+// Antwort-Knöpfe unter einer Rückfrage (Wunsch Niclas, 01.12.2026): <auswahl>["Niclas Wich", "keine Prüfung"]</auswahl>
+const CHOICE_OPEN = "<auswahl>";
+const CHOICE_CLOSE = "</auswahl>";
+export function parseChoices(raw: string): string[] {
+  const a = raw.indexOf(CHOICE_OPEN);
+  const b = raw.indexOf(CHOICE_CLOSE, a + CHOICE_OPEN.length);
+  if (a < 0 || b < 0) return [];
+  try {
+    const v = JSON.parse(raw.slice(a + CHOICE_OPEN.length, b).trim());
+    return Array.isArray(v)
+      ? [...new Set(v.map((x) => (typeof x === "string" ? x.trim().slice(0, 80) : "")).filter(Boolean))].slice(0, 6)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 export function visibleText(raw: string): string {
   const head = raw.trimStart();
   if (/^\[\[?[a-z0-9_-]{0,40}\]?$/.test(head)) return ""; // angefangene Markierung zurückhalten
   raw = raw.replace(AGENT_RE, "");
-  const cut = OPENERS.map((o) => raw.indexOf(o.slice(0, -1))).filter((i) => i >= 0);
+  const cut = [...OPENERS, CHOICE_OPEN].map((o) => raw.indexOf(o.slice(0, -1))).filter((i) => i >= 0);
   if (cut.length) return raw.slice(0, Math.min(...cut)).trimEnd();
   // angefangener Block am Ende zurückhalten ("<", "<ti", "<auf", …)
   for (let k = Math.min(raw.length, 19); k > 0; k--) {
     const tail = raw.slice(-k);
-    if (OPENERS.some((o) => o.startsWith(tail))) return raw.slice(0, -k);
+    if ([...OPENERS, CHOICE_OPEN].some((o) => o.startsWith(tail))) return raw.slice(0, -k);
   }
   return raw;
 }
@@ -133,7 +150,9 @@ export function parseDraft(raw: string): TicketDraft | null {
 // ---------- Lena (WICH-8) ----------
 // pruefer/beteiligte: Namen, wie Lena sie verstanden hat – die Karte ordnet sie den Kolleg:innen zu
 export type TaskDraft = { title: string; description: string; for: string; due: string | null; priority: (typeof PRIORITIES)[number]; reviewer: string; people: string[] };
-export type WichDraft = { title: string; description: string; priority: (typeof PRIORITIES)[number]; due: string | null; subtasks: string[]; reviewer: string; people: string[] };
+// Unteraufgabe mit allen Feldern wie das Haupt-Ticket (Caleb 16.12.); pruefer/beteiligte als Namen
+export type SubDraft = { title: string; description: string; priority: (typeof PRIORITIES)[number]; due: string | null; reviewer: string; people: string[] };
+export type WichDraft = { title: string; description: string; priority: (typeof PRIORITIES)[number]; due: string | null; subtasks: SubDraft[]; reviewer: string; people: string[] };
 // Änderung an einem vorhandenen Ticket: undefined = unverändert; due/reviewer "keine"/"keins" = entfernen
 export type EditDraft = {
   ticket: string;
@@ -180,14 +199,33 @@ export function parseWichDraft(raw: string): WichDraft | null {
   const title = j ? str(j.titel ?? j.title, 200) : "";
   if (!j || !title) return null;
   const subs = Array.isArray(j.unteraufgaben ?? j.subtasks) ? ((j.unteraufgaben ?? j.subtasks) as unknown[]) : [];
+  const priority = oneOf(PRIORITIES, j.prioritaet ?? j.priority, "normal");
+  const people = names(j.beteiligte ?? j.people);
+  // older answers: just a title per sub-task → the rest from the main ticket (priority, people)
+  const sub = (x: unknown): SubDraft | null => {
+    if (typeof x === "string") return str(x, 200) ? { title: str(x, 200), description: "", priority, due: null, reviewer: "", people } : null;
+    if (!x || typeof x !== "object") return null;
+    const o = x as Record<string, unknown>;
+    const t = str(o.titel ?? o.title, 200);
+    if (!t) return null;
+    const ppl = names(o.beteiligte ?? o.people);
+    return {
+      title: t,
+      description: str(o.beschreibung ?? o.description, 10000),
+      priority: oneOf(PRIORITIES, o.prioritaet ?? o.priority, priority),
+      due: isoDate(o.faellig ?? o.due),
+      reviewer: str(o.pruefer ?? o.reviewer, 120),
+      people: ppl.length ? ppl : people,
+    };
+  };
   return {
     title,
     description: str(j.beschreibung ?? j.description, 10000),
-    priority: oneOf(PRIORITIES, j.prioritaet ?? j.priority, "normal"),
+    priority,
     due: isoDate(j.faellig ?? j.due),
-    subtasks: subs.map((x) => str(x, 200)).filter(Boolean).slice(0, 10),
+    subtasks: subs.map(sub).filter((x): x is SubDraft => x !== null).slice(0, 10),
     reviewer: str(j.pruefer ?? j.reviewer, 120),
-    people: names(j.beteiligte ?? j.people),
+    people,
   };
 }
 

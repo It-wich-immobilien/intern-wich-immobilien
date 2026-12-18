@@ -26,6 +26,8 @@ import { SalesBoard } from "@/components/dashboard/SalesBoard";
 import { BackofficeBoard } from "@/components/dashboard/BackofficeBoard";
 import { MarketingBoard } from "@/components/dashboard/MarketingBoard";
 import { NotesCard, type Note } from "@/components/dashboard/NotesCard";
+import { MorgenCheckListe } from "@/components/admin/MorgenCheck";
+import { ladeMorgenCheck } from "@/lib/admin/morgenCheck";
 
 const SALES_ROLES = ["sales", "akquise", "management"];
 const OFFICE_ROLES = ["office", "management"];
@@ -64,8 +66,18 @@ export default async function DashboardPage() {
 
   let ticketQuery = supabase.from("it_tickets").select("id", { count: "exact", head: true }).neq("status", "erledigt");
   ticketQuery = board ? ticketQuery.in("series", ["WICH", "IT", "BUG"]) : ticketQuery.in("series", ["IT", "BUG"]).eq("reporter", viewer.id);
+  // "Open for me" (M4d, Niclas 14.12.2026: "0 offen", although a marketing task waited for him): everything that waits
+  // for me – tasks assigned to me, AI team tasks waiting for my approval (route_approver), tickets waiting for my review.
   const mine = () =>
-    supabase.from("it_tickets").select("id", { count: "exact", head: true }).eq("assignee", viewer.id).not("series", "in", "(IT,BUG)").neq("status", "erledigt");
+    supabase
+      .from("it_tickets")
+      .select("id", { count: "exact", head: true })
+      .neq("series", "IT")
+      .neq("status", "erledigt")
+      .is("deleted_at", null)
+      .or(
+        `assignee.eq.${viewer.id},and(route_step.eq.freigabe,route_approver.eq.${viewer.id},route_waiting.is.null),and(status.eq.pruefung,reviewer.eq.${viewer.id})`,
+      );
 
   const [{ count: openTickets }, { count: dueToday }, { count: overdue }, { count: openTasks }, { data: dated }, { data: apptData }, { data: notaryData }, { data: estateRows }] =
     await Promise.all([
@@ -169,6 +181,9 @@ export default async function DashboardPage() {
     </Link>
   );
 
+  // morning check card: only for admins viewing their own dashboard (0085)
+  const morgen = viewer.isAdmin && !viewer.actingAs ? await ladeMorgenCheck() : null;
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <RememberList />
@@ -193,6 +208,9 @@ export default async function DashboardPage() {
           <p className="text-sm text-neutral-600">{t.dashboard.noRoles}</p>
         )}
       </section>
+
+      {/* ---------- morning check (admins who switched it on under Admin › Morning check) ---------- */}
+      {morgen?.abo && <MorgenCheckListe checks={morgen.checks} t={t} locale={locale} kompakt />}
 
       {/* ---------- numbers ---------- */}
       <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">

@@ -8,11 +8,19 @@ import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { getWikiRights } from "@/lib/wiki/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { namesFor } from "@/lib/wiki/people";
-import { Lock } from "lucide-react";
+import { Languages, Lock } from "lucide-react";
+import { getTranslation, withEnglishTitles } from "@/lib/wiki/translation";
 
-export default async function WikiPage({ params }: { params: Promise<{ path: string[] }> }) {
+export default async function WikiPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ path: string[] }>;
+  searchParams: Promise<{ original?: string }>;
+}) {
   const { t, locale } = await getMessages();
   const { path } = await params;
+  const { original } = await searchParams;
   const pagePath = path.map(decodeURIComponent).join("/");
 
   const page = await getPageByPath(pagePath);
@@ -38,8 +46,16 @@ export default async function WikiPage({ params }: { params: Promise<{ path: str
     );
   }
 
-  const crumbs = ancestors(await listPages(), page.id);
+  const crumbs = ancestors(await withEnglishTitles(await listPages(), locale), page.id);
   const { direct, canEdit, manageAccess, vaultRoot } = await getWikiRights(page.id);
+
+  // Englisch (0051): gespeicherte Übersetzung zeigen, wenn sie zur deutschen Seite passt. Vertrauliche Bereiche
+  // werden nie übersetzt (gehen nie an einen KI-Anbieter). ?original=1 zeigt die verbindliche deutsche Fassung.
+  const tl = t.translation;
+  const translation = locale === "en" && !vaultRoot ? await getTranslation(page, locale) : null;
+  const showEnglish = Boolean(translation?.current) && original !== "1";
+  const shownTitle = showEnglish ? translation!.title : page.title;
+  const shownContent = showEnglish ? translation!.content_md : page.content_md;
 
   // Who created the page and who changed it last (from the version history)
   const supabase = await createClient();
@@ -90,7 +106,7 @@ export default async function WikiPage({ params }: { params: Promise<{ path: str
 
       <header className="mb-8 border-b border-neutral-200 pb-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <h1 className="text-3xl font-bold">{page.title}</h1>
+          <h1 className="text-3xl font-bold">{shownTitle}</h1>
           <div className="flex flex-wrap gap-2 text-sm">
             {canEdit && (
               <Link
@@ -171,7 +187,33 @@ export default async function WikiPage({ params }: { params: Promise<{ path: str
         </div>
       </header>
 
-      <MarkdownContent markdown={page.content_md} />
+      {locale !== "de" && (
+        <p className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <Languages className="h-4 w-4 shrink-0" aria-hidden />
+          {vaultRoot ? (
+            tl.confidential
+          ) : showEnglish ? (
+            <>
+              {tl.auto} <b>{tl.binding}</b>
+              <Link href={`/wiki/${page.path}?original=1`} className="underline">
+                {tl.showGerman}
+              </Link>
+            </>
+          ) : translation?.current ? (
+            <>
+              {tl.showingGerman} <b>{tl.binding}</b>
+              <Link href={`/wiki/${page.path}`} className="underline">
+                {tl.showEnglish}
+              </Link>
+            </>
+          ) : (
+            <>
+              {tl.pending} <b>{tl.binding}</b>
+            </>
+          )}
+        </p>
+      )}
+      <MarkdownContent markdown={shownContent} />
     </article>
   );
 }

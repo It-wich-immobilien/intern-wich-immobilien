@@ -32,6 +32,7 @@ Which window is which:
    ```
    Fetches `main`, installs, builds, and only switches over if everything worked (`== Läuft: <commit>`).
    The site stays up while it builds. Back to the previous version: `bash /opt/wich-intern/repo/deploy/update.sh --zurueck`.
+5. **Urgent fix (hotfix):** branch `hotfix/<ticket>` (from `main` if the change stands alone, otherwise from `dev`), `npm run build`, migration to wich-prod first, pull request `hotfix/…` → `main` (merge commit), then step 4. **Right after:** `git checkout dev`, `git merge origin/main`, `git push`, and delete the hotfix branch on GitHub. Used first on 01.12.2026 for WICH-13.
    **Then automatically (since 27.11.2026):** every file in `doku-updates/` that is new or changed since the previous
    live version is synced into the wiki, oldest first (`== Doku: <date>`), and `deploy/dev-auffrischen.mjs` is copied
    to `~/umzug` if it changed. The last live commit is kept in `/opt/wich-intern/shared/live-commit`.
@@ -55,6 +56,15 @@ sudo journalctl -u wich-intern -n 50 --no-pager   # last messages of the app
 sudo systemctl restart wich-intern                # restart the app
 readlink /opt/wich-intern/current                 # which commit is live
 tail -20 /opt/wich-intern/shared/dev-auffrischen.log   # last nightly copy to wich-dev
+tail -20 /opt/wich-intern/shared/wiki-uebersetzen.log  # wiki translation to English (Python, every 15 minutes, 0051)
+python3 /opt/wich-intern/current/deploy/wiki_uebersetzen.py --env /opt/wich-intern/shared/.env --alle --limit 500  # redo all English wiki pages once (after a prompt change)
+20 4 * * * flock -n /tmp/kennzahlen-meta-dev.lock /usr/bin/python3 /opt/wich-intern-dev/current/deploy/kennzahlen_meta.py --env /opt/wich-intern-dev/shared/.env >> /opt/wich-intern-dev/shared/kennzahlen-meta.log 2>&1  # Meta figures for Anton (WICH-7.5), every night, last 28 days
+35 4 * * * flock -n /tmp/kennzahlen-vibetrack-dev.lock /usr/bin/python3 /opt/wich-intern-dev/current/deploy/kennzahlen_vibetrack.py --env /opt/wich-intern-dev/shared/.env >> /opt/wich-intern-dev/shared/kennzahlen-vibetrack.log 2>&1  # VibeTrack leads for Anton (WICH-7.5), every night, last 7 days
+python3 /opt/wich-intern-dev/current/deploy/kennzahlen_meta.py --env /opt/wich-intern-dev/shared/.env --nur-bilder  # load the ad pictures now (otherwise they come with the nightly run, 0063)
+50 4 * * * flock -n /tmp/onoffice-auftraege-dev.lock /usr/bin/python3 /opt/wich-intern-dev/current/deploy/onoffice_auftraege.py --env /opt/wich-intern-dev/shared/.env --onoffice-env /opt/wich-intern/shared/.env >> /opt/wich-intern-dev/shared/onoffice-auftraege.log 2>&1  # what became of the mandates, from onOffice, read only (WICH-7.5, 0067)
+python3 /opt/wich-intern-dev/current/deploy/onoffice_auftraege.py --env /opt/wich-intern-dev/shared/.env --onoffice-env /opt/wich-intern/shared/.env --probe  # onOffice test: counts per status, saves nothing (dev has no onOffice keys: only the ONOFFICE_ lines are read from prod)
+40 6 * * 1 flock -n /tmp/anton-woche-dev.lock /usr/bin/python3 /opt/wich-intern-dev/current/deploy/ki_team_dienst.py --env /opt/wich-intern-dev/shared/.env --anton-woche >> /opt/wich-intern-dev/shared/ki-team-dienst.log 2>&1  # Anton: weekly ad review, Mondays 06:40 (0064)
+tail -20 /opt/wich-intern/shared/ki-team-dienst.log    # AI team run service (Python, every minute, WICH-7.4 / 0053)
 ```
 Administrator tasks (rare): Hostinger hPanel → VPS → Manage → **Web Console** → user `root`, password from the password manager.
 
@@ -74,6 +84,10 @@ Administrator tasks (rare): Hostinger hPanel → VPS → Manage → **Web Consol
 - crontab of `wich` (`crontab -l`):
   ```
   15 3 * * * cd /home/wich/umzug && /usr/bin/node dev-auffrischen.mjs --ja >> /opt/wich-intern/shared/dev-auffrischen.log 2>&1
+  */15 * * * * /usr/bin/python3 /opt/wich-intern/current/deploy/wiki_uebersetzen.py --env /opt/wich-intern/shared/.env >> /opt/wich-intern/shared/wiki-uebersetzen.log 2>&1
+  7-59/15 * * * * /usr/bin/python3 /opt/wich-intern-dev/current/deploy/wiki_uebersetzen.py --env /opt/wich-intern-dev/shared/.env >> /opt/wich-intern-dev/shared/wiki-uebersetzen.log 2>&1
+  * * * * * flock -n /tmp/ki-team-dev.lock /usr/bin/python3 /opt/wich-intern-dev/current/deploy/ki_team_dienst.py --env /opt/wich-intern-dev/shared/.env >> /opt/wich-intern-dev/shared/ki-team-dienst.log 2>&1
+  (prod later: same line with /opt/wich-intern and /tmp/ki-team.lock – the team stays off until an admin switches it on)
   ```
 - Copied as is: wiki, WICH/IDEE tickets, commits. Anonymised: IT/AUF tickets, confidential tickets.
   Not copied: ticket files, notes, AI chats, notifications, onOffice copy, accounts/roles.

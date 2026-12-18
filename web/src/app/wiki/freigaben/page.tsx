@@ -8,6 +8,7 @@ import { MarkdownContent } from "@/components/wiki/MarkdownContent";
 import { Alert } from "@/components/ui/Alert";
 import { TriangleAlert } from "lucide-react";
 
+import { GermanHint } from "@/components/ui/GermanHint";
 type Row = {
   id: string;
   kind: "new" | "edit";
@@ -113,6 +114,7 @@ export default async function ApprovalsPage() {
                   rows={2}
                   className="mt-1 block w-full rounded-md border border-neutral-300 p-2 text-sm outline-none focus:border-neutral-900"
                 />
+                <GermanHint />
               </label>
               <div className="flex gap-3">
                 <button

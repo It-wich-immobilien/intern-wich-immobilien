@@ -1,5 +1,5 @@
 "use client";
-// Write a comment (and/or attach screenshots) under a ticket.
+// Write a comment (and/or attach files) under a ticket. The files belong to the comment and show in it (0048).
 // @-Erwähnungen (0037): "@" tippen → Liste der Kolleg:innen, mit Klick, Enter oder Tab auswählen.
 // Erwähnte bekommen eine Benachrichtigung (Glocke), sofern sie das Ticket sehen dürfen.
 import { useMemo, useRef, useState } from "react";
@@ -11,6 +11,7 @@ import { FilePicker } from "./FilePicker";
 import { Alert } from "@/components/ui/Alert";
 import { AtSign } from "lucide-react";
 
+import { GermanHint } from "@/components/ui/GermanHint";
 export type MentionPerson = { id: string; name: string };
 
 // Text vor dem Cursor endet mit "@…" (höchstens zwei Wörter, z. B. "@Niclas W")
@@ -84,14 +85,14 @@ export function CommentBox({
     setNotice("");
     // Nur wer noch als "@Name" im Text steht, wird benachrichtigt
     const mentioned = picked.filter((p) => body.includes(`@${p.name}`));
-    const res = await commentTicket(ticketId, body, mentioned.map((p) => p.id));
+    const res = await commentTicket(ticketId, body, mentioned.map((p) => p.id), files.length > 0);
     if (!res.ok) {
       setBusy(false);
       setError(t.errors[res.error as keyof typeof t.errors] ?? t.errors.generic);
       return;
     }
     try {
-      if (files.length) await uploadTicketFiles(ticketId, files);
+      if (files.length) await uploadTicketFiles(ticketId, files, res.commentId);
     } catch {
       setError(t.fileErrors.failed);
     }
@@ -148,6 +149,7 @@ export function CommentBox({
           aria-expanded={open}
           className="block w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm"
         />
+        <GermanHint />
         {open && (
           <ul
             role="listbox"

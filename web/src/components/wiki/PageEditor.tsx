@@ -9,6 +9,7 @@ import { Alert } from "@/components/ui/Alert";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { MarkdownPreview } from "./MarkdownPreview";
 import { Paperclip, PenLine } from "lucide-react";
+import { GermanHint } from "@/components/ui/GermanHint";
 import {
   ACCEPT,
   drawingsIn,
@@ -220,6 +221,7 @@ export function PageEditor(props: Props) {
               spellCheck={false}
               className="w-full rounded-md border border-neutral-300 bg-white p-3 font-mono text-sm outline-none focus:border-neutral-900"
             />
+            <GermanHint />
             <p className="pt-1 text-xs text-neutral-500">{t.markdownHint}</p>
           </div>
         )}

@@ -14,6 +14,7 @@ import { FilesForm, FormFiles } from "@/components/tickets/FilesForm";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
 
+import { GermanHint } from "@/components/ui/GermanHint";
 const field = "field mt-1 block w-full";
 
 export default async function NewIdeaPage({ searchParams }: { searchParams: Promise<{ fehler?: string; fuer?: string }> }) {
@@ -70,6 +71,7 @@ export default async function NewIdeaPage({ searchParams }: { searchParams: Prom
         <label className="block text-sm font-medium">
           {tt.fields.description}
           <textarea name="description" rows={7} placeholder={ti.descriptionPh} className={field} />
+          <GermanHint />
         </label>
         <div className="text-sm">
           <p className="font-medium">{t.tasks.people}</p>

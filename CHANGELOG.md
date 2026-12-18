@@ -1,6 +1,665 @@
 # Changelog
 
-## Fehler-Tickets (01.12.2026, Branch `dev`)
+## Prüfliste: „Abbrechen“ im Editor (18.12.2026, Branch `dev`, WICH-28)
+- Nach „Bearbeiten“ steht „Abbrechen“ sofort da, auch ohne Änderung. Vorher kam der Knopf erst nach einer Änderung. Bei einem Vorschlag von Olivia heißt er weiter „Verwerfen“.
+
+## Prüfliste: prüfende Person darf ändern, Sperre bis zur nächsten Prüfung (18.12.2026, Branch `dev`, WICH-28)
+- Migration `0111_checklist_lock.sql`: `it_tickets.checks_locked` (bei „erledigt“ gesetzt, bei „pruefung“ aufgehoben), `ticket_checks_save` auch für die prüfende Person, Sperre nach der Spalte statt nach dem Status.
+- Ticket-Seite: Editor für Verantwortliche und prüfende Person, solange nicht gesperrt; Hinweis bei Sperre.
+
+## Prüfliste: Quadrate, „Zurücksetzen“, Sprachwechsel ohne Neuladen (18.12.2026, Branch `dev`, WICH-28)
+- ✓ und ✗ als breite Quadrate; markierter Punkt zeigt „Zurücksetzen“.
+- `AutoTranslate` hängt an der Sprache: Wechsel EN → DE zeigt sofort wieder Deutsch (vorher erst nach Neuladen).
+
+## Prüfliste: nur Zeichen, sofort auf Englisch (18.12.2026, Branch `dev`, WICH-28)
+- ✓ (grün) und ✗ (rot) statt „Passt“/„Passt nicht“; nochmal tippen setzt zurück; Kommentar über die Sprechblase.
+- Englische Oberfläche: `AutoTranslate` übersetzt Punkte, „Es erscheint“ und Kommentare gleich beim Öffnen mit dem Übersetzer des Browsers (keine KI). Kann der Browser nicht, bleibt Deutsch mit dem Knopf „Übersetzen“.
+
+## Prüfliste entscheidet beim Abnehmen, Doku für die Live-Version (18.12.2026, Branch `dev`, WICH-28 / WICH-26.1)
+- Migration `0110_checklist_review.sql`: Kommentar je Punkt (`note`), „Passt nicht“ nur mit Kommentar, Abnehmen aus „Zur Prüfung“ nur wenn alle Punkte „Passt“ (Trigger `it_tickets_checks_gate`), nach Erledigt keine Änderung der Liste (`it_ticket_checks_locked`). Zurück zur Prüfung: nur „Passt nicht“-Punkte wieder offen.
+- Ticket-Seite: `CheckMark` je Punkt; „Abnehmen“ gesperrt bis alles „Passt“; „Zurückschicken“ nur bei „Passt nicht“, Grund mit Kommentaren. Editor schließt nach dem Speichern („Bearbeiten“).
+- Doku `doku-updates/2026-12-18b.json`: neue Seite „Bei mir“, „Aufgaben und Tickets“ (Prüfliste), „Ticketsystem (technisch)“ (Bei mir, Prüfliste), Entscheidungslog, Neuigkeiten.
+
+## Bei mir: Zahl im Menü und am App-Symbol, Bild mit Strg + V (18.12.2026, Branch `dev`, WICH-26.1)
+- Niclas 18.12. (Ja): Zahl neben „Bei mir“ im linken Menü (`Sidebar` `counts`) und am App-Symbol (`AppBadge`, Badging API). Zählung `lib/questions/inbox-count.ts` nach derselben Regel wie die Liste (`withWhom`). Jede Handy-Meldung trägt die aktuelle Zahl (`badge`), `sw.js` setzt sie. In „Ansicht als“ zeigt das Symbol die eigene Zahl.
+- Niclas 18.12.: keine Dateien, aber „Bild dazu“ auch mit Strg + V.
+- Doku `doku-updates/2026-12-18a.json`.
+
+## + Neu: Hinweis „Verbindlich ist nur die deutsche Fassung“, Feldantworten auf Deutsch, Fokus nach Fehler (18.12.2026, Branch `dev`, WICH-26.1)
+- Gelber Hinweis auf der englischen Oberfläche (Eingabe und Prüfschritt): nur die deutsche Fassung ist verbindlich und wird gesendet; darunter der deutsche Text.
+- Antworten in den Feldern werden bei englischer Oberfläche vor dem Senden ins Deutsche übersetzt (`toGerman`).
+- Antwortformulare: nach „Schreib kurz etwas in das Feld.“ steht der Cursor wieder im Feld (vorher ging der erste Buchstabe verloren).
+
+## + Neu: Übersetzung ohne Umspringen, deutscher Text sichtbar (18.12.2026, Branch `dev`, WICH-26.1)
+- Englischer Prüfschritt zeigt erst nur „Olivia (AI) is translating …“, dann die fertige englische Fassung; „Send“ wartet so lange.
+- Darunter „This goes out (in German):“ mit deutscher Überschrift und Kurztext. Eingabeseite (EN): „Your text is always sent in German.“
+
+## + Neu: Olivia schreibt immer deutsch, Englisch nur zum Lesen (18.12.2026, Branch `dev`, WICH-26.1)
+- Olivia bekommt keine Anweisung mehr für eine englische Fassung; der Entwurf ist immer deutsch und geht deutsch raus.
+- Prüfschritt: Ist die Oberfläche englisch oder wird umgeschaltet, übersetzt `translateOlivia` den deutschen Entwurf zum Lesen. Hinweis „Geht auf Deutsch raus.“ Zurück auf Deutsch zeigt wieder das Deutsche.
+
+## + Neu: Prüfschritt ganz auf Englisch (18.12.2026, Branch `dev`, WICH-26.1)
+- `translateDraft` (olivia.ts): bei englischer Oberfläche wird der fertige Entwurf nach der Geldprüfung in einem zweiten kurzen Aufruf übersetzt (Überschrift, Kurztext, Angaben, Fragen der Felder). Vorher fehlte das „en“-Feld von Olivia oft, und bei Kosten blieben die Feldfragen deutsch. Gespeichert und gesendet wird weiter deutsch.
+
+## Bei mir: Chat-Knopf auch geschlossen weg, Überschriften fett (17.12.2026, Branch `dev`, WICH-26.1)
+- `ChatWidget`: auf /bei-mir auch der geschlossene Knopf „KI-Assistent“ weg (S1); die Prüfung stand vorher nur beim offenen Chat.
+- `tickets.css`: Überschriften (h3) fett wie in der Vorlage.
+
+## Bei mir: Suchen (17.12.2026, Branch `dev`, WICH-26)
+- Bildschirme 4-11 bis 4-14 aus Schritt 4 vorgezogen: Reiter „Suchen“ (Laptop), Knopf „Suchen“ in „Bei mir“ (Handy). `lib/questions/search.ts` nach `finde()`/`satz()` der Vorführung: Wörter gegen Fragen, Tickets und Regeln, Antwortsatz aus den Daten, nichts an die KI. Beispiele, „Zuletzt beantwortet“, „Dazu finde ich nichts. Ich rate nicht.“, mehrere Treffer.
+- Link „Erledigt (letzte 14 Tage)“ entfernt (galt bis zur Suche).
+- Doku `doku-updates/2026-12-17e.json`.
+
+## Bei mir: Abgleich mit den Bildschirmen 1-01 bis 1-24 (17.12.2026, Branch `dev`, WICH-26.1)
+- Meldung unten (`.meld`) nach jeder Aktion mit den Wörtern der Vorführung; Parameter `m` statt `gesendet`/`zurueck`. „Rückgängig“ nur, wo die Datenbank es kann (Antworten, Rückfragen).
+- „Antwort ändern“ meldet „Geändert auf Nein/Ja.“ (`wechsel`).
+- „Der Reihe nach“, Schluss: Zahlwörter wie die Vorführung („Zwei Sachen erledigt.“).
+- E-Mail-Adressen mit `class="fest"` in Angaben, Antworten, Regeln.
+- 1-19: kleiner Kauf ohne Angaben im Prüfschritt.
+- Handy: Seite „Regeln & Geld“ (`?tab=mehr`), Regeln und Geld mit „‹ Zurück“.
+- Doku `doku-updates/2026-12-17d.json`.
+
+## + Neu: Mit Ticket verknüpfen (17.12.2026, Branch `dev`, WICH-26.1)
+- Im Prüfschritt (1-18) Knopf „Mit Ticket verknüpfen“, öffnet `TicketPicker` (zurückgeholt, ohne „Ohne Ticket“). Gewähltes Ticket → Zeile „Es geht um …“. Abweichung vom Baupaket, gilt bis Schritt 2.
+- Doku `doku-updates/2026-12-17c.json`.
+
+## Bei mir: Erledigt (letzte 14 Tage) (17.12.2026, Branch `dev`, WICH-26.1)
+- Niclas E-Mail 8, Nr. 3: Link „Erledigt (letzte 14 Tage)“ unter der Liste, Ansicht `/bei-mir?erledigt=1`. Fällt weg, sobald „Suchen“ in Schritt 4 läuft.
+- Ebenfalls von Niclas bestätigt (Nr. 1, 2): Kasten „Fragen zu diesem Ticket“ bis Schritt 2; Meldungen-Kasten nur solange aus, ohne Ausschalten.
+- Doku `doku-updates/2026-12-17b.json`.
+
+## Bei mir genau nach Baupaket, Schritt 1 (17.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0109_baupaket_schritt1.sql`: Arten frage/info/bitte, Status offen/beantwortet/erledigt/rueckgaengig_machen/ungelesen, Rückfrage als Felder (`followup_by`, `followup_choices`, `followup_last`), Bilder (`images`). Alte Einträge werden umgestellt (rueckfrage → offen mit Rückfrage, rueckgaengig → rueckgaengig_machen, Info offen → ungelesen, regel → frage). Neue Funktionen `question_bitte_done`, `question_rule_from_answer`, `ticket_rule_add`; Grenzen kommen aus der Regel „grenzen“.
+- `app/bei-mir/page.tsx` neu nach 1-01 bis 1-24 (Liste, Der Reihe nach, Antwort ändern, Soll das immer gelten, Regeln, Geld). Logik in `lib/questions/view.ts` (wie `sicht()` der Vorführung), Knöpfe in `DetailActions.tsx`.
+- `+ Neu` nach 1-17 bis 1-19: Olivia (KI) wählt die Art, `applyMoney` entscheidet Info oder Frage, Kostenangaben Pflicht, Bild dazu (Route `bei-mir/bild`).
+- Entfernt: QuestionCard, AnswerBox, SeenBox, AskForm, TicketPicker, LinkTicket, Aktionen `askQuestion`, `reportPurchase`, `setLimits`, `addNote`, `linkTicket`. Kein Meldungs-Kasten und kein Chat-Knopf auf /bei-mir.
+- Doku `doku-updates/2026-12-17a.json`.
+
+## Prüfliste: Übersetzen, prüfende Person mit Olivia, kein Raten bei leeren Tickets (16.12.2026, Branch `dev`, WICH-28)
+- Migration `0108_review_checklist_reviewer.sql`: `ticket_checks_save` erlaubt der prüfenden Person das erste Anlegen (nur solange keine Liste da ist).
+- `checksDraft`: auch für die prüfende Person; Fehler `empty`, wenn das Ticket kaum Inhalt hat. Editor: mehrzeilige Felder, Modus „nur Olivia“, `TextActions` (Übersetzen im Browser) auf Englisch; `lib/tickets/checkText.ts`.
+- Doku `doku-updates/2026-12-16p.json`.
+
+## Prüfliste an jedem Ticket (16.12.2026, Branch `dev`, WICH-28)
+- Migration `0107_review_checklist.sql`: Tabelle `it_ticket_checks` (tun, wo, erscheint, Ergebnis), `ticket_checks_save` (Recht „manage“, ersetzt die Liste = neue Runde), `ticket_check_set` (Recht „review“). Hilfe, keine Sperre fürs Abnehmen.
+- `lib/tickets/checks.ts` (Speichern, Ankreuzen, Vorschlag von Olivia ohne Kommentare, nicht bei vertraulichen Tickets), `components/tickets/Checklist.tsx` + `ChecklistEditor.tsx`, Ticket-Seite: Kasten „So prüfst du“/„Prüfliste“, Zurückschicken mit „Passt nicht:“-Punkten vorausgefüllt.
+- Doku `doku-updates/2026-12-16o.json`.
+
+## Unteraufgaben mit allen Feldern aus dem Chat (16.12.2026, Branch `dev`)
+- `wich_vorschlag`: `unteraufgaben` als Objekte (titel, beschreibung, prioritaet, faellig, pruefer, beteiligte); alte Antworten mit reinen Titeln gehen weiter (Priorität/Beteiligte vom Haupt-Ticket).
+- `WichDraftCard`: je Unteraufgabe aufklappbar mit allen Feldern; `createWichFromChat` legt sie mit Beschreibung, Priorität, Fälligkeit, Prüfer:in und Beteiligten an (`it_subticket` konnte das schon).
+- Doku `doku-updates/2026-12-16n.json`.
+
+## Kleine Punkte 26.1 + Gespräch aufgeräumt (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0106_purchase_undo_info_link.sql`: `purchase_undo` verknüpft die Info (`source_question`) und gibt die Kosten als Angabe mit; „Bei mir“ zeigt sie als €.
+- `TicketQuestions` neu im Aussehen von „Bei mir“ (Liste → öffnet in „Bei mir“, Käufe als Posten); altes Fragen-/Kauf-Formular auf der Ticket-Seite entfällt (+ Neu mit Olivia).
+- Olivia: Kurztext ohne fehlende Angaben (Zusatz-Vorgabe). Gespräch: Kasten, Tages-Trenner, „Ältere anzeigen“, CSS `.bl-*`.
+- Doku `doku-updates/2026-12-16m.json`.
+
+## Rückfrage zurücknehmen, Nachtrag, Gespräch im Eintrag, „Ist gekauft“ in Bei mir (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0105_followup_undo_note.sql`: `question_followup_undo` (Rückfrage an offene Frage oder nach Antwort/Info, 2 Minuten), `question_note` (Nachtrag, Z1 bleibt), `question_unsend`, Verlauf `rueckfrage_zurueckgenommen`/`nachtrag`, Meldung `frage_nachtrag`; `purchase_booked` schließt die Frage (Fall 3, Schritt 4).
+- `app/bei-mir/page.tsx`: Gespräch aus `ticket_history`, Nachtrag-Formular für die wartende Seite, Modus `book`. `UndoBar` mit Art. CSS `.gespraech` in `tickets.css` (Zusatz).
+- Doku `doku-updates/2026-12-16l.json`.
+
+## Antwort zurücknehmen, Der Reihe nach durchgehen, Erledigt nach Zeit (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0104_answer_undo.sql`: `undo_state`/`undo_until` (Trigger merkt den Stand vor jeder Antwort), `question_answer_undo` (2 Minuten, nur wer geantwortet hat, nicht mehr nach Handlung der anderen Seite; Kauf-Status, Regel und Regel-Frage zurück; ungesendete Meldungen weg, schon gesendete → „Antwort zurückgenommen“), Verlauf `antwort_zurueckgenommen`, Meldung `frage_zurueck`.
+- `UndoBar` (Bildschirm 1-10), Durchgehen-Ansicht (1-13/1-14) in `app/bei-mir/page.tsx`, Erledigt nach `updated_at` mit Gruppen.
+- Doku `doku-updates/2026-12-16k.json`.
+
+## Euro-Beträge im deutschen Format (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0103_euro_format.sql`: `eur_text(numeric)` (Tausenderpunkt, Komma, Cent nur wenn nicht null; ab 1 Mio. kein „######“ mehr); `purchase_report` wie 0101, alle Beträge über `eur_text`.
+- Doku `doku-updates/2026-12-16j.json`.
+
+## Betrag nur als Zahl, Senden-Fehler ohne Datenverlust (16.12.2026, Branch `dev`, WICH-26.1)
+- `NewQuestion`: Betragsfeld filtert auf Ziffern und ein Komma/Punkt (max. 2 Nachkommastellen); Senden gesperrt ohne gültigen Betrag; Fehler aus `sendNew` erscheinen im Formular (`useActionState`).
+- `sendNew` gibt `{ error }` zurück statt umzuleiten. Olivia-Log zeigt `en=yes/no`.
+- Doku `doku-updates/2026-12-16i.json`.
+
+## Art wählen (Frage, Info, Kauf), Olivia auf Englisch (16.12.2026, Branch `dev`, WICH-26.1)
+- `NewQuestion`: Pflichtauswahl „Was ist es?“; bei Kauf ohne Betrag Eingabe Betrag + einmalig/im Monat. Prüfschritt zeigt `draft.en`, wenn vorhanden.
+- `olivia.ts`: zweite Systemnachricht nach dem festen Text der Geschäftsführung (Vorgabe der Art, bei Englisch Feld `en`); die Wahl überschreibt `art`. `oliviaDraft(text, kind)` liest die Sprache.
+- `sendNew`: Weg nach der Wahl (Kauf → `purchase_report`, Info → `question_inform`, Frage → `question_ask`); Kauf ohne Betrag → Fehler `costMissing`.
+- Doku `doku-updates/2026-12-16h.json`.
+
+## Ticket-Filter, Text gesperrt während Olivia schreibt, Olivia ohne Denk-Tokens (16.12.2026, Branch `dev`, WICH-26.1)
+- `TicketPicker`: „Ohne Ticket“ oben, Status-Filter (Alle, Offen, je Status).
+- `NewQuestion`: Text, Ticket und Empfänger gesperrt, solange Olivia schreibt; Senden-Knopf zeigt, wie viele Angaben noch offen sind.
+- `complete()` mit `noThinking` (`reasoning.enabled=false`) und Zählung der Denk-Tokens; Olivia nutzt es. Grund: Log zeigte 1500 Tokens für 688 Zeichen (finish=length).
+- Doku `doku-updates/2026-12-16g.json`.
+
+## Ticket-Suchleiste, Frage ohne Ticket, Olivia liest abgeschnittene Antworten (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0102_question_without_ticket.sql`: `ticket_id` optional (Fragen, Verlauf, Käufe), `question_link_ticket` (beide Seiten, auch umhängen), Glocke ohne Ticketnummer.
+- `TicketPicker`: eine Suchleiste (leer: zuletzt bearbeitet, Tippen: Treffer mit ↗-Link), gewählt als Kasten mit „Ändern“, „Ohne Ticket – später zuordnen“. `LinkTicket` in „Bei mir“ für Einträge ohne Ticket.
+- Olivia: 1500 Tokens Obergrenze, Log mit Dauer/Tokens/finish_reason, abgeschnittene Antwort wird gerettet (Art, Überschrift, Kurztext). `complete()` gibt `finishReason` zurück.
+- Doku `doku-updates/2026-12-16f.json`.
+
+## Suche, Zuletzt bearbeitet, Olivia nochmal versuchen (16.12.2026, Branch `dev`, WICH-26.1)
+- `/aufgaben`: Suchfeld (`q`) + Status-Filter (`status`), Zeile „Zuletzt bearbeitet“ (5). `lib/tickets/recent.ts` (Ereignisse + Frage-Verlauf, neueste zuerst).
+- `/bei-mir/neu`: `components/questions/TicketPicker.tsx` (Suche, Status, zuletzt bearbeitet zuerst).
+- `lib/questions/olivia.ts`: Grund ohne Olivia (zeit · fehler · unlesbar · aus), Log mit Dauer, toleranteres Lesen (```json, „frage | info“), 700 Tokens; Knopf „Nochmal mit Olivia (KI) versuchen“. Schreiber: Rolle admin → „IT & KI“.
+- „Bei mir“: Leiste mit den Zeichen entfernt (Caleb).
+- Doku `doku-updates/2026-12-16e.json`.
+
+## Bei mir: „+ Neu“ – Olivia (KI) schreibt die Frage (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0101_olivia_facts.sql`: `ticket_questions.facts` (Angaben, „offen“), `question_clean_facts`; `question_ask`, `question_inform`, `purchase_report` mit Angaben (purchase_report auch mit Olivias Überschrift und Originaltext); Kosten immer als erste Angabe.
+- `lib/questions/olivia.ts`: fester Auftrag aus dem Baupaket (unverändert), JSON prüfen, 10 Sekunden, sonst ohne Olivia (erster Satz = Überschrift). `oliviaDraft`, `sendNew` in `lib/questions/actions.ts`.
+- `/bei-mir/neu` + `components/questions/NewQuestion.tsx`: Schreiben → Weiter → prüfen (Angaben, was fehlt, Antworten zum Antippen) → Senden / Text ändern. „+ Neu“ oben rechts in Bei mir, „Mit Olivia (KI) schreiben“ auf der Ticket-Seite; Angaben im geöffneten Eintrag.
+- Doku `doku-updates/2026-12-16d.json`.
+
+## Bei mir: Arten klar unterscheidbar (16.12.2026, Branch `dev`, WICH-26.1)
+- Eigenes Zeichen und eigene Farbe je Art: ? Frage (blau) · ✓ Antwort (grün) · i Info (grau) · € Kauf (orange, „Kauf – Frage / Info / Antwort“) · § Regel (lila) · ↩ Rückfrage (petrol) · ↺ Rückgängig machen (rot). Erklärung als Leiste unter den Reitern.
+
+## Bei mir: Frage und Ticket klar getrennt (16.12.2026, Branch `dev`, WICH-26.1)
+- Liste: „Frage zu WICH-15 · …“ statt Ticketnummer am Ende. Geöffnete Frage: eigener, gestrichelter Kasten „Gehört zu Ticket WICH-15 – Titel · Ticket öffnen ›“ über der Überschrift.
+
+## Bei mir im Aussehen des Baupakets (16.12.2026, Branch `dev`, WICH-26.1)
+- `app/bei-mir/tickets.css`: `tickets.css` aus dem Baupaket der Geschäftsführung, unverändert (nur `v2`); Dunkel folgt `html.dark`; Ergänzungen `.bm` (Seite statt Laptop-Rahmen, Handy: Liste und Ticket getrennt).
+- `app/bei-mir/page.tsx` neu: Reiter Bei mir · Bei der anderen Seite · Erledigt · Regeln · Geld; Liste (`ball`, Gruppen `gr`) links, Ticket (`t-inhalt`, `fakten`, `t-unten`) rechts; Auswahl über `?f=`.
+- `components/questions/DetailActions.tsx`: Knöpfe unten (Antworten, Gesehen/Rückfrage, Rückfrage beantworten, Rückgängig machen, Antwort ändern).
+- i18n `questions.v2`. Doku `doku-updates/2026-12-16c.json`.
+
+## Bei mir: Kauf rückgängig machen (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0100_purchase_undo.sql`: Status `rueckgaengig` für Fragen und Käufe; `question_answer` – Nein nach dem Buchen → „Rückgängig machen“ bei IT & KI (Glocke/Handy `frage_rueckgaengig`); `purchase_undo` (gekuendigt · zurueckgegeben · bleibt) mit Info an die Geschäftsführung; `ends_on`; Monatsstand zählt Gekündigtes bis Monatsende; Erinnerung auch für offene „Rückgängig machen“.
+- UI: Karte „… rückgängig machen“ mit „Gekündigt melden“ bzw. „Ist zurückgegeben“ / „Geht nicht zurück“; Käufe-Liste zeigt „gekündigt · 31.12.2026“.
+- Doku `doku-updates/2026-12-16b.json` (mit Rückfrage nach einer Antwort).
+
+## Bei mir: „Rückfrage“ auch nach einer Antwort (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0099_followup_after_answer.sql`: `question_followup` – wer gefragt hat, kann nach einer Antwort statt „Gesehen“ eine Rückfrage stellen. Die beantwortete Frage wird erledigt, eine neue Frage geht an die andere Seite mit „Es geht um: … – Antwort: …“ (wie bei Infos, Regel A6).
+- `components/questions/SeenBox.tsx`: „Gesehen“ und „Rückfrage“ als zwei gleich große Knöpfe, für Infos und für Antworten.
+
+## Bei mir: ein Klick = einmal gesendet, „Kauf melden“ sichtbar (16.12.2026, Branch `dev`, WICH-26.1)
+- `components/questions/PendingButton.tsx`: Knopf ist gesperrt, solange gesendet wird (vorher kam bei Doppelklick die Frage zweimal); in allen Formularen von „Bei mir“ und „Fragen zu diesem Ticket“.
+- `lib/questions/actions.ts`: Meldungen aufs Handy werden mit `after()` erst nach der Antwort an den Browser gesendet – der Klick reagiert sofort.
+- „Kauf melden“ für IT & KI (Rolle admin), auch wenn die Person zusätzlich die Rolle Geschäftsführung hat.
+
+## Bei mir: Erinnerung, Infos, Käufe, Regeln (16.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0098_questions_info_money_rules.sql`: `public_holidays` (Bayern bis Ende 2027), `is_working_day`, `next_working_day_8`; `ticket_questions.kind` (frage | info | regel), `remind_at` per Trigger, `question_remind_due` (genau einmal, für den geplanten Lauf); `question_inform`; `question_answer`/`question_followup`/`question_seen` neu (Info, Kauf-Entscheid, G6-Regelfrage); `ticket_settings` (50 € / 200 €), `it_purchases`, `purchases_month_total`, `purchase_report`, `purchase_booked`, `ticket_limits_set`; `ticket_rules` + `ticket_rule_set`; `question_partners` mit `management`.
+- `/api/cron`: Schritt 5 – Erinnerungen + offene Handy-Meldungen senden.
+- UI: Ticket-Seite Frage/Info (`AskForm`), „Kauf melden“, Liste der Käufe mit „Ist gebucht“; Karten für Info und Regel; „Bei mir“ mit Reihenfolge Fragen vor Infos und Bereich „Regeln und Grenzen“.
+- Doku `doku-updates/2026-12-16a.json`.
+
+## Bei mir: Fragen zu einem Ticket + Meldungen aufs Handy (15.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0097_ticket_questions_push.sql`: Tabellen `ticket_questions`, `ticket_history` (nur ergänzen), `push_devices`, `push_messages`; Funktionen `question_ask`, `question_answer` (auch „Antwort ändern“), `question_followup`, `question_followup_answer`, `question_seen`, `question_partners`, `push_device_save/remove`; „Wer ist dran“ berechnet (`question_with`). Glocke: `frage_neu`, `frage_antwort`, `frage_rueckfrage`. Nur Rollen admin/management.
+- `lib/push/webpush.ts` (VAPID ES256 + aes128gcm mit node:crypto), `lib/push/send.ts` (offene Meldungen senden, tote Geräte löschen), `scripts/vapid-keys.mjs` (Schlüssel einmalig in die .env), `public/sw.js` (Service Worker: Meldung zeigen, Klick öffnet „Bei mir“), `proxy.ts` lässt `/sw.js` ohne Anmeldung durch.
+- `lib/questions/actions.ts`, `components/questions/*` (PushToggle, AnswerBox, QuestionCard, TicketQuestions), Seite `/bei-mir`, Ticket-Seite „Fragen zu diesem Ticket“, Menüpunkt „Bei mir“ (management + admin), i18n `questions`.
+- Doku `doku-updates/2026-12-15b.json`.
+
+## Eine Chat-Sprache, keine Herkunft in Texten, kurze Freigabe-Karten (15.12.2026, Branch `dev`, WICH-25, WICH-7.8, WICH-7.9)
+- `lib/ai/answerLang.ts` (neu): `CHAT_LANG_KEY`, `chatLang`, `answerLangRule`. Das Sprachfeld neben „Diktieren“ ist die Antwortsprache: `ChatWidget.tsx` schickt `lang`, `api/chat/route.ts` und `api/agent-chat/route.ts` nehmen die Regel „Antworte IMMER auf …“; `AgentChat.tsx` liest dieselbe Einstellung (Diktat, Vorlesen, Antwort).
+- i18n: Herkunftsangaben entfernt („(Geschäftsführung, 07.12.2026)“, „Vorschlag Marketingleitung“, „Liste der Geschäftsführung“ u. a.); wer entscheidet / wer darf bleibt.
+- `app/marketing/page.tsx`: Freigaben und Rückfragen mit kurzem Titel (`aiTitel` aus `lib/marketing/heute.ts`), ganzer Auftrag in „Auftrag anzeigen“ (zu); Listen Umsetzen / In Arbeit / Zuletzt erledigt nur Titel. i18n `marketing_dash.showBrief`.
+- Doku `doku-updates/2026-12-15a.json`.
+
+## Niclas' Punkte: eine Frage, Offen für mich, alle Quellen, Rollen, Einzahl (14.12.2026, Branch `dev`, WICH-6, WICH-7.8)
+- `lib/ai/oneQuestion.ts` (neu): erste Frage bleibt, weitere fallen weg. Genutzt in `ChatWidget.tsx` (Anzeige), `api/chat/route.ts` (Speichern + Schlussregel im Auftrag), `AgentChat.tsx` + `api/agent-chat/route.ts`; `deploy/ki_team_dienst.py` `one_question` für Rückfragen „angabe_fehlt“.
+- `app/page.tsx`: „Offen für mich“ = zugewiesen ODER Freigabe im KI-Team (route_approver) ODER Prüfung (reviewer).
+- `LandkreiseSection.tsx`: Spalte „… (alle Quellen)“, Satz „Das heißt“ entfernt.
+- `lib/i18n-count.ts` (neu) `singularOne`: „1 Kampagnen“ → „1 Kampagne“ (auch Anzeigen, Leads, Tickets) in Kategorien, Landkreise, Vorschläge, Anzeigen.
+- i18n: Rollen statt Namen (Geschäftsführung / Marketingleitung).
+- Doku `doku-updates/2026-12-14g.json`.
+
+## Ingo (KI) und Olivia (KI): neue Bilder und Adressen (14.12.2026, Branch `dev`, AUF-6)
+- `web/public/agenten/ingo.jpg`, `ingo-buero.jpg`, `olivia.jpg`, `olivia-buero.jpg`: neue Personalbilder von Niclas (512×512 Porträt, 1200×851 Profil).
+- `lib/ai/agents.ts`: `AGENT_SLUGS`, `agentPath`, `agentIdFromSlug`. `/ki-team/[id]`: Adresse mit öffentlichem Namen, /ki-team/felix und /ki-team/lena leiten dauerhaft weiter. Links in `ki-team/page.tsx`, `Standup.tsx`, `ChatWidget.tsx` über `agentPath`.
+- Doku `doku-updates/2026-12-14f.json`.
+
+## Anton-Aufgaben: richtige Aufgabe, kurzer Titel (14.12.2026, Branch `dev`, WICH-7.9)
+- Migration `0096_anton_task_choice.sql`: `anton_punkt_umsetzen` und `anton_regeln_korrigieren` – Suchauftrags-Anzeigen → Aufgabe 2 („Wofür: Suchauftrag“), sonst Aufgabe 1 mit „Sorge der Eigentümer: wie in der bisherigen Anzeige“.
+- `web/src/lib/marketing/heute.ts`: Aufgaben aus Antons Karten zeigen unter Heute/Plan ihren Titel; andere Listenzeilen auf 140 Zeichen gekürzt.
+- Doku `doku-updates/2026-12-14e.json`.
+
+## Anton: klarere Karten + Regeln korrigieren (14.12.2026, Branch `dev`, WICH-7.9)
+- `deploy/anton_anzeigen.py`: Felder `problem`, `wirkung`, `sicher` (Regeln im Auftrag, Zahlenprüfung auch für `problem`, Übersetzung); Ziel Kosten je Verkäufer-Lead aus `kennzahlen_ziele` im Datenblock + „im Ziel/über dem Ziel“ je Anzeige; Regel „zuerst das Ziel“; Hinweis nur für echte Verstöße.
+- Migration `0095_anton_rules_fix.sql`: `ki_umsetzung.art` (aenderung · regeln), eindeutig je Karte und Art; `anton_regeln_korrigieren(p_punkt)` → Theo, Aufgabe 1, nur die Verstöße; `anton_punkt_umsetzen` prüft nur die eigene Art; `ki_punkte_get` mit `regeln_key`.
+- `AntonPunkte.tsx`: Problem, Wirkung, Kennzeichen „Vermutung – erst prüfen“, Knopf „Regeln korrigieren → Theo“. `antonActions.ts`: `fixRules`. i18n `anton.fields.problem/wirkung/guess`, `anton.act.rules/rulesStarted`.
+- Doku `doku-updates/2026-12-14d.json`.
+
+## Anton: Karten umsetzen (14.12.2026, Branch `dev`, WICH-7.9)
+- Migration `0094_anton_follow_up.sql`: Tabelle `ki_umsetzung` (je Karte einmal, was gestartet wurde); `anton_punkt_umsetzen(p_punkt, p_aktion)` startet eine KI-Aufgabe über `ki_task_start` (text/varianten → Theo 1, seite → Theo 21, bild → Greta 3 nur wenn eingeschaltet; Prüfung Paula, Freigabe = Freigabe von Antons Bewertung) oder legt ein AUF-Ticket für diese Person an (budget, pausieren, einschalten, umschichten, video, bild ohne Greta). `ki_punkte_get` liefert die Umsetzung je Karte.
+- `deploy/anton_anzeigen.py`: Feld `aktion` je Karte (`ACTIONS`, Rückfall aus dem Urteil); `attach_followups` + `followup_lines`: Umsetzung der letzten 42 Tage je Anzeige mit Zahlen 7 Tage vorher / seitdem im Datenblock; Regel: zuerst sagen, ob es gewirkt hat.
+- `AntonPunkte.tsx`: Block „Umsetzen“ je Karte (Auswahl mit Ziel, Knopf), danach Link zur Aufgabe. `antonActions.ts`: `startFollowUp`. i18n `anton.act`.
+- Doku `doku-updates/2026-12-14c.json`.
+
+## Arbeitgeber & Wachstum wieder Marketing (14.12.2026, Branch `dev`, WICH-7.8)
+- Migration `0093_employer_marketing.sql`: `meta_non_marketing_campaigns()` liefert keine Kampagne mehr → `meta_ads_daily_marketing` = alle Meta-Tage, alle Kennzahlen aus 0091 zählen die Kampagnen wieder. `meta_ads_search`: „marketing“ = alle, `personal` nach CPM, `non_marketing` immer 0. `kennzahlen_anzeigen_kategorie`: `personal` nach Ausgaben. `meta_kategorie_vorschlag`/`meta_kreis_vorschlag`: „_“ zählt als Leerzeichen, Typ-Kürzel eg/sa/rt; Arbeitgeber-Kampagne ohne Landkreis im Namen → „Alle Landkreise (übergreifend)“.
+- `deploy/anton_anzeigen.py`: Gruppe `personal` wieder dabei (nach Vertrauen), gemessen wie Vertrauen, Bewerbungen als Zusatz.
+- `AdsList.tsx`: Kategorie Arbeitgeber & Wachstum normal in der Auswahl, Bereich „nicht Marketing“ und Link entfernt. `KennzahlenSection.tsx`: Galerie-Ansicht „Arbeitgeber & Wachstum“ zurück (Impressionen, CPM, Bewerbungen). `KategorienSection.tsx`: Stufe 1, Impressionen + CPM. `AntonPunkte.tsx`: Kacheln wie Vertrauen.
+- i18n: Bezeichnungen „Arbeitgeber & Wachstum“ / „Employer & growth“; Schlüssel `notMarketingGroup`, `nonMarketingLink`, `onlyMarketing`, `allLink` (marketing_ads) und `kennzahlen.kategorien.outside` entfernt.
+- Doku `doku-updates/2026-12-14b.json`.
+
+## Meta-Abruf: kleinere Seiten bei zu vielen Daten (14.12.2026, Branch `dev`, WICH-23)
+- `deploy/kennzahlen_meta.py`, `Meta.all_pages`: Bei Meta-Fehler Code 1 („Please reduce the amount of data“) wird dieselbe Seite mit halber Größe neu angefragt, bis höchstens 12 je Seite. Seit 12.12. scheiterte der Abruf der Anzeigen (Texte, Status, Bilder, Videos) daran; die Tageszahlen liefen weiter.
+- Doku `doku-updates/2026-12-14a.json`.
+
+## E-Mail-Anhänge – Prüfung (11.12.2026, Branch `dev`, WICH-24)
+- `deploy/onoffice_email_probe.py --attachments`: die 10 neuesten eingehenden E-Mails – welche Anhänge hängen daran, und lässt sich jeder über die Immobilie, den Kontakt oder den Eintrag selbst laden? Druckt nur Dateityp und Größe, keine Namen, keinen Inhalt; speichert nichts.
+
+## E-Mails direkt lesen (11.12.2026, Branch `dev`, WICH-24)
+- Neue Seite `app/emails/[id]/page.tsx`: eine E-Mail mit Text, live aus onOffice (`emailEntry` in `lib/onoffice/emails.ts`, Text je Immobilie oder – ohne Immobilie – je Kontakt). Nur eigene E-Mails, Admins alle. Text nur als reiner Text, nie als HTML. Blick wird protokolliert („Maklerbuch-Eintrag“ bzw. „E-Mail-Liste“ mit Eintragsnummer).
+- Kontakte, die onOffice doppelt verknüpft, erscheinen nur einmal (vorher „Niclas Wich, Niclas Wich“).
+- Liste: ganze Zeile öffnet die E-Mail (vorher nur „Öffnen“ über die Objektseite und nur bei E-Mails mit Immobilie).
+- i18n `emails` (open, notFound, noText, detailNote, note).
+- Doku `doku-updates/2026-12-11c.json`.
+
+## E-Mails aus onOffice, live und nur lesen (11.12.2026, Branch `dev`, WICH-24)
+- Neue Seite **E-Mails** (`app/emails/page.tsx`, Menü „Arbeit“): die E-Mail-Aktivitäten aus dem onOffice-Maklerbuch, live gelesen (`lib/onoffice/emails.ts`), 50 je Seite, neueste zuerst, Filter Eingang/Ausgang. Jede Person sieht die E-Mails ihres onOffice-Benutzers (wie in onOffice, Profilfeld „onOffice-Benutzer“); Admins wählen eine Person oder „Alle“. „Öffnen“ zeigt den Text auf der Objektseite (Maklerbuch-Eintrag, bestehender Code).
+- Nichts wird gespeichert; kein nächtlicher Abruf. Migration **0092**: `log_onoffice_view` kennt den Bereich „emails“ (Liste, Objekt „0“, Detail = onOffice-Benutzernummer); Admin › Einsicht Kundendaten zeigt ihn als „E-Mail-Liste“.
+- Ohne onOffice-Zugang (Testversion) zeigt die Seite einen Hinweis statt Daten.
+- i18n `emails`, `shell.nav.emails`, `admin.act.onofficeAreas.emails`; Menü-Symbol Mail.
+- Doku `doku-updates/2026-12-11b.json`.
+
+## E-Mail-Aktivitäten aus onOffice – Strukturprüfung (11.12.2026, Branch `dev`, WICH-24 Schritt 1)
+- `deploy/onoffice_email_probe.py` (neu): zählt die E-Mail-Aktivitäten in onOffice (Aktionsarten, Typen, Jahre, Benutzer-Nr., Verknüpfung mit Immobilie/Kontakt, Datumsbereich) und prüft an fünf E-Mails nur, welche Felder `fullmail` liefert und wie lang der Text ist. Nachtrag 11.12.: ohne Immobilie kam kein Text zurück – zusätzlich Abfrage je Immobilie (`estateid`, wie im Beispiel von onOffice), wieder nur Feldnamen und Längen. Druckt keine Namen, Adressen, Betreffs oder Texte; speichert nichts; nur lesen.
+- Doku `doku-updates/2026-12-11a.json` (Entscheidungslog).
+
+## Nur Marketing in den Marketing-Zahlen (10.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0091**: Kategorie „personal“ heißt jetzt „Personal & Arbeitgeber“ (Stellenanzeigen + Team zeigen); Vorschlag aus dem Kampagnennamen erkennt auch Bürokraft, Büromanager, Videograf, Fotograf, Team, Ausbildung. Neue Sicht `meta_ads_daily_marketing` (Meta-Tage ohne diese Kampagnen); neu angelegt mit dieser Quelle, sonst unverändert: `kennzahlen_monat`, `kennzahlen_kampagnen`, `kennzahlen_anzeigen`, `kennzahlen_trichter`, `kennzahlen_kurs`, `kennzahlen_landkreise`, `kennzahlen_vorschlaege`. `meta_ads_search`: Standard „marketing“, Anzahl `non_marketing`.
+- Weiter mit allen Kampagnen: Kategorien-Übersicht (Karte „Personal & Arbeitgeber – nicht Marketing“), Marketing › Anzeigen über den kleinen Link, Morgen-Check, Meldung neuer Kampagnen.
+- `deploy/anton_anzeigen.py`: Anton bewertet nur Marketing-Anzeigen (ohne „personal“).
+- App: Galerie ohne Ansicht „Personal“; Marketing › Anzeigen standardmäßig nur Marketing, darunter kleine Links „Nicht Marketing ansehen“ und „Alle Anzeigen“. i18n angepasst.
+- Doku `doku-updates/2026-12-10e.json`.
+
+## Hauptlandkreise und „Weitere Landkreise“ (10.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0090**: `wich_main_districts()` = Kronach, Kulmbach, Bayreuth, Sonneberg, Coburg, Lichtenfels, Bamberg, Hof; `wich_kreise()` dazu „Weitere Landkreise“ und „Alle Landkreise (übergreifend)“ (vorher „Oberfranken (übergreifend)“ – Sonneberg liegt in Thüringen). Bestehende Zuordnungen umgestellt (Forchheim/Wunsiedel → Weitere Landkreise). Vorschlag aus dem Kampagnennamen angepasst. `kennzahlen_landkreise`: Aufträge/Verkäufe mit PLZ außerhalb der 8 zählen unter „Weitere Landkreise“. Bis zu 10 Landkreise je Kampagne.
+- `components/marketing/LandkreiseSection.tsx`, `lib/marketing/kreisActions.ts`, i18n `kennzahlen.landkreise` (allDistricts, otherDistricts, note).
+- Doku `doku-updates/2026-12-10d.json`.
+
+## Alle Meta-Anzeigen durchsuchen (10.12.2026, Branch `dev`, WICH-23)
+- Migration **0089**: `meta_ads.effective_status` (Auslieferungsstatus wie im Werbeanzeigenmanager), `meta_ads.end_time` (frühestes Ende von Anzeigengruppe/Kampagne); `meta_ads_search(search, state, category, order, page)` – alle Anzeigen mit Zahlen über die ganze Laufzeit, Kategorie, Status (läuft · pausiert · beendet · archiviert · in Prüfung/Problem) und Rangliste nach dem Maßstab der Kategorie (Mindestmenge: 3 Verkäufer-Leads / 3 Bewerbungen / 100 Klicks / 10.000 Impressionen). Nur Admins.
+- `deploy/kennzahlen_meta.py`: holt zusätzlich `effective_status`, `adset{end_time}`, `campaign{stop_time}` (nur lesen).
+- App: neuer Reiter **Marketing › Anzeigen** (`components/marketing/AdsList.tsx`): Suche, Status mit Anzahl, Kategorie, Sortierung, „Beste laufende“ / „Beste aller Zeiten“, Text, Video und Karussell je Anzeige, 40 je Seite.
+- i18n `marketing_ads`, `marketing_dash.tabAds`. Neue Namen im Code auf Englisch.
+- Doku `doku-updates/2026-12-10c.json`.
+
+## Kennzahlen in vier Gruppen (10.12.2026, Branch `dev`, WICH-7.8)
+- `components/marketing/KpiGroup.tsx` (neu): Gruppe mit kleiner Überschrift, Frage und dünner Linie links.
+- `components/marketing/KennzahlenSection.tsx`: Reiter Kennzahlen in vier Gruppen – Überblick (Auf Kurs, Quoten, Leads je Woche, Vorschläge) · Werbekosten (Kacheln, Landkreise, Kategorien, Monate, Kampagnen) · Ergebnis (Trichter, Aufträge, Zielrechner, Quartale, Rendite je Kampagne) · Die Anzeigen (Galerie, Anton). Reihenfolge unverändert.
+- i18n `kennzahlen.groups` (de/en).
+- Doku `doku-updates/2026-12-10b.json`.
+
+## Obere Leiste und Reiter bleiben stehen (10.12.2026, Branch `dev`, WICH-22.2, WICH-22.3)
+- `components/shell/StickyTop.tsx` (neu) in `app/layout.tsx`: Offline-Leiste, „Ansehen als“-Leiste und obere Leiste bleiben beim Scrollen oben; die echte Höhe steht in der CSS-Variable `--topbar-h`. `OfflineBar` und `ViewAsBanner` sind selbst nicht mehr sticky.
+- `app/globals.css`: Klasse `tabs-sticky` (Reiterleiste direkt unter der oberen Leiste), Sprungziele (`#anzeigen`, `#kurs`, …) landen unter beiden Leisten.
+- Reiter bleiben stehen: Marketing (`app/marketing/page.tsx`), Admin (`components/admin/AdminTabs.tsx`), Aufgaben & Tickets (`components/tickets/TasksHeader.tsx`, jetzt ohne umschließendes div).
+- Wiki-Navigation und Ticket-Seitenleiste rutschen nicht mehr unter die obere Leiste.
+- Doku `doku-updates/2026-12-10a.json`.
+
+## Zurück-Knopf in der oberen Leiste (09.12.2026, Branch `dev`)
+- `components/shell/BackButton.tsx` (neu) in `app/layout.tsx`: einen Schritt zurück in der App, sonst eine Ebene höher; auf dem Dashboard ausgeblendet. Sprachdateien. Doku `doku-updates/2026-12-09l.json`.
+
+## Karussells: alle Karten für uns und Anton (09.12.2026, Branch `dev`, WICH-7.5)
+- Migration **0088**: `meta_ads.karten`, `karten_bild_pfad`, `karten_quelle`; Ansicht `kennzahlen_anzeigen` mit `karten_bild_pfad`, `karten`.
+- `kennzahlen_meta.py`: je Karussell alle Kartenbilder in den Speicher, alle Karten als ein Bild (ffmpeg xstack), Überschrift/Text je Karte; höchstens 40 je Nacht.
+- `anton_anzeigen.py`: Karussells mit allen Karten (Bild + „Karte N: …“ im Datenblock), Regel „Karussell (N Karten):“.
+- App: „Alle Karten ansehen“ (`KartenAnsehen.tsx`, Route `/marketing/anzeigenkarten/<adId>`) in Galerie und auf Antons Karten. Sprachdateien. Doku `doku-updates/2026-12-09k.json`.
+
+## Anton sieht die Videos, echter Video-Player (09.12.2026, Branch `dev`, WICH-7.5)
+- Migration **0087**: `meta_ads.video_id`, `video_seite`, `video_laenge`, `video_bild_pfad`, `video_quelle`, `video_geladen_am`; Ansicht `kennzahlen_anzeigen` mit `video_bild_pfad`, `video_laenge`.
+- `kennzahlen_meta.py`: merkt sich Video und Seite; neue Videos → Seitenschlüssel → Videodatei → 4 Standbilder (ffmpeg, 2 × 2) in den Speicher, Video gelöscht; höchstens 25 je Nacht.
+- `anton_anzeigen.py`: Video-Anzeigen mit Standbildern statt Titelbild; neue Regel „Video (4 Standbilder, X s)“, nichts über Ton.
+- App: Route `/marketing/anzeigenvideo/<adId>/datei` (kurzlebiger Link zur Videodatei), `VideoAbspielen.tsx` mit eigenem Player und Rückfall auf Metas Vorschau. Sprachdateien. Doku `doku-updates/2026-12-09j.json`.
+
+## „Sind wir auf Kurs?“: 2 × 2, drei Monate, „Schnitt“ (09.12.2026, Branch `dev`, WICH-21)
+- Kacheln 2 × 2 statt 4 nebeneinander; Balken und „Schnitt“ wieder über die drei Monate davor; „üblich“ heißt jetzt „Schnitt“ („über/unter dem Schnitt“); Jahreszeile unter den Kacheln entfernt.
+
+## „Sind wir auf Kurs?“: zwei Monate, klarere Quelle (09.12.2026, Branch `dev`, WICH-21)
+- Balken: dieselben Tage der zwei Monate davor + jetzt; „Üblich“ = Schnitt der zwei ganzen Monate davor.
+- Kachel „Verkäufer-Leads (Website, VibeTrack)“; Erklärung, warum die Akquise-Quoten andere Lead-Zahlen haben.
+- Euro-Kacheln mit kleinerer Schrift (passt in eine Zeile), Ziel als „≤ 375 €“.
+
+## „Sind wir auf Kurs?“ kompakter, Zahlen beim Zeigen (09.12.2026, Branch `dev`, WICH-21)
+- `KursSection.tsx` neu: je Kachel Jetzt · Bei diesem Tempo · Ziel/üblich, eine Markierung, Balken mit Zahlen bei Maus/Tippen, Jahr in einer Zeile, Erklärungen ausklappbar. Wenige Meta-Leads (< 5) → grau.
+- `kurs.ts`: Jahr und laufender Monat zählen ab dem ersten Tag mit Daten (Website-Leads gab es im Jahr 0 statt richtig); `zielJahr`.
+- `ZieleUeberblick.tsx`: nur noch Quoten und ROAS (Aufträge und Werbekosten je Anfrage oben); Wochen-Diagramm mit Zahlen beim Zeigen. Neu: `components/ui/HoverZonen.tsx`, auch für die Leads-Linie auf „Heute“. Sprachdateien. Doku `doku-updates/2026-12-09i.json`.
+
+## „Sind wir auf Kurs?“ im laufenden Monat und Jahr (09.12.2026, Branch `dev`, WICH-21)
+- Migration **0086**: `kennzahlen_kurs()` (Tageszahlen seit 1.1. des Vorjahres bis gestern: Aufträge, Verkäufer-Leads, davon Meta, Werbekosten; erster Tag je Quelle; nur Admins).
+- App: `lib/marketing/kurs.ts` (Arbeitstage mit bayerischen Feiertagen, Soll bis heute, Hochrechnung, Vergleiche), `KursSection.tsx` oben im Reiter Kennzahlen, Aufträge-Kachel auf „Heute“ mit dem laufenden Monat. Sprachdateien. Doku `doku-updates/2026-12-09h.json`.
+
+## Morgen-Check: laufen die automatischen Abläufe? (09.12.2026, Branch `dev`)
+- Migration **0085**: `morgen_check_liste()` (sechs Prüfungen), `morgen_check()` (Admins), `morgen_check_abo()`, `morgen_check_melden()` (nur Dienst), Tabelle `morgen_check_abo`, Benachrichtigungsart `morgen_check`.
+- `deploy/morgen_check.py` (neu): 06:50, schickt nur bei gelb/rot eine Benachrichtigung an Admins, die es eingeschaltet haben.
+- App: `/admin/morgen-check` (Liste, „Was tun“, Log-Befehl, Ein/Aus), Karte oben auf dem Dashboard für eingeschaltete Admins, Reiter im Admin-Bereich, Link der Benachrichtigung. Sprachdateien. Doku `doku-updates/2026-12-09g.json`.
+
+## Akquise-Umzug Teil 1: Tabellen ohne Kundendaten (09.12.2026, Branch `dev`, WICH-18)
+- Migration **0084**: `akquise_kopie` (nur zehn erlaubte Tabellen, Prüfregel), `akquise_kopie_laeufe`, `akquise_kopie_stand()` (nur Admins).
+- `deploy/akquise_kopie.py` (neu, nur Standardbibliothek): vollständige Kopie je Tabelle alle 30 Minuten, Schutz gegen plötzlich leere Antworten, `--probe`, `--nur`.
+- App: `/admin/akquise` (Stand je Tabelle, Teil 2, Niclas’ Ziele aus der Akquise), Reiter im Admin-Bereich. Sprachdateien. Doku `doku-updates/2026-12-09f.json`.
+
+## Ziele: feste Mindestwerte, Ziel = Schnitt der letzten drei Monate (09.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0083**: Mindestwerte von Niclas in `kennzahlen_ziele` (wert = minimum); `kennzahlen_ueberblick()` liefert zusätzlich `monate` (letzte drei abgeschlossene Monate).
+- App: `lib/marketing/ziele.ts` (Monatswert, Ziel aus dem Schnitt), `ampelZiel()` in `ampel.ts`; `ZieleUeberblick.tsx` (letzter Monat, Ziel/Minimum, neue Ampel, Formular nur Minimum + Gelb-Grenze), `zielActions.ts`, „Heute › Die Lage“. Sprachdateien. Doku `doku-updates/2026-12-09e.json`.
+
+## Marketing „Plan“ › Woche und › Wo es hängt (09.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0082**: `marketing_plan_basis()` (Aufgaben aus Vorschlägen aller Personen, „seit“ je offenem KI-Ticket; nur Admins).
+- App: Reiter „Plan“ (`components/marketing/PlanSection.tsx`, `lib/marketing/plan.ts`, `lib/marketing/planActions.ts`), `aiTitel()` aus `heute.ts` gemeinsam genutzt; Sprachdateien. Doku `doku-updates/2026-12-09d.json`.
+
+## KI-Assistenten: Porträts fürs Marketing-Team, Felix → Ingo, Lena → Olivia (09.12.2026, Branch `dev`, AUF-5, AUF-6)
+- AUF-5: Porträts (512 × 512) und Profilbilder (1200 px breit) für Theo, Paula, Anton, Ben, Greta, Carla, Hugo in `web/public/agenten/`; `marketing.ts` (`avatar`, neues `photo`), Profilseite `ki-team/marketing/[id]` zeigt das Bild oben.
+- AUF-6: angezeigte Namen Ingo (KI) und Olivia (KI) – `agents.ts`, Chat-Anweisungen (`api/chat/route.ts`, mit Hinweis auf die alten Namen), `agentProfile.ts`, Sprachdateien, `wiki_uebersetzen.py`; Kennungen `felix`/`lena` bleiben. Bilder `ingo*.jpg`/`olivia*.jpg` vorerst Kopien der alten Porträts, bis die neuen da sind. Alt-Text der Profilbilder geschlechtsneutral.
+- Doku `doku-updates/2026-12-09c.json` (Wiki-Seiten mit den neuen Namen, Neu in Wich Intern, Entscheidungslog).
+
+## Meine Notizen ohne Deutsch-Hinweis (09.12.2026, Branch `dev`)
+- `NotesCard.tsx`: kein „Please write in German“ mehr unter dem Notizfeld – Notizen sieht nur man selbst. Das Textfeld hat dadurch wieder die volle Breite.
+
+## Ziele nach Niclas, ROAS statt Kosten je Auftrag (09.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0081**: `kennzahlen_ziele.minimum` und `.gelb_bis`, Schlüssel `roas`; Werte von Niclas (10/13, 43/50, 50/60, 21/30, 375 €/500 €, ROAS 6); `kennzahlen_ziel_setzen()`; `kennzahlen_ueberblick()` liefert Minimum und Gelb-Grenze.
+- App: `ZieleUeberblick.tsx` (Minimum als Strich, „unter dem Minimum“, ROAS grau, Formular mit Ziel + Minimum bzw. Gelb-Grenze), `lib/marketing/ampel.ts` (Gelb-Grenze), `zielActions.ts`; „Heute › Die Lage“: Werbekosten je Anfrage statt je Auftrag, Monatsname des gezeigten Monats korrigiert. Sprachdateien. Doku `doku-updates/2026-12-09b.json`.
+
+## WICH-18: Akquise-Schnittstelle ansehen (09.12.2026, Branch `dev`, WICH-18)
+- `deploy/akquise_probe.py` (neu, nur Standardbibliothek): ruft nur die Übersicht der Lese-Schnittstelle ab und zeigt Tabellen, Spalten und Zeilenzahl – keine Zeilen, keine Dokumente, keine Kundendaten.
+- Doku `doku-updates/2026-12-09a.json` (Entscheidungslog: Schnittstelle statt Turso/Vercel, Finanzen ziehen nicht um, Antworten von Niclas).
+
+## Heute: zwei kleine Korrekturen (08.12.2026, Branch `dev`, WICH-7.8)
+- Antons Anzeigen-Bewertung heißt in der Liste jetzt „Anzeigen bewerten: Laufende Anzeigen“ (Aufgabe + Umfang) statt des langen deutschen Auftragstexts – auch auf Englisch richtig.
+- „Läuft ohne dich“: klarer Satz („Das KI-Team ist gerade frei. Eine Aufgabe liegt bei Kollegen.“). Sprachdateien.
+
+## Marketing „Heute“ – was mich heute braucht (08.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0080**: `marketing_hebel` (Hebel und Minuten je Art, Niclas’ Vorschlag aus Fassung 6), `marketing_heute_basis()` (Hebel, heute erledigt, meine Aufgaben aus Vorschlägen), `marketing_hebel_set()` (nur Admins).
+- App: neuer erster Reiter „Heute“ (`components/marketing/HeuteSection.tsx`, `lib/marketing/heute.ts` – wiederverwendbar für WICH-11, `lib/marketing/hebelActions.ts`); „KI bei der Arbeit“ jetzt unter `?tab=team` (Sprungmarke `#t-<Ticket>` je Karte, Freigabe-Benachrichtigung führt direkt dorthin).
+- Aufgeräumt: `lib/marketing/vorschlagText.ts` und `lib/marketing/ampel.ts` gemeinsam für Kennzahlen und Heute; Vorschläge auf „Heute“ ohne Haushalts-Regeln, Aktionen kehren nach „Heute“ zurück. Sprachdateien. Doku `doku-updates/2026-12-08m.json`.
+
+## Neue Kampagnen fragen nach Landkreis und Kategorie (08.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0079**: Benachrichtigungsart `kampagne_neu`, `meta_kampagnen_gemeldet` (heutige Kampagnen vorbelegt), `meta_neue_kampagnen_melden()`; `kennzahlen_vorschlaege`: Regel „kategorie“ = nicht bestätigt, neue Regel „landkreis“.
+- `kennzahlen_meta.py`: ruft nach den Tageszahlen `meta_neue_kampagnen_melden` auf.
+- App: Link der Benachrichtigung zur Landkreis-Zuordnung, Vorschlags-Karte „landkreis“, Sprachdateien. Doku `doku-updates/2026-12-08l.json`.
+
+## Landkreise: was die Werbung je Landkreis bringt (08.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0078**: `plz_landkreis` (440 PLZ aus dem Akquise-Tool), `onoffice_auftraege.plz/ort`, `meta_kampagnen_kreis` + `meta_kreis_vorschlag/_set/_vorschlaege_uebernehmen`, `wich_kreise()`, `kennzahlen_landkreise(von, bis)`.
+- `deploy/onoffice_auftraege.py`: liest zusätzlich PLZ und Ort der Immobilie.
+- App: `LandkreiseSection.tsx` (Tabelle, Balken, „Das heißt“, Zuordnung je Kampagne mit Häkchen), `lib/marketing/kreisActions.ts`; `KennzahlenSection.tsx`/`marketing/page.tsx` (`?lk=jahr|12m`); Sprachdateien. Doku `doku-updates/2026-12-08k.json`.
+
+## Übersetzen nur, wo nötig (08.12.2026, Branch `dev`, WICH-16)
+- `TextActions.tsx`: erkennt die Sprache des Textes (häufige Wörter, Umlaute); ist der Text schon in der Sprache der Oberfläche, gibt es nur „Kopieren“. Übersetzt wird immer aus der erkannten Sprache.
+
+## Pop-ups bleiben bis zum Schließen; Kopieren und Übersetzen in Tickets (08.12.2026, Branch `dev`, WICH-16)
+- Migration **0077**: `notifications.popup_closed_at`, `notifications_popup_close(id)`.
+- `api/notifications/unread`: Pop-ups = ungelesen, nicht geschlossen, letzte 3 Tage (höchstens 4); POST mit `action: "close"`.
+- `NotificationToasts.tsx`: kein Verschwinden nach 20 s, keine Schleife, X schließt für immer; Ton nur für noch nicht gesehene.
+- `TextActions.tsx`: „Kopieren“ und „Übersetzen“ (Browser-Übersetzer auf dem Gerät) unter Ticket-Beschreibung und Kommentaren; Sprachdateien `textActions`. Doku `doku-updates/2026-12-08j.json`.
+
+## Englisch sofort sichtbar, bessere Übersetzung (08.12.2026, Branch `dev`, WICH-7.2, WICH-7.8)
+- `ki_team_dienst.py`: Übersetzung VOR der Meldung, damit die Seite beide Sprachen auf einmal zeigt (sie lädt nach dem Schrittwechsel nicht mehr nach); Fachbegriffe (Auftrag = mandate, nicht order); bei Listen keine zusätzlichen Überschriften.
+- App: `EntscheidungKarte.tsx` blendet Überschrift-Punkte („Reasons:“) aus; `RouteBox.tsx` übersetzt bekannte Angaben („aus Vorschläge aus den Zahlen“). Doku unverändert (2026-12-08i).
+
+## KI-Ergebnisse zweisprachig, KI-Tickets lesbarer (08.12.2026, Branch `dev`, WICH-7.2, WICH-7.8)
+- Migration **0076**: `it_ticket_versions.body_en`, `check_note_en`.
+- `ki_team_dienst.py`: `translate_text`, `translate_fields`, `save_english` – jede Fassung/Prüfung/Empfehlung wird nach dem Schreiben übersetzt; Entscheidungen mit `inhalt.en`.
+- App: `FormattedText.tsx` (Absätze, Listen, fette Überschriften); `RouteBox.tsx` (Entscheidungs-Karte, Fassungen als Text eingeklappt, interne Angaben ausgeblendet, Beschriftungen, Englisch); `EntscheidungKarte.tsx` (Englisch); Marketing-Seite (Englisch, formatiert); Sprachdateien. Doku `doku-updates/2026-12-08h.json`.
+
+## Antons Entscheidung als Karte, Neuestes oben (08.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0075**: `anton_entscheidung_start` – Beschreibung in kurzen Zeilen, Zahlen zusätzlich als `route_details.werte`.
+- `ki_team_dienst.py`: Aufgaben der Art „entscheidung“ (14) antworten in Feldern (`ANSWER_DECISION`), Prüfung der Form mit einem zweiten Versuch, Text-Fassung + Ergebniszeile „E1“.
+- App: `EntscheidungKarte.tsx` (Freigabe-Karte im Marketing und im Ticket); `marketing/page.tsx`: alle Listen neuestes zuerst; Sprachdateien `anton.decision`. Doku `doku-updates/2026-12-08g.json`.
+
+## Anton bereitet Kampagnen-Entscheidungen vor (08.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0074**: `anton_entscheidung_start(vorschlag)` – KI-Ticket Aufgabe 14 mit den Zahlen als Angaben (eine offene Entscheidung je Quelle); `de_zahl()` für deutsche Zahlen im Text.
+- `ki_team_dienst.py`: Anton nutzt die Runden nur für Aufgabe 9; andere Aufgaben (14) laufen über den normalen Weg.
+- `vorschlagActions.ts`: Regel `quelle_schwach` startet Anton; `VorschlaegeSection.tsx`: bei 0 Leads „noch kein Verkäufer-Lead“ statt „0,00 € je Lead“. Sprachdateien. Doku `doku-updates/2026-12-08f.json`.
+
+## Vorschläge aus den Zahlen (08.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0073**: `kennzahlen_vorschlaege()` (acht Regeln, liefert nur Fakten), `kennzahlen_vorschlag_status` + `kennzahlen_vorschlag_merken` (Nicht jetzt 14 Tage, gestartet 30 Tage, Ticket gemerkt).
+- App: `VorschlaegeSection.tsx` unter den Zielen (Karte je Vorschlag mit Knopf, „Warum?“, „Nicht jetzt“); `lib/marketing/vorschlagActions.ts` (Aufgabe über `it_task`, Anton über `anton_anzeigen_start`); Sprachdateien `kennzahlen.vorschlaege`.
+- Doku `doku-updates/2026-12-08e.json`.
+
+## Anton: am Ende zählen Verkäufer-Leads (08.12.2026, Branch `dev`, WICH-7.5)
+- `anton_anzeigen.py`: neue Regel – jede Kategorie ist ein Schritt zum Verkäufer-Lead; Leads aus Traffic-/Bekanntheits-Anzeigen sind ein Plus, jede Änderung fragt nach mehr Verkäufer-Leads. Doku `doku-updates/2026-12-08d.json`.
+
+## Überblick: Werbekosten je Auftrag richtig gezählt (08.12.2026, Branch `dev`, WICH-7.8)
+- Migration **0072**: `kennzahlen_ueberblick` – Werbekosten je Auftrag = Meta-Ausgaben des Jahres ÷ Aufträge aus Meta-Leads des Jahres (Regel „Nur Meta“); vorher nur Kontakte mit E-Mail-Abgleich (6.038 €, zu hoch).
+- `ZieleUeberblick.tsx`, Sprachdateien (`basis.metaMandates`). Doku `doku-updates/2026-12-08c.json`.
+
+## Kennzahlen-Überblick: Ziele mit Ampel (08.12.2026, Branch `dev`, WICH-7.5)
+- Migration **0071**: `kennzahlen_ziele` (sechs Ziele, Startwerte aus Niclas' Akquise-Tool), `kennzahlen_ziel_set` (Admins), `kennzahlen_ueberblick()` (Ist-Werte aus onOffice, Akquise, Meta/VibeTrack; Verkäufer-Leads je Woche, 26 Wochen).
+- App: `ZieleUeberblick.tsx` oben im Reiter Kennzahlen (Ampel-Kacheln, „Ziele ändern“, Wochen-Kurve mit „Das heißt“), `lib/marketing/zielActions.ts`; Sprachdateien `kennzahlen.ziele`.
+- Doku `doku-updates/2026-12-08b.json`.
+
+## Video-Anzeigen ansehen (08.12.2026, Branch `dev`, WICH-7.5)
+- Route `marketing/anzeigenvideo/[adId]` (nur Admins mit aal2): holt bei Meta einen frischen Vorschau-Link und leitet den Player dorthin; der Meta-Schlüssel bleibt auf dem Server.
+- `VideoAbspielen.tsx`: Knopf „Video ansehen“, lädt den Meta-Player erst nach dem Klick; in der Anzeigen-Galerie und auf Antons Karten.
+- `anton_anzeigen.py`: bei Videos steht im Datenblock „nur Titelbild“, Regel: nichts über den Film behaupten.
+- Server: ffmpeg 8.0 installiert (für die Einzelbilder, sobald Meta die Videodateien freigibt). Doku `doku-updates/2026-12-08a.json`.
+
+## Anton bewertet jede Anzeige am Ziel ihrer Kategorie (07.12.2026, Branch `dev`, WICH-7.5)
+- Migration **0070**: `meta_kategorien_alle()` (Kategorie je Kampagne, bestätigt oder vorgeschlagen; nur Server); `kennzahlen_anzeigen_kategorie(kat)` (Galerie je Kategorie, Admins).
+- `anton_anzeigen.py`: `GROUP_ORDER`/`GROUPS` = Kategorien (Verkäufer-Leads zuerst) mit eigener Regel; `select_ads` ordnet je Kategorie, rechnet CPM, Kosten je Klick, Conversions und Vergleiche gegen den Kategorie-Durchschnitt; Datenblock mit CPM-Grenze 20 € bei Haus-Werbung; Regel „Leistung zuerst, gemessen am Ziel der Kategorie“.
+- `ki_team_dienst.py`: Runden je Kategorie; Fortschritt nennt die Kategorie.
+- App: `AntonPunkte.tsx` Gruppen = Kategorien, Kacheln nach Messgröße; `KennzahlenSection.tsx` Galerie mit Kategorie-Auswahl (`?kat=`), `marketing/page.tsx` reicht `kat` weiter; Sprachdateien.
+- Doku `doku-updates/2026-12-07j.json`.
+
+## Werbe-Kategorien mit eigenem Ziel (07.12.2026, Branch `dev`, WICH-7.5)
+- Migration **0069**: `meta_kampagnen_kategorie` (eine Kategorie je Kampagne); `meta_kategorie_vorschlag(name)`; `meta_kategorie_set`, `meta_kategorie_vorschlaege_uebernehmen` (Admins); `kennzahlen_kategorien(tage)` – Summen je Kategorie und je Kampagne (90 Tage).
+- App: `KategorienSection.tsx` im Reiter Kennzahlen (Karte je Kategorie mit eigener Messgröße, CPM-Grenze 20 € bei Haus-Werbung rot, Zuordnung je Kampagne mit Vorschlag); `lib/marketing/kategorieActions.ts`; Sprachdateien `kennzahlen.kategorien`.
+- Doku `doku-updates/2026-12-07i.json`.
+
+## Trichter: letzter Schritt ehrlich (07.12.2026, Branch `dev`, WICH-7.5)
+- Migration **0068**: `kennzahlen_auftraege` – Hinweis zählt nur verkaufte Objekte ohne „Auftrag von“ (vorher auch Absagen und archivierte Bewertungen: 299).
+- `TrichterSection.tsx`: Pfeil Auftrag → Verkauft zeigt „noch offen oder ohne Verkauf“ (Link zum onOffice-Kasten) statt „steigen aus“; dieser Schritt ist nie der „größte Verlust“.
+- Sprachdateien `lastOpen`, `lastHint`, `withoutDate`; Doku `doku-updates/2026-12-07h.json`.
+
+## Was aus den Aufträgen wurde (07.12.2026, Branch `dev`, WICH-7.5)
+- Migration **0067**: Tabelle `onoffice_auftraege` (Status, „Auftrag von“, Notartermin, Preise, Provision; nur über Funktion lesbar); `onoffice_auftrag_gruppe()` (Regel an einer Stelle); `kennzahlen_auftraege(von, bis)` (vier Gruppen, nicht zugeordnete Status, Median Auftrag → Notar, Objekte ohne „Auftrag von“).
+- `deploy/onoffice_auftraege.py` (neu, Python, nur lesend): liest alle Objekte aus onOffice, speichert die Felder, entfernt gelöschte; `--probe` zeigt nur Zählungen; `--onoffice-env` liest nur die ONOFFICE_-Zeilen aus der prod-.env (dev hat bewusst keine onOffice-Schlüssel). Nachts 04:50.
+- App: `AuftragsErgebnis.tsx` unter der Trichter-Kette (Balken, vier Kästen, Abschlussquote, offener Wert, Dauer); Sprachdateien `kennzahlen.trichter.ergebnis`.
+- Doku `doku-updates/2026-12-07g.json` (inkl. WICH-18 im Entscheidungslog).
+
+## Antons Lauf robust (07.12.2026, Branch `dev`)
+- `anton_anzeigen.py`: `clean()` behält gültige Bewertungen der Runde, meldet fehlende und verworfene; Regel für fehlende Anzeigen beim zweiten Versuch.
+- `ki_team_dienst.py`: je Runde höchstens 2 Versuche (Zahlenprüfung + fehlende Anzeigen zusammen); unlesbare oder abgeschnittene Antwort → zweiter Versuch; Runde ohne gültige Antwort wird übersprungen statt den Lauf abzubrechen.
+- Doku `doku-updates/2026-12-07f.json`.
+
+## KI-Fortschritt im Protokoll, Antons Auswahl (07.12.2026, Branch `dev`)
+- Migration **0066**: Art `progress` in `ai_agent_actions`; `ki_fortschritt_get(ticket)`; `anton_anzeigen_start(p_umfang)` mit laufend / aktiv / alle_90 (in `route_details.umfang`).
+- `anton_anzeigen.py`: `SCOPES`, `spent_since` (Tageszahlen seitenweise), Auswahl je Umfang; Text nennt die Auswahl.
+- `ki_team_dienst.py`: `progress()` – Übernahme, Runden, Zahlenprüfung, Fehler, Fertig mit Dauer/Tokens/Kosten (DE + EN); Montag mit „laufend“.
+- App: drei Start-Knöpfe (Kennzahlen), Fortschritt im KI-Protokoll (`AgentLog`) und live im Ticket (`RouteBox`), Deutsch-Hinweis unter dem Textfeld.
+- Doku `doku-updates/2026-12-07e.json`.
+
+## Antons Fassungen als Karten, Übersicht, Englisch (07.12.2026, Branch `dev`)
+- `anton_anzeigen.py`: `translate_messages` / `apply_translation`; Punkte mit `en` und `runde_zusammenfassung_en`.
+- `ki_team_dienst.py`: nach jeder Runde englische Fassung (Fehler → bleibt deutsch, Kosten werden gezählt).
+- `AntonPunkte.tsx`: alle Fassungen als aufklappbare Blöcke, neueste offen, Farbzählung, Text zum Kopieren je Fassung, Englisch bei EN. `RouteBox.tsx`: Fassungsliste bei Aufgabe 9 ersetzt durch Hinweis.
+- `AntonUebersicht.tsx` (neu) auf `/marketing`: Farb-Übersicht statt Text.
+- Doku `doku-updates/2026-12-07d.json`.
+
+## Anton bewertet alle Anzeigen mit Ausgaben (07.12.2026, Branch `dev`)
+- `anton_anzeigen.py`: keine Begrenzung auf 6 + 4 mehr; alle Anzeigen mit Ausgaben > 0 in 90 Tagen; `BATCH = 6`.
+- `ki_team_dienst.py`: `anton_rounds` (Gruppen in Runden zu je 6), `touch_claim` nach jeder Runde (Lauf kann länger als 10 Minuten dauern).
+- Sprachdateien, `AntonPunkte.tsx`: Kopfzeile „X von Y Anzeigen – alle mit Ausgaben“.
+- Doku `doku-updates/2026-12-07c.json`.
+
+## Antons Bewertung farbig und lesbar, Summen je Runde (07.12.2026, Branch `dev`)
+- `anton_anzeigen.py`: Summe je Runde im Datenblock (aus den aktuellen Daten); Punkte enthalten Runden-Zusammenfassung, Zahlenprüfung, Anzahl aller Anzeigen; Text nennt „X von Y Anzeigen“.
+- `ki_team_dienst.py`: gibt Zahlenprüfung je Runde und Durchschnitt an die Punkte weiter.
+- `AntonPunkte.tsx`: Karten mit farbigem Urteil, Zahlen-Kacheln, Änderung/Hinweis hervorgehoben, Legende, Rückmeldung je Karte. `RouteBox.tsx`: Text bei Aufgabe 9 eingeklappt.
+- Doku `doku-updates/2026-12-07b.json`.
+
+## Anton in zwei Runden, Leistung zuerst (07.12.2026, Branch `dev`)
+- `anton_anzeigen.py`: Gruppen „mit_lead“ / „ohne_lead“, Regel „Leistung zuerst“, Feld `hinweis`, Urteil `einschalten`; Bericht nach Gruppen.
+- `ki_team_dienst.py`: `prepare_anton` lädt einmal, `anton_messages` je Runde; Zahlenprüfung je Runde; abgeschnittene Antworten: Anfang und Ende ins Server-Protokoll.
+- `AntonPunkte.tsx` + Sprachdateien: Feld „Hinweis“, Urteil „Wieder einschalten“.
+- Doku `doku-updates/2026-12-07a.json` (u. a. Fassung 6 als Vorlage).
+
+## Trichter als Kette, Zielrechner eingeklappt (04.12.2026, Branch `dev`)
+- `TrichterSection`: Kästen mit Pfeilen („kommen weiter“ / „steigen aus“), Meta-Kosten klar benannt („pro Termin“ usw.), Erklärung in Sätzen, größter Verlust mit Rolle; Zielrechner als aufklappbarer Bereich.
+- Doku `doku-updates/2026-12-04k.json`.
+
+## Anton: Antwort nicht mehr abgeschnitten (04.12.2026, Branch `dev`)
+- `ki_team_dienst.py`: Anton bis 16.000 Tokens; bei Abbruch neuer Versuch mit 5 Anzeigen; Kosten abgeschnittener Antworten werden protokolliert (vorher 0 €).
+- `anton_anzeigen.py`: Felder kurz halten (je höchstens 2 Sätze).
+- Doku `doku-updates/2026-12-04j.json`.
+
+## Trichter „Alle Quellen / Nur Meta“ mit Zielrechner (04.12.2026, Branch `dev`)
+- Migration **0065**: `acq_meta_art(kontakt)` (Suchauftrag = sicher; Erstgespräch/Anruf nur mit E-Mail-Abgleich oder Herkunft Facebook/Instagram), `kennzahlen_trichter(von, bis, nur_meta)` (Schritte aufeinander aufbauend, Quellen, Gründe ohne Auftrag, Meta-Ausgaben, Quartale); Indizes für den Abgleich.
+- App: `TrichterSection` im Kennzahlen-Reiter (Umschalter, Zeiträume, Balken je Schritt mit Rolle und Quote, Kosten je Schritt, Zielrechner, Meta je Quartal).
+- Doku (`doku-updates/2026-12-04i.json`): Neu in Wich Intern, Entscheidungslog.
+
+## Schreibweise „Akquise“ (04.12.2026, Branch `dev`)
+- Alle sichtbaren Texte (Kennzahlen-Reiter, Doku) heißen jetzt „Akquise“ wie die App. Technische Namen (`acq_*`, `acquiza_import.py`) bleiben; Hinweis im Skript.
+- Doku (`doku-updates/2026-12-04h.json`): Entscheidungslog inkl. Plan Meta-Trichter, Neu in Wich Intern.
+
+## Anton bewertet Anzeigen und lernt aus Rückmeldungen (04.12.2026, Branch `dev`)
+- Migration **0064**: `ki_ergebnis_punkte` (Bewertung je Anzeige), `ki_feedback` (richtig/teilweise/falsch, Grund, Korrektur), `ki_lehren` (Vorschlag → aktiv/aus durch Admin); Funktionen `ki_feedback_set`, `ki_lehre_set`, `ki_lehre_neu`, `ki_punkte_get`, `ki_lernen_get`, `anton_anzeigen_start` (Knopf oder Montag, eine offene Bewertung zur Zeit); Anton in `ki_assistant_settings` (aus).
+- `deploy/anton_anzeigen.py` (neu): Auswahl (6 mit den meisten Verkäufer-Leads + 4 mit den höchsten Ausgaben ohne Verkäufer-Lead, letzte 90 Tage), Datenblock mit fertigen Vergleichen, Bilder aus `meta-anzeigen`, aktive Lehren + bestätigte Beispiele, Zahlenprüfung (eine Rückgabe an Anton, danach Hinweis für die Freigabe).
+- `deploy/ki_team_dienst.py`: Anton aktiv für Aufgabe 9; `--anton-woche` für den Montagslauf; `--zeigen` zeigt Antons Auftrag ohne Bilddaten.
+- App: Knopf „Anton: Anzeigen bewerten“ (Kennzahlen), Rückmeldung je Anzeige im Ticket (`AntonPunkte`), Reiter „Anton lernt“ (`AntonTraining`).
+- Doku (`doku-updates/2026-12-04g.json`): Neu in Wich Intern, Entscheidungslog; SERVER-SETUP: Cron-Zeile Montag.
+
+## Anzeigenbilder in den Kennzahlen (04.12.2026, Branch `dev`)
+- Migration **0063**: `meta_ads` + `format`, `bilder_anzahl`, `cta`, `bild_pfad`, `bild_quelle`, `bild_geladen_am`; privater Speicher `meta-anzeigen` (nur Bilder, 5 MB, lesen nur Admins mit Authenticator-Code); `kennzahlen_anzeigen` und `kennzahlen_get` liefern Bildfelder, Link und Knopf.
+- `kennzahlen_meta.py`: Bild je Anzeige (Bild, Video-Titelbild, erste Karussellkarte, erstes Bild dynamischer Anzeigen) wird einmal geladen und im Speicher abgelegt; nur neue oder geänderte Bilder. Neue Schalter `--nur-bilder`, `--ohne-bilder`. Fehler bei Bildern stoppen die Zahlen nie.
+- Neue Route `/marketing/anzeigenbild/<datei>` (liest mit dem Login des Besuchers).
+- Kennzahlen-Reiter: Anzeigen als Karte mit Bild, Überschrift, vollem Text, Knopf und Zielseite.
+- Doku (`doku-updates/2026-12-04f.json`): Neu in Wich Intern, Entscheidungslog.
+
+## OFI aus den Kennzahlen entfernt (04.12.2026, Branch `dev`)
+- Migration **0062**: Funktion `ist_ofi(text)` (Wort „OFI“ allein, Groß/klein egal); neue VibeTrack-Gruppe `fremd` (zählt nirgends), „OFI Ankaufsanfrage“ dorthin; vorhandene OFI-Zeilen gelöscht (VibeTrack-Conversions, Meta-Anzeigen und Tageszeilen, Acquiza-Kontakte mit allem, was daran hängt). Meldet die Anzahl als NOTICE.
+- `kennzahlen_meta.py`, `kennzahlen_vibetrack.py`, `acquiza_import.py`: gleiche Regel, OFI wird nicht mehr gespeichert.
+- Doku (`doku-updates/2026-12-04e.json`): Neu in Wich Intern, Entscheidungslog (OFI; Acquiza ohne Live-Zugang vorerst).
+
+## Kennzahlen ohne Bewerbungen (04.12.2026, Branch `dev`)
+- Kennzahlen-Reiter: Kachel, Monats- und Kampagnenspalte „Bewerbungen“ entfernt (Recruiting ist kein Marketing); Daten bleiben in der Datenbank. Kacheln jetzt 4. Keine Migration.
+- Doku (`doku-updates/2026-12-04d.json`): Entscheidungslog.
+
+## Acquiza: von der Anfrage zum Verkauf, Rendite je Kampagne (04.12.2026, Branch `dev`)
+- Migration **0061**: Tabellen `acq_kontakte`, `acq_objekte`, `acq_termine`, `acq_verkaeufe`, `acq_herkunft`, `acq_kampagne_quelle`, `acq_importe` (keine Personendaten; E-Mail nur als Fingerabdruck wie VibeTrack; PLZ nur 3 Ziffern); Ansichten `kennzahlen_acq_quellen` (Trichter je Quelle) und `kennzahlen_acq_kampagnen` (Abgleich über Fingerabdruck → Meta-Kampagne, Kosten je Auftrag, Rendite); `kennzahlen_get` liefert zusätzlich `acq_quellen`, `acq_kampagnen`, `acq_abgleich`.
+- `deploy/acquiza_import.py --datei <export.json.gz> [--probe]`: liest Acquiza-Export, ersetzt den letzten Stand. Lokal mit dem echten Export geprüft (444 Kontakte, 422 mit E-Mail, 32 verknüpfte Verkäufe).
+- Kennzahlen-Reiter: Abschnitte „Von der Anfrage zum Verkauf“ und „Rendite je Meta-Kampagne“ mit Abgleich-Quote.
+- Doku (`doku-updates/2026-12-04c.json`): Entscheidungslog.
+
+## VibeTrack-Gruppen korrigiert (04.12.2026, Branch `dev`)
+- Migration **0060**: „Lead - Suchauftrag“ und „Lead - Investor“ in Gruppe `verkaeufer` (Acquiza-Export zeigt: Eigentümer). Kennzahlen-Reiter rechnet sofort neu.
+- Doku (`doku-updates/2026-12-04b.json`): Entscheidungslog.
+
+## Marketing-Dashboard: Reiter „KI bei der Arbeit“, Kacheln über volle Monate (04.12.2026, Branch `dev`)
+- Reiter „KI-Team“ heißt jetzt „KI bei der Arbeit“ / „AI at work“ (Verwechslung mit dem Menüpunkt KI-Team). Kacheln der Kennzahlen: letzte 3 **volle** Monate, laufender Monat ausgelassen. Spalten heißen jetzt „Kosten je Verkäufer-Lead“, „Kosten je Käufer-Lead“, „Verkäufer-Leads“, „Käufer-Leads“ (Wunsch Caleb). Keine Migration.
+
+## Kennzahlen als Reiter im Marketing-Dashboard (04.12.2026, Branch `dev`)
+- Migration **0059**: `kennzahlen_get(p_sort)` (security definer, prüft Admin einmal, liefert Monat/Kampagnen/Anzeigen/Datenstand als JSON); Ansichten wieder mit Rechten des Eigentümers und nicht mehr direkt für angemeldete Nutzer lesbar; Tabellen-Regeln mit `(select is_admin())` statt Prüfung je Zeile. Ursache des Fehlers „konnten nicht geladen werden“: Admin-Prüfung je Zeile (~56.000) über das Zeitlimit.
+- `/marketing`: Reiter „KI-Team“ und „Kennzahlen“ (nur Admins, `?tab=kennzahlen&sort=…`); Inhalt in `components/marketing/KennzahlenSection.tsx`, Fehlermeldung zeigt den Grund. `/kennzahlen` leitet dorthin weiter; eigener Menüpunkt entfernt.
+
+## Kennzahlen-Seite (04.12.2026, Branch `dev`)
+- Neue Seite `/kennzahlen` (nur Admins, Menüpunkt „Kennzahlen“ mit Symbol TrendingUp): Kacheln letzte 3 Monate vs. 3 Monate davor, Tabelle je Monat (mit Hinweis zur groben Rechnung), je Kampagne (Top 20, sortierbar `?sort=ausgaben|verkaeufer|kosten`), Top 15 Anzeigen mit Verkäufer-Anfragen samt Anzeigentext; Datenstand Meta/VibeTrack. Daten aus den Ansichten von 0058. Keine Migration.
+- Texte `kennzahlen.*` und `shell.nav.kennzahlen` (de/en). Kommentare auf Englisch.
+- Doku (`doku-updates/2026-12-04a.json`): Neu in Wich Intern, Entscheidungslog.
+
+## Kennzahlen für Anton – Schritt 4: Kosten je Lead (03.12.2026, Branch `dev`)
+- Migration **0058**: Ansichten `kennzahlen_monat`, `kennzahlen_kampagnen`, `kennzahlen_anzeigen` (+ Hilfsansicht `kennzahlen_vt_ziele`): Meta-Ausgaben mit VibeTrack-Zielereignissen je Gruppe verknüpft über die Meta-IDs aus VibeTrack; Kosten je Verkäufer-Lead, Käufer-Lead, Bewerbung; je Anzeige mit Überschrift und Text. `security_invoker` = nur Admins. Keine Doku-Änderung für Nutzer (noch keine Seite).
+
+## Kennzahlen für Anton – Schritt 3: VibeTrack-Leads täglich (03.12.2026, Branch `dev`)
+- Migration **0057**: `vibetrack_triggers` (14 Ereignisse mit Gruppe verkaeufer/kaeufer/recruiting/seitenbesuch/sonstiges und `ist_ziel`; der Abruf überschreibt Gruppen nie) und `vibetrack_conversions` (Zeit, Ereignis, UTM, Meta-Kampagne/-Anzeigengruppe/-Anzeige aus `vt.*`, First Touch, Seiten ohne Parameter, E-Mail-Fingerabdruck; keine Kontaktdaten). Lesen nur Admins.
+- `deploy/kennzahlen_vibetrack.py`: ohne Schalter = neueste 7 Tage (nachts), `--alle` = gesamte Historie, `--probe` wie bisher. Neue `.env`-Zeile `VIBETRACK_HASH_SALT`, crontab dev 04:35 (SERVER-SETUP).
+- Doku (`doku-updates/2026-12-03f.json`): Entscheidungslog (Gruppen, keine Kontaktdaten).
+
+## Kennzahlen für Anton – VibeTrack Verbindungstest (03.12.2026, Branch `dev`)
+- `deploy/kennzahlen_vibetrack.py --probe`: prüft den Schlüssel (findet die Anmeldeart selbst), zeigt Projekte und Ereignisnamen, Anzahl und Feldnamen der Online- und Offline-Conversions – nie Werte wie Namen oder E-Mails. Keine Migration.
+- Meta-Abruf (`kennzahlen_meta.py`): genauere Fehlermeldungen, Anzeigen ohne Statusfilter als Rückfall. Erster Lauf: 757 Anzeigen, 19.456 Tageszeilen, 106.309 € Ausgaben, 468 Leads seit 14.12.2025.
+
+## Kennzahlen für Anton – Schritt 2: Meta-Abruf täglich (03.12.2026, Branch `dev`)
+- Migration **0056**: `meta_ads` (Anzeige mit Namen, Kampagne, Status, Überschrift, Text, Zielseite) und `meta_ads_daily` (je Tag und Anzeige: Ausgaben, Impressionen, Reichweite, Klicks, Link-Klicks, Zielseitenaufrufe, Leads, alle Aktionen als JSON); lesen nur Admins, schreiben nur der Server-Job.
+- `deploy/kennzahlen_meta.py`: ohne Schalter = letzte 28 Tage + alle Anzeigen (nachts); `--seit JJJJ-MM-TT` = Historie Monat für Monat; `--probe` wie bisher. Wartet bei Meta-Drosselung. Neue crontab-Zeile dev 04:20 (SERVER-SETUP).
+- Doku (`doku-updates/2026-12-03e.json`): Entscheidungslog (Meta für Anzeigen, VibeTrack für Leads).
+
+## Kennzahlen für Anton – Schritt 1: Verbindungstest Meta (03.12.2026, Branch `dev`)
+- `deploy/kennzahlen_meta.py --probe`: prüft Token und Werbekonto, zeigt nur Summen (Ausgaben, Klicks, Aktionen je Typ, Kosten je Lead), Anzahl Kampagnen. Nur Standardbibliothek, Token im Header statt in der URL. Keine Migration.
+- Doku (`doku-updates/2026-12-03d.json`): Entscheidungslog (WICH-7.5, kein fester Livegang-Termin).
+
+## Ton bei Benachrichtigungen – WICH-16.4 vorgezogen (03.12.2026, Branch `dev`)
+- `lib/notify/sound.ts`: kurzer Zwei-Ton (Web Audio, keine Datei), an/aus je Browser (`localStorage` „wich-sound“, Standard an), Freischalten nach dem ersten Klick (Browser-Regel).
+- `NotificationToasts`: Ton bei neuen Benachrichtigungen (einmal je Abfrage), Lautsprecher-Knopf im Pop-up; `SoundToggle` auch auf `/benachrichtigungen` mit Hinweis. Texte `notifications.soundOn/soundOff/soundHint`. Kommentare auf Englisch. Keine Migration.
+- Doku (`doku-updates/2026-12-03c.json`): Neu in Wich Intern, Entscheidungslog.
+
+## Ticketnummern nie doppelt (03.12.2026, Branch `dev`)
+- Migration **0055**: `it_ticket_counters` (je Serie) und `it_ticket_sub_counters` (je Haupt-Ticket), nur steigend; `it_next_number()`; `it_tickets_number()` und `it_move_to_bug()` nutzen die Zähler. Vorher kam die Nummer des neuesten Tickets nach dem endgültigen Löschen (0047) wieder. Keine Änderung an den Seiten.
+- Doku (`doku-updates/2026-12-03b.json`): Neu in Wich Intern, Entscheidungslog (inkl. Nachtkopie pausiert bis 18.12.).
+
+## Wiki-Übersetzung: Links, Überschriften, Vorlagen (03.12.2026, Branch `dev`)
+- `deploy/wiki_uebersetzen.py` 1.1: Prompt übersetzt Linktexte (Ziel bleibt), Überschriften, Tabellen und Vorlagen; Glossar der englischen Seitentitel (`page_translations` + `pages`) im Prompt; `--alle` markiert alle englischen Seiten als veraltet und übersetzt neu; Sperrdatei in `/tmp`, damit Cron und Handlauf nicht gleichzeitig laufen. Kommentare auf Englisch. Keine Migration.
+- `deploy/dev-auffrischen.mjs`: leert in wich-dev nur Tabellen, die aus wich-prod ersetzt werden; Tabellen, die es in prod noch nicht gibt (z. B. `page_translations`), bleiben erhalten. Kommentare auf Englisch.
+- Doku (`doku-updates/2026-12-03a.json`): Neu in Wich Intern, Entscheidungslog (Code-Kommentare auf Englisch; Übersetzung der Links; Nachtkopie).
+
+## Marketing-Dashboard: Antworten als Karten, größere Pop-ups (02.12.2026, Branch `dev`)
+- `/marketing`: „Wartet auf deine Antwort“ als eigene Karten (Frage, letzte Fassung, Antwortfeld bzw. neue Fassung) – Antwort direkt im Dashboard, Rücksprung `#antworten`. Ticketnummer als lesbarer Knopf „AUF-x“ zum Ticket.
+- `NotificationToasts`: breite Leiste unten über die Seitenbreite, größere Schrift, Knopf „Öffnen“ (`notifications.open`).
+- `routeActions.run()`: Feld `anchor` (`freigaben` / `antworten`). Keine Migration.
+- Doku (`doku-updates/2026-12-02f.json`): KI-Team, Neu in Wich Intern, Entscheidungslog.
+
+## Marketing-Dashboard und Pop-up-Benachrichtigungen (02.12.2026, Branch `dev`)
+- Migration **0054**: `notifications_mark_one`; `ki_route_stats` über die letzten 20 freigegebenen Tickets je Aufgabe.
+- `/marketing` (Menü „Marketing“): Freigaben mit Ergebnis, Paulas Urteil, Freigeben / Ändern lassen (auch Handy); umzusetzen (Knopf „Umgesetzt“), wartet auf Antwort, KI-Team arbeitet (live), zuletzt erledigt, Quote. Admins: „Alle Freigaben zeigen“. Aktionen kehren mit `back=marketing` zurück.
+- Pop-ups `components/shell/NotificationToasts.tsx` (alle 15 Sekunden, Klick öffnet Ziel und markiert gelesen) ersetzen `LiveRefresh.tsx`; `lib/notify/link.ts` gemeinsam für Seite und Pop-ups; „Bitte freigeben“ → `/marketing#freigaben`.
+- Doku (`doku-updates/2026-12-02e.json`): KI-Team, Neu in Wich Intern, Entscheidungslog (Freigabe Konzept 7.3 durch Niclas).
+
+## Live-Ansicht und Links der KI-Team-Benachrichtigungen (02.12.2026, Branch `dev`)
+- Benachrichtigungen `route_*` (Bitte freigeben, Rückfrage, Wissen fehlt, Bitte umsetzen) öffnen das Ticket statt `/wiki/vorschlaege`.
+- `RouteAutoRefresh`: Solange Theo oder Paula dran ist, zeigt der Weg „… arbeitet gerade“ und die Ticket-Seite aktualisiert sich alle 5 Sekunden (höchstens 15 Minuten, nur sichtbarer Tab).
+- `LiveRefresh` + `GET /api/notifications/unread`: Glocke fragt alle 30 Sekunden; neue Benachrichtigung → Seite wird neu aufgebaut.
+- Python-Dienst: Antwortgrenze 8000, abgeschnittene Antworten erkannt, Formvorgabe am Ende, Theos reiner Text als Entwurf, Fachwissen zuerst und vollständig, `--ticket` erklärt den Grund.
+
+## WICH-7.4 KI-Team-Dienst in Python (02.12.2026, Branch `dev`)
+- Migration **0053**: Schalter für Team und Assistenten (alles aus), Monatsbudget 20 €, `ki_runs` mit echten Kosten, Beanspruchen von Aufgaben, Fehlerpause, Admin-Funktionen.
+- **Python:** `deploy/ki_team_dienst.py` (nur Standardbibliothek) – Theo schreibt, Paula prüft; Wissen aus dem Wiki; Antwort als eine der vier Meldungen; `--probe`, `--zeigen`, `--ticket`.
+- Seite `/ki-team/steuerung` (Ein/Aus, Budget, Kosten, letzte Läufe), Link auf `/ki-team`; Hinweis im Test-Kasten angepasst. Texte de/en.
+- `SERVER-SETUP.md`: crontab-Zeile (jede Minute, mit `flock`).
+- Doku (`doku-updates/2026-12-02d.json`): KI-Team, Server und Domain, Neu in Wich Intern, Entscheidungslog, Ticketsystem (technisch).
+
+## Kommentare löschen; Tickets löschen wieder nur Admins (02.12.2026, Branch `dev`)
+- Migration **0052**: `it_delete` wieder nur Admins; `it_ticket_comments.deleted_at` / `deleted_by`; `it_comment_delete` (wer das Ticket bearbeiten darf) leert Text, Verlaufsauszug und Datei-Einträge und gibt die Dateipfade zurück; Verlaufsart `comment_deleted`.
+- `deleteCommentForm` löscht danach die Dateien im Speicher (geheimer Schlüssel, erst nach der Rechteprüfung der Datenbank). Ticket-Seite: „Kommentar löschen“ mit zweitem Klick zur Bestätigung, Platzhalter „Kommentar gelöscht von … · Datum“; „Ticket löschen“ wieder nur für Admins. Texte de/en.
+- Doku (`doku-updates/2026-12-02c.json`): Aufgaben und Tickets, Neu in Wich Intern, Entscheidungslog, Ticketsystem (technisch).
+
+## Wich Intern auf Englisch mit Wiki (02.12.2026, Branch `dev`)
+- Migration **0051**: `page_translations`, `page_source_hash`, `wiki_translation_todo` / `wiki_translation_save` (nur `service_role`; nie vertrauliche Bereiche, nur Veröffentlichtes; veraltete Übersetzung bei geänderter Seite).
+- **Python:** `deploy/wiki_uebersetzen.py` (nur Standardbibliothek) übersetzt über OpenRouter EU, alle 15 Minuten per crontab (prod und dev). `--probe` zeigt nur, was dran wäre.
+- Wiki-Seite auf Englisch: Übersetzung mit Hinweis „Verbindlich ist die deutsche Fassung“ und Link zur deutschen Fassung (`?original=1`); englische Titel im Menü und in den Brotkrumen (`lib/wiki/translation.ts`).
+- Ticket-Seite auf Englisch: Hinweis „Tickets und Kommentare bleiben auf Deutsch“. `GermanHint` unter allen Schreibfeldern, wenn die App nicht auf Deutsch läuft.
+- `dev-auffrischen.mjs` kopiert `page_translations` mit (sonst würde wich-dev jede Nacht alles neu übersetzen). `SERVER-SETUP.md`: crontab-Zeilen.
+- Doku (`doku-updates/2026-12-02b.json`): Server und Domain, Neu in Wich Intern, Entscheidungslog, Ticketsystem (technisch).
+
+## Protokoll aller KI-Assistenten (02.12.2026, Branch `dev`)
+- Migration **0050**: `ai_agent_actions_all(p_agent, p_days, p_limit)` – nur Admins mit Authenticator, nur Taten.
+- Seite `/ki-team/protokoll` (Filter Assistent, 7/30/90 Tage), Link auf `/ki-team`; Protokoll auf jeder Marketing-Karte; gemeinsame Liste `components/agents/AgentLog.tsx` (Meldungen auf dem Weg als „Theo (KI) meldet: fertig“ mit Schritt). Texte de/en.
+- Doku (`doku-updates/2026-12-02.json`): KI-Team, Neu in Wich Intern, Ticketsystem (technisch).
+
+## WICH-7.3 Der Weg einer Aufgabe (01.12.2026, Branch `dev`, vor Freigabe des Konzepts durch Niclas)
+- Migration **0049**: Weg-Spalten an `it_tickets`, `it_ticket_versions`, Status-Wächter, `ki_task_start`, `ki_route_report` (vier Meldungen), `ki_route_answer` / `submit` / `approve` / `change` / `done` / `set_approver`, `ki_route_stats`; neue Arten in Verlauf und Benachrichtigungen.
+- App: `lib/ki-team/route.ts` (startbare Aufgaben 1, 4, 5 und ihre Angaben), `routeActions.ts`, `routeStats.ts`; Startseite `/ki-team/marketing/starten`; `RouteBox` auf der Ticket-Seite (Weg mit Namen, Rückfragen, Fassungen mit Paulas Urteil, Freigeben / Ändern lassen, Umsetzen, Vertretung, Test-Meldungen für Admins); „Starten“ und Erstfreigabe-Quote in den Aufgabenlisten; Tab „Prüfen“ mit Freigaben; Texte de/en.
+- Fix: Verlauf zeigt die Schritte des Wegs richtig („Weg: jetzt KI arbeitet“, Fassungen, Meldungen als „Theo (KI) meldet …“) statt „hat die Beschreibung geändert“.
+- `deploy/dev-auffrischen.mjs`: Angaben und Rückfragen anonymisiert, Fassungen nicht kopiert.
+- Doku (`doku-updates/2026-12-01e.json`): KI-Team, Neu in Wich Intern, Entscheidungslog, Ticketsystem (technisch).
+
+## Dateien in Kommentaren (01.12.2026, Branch `dev`)
+- Migration **0048**: `it_ticket_files.comment_id`; `it_comment(…, p_files)` – Kommentar ohne Text, wenn Dateien folgen, gibt die ID zurück; `it_add_file(…, p_comment)` – nur eigener, frischer Kommentar desselben Tickets.
+- `CommentBox` lädt die Dateien zum neuen Kommentar hoch; Ticket-Seite zeigt sie im Kommentar (`FileList`), oben nur Dateien ohne Kommentar.
+- Doku (`doku-updates/2026-12-01d.json`): Aufgaben und Tickets, Ticketsystem (technisch), Neu in Wich Intern, Entscheidungslog.
+
+## Tickets löschen und Office-Anhänge (01.12.2026, Branch `dev`)
+- Migration **0047**: `it_delete` für alle mit `ticket_can_manage` (nicht mehr nur Admins); `it_restore` auch für die Person, die gelöscht hat; `it_purge_due_ids` / `it_purge_files` / `it_purge` (nur `service_role`) entfernen Tickets 30 Tage nach dem Löschen endgültig. Bucket `ticket-files`: 25 MB, zusätzlich docx, doc, xlsx, xls, pptx.
+- `/api/cron` Schritt 4: erst Dateien im Speicher löschen, dann Tickets. „Rückgängig“ direkt nach dem Löschen (`/aufgaben`), Papierkorb zeigt „endgültig weg am …“. Ticket-Seite: Löschen für alle, die bearbeiten dürfen.
+- Anhänge: `fileType()` erkennt Office-Dateien auch an der Endung; Download-Route liefert Office-Dateien mit Originalnamen als Download. Texte de/en.
+- Doku (`doku-updates/2026-12-01c.json`): Aufgaben und Tickets, Ticketsystem (technisch), Neu in Wich Intern, Entscheidungslog.
+
+## Fehler-Tickets ohne Pflicht-Lösung (01.12.2026, Branch `dev`)
+- Migration **0046**: `it_update` verlangt die Lösung beim Schließen wieder nur bei IT. Bei BUG Erinnerung im Lösungs-Feld, wenn erledigt und leer. Texte de/en, Doku: Aufgaben und Tickets, Ticketsystem (technisch), Neu in Wich Intern, Entscheidungslog.
+
+## Rückmeldungen Niclas: Karten (BUG-4) und Rückfragen im Chat (01.12.2026, Branch `dev`)
+- **Karten:** Hugo Nr. 64 von der Karte übernommen (111 Aufgaben), Greta Nr. 67 „ruht“ mit Grund und eigenem Zähler, `/ki-team/marketing` leitet zur Übersicht, „Agent“ aus Oberfläche und Systemanweisungen entfernt.
+- **Chat:** immer nur eine Rückfrage pro Nachricht; Lena fragt nach der Prüfer:in; Antwort-Knöpfe (`<auswahl>`, `parseChoices`, ChatWidget).
+- Doku: KI-Team, Aufgaben und Tickets (Rückmeldungen aus der Testversion), Neu in Wich Intern, KI-Chat (technisch), Entscheidungslog; „KI-Agent“ → „KI-Assistent“ auf den Wiki-Seiten für alle.
+
+## BUG-1 bis BUG-3 und Fehler-Tickets unter „Für mich“ (01.12.2026, Branch `dev`)
+- **BUG-1:** Menüpunkt, Überschrift und Adresse „KI-Team“ (`/ki-team`), alte Adresse `/ki-agenten/…` leitet dauerhaft weiter.
+- **BUG-2, BUG-3:** Aufgaben 56–111 als „später“ (eingeklappt, nur Name), Zähler „bereit · später“, kein „Fachwissen fehlt“ und keine alten Beschreibungen mehr; Namen und Bereiche mit „und“ statt „&“ (Generator, Englisch).
+- **Fehler-Tickets** stehen bei der verantwortlichen Person unter „Aufgaben & Tickets → Für mich“ (und beim Melder unter „Von mir“); Zähler auf dem Dashboard zählt sie mit.
+- Doku: KI-Team (Wiki-Seite umbenannt), Neu in Wich Intern, Aufgaben und Tickets, KI-Chat (technisch), Entscheidungslog, README.
+
+## KI-Team Marketing (01.12.2026, Branch `dev`)
+- **WICH-7.2:** 7 Karten und 110 Aufgaben als Daten (`lib/ki-team/marketing.ts`, erzeugt mit `web/scripts/ki-team-marketing.py`), Abschnitt auf KI-Agenten, Karte je KI-Assistent (`/ki-agenten/marketing/<id>`), „Aufgaben im Marketing“ mit Filter. Platzhalter-Porträts. `web/scripts/ki-wissen-wiki.py` (Generator für WICH-7.1) ins Repo. Englische Fassung der Karten und Aufgaben (`lib/ki-team/marketing.en.ts`, `local.ts`). Doku: KI-Agenten, Neu in Wich Intern, KI-Chat (technisch), Entscheidungslog.
+
+## Hotfix-Weg (01.12.2026)
+- README, SERVER-SETUP und Wiki „Server und Domain“: Hotfix-Branch `hotfix/<ticket>`, danach `main` in `dev`; Schritt „Doku-Update“ korrigiert (läuft automatisch über `update.sh`). Entscheidungslog (`doku-updates/2026-12-01b.json`).
+
+## Fehler-Tickets (01.12.2026, live per Hotfix)
 - **Neue Serie BUG-x** (Migration **0045**): `it_bug`, Sichtbarkeit nur Beteiligte + Admins, sonst wie IT (Admins ändern, Lösung beim Schließen, Benachrichtigung). `it_move_to_bug` verschiebt vorhandene Tickets (alte Nummer in `old_key`, Weiterleitung, Commits). Nummernvergabe zählt verschobene Nummern mit.
 - **„Fehler melden“** unten im Menü (nimmt die Seite mit), Formular `BugForm` auf `/tickets?art=fehler`, Schwere → Priorität, Browser/Fenstergröße/Sprache automatisch. „Meine Meldungen“, IT-Board (Filter „Fehler“), Alle Tickets, Dashboard-Zähler mit BUG.
 - **KI-Chat:** Felix (KI) schlägt bei Fehlern in Wich Intern ein Fehler-Ticket vor (`"art": "fehler"`), Karte mit Umschalter IT-Problem / Fehler; Lena gibt Fehlermeldungen als Fehler-Ticket an Felix.

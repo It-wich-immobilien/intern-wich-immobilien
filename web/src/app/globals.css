@@ -24,6 +24,23 @@ body {
   overflow-x: clip;
 }
 
+/* WICH-22.2/22.3: the top bar stays at the top (components/shell/StickyTop.tsx writes its real height to
+   --topbar-h); tab rows with "tabs-sticky" stay directly below it. The page background behind the tab row
+   hides the content scrolling underneath (in dark mode the grey scale is swapped, so this stays dark). */
+:root {
+  --topbar-h: 3.5rem;
+}
+.tabs-sticky {
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 20;
+  background-color: var(--color-neutral-50);
+}
+/* Jump links (#anzeigen, #kurs, …) land below the top bar and the tab row instead of underneath them */
+main [id] {
+  scroll-margin-top: calc(var(--topbar-h) + 3.5rem);
+}
+
 /*
   Dark mode for the whole app at once: all pages use the grey scale "neutral" and "white".
   In dark mode the grey scale is swapped (light ↔ dark) and white cards become dark, so every existing page works without

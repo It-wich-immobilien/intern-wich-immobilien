@@ -36,6 +36,7 @@ export function NotesCard({ notes, t, locale }: { notes: Note[]; t: M; locale: s
         <div className="flex items-start gap-2">
           {/* Enter = new line; save with the + button */}
           <textarea name="body" required maxLength={2000} rows={2} placeholder={t.placeholder} className="field min-w-0 flex-1 py-1.5" />
+          {/* no "please write in German" hint: notes are private (Caleb, 09.12.2026) */}
           <button type="submit" className="btn btn-primary px-3" aria-label={t.add} title={t.add}>
             <Plus className="h-4 w-4" aria-hidden />
           </button>
