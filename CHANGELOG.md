@@ -1,5 +1,14 @@
 # Changelog
 
+## + Neu: Hinweis „Verbindlich ist nur die deutsche Fassung“, Feldantworten auf Deutsch, Fokus nach Fehler (18.12.2026, Branch `dev`, WICH-26.1)
+- Gelber Hinweis auf der englischen Oberfläche (Eingabe und Prüfschritt): nur die deutsche Fassung ist verbindlich und wird gesendet; darunter der deutsche Text.
+- Antworten in den Feldern werden bei englischer Oberfläche vor dem Senden ins Deutsche übersetzt (`toGerman`).
+- Antwortformulare: nach „Schreib kurz etwas in das Feld.“ steht der Cursor wieder im Feld (vorher ging der erste Buchstabe verloren).
+
+## + Neu: Übersetzung ohne Umspringen, deutscher Text sichtbar (18.12.2026, Branch `dev`, WICH-26.1)
+- Englischer Prüfschritt zeigt erst nur „Olivia (AI) is translating …“, dann die fertige englische Fassung; „Send“ wartet so lange.
+- Darunter „This goes out (in German):“ mit deutscher Überschrift und Kurztext. Eingabeseite (EN): „Your text is always sent in German.“
+
 ## + Neu: Olivia schreibt immer deutsch, Englisch nur zum Lesen (18.12.2026, Branch `dev`, WICH-26.1)
 - Olivia bekommt keine Anweisung mehr für eine englische Fassung; der Entwurf ist immer deutsch und geht deutsch raus.
 - Prüfschritt: Ist die Oberfläche englisch oder wird umgeschaltet, übersetzt `translateOlivia` den deutschen Entwurf zum Lesen. Hinweis „Geht auf Deutsch raus.“ Zurück auf Deutsch zeigt wieder das Deutsche.

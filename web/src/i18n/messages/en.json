@@ -3423,7 +3423,9 @@
         "nochmal": "Try Olivia (AI) again",
         "verknuepfen": "Link to a ticket",
         "uebersetzt": "Olivia (AI) is translating …",
-        "gehtDeutsch": "Goes out in German."
+        "gehtDeutsch": "Only the German version is binding.",
+        "immerDeutsch": "You can write in German or English. A German version is always what gets sent, including your answers in the fields.",
+        "gehtDeutschText": "This German version is what will be sent. The English translation is for reading only."
       },
       "regelnGeld": "Rules & money",
       "lauf": "Go through one by one",

@@ -505,3 +505,11 @@
 @media (min-width:768px){.bm a.lupe{display:none}}
 /* headings bold like in the package (the browser default there; the app resets h1–h6) */
 .bm h3{font-weight:700}
+/* English screen: only the German text is binding (Caleb 18.12.) */
+.bm .de-hinweis{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:#fff6d6;border:1px solid #f0d27a;color:#5c4400;font-size:14.5px;line-height:1.4}
+.bm .de-hinweis b{font-weight:700;color:#4a3600}
+.bm .de-hinweis .de-text{margin-top:6px;padding-top:8px;border-top:1px solid #f0d27a;color:#2b2100;display:flex;flex-direction:column;gap:2px}
+.bm .de-hinweis .de-text strong{font-weight:700}
+:root.dark .bm .de-hinweis{background:#3a3000;border-color:#7a6300;color:#f3e2a6}
+:root.dark .bm .de-hinweis b,:root.dark .bm .de-hinweis .de-text{color:#fff2c4}
+:root.dark .bm .de-hinweis .de-text{border-color:#7a6300}

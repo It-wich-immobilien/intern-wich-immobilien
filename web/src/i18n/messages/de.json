@@ -3419,7 +3419,9 @@
         "nochmal": "Nochmal mit Olivia (KI)",
         "verknuepfen": "Mit Ticket verknüpfen",
         "uebersetzt": "Olivia (KI) übersetzt …",
-        "gehtDeutsch": "Geht auf Deutsch raus."
+        "gehtDeutsch": "Verbindlich ist nur die deutsche Fassung.",
+        "immerDeutsch": "Du kannst auf Deutsch oder Englisch schreiben. Gesendet wird immer eine deutsche Fassung.",
+        "gehtDeutschText": "Diese Fassung wird gesendet. Die Übersetzung dient nur zum Lesen."
       },
       "regelnGeld": "Regeln & Geld",
       "lauf": "Der Reihe nach durchgehen",

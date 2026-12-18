@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { sendPendingPush } from "@/lib/push/send";
 import { vapidKeys } from "@/lib/push/webpush";
-import { applyMoney, draftWithOlivia, translateDraft, type Draft, type DraftEn, type Fact } from "@/lib/questions/olivia";
+import { applyMoney, draftWithOlivia, toGerman, translateDraft, type Draft, type DraftEn, type Fact } from "@/lib/questions/olivia";
 import { serviceClient } from "@/lib/supabase/service";
 
 function code(message: string) {
@@ -263,7 +263,12 @@ export async function sendNew(_prev: { error: string } | null, formData: FormDat
   if (!person) return { error: "notAllowed" };
 
   // what was missing (1-18): filled in → a detail; empty → "noch offen" – except the cost details (N2): then nothing goes out
-  const filled = (d.fehlt ?? []).map((f, i) => ({ name: f.name, wert: String(formData.get(`fehlt${i}`) ?? "").trim() }));
+  let filled = (d.fehlt ?? []).map((f, i) => ({ name: f.name, wert: String(formData.get(`fehlt${i}`) ?? "").trim() }));
+  // English screen: the typed answers are translated, because only the German text is binding and goes out
+  if (formData.get("english") === "1" && filled.some((f) => f.wert)) {
+    const de = await toGerman(filled.map((f) => f.wert));
+    filled = filled.map((f, i) => ({ ...f, wert: de[i] ?? f.wert }));
+  }
   if ((d.kostenFehlt ?? []).some((n) => !filled.find((f) => f.name === n)?.wert)) return { error: "costDetailsMissing" };
   const facts: Fact[] = [...(d.angaben ?? []), ...filled.map((f) => ({ name: f.name, wert: f.wert, offen: !f.wert }))];
 

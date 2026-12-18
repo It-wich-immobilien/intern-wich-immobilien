@@ -69,6 +69,8 @@ export function DetailActions({
           if (!optional && !v) {
             e.preventDefault();
             setEmpty(true);
+            // back into the field, so the next key lands there (the first letter got lost before)
+            e.currentTarget.querySelector("textarea")?.focus();
           }
         }}
       >
@@ -112,6 +114,8 @@ export function DetailActions({
           if (!String(new FormData(e.currentTarget).get("text") ?? "").trim()) {
             e.preventDefault();
             setEmpty(true);
+            // back into the field, so the next key lands there (the first letter got lost before)
+            e.currentTarget.querySelector("textarea")?.focus();
           }
         }}
       >

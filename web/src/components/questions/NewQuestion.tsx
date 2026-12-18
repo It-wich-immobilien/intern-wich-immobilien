@@ -17,7 +17,7 @@ type T = {
   zurueck: string; titel: string; ph: string; bild: string; bildWeg: string; weiter: string; schreibt: string; kundendaten: string;
   esGehtUm: string; art: { frage: string; info: string; aufgabe: string }; kifrage: string; angabe: string; angaben: string;
   leerOffen: string; hierSchreiben: string; kuendPh: string; selbst: string; senden: string; textAendern: string; pflicht: string;
-  einmalig: string; imMonat: string; kosten: string; ohneOlivia: string; nochmal: string; verknuepfen: string; uebersetzt: string; gehtDeutsch: string;
+  einmalig: string; imMonat: string; kosten: string; ohneOlivia: string; nochmal: string; verknuepfen: string; uebersetzt: string; gehtDeutsch: string; gehtDeutschText: string; immerDeutsch: string;
 };
 type PickerT = Parameters<typeof TicketPicker>[0]["t"];
 
@@ -88,6 +88,7 @@ export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentId
           <textarea className="feld" rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={t.ph} autoFocus readOnly={busy} />
           {ticketTitle && <p className="ruhe li">{t.esGehtUm.replace("{t}", ticketTitle)}</p>}
           <p className="ruhe li">{t.kundendaten}</p>
+          {english && <div className="de-hinweis" role="note"><b>{t.gehtDeutsch}</b><span>{t.immerDeutsch}</span></div>}
           <div className="n-zeile">
             {bild ? (
               <>
@@ -135,33 +136,50 @@ export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentId
   return (
     <form action={sendAction} style={{ display: "contents" }}>
       <input type="hidden" name="draft" value={JSON.stringify(draft)} />
+      {english && <input type="hidden" name="english" value="1" />}
       {linkKey && <input type="hidden" name="ticket" value={linkKey} />}
       {bild && <input type="hidden" name="bild" value={bild.data} />}
       <div className="t-kopf"><button type="button" onClick={() => setDraft(null)}>{t.zurueck}</button></div>
       <div className={`t-inhalt z-${art}`}>
         <div className="t-marke"><i className="zei" aria-hidden="true">{zei}</i>{t.art[art]}</div>
-        <h3>{en?.ueberschrift || draft.ueberschrift}</h3>
-        {kurz && <p className="t-kurz">{kurz}</p>}
-        {english && <p className="ruhe li">{translating ? t.uebersetzt : t.gehtDeutsch}</p>}
-        {/* 1-19: a small purchase shows only heading, one sentence and the note */}
-        {facts.length > 0 && !draft.selbst && (
-          <dl className="fakten">{facts.map((f, i) => <div key={i}><dt>{f.name}</dt><dd>{f.wert}</dd></div>)}</dl>
+        {translating ? (
+          // English screen: nothing German flashes up, Olivia translates first (about a second)
+          <p className="ruhe li">{t.uebersetzt}</p>
+        ) : (
+          <>
+            <h3>{en?.ueberschrift || draft.ueberschrift}</h3>
+            {kurz && <p className="t-kurz">{kurz}</p>}
+            {/* 1-19: a small purchase shows only heading, one sentence and the note */}
+            {facts.length > 0 && !draft.selbst && (
+              <dl className="fakten">{facts.map((f, i) => <div key={i}><dt>{f.name}</dt><dd>{f.wert}</dd></div>)}</dl>
+            )}
+            {draft.selbst && <p className="ruhe li">{t.selbst}</p>}
+            {draft.ohneOlivia && (
+              <p className="ruhe li">{t.ohneOlivia} <button type="button" className="f-hilfe" onClick={() => start(async () => setDraft(await oliviaDraft(text)))}>{t.nochmal}</button></p>
+            )}
+            {draft.fehlt.length > 0 && (
+              <div className="kifrage"><small>{t.kifrage}</small>{draft.fehlt.length === 1 ? t.angabe : t.angaben.replace("{n}", String(draft.fehlt.length))}</div>
+            )}
+            {draft.fehlt.map((f, i) => (
+              <label key={f.name + i} className="f-feld">
+                <span>{(en && en.fehlt.length === draft.fehlt.length && en.fehlt[i]) || f.frage}</span>
+                <input className="feld ein" name={`fehlt${i}`} autoComplete="off" value={filled[i] ?? ""}
+                  onChange={(e) => setFilled((m) => ({ ...m, [i]: e.target.value }))}
+                  placeholder={need.includes(f.name) ? (f.name === "Kündigung" ? t.kuendPh : t.hierSchreiben) : t.leerOffen} />
+              </label>
+            ))}
+            {/* English screen: the German text is what goes out and what counts */}
+            {english && (en ? (
+              <div className="de-hinweis" role="note">
+                <b>{t.gehtDeutsch}</b>
+                <span>{t.gehtDeutschText}</span>
+                <div className="de-text"><strong>{draft.ueberschrift}</strong>{draft.kurztext}</div>
+              </div>
+            ) : (
+              <div className="de-hinweis" role="note"><b>{t.gehtDeutsch}</b><span>{t.gehtDeutschText}</span></div>
+            ))}
+          </>
         )}
-        {draft.selbst && <p className="ruhe li">{t.selbst}</p>}
-        {draft.ohneOlivia && (
-          <p className="ruhe li">{t.ohneOlivia} <button type="button" className="f-hilfe" onClick={() => start(async () => setDraft(await oliviaDraft(text)))}>{t.nochmal}</button></p>
-        )}
-        {draft.fehlt.length > 0 && (
-          <div className="kifrage"><small>{t.kifrage}</small>{draft.fehlt.length === 1 ? t.angabe : t.angaben.replace("{n}", String(draft.fehlt.length))}</div>
-        )}
-        {draft.fehlt.map((f, i) => (
-          <label key={f.name + i} className="f-feld">
-            <span>{(en && en.fehlt.length === draft.fehlt.length && en.fehlt[i]) || f.frage}</span>
-            <input className="feld ein" name={`fehlt${i}`} autoComplete="off" value={filled[i] ?? ""}
-              onChange={(e) => setFilled((m) => ({ ...m, [i]: e.target.value }))}
-              placeholder={need.includes(f.name) ? (f.name === "Kündigung" ? t.kuendPh : t.hierSchreiben) : t.leerOffen} />
-          </label>
-        ))}
         {!ticketKey && (
           <>
             {/* text link that opens and closes the ticket search (Caleb 17.12.) */}
@@ -180,7 +198,7 @@ export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentId
         {(sent?.error || (!ready && need.length > 0)) && (
           <div className="fehl" role="alert">{sent?.error ? (errors[sent.error] ?? errors.generic) : t.pflicht}</div>
         )}
-        <Send label={t.senden} ready={ready} />
+        <Send label={t.senden} ready={ready && !translating} />
         <button type="button" className="kn" onClick={() => setDraft(null)}>{t.textAendern}</button>
       </div>
     </form>
