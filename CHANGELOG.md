@@ -1,5 +1,9 @@
 # Changelog
 
+## + Neu: Olivia schreibt immer deutsch, Englisch nur zum Lesen (18.12.2026, Branch `dev`, WICH-26.1)
+- Olivia bekommt keine Anweisung mehr für eine englische Fassung; der Entwurf ist immer deutsch und geht deutsch raus.
+- Prüfschritt: Ist die Oberfläche englisch oder wird umgeschaltet, übersetzt `translateOlivia` den deutschen Entwurf zum Lesen. Hinweis „Geht auf Deutsch raus.“ Zurück auf Deutsch zeigt wieder das Deutsche.
+
 ## + Neu: Prüfschritt ganz auf Englisch (18.12.2026, Branch `dev`, WICH-26.1)
 - `translateDraft` (olivia.ts): bei englischer Oberfläche wird der fertige Entwurf nach der Geldprüfung in einem zweiten kurzen Aufruf übersetzt (Überschrift, Kurztext, Angaben, Fragen der Felder). Vorher fehlte das „en“-Feld von Olivia oft, und bei Kosten blieben die Feldfragen deutsch. Gespeichert und gesendet wird weiter deutsch.
 

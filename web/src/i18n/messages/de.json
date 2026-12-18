@@ -3417,7 +3417,9 @@
         "kosten": "Kosten",
         "ohneOlivia": "Olivia (KI) hat gerade nicht geantwortet. Der Text geht so raus.",
         "nochmal": "Nochmal mit Olivia (KI)",
-        "verknuepfen": "Mit Ticket verknüpfen"
+        "verknuepfen": "Mit Ticket verknüpfen",
+        "uebersetzt": "Olivia (KI) übersetzt …",
+        "gehtDeutsch": "Geht auf Deutsch raus."
       },
       "regelnGeld": "Regeln & Geld",
       "lauf": "Der Reihe nach durchgehen",

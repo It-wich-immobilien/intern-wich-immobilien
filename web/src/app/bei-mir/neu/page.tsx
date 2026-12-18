@@ -10,7 +10,7 @@ import { NewQuestion } from "@/components/questions/NewQuestion";
 import { recentTicketIds } from "@/lib/tickets/recent";
 
 export default async function NewPage({ searchParams }: { searchParams: Promise<{ ticket?: string }> }) {
-  const { t } = await getMessages();
+  const { t, locale } = await getMessages();
   const tq = t.questions;
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
@@ -29,7 +29,7 @@ export default async function NewPage({ searchParams }: { searchParams: Promise<
       <div className="lap-r">
         <div className="lap-k eine">
           <div>
-            <NewQuestion ticketKey={ticketTitle ? sp.ticket : undefined} ticketTitle={ticketTitle} tickets={tickets} recentIds={recentIds}
+            <NewQuestion english={locale === "en"} ticketKey={ticketTitle ? sp.ticket : undefined} ticketTitle={ticketTitle} tickets={tickets} recentIds={recentIds}
               statusLabel={t.tickets.statuses as Record<string, string>} pickerT={tq.neu.picker} errors={tq.errors as Record<string, string>} t={tq.bp.neu} />
           </div>
         </div>

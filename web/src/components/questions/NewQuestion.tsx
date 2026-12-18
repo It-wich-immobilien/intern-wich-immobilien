@@ -5,11 +5,11 @@
 //   1-19  a small purchase goes out as an info: "Bis 50 € entscheidest du selbst. Es geht als Info raus."
 // With costs exactly Kosten, Wo, Kündigung (monthly only), Wenn nicht – without them it does not go out (Niclas, E-Mail 7, N2).
 // Nothing is sent without "Senden" (O3). The picture is made small here and never goes to Olivia.
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
-import { oliviaDraft, sendNew } from "@/lib/questions/actions";
-import type { Draft } from "@/lib/questions/olivia";
+import { oliviaDraft, sendNew, translateOlivia } from "@/lib/questions/actions";
+import type { Draft, DraftEn } from "@/lib/questions/olivia";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { TicketPicker, type PickTicket } from "./TicketPicker";
 
@@ -17,7 +17,7 @@ type T = {
   zurueck: string; titel: string; ph: string; bild: string; bildWeg: string; weiter: string; schreibt: string; kundendaten: string;
   esGehtUm: string; art: { frage: string; info: string; aufgabe: string }; kifrage: string; angabe: string; angaben: string;
   leerOffen: string; hierSchreiben: string; kuendPh: string; selbst: string; senden: string; textAendern: string; pflicht: string;
-  einmalig: string; imMonat: string; kosten: string; ohneOlivia: string; nochmal: string; verknuepfen: string;
+  einmalig: string; imMonat: string; kosten: string; ohneOlivia: string; nochmal: string; verknuepfen: string; uebersetzt: string; gehtDeutsch: string;
 };
 type PickerT = Parameters<typeof TicketPicker>[0]["t"];
 
@@ -51,8 +51,8 @@ async function shrink(file: File): Promise<string> {
   }
 }
 
-export function NewQuestion({ ticketKey, ticketTitle, tickets, recentIds, statusLabel, pickerT, errors, t }: {
-  ticketKey?: string; ticketTitle?: string; tickets: PickTicket[]; recentIds: string[]; statusLabel: Record<string, string>; pickerT: PickerT;
+export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentIds, statusLabel, pickerT, errors, t }: {
+  english: boolean; ticketKey?: string; ticketTitle?: string; tickets: PickTicket[]; recentIds: string[]; statusLabel: Record<string, string>; pickerT: PickerT;
   errors: Record<string, string>; t: T;
 }) {
   const [text, setText] = useState("");
@@ -61,6 +61,15 @@ export function NewQuestion({ ticketKey, ticketTitle, tickets, recentIds, status
   const [busy, start] = useTransition();
   const [filled, setFilled] = useState<Record<number, string>>({});
   const [sent, sendAction] = useActionState(sendNew, null);
+  // English screen: the German draft is translated to read; switching the language back shows the German again
+  const [tr, setTr] = useState<{ of: Draft; en: DraftEn | null } | null>(null);
+  useEffect(() => {
+    if (!english || !draft || draft.ohneOlivia || tr?.of === draft) return;
+    let live = true;
+    translateOlivia(draft).then((en) => { if (live) setTr({ of: draft, en }); }).catch(() => { if (live) setTr({ of: draft, en: null }); });
+    return () => { live = false; };
+  }, [english, draft, tr]);
+  const translating = english && !!draft && !draft.ohneOlivia && tr?.of !== draft;
   // "Mit Ticket verknüpfen": closed → button; open → search; chosen → card with "Ändern"
   const [pickOpen, setPickOpen] = useState(false);
   const [picked, setPicked] = useState("");
@@ -114,7 +123,7 @@ export function NewQuestion({ ticketKey, ticketTitle, tickets, recentIds, status
   // ---------- 1-18 / 1-19 ----------
   const art = draft.art === "info" ? "info" : draft.art === "bitte" ? "aufgabe" : "frage";
   const zei = { frage: "?", info: "i", aufgabe: "+" }[art];
-  const en = draft.en ?? null;
+  const en = english && tr?.of === draft ? tr.en : null;
   const kurz = linkTitle ? t.esGehtUm.replace("{t}", linkTitle) : en ? en.kurztext : draft.kurztext;
   const angaben = en && en.angaben.length === draft.angaben.length ? en.angaben : draft.angaben;
   const facts = [
@@ -133,6 +142,7 @@ export function NewQuestion({ ticketKey, ticketTitle, tickets, recentIds, status
         <div className="t-marke"><i className="zei" aria-hidden="true">{zei}</i>{t.art[art]}</div>
         <h3>{en?.ueberschrift || draft.ueberschrift}</h3>
         {kurz && <p className="t-kurz">{kurz}</p>}
+        {english && <p className="ruhe li">{translating ? t.uebersetzt : t.gehtDeutsch}</p>}
         {/* 1-19: a small purchase shows only heading, one sentence and the note */}
         {facts.length > 0 && !draft.selbst && (
           <dl className="fakten">{facts.map((f, i) => <div key={i}><dt>{f.name}</dt><dd>{f.wert}</dd></div>)}</dl>

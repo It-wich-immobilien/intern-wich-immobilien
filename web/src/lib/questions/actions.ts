@@ -8,9 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { sendPendingPush } from "@/lib/push/send";
 import { vapidKeys } from "@/lib/push/webpush";
-import { applyMoney, draftWithOlivia, translateDraft, type Draft, type Fact } from "@/lib/questions/olivia";
+import { applyMoney, draftWithOlivia, translateDraft, type Draft, type DraftEn, type Fact } from "@/lib/questions/olivia";
 import { serviceClient } from "@/lib/supabase/service";
-import { getLocale } from "@/i18n/server";
 
 function code(message: string) {
   if (message.includes("act as not allowed")) return "previewOnly";
@@ -209,18 +208,23 @@ export async function oliviaDraft(text: string): Promise<Draft | null> {
   const viewer = await getViewer();
   if (!viewer || !text.trim()) return null;
   // IT & KI first: someone with both roles writes as IT & KI here (Caleb)
-  const english = (await getLocale()) === "en";
-  const d = await draftWithOlivia(text, viewer.viewAdmin ? "IT & KI" : "Geschäftsführung", english);
-  if (!d.kosten) return english ? translateDraft(d) : d;
+  // Olivia always writes German; that is what is sent. English is only a translation to read (translateOlivia).
+  const d = await draftWithOlivia(text, viewer.viewAdmin ? "IT & KI" : "Geschäftsführung", false);
+  if (!d.kosten) return d;
   // money: G1 → info, otherwise a question with exactly Kosten, Wo, Kündigung, Wenn nicht (decided here, not by Olivia)
   const supabase = await createClient();
   const [{ data: s }, { data: total }] = await Promise.all([
     supabase.from("ticket_settings").select("single_limit, month_limit").eq("id", 1).maybeSingle(),
     supabase.rpc("purchases_month_total", { p_user: viewer.actingAs?.id ?? viewer.id }),
   ]);
-  const money = applyMoney(d, Number(s?.single_limit ?? 50), Number(s?.month_limit ?? 200), Number(total ?? 0));
-  // English screen: translate the finished draft, so the cost fields are English too
-  return english ? translateDraft(money) : money;
+  return applyMoney(d, Number(s?.single_limit ?? 50), Number(s?.month_limit ?? 200), Number(total ?? 0));
+}
+
+// English screen: the German draft translated, only to read (asked by the check screen whenever English is on)
+export async function translateOlivia(d: Draft): Promise<DraftEn | null> {
+  const viewer = await getViewer();
+  if (!viewer || !d || typeof d.ueberschrift !== "string") return null;
+  return (await translateDraft({ ...d, en: null })).en ?? null;
 }
 
 // "Bild dazu": one picture, made small in the browser (JPEG data URL); stored under fragen/<question>/… (service key)

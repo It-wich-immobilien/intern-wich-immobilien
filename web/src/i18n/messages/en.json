@@ -3421,7 +3421,9 @@
         "kosten": "Costs",
         "ohneOlivia": "Olivia (AI) did not answer just now. The text goes out as written.",
         "nochmal": "Try Olivia (AI) again",
-        "verknuepfen": "Link to a ticket"
+        "verknuepfen": "Link to a ticket",
+        "uebersetzt": "Olivia (AI) is translating …",
+        "gehtDeutsch": "Goes out in German."
       },
       "regelnGeld": "Rules & money",
       "lauf": "Go through one by one",
