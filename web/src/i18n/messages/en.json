@@ -1390,12 +1390,13 @@
       "noneReviewer": "This ticket has no checklist. You can approve or send it back as before.",
       "notePh": "What is not OK? For example: the price is missing.",
       "noteNeeded": "For \"Not OK\", please write briefly what is wrong.",
-      "noteAdd": "Comment",
-      "noteSave": "save",
+      "noteAdd": "Add a comment",
+      "noteSave": "Save",
       "cancel": "Cancel",
       "note": "Comment",
       "approveLocked": "You can approve only when every point of the checklist is \"OK\".",
-      "locked": "The ticket is done. The checklist can no longer be changed."
+      "locked": "The ticket is done. The checklist can no longer be changed.",
+      "translating": "Translating …"
     }
   },
   "tasks": {

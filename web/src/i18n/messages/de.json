@@ -1390,12 +1390,13 @@
       "noneReviewer": "Für dieses Ticket gibt es keine Prüfliste. Du kannst wie bisher abnehmen oder zurückschicken.",
       "notePh": "Was passt nicht? Zum Beispiel: Der Preis fehlt.",
       "noteNeeded": "Bei „Passt nicht“ bitte kurz schreiben, was nicht passt.",
-      "noteAdd": "Kommentar",
-      "noteSave": "speichern",
+      "noteAdd": "Kommentar schreiben",
+      "noteSave": "Speichern",
       "cancel": "Abbrechen",
       "note": "Kommentar",
       "approveLocked": "Abnehmen geht erst, wenn jeder Punkt der Prüfliste „Passt“ hat.",
-      "locked": "Das Ticket ist erledigt. Die Prüfliste lässt sich nicht mehr ändern."
+      "locked": "Das Ticket ist erledigt. Die Prüfliste lässt sich nicht mehr ändern.",
+      "translating": "Wird übersetzt …"
     }
   },
   "tasks": {

@@ -2,7 +2,8 @@
 //   reviewer (ticket "Zur Prüfung")  → mark each point "Passt" / "Passt nicht" (with comment); "Abnehmen" only when all "Passt" (0110)
 //   person doing the work            → write / change it (by hand or with Olivia), see the ticks
 //   everybody else who sees the ticket → read only
-import { ClipboardCheck } from "lucide-react";
+import { Check, ClipboardCheck, X } from "lucide-react";
+import { AutoTranslate } from "./AutoTranslate";
 import type { Messages } from "@/i18n/config";
 import { CheckMark } from "./CheckMark";
 import { ChecklistEditor } from "./ChecklistEditor";
@@ -47,6 +48,12 @@ export function Checklist({
       {reviewing && checks.length === 0 && <p className="text-sm text-neutral-600">{t.noneReviewer}</p>}
       {canEdit && status === "pruefung" && checks.length === 0 && <p className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-900">{t.missingOnReview}</p>}
       {checks.length > 0 && (
+        <AutoTranslate
+          key={checks.map((c) => `${c.id}:${c.result ?? ""}:${c.note ?? ""}`).join("|")}
+          active={locale === "en"}
+          busyLabel={t.translating}
+          fallback={<TextActions text={checksText(checks, t.where, t.appears)} target="en" labels={textLabels} />}
+        >
         <ol className="space-y-2">
           {checks.map((c) => (
             <li
@@ -58,10 +65,13 @@ export function Checklist({
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <p className="min-w-0 flex-1">
                   <span className="mr-1 font-mono text-xs text-neutral-500">{c.pos}.</span>
-                  <span className="font-medium">{c.tun}</span>
+                  <span className="font-medium" data-tr>{c.tun}</span>
                 </p>
                 {c.result && !reviewing && (
-                  <span className={`text-xs font-semibold ${c.result === "ok" ? "text-green-700" : "text-red-700"}`}>{c.result === "ok" ? t.ok : t.notOk}</span>
+                  <span title={c.result === "ok" ? t.ok : t.notOk} aria-label={c.result === "ok" ? t.ok : t.notOk}
+                    className={`grid h-6 w-6 place-items-center rounded-full text-white ${c.result === "ok" ? "bg-green-700" : "bg-red-700"}`}>
+                    {c.result === "ok" ? <Check className="h-4 w-4" aria-hidden /> : <X className="h-4 w-4" aria-hidden />}
+                  </span>
                 )}
               </div>
               {(c.wo || c.erscheint) && (
@@ -77,14 +87,14 @@ export function Checklist({
                   {c.erscheint && (
                     <>
                       <dt className="text-neutral-500">{t.appears}</dt>
-                      <dd>{c.erscheint}</dd>
+                      <dd data-tr>{c.erscheint}</dd>
                     </>
                   )}
                 </dl>
               )}
               {c.note && (
                 <p className={`mt-1 pl-5 text-xs ${c.result === "nicht_ok" ? "text-red-800" : "text-neutral-700"}`}>
-                  <span className="font-medium">{t.note}:</span> {c.note}
+                  <span className="font-medium">{t.note}:</span> <span data-tr>{c.note}</span>
                 </p>
               )}
               {reviewing && (
@@ -93,9 +103,7 @@ export function Checklist({
             </li>
           ))}
         </ol>
-      )}
-      {checks.length > 0 && locale === "en" && (
-        <TextActions text={checksText(checks, t.where, t.appears)} target="en" labels={textLabels} />
+        </AutoTranslate>
       )}
       {((canEdit && status !== "erledigt") || (reviewing && checks.length === 0 && !confidential)) && (
         <ChecklistEditor

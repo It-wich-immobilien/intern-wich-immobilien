@@ -1,5 +1,9 @@
 # Changelog
 
+## Prüfliste: nur Zeichen, sofort auf Englisch (18.12.2026, Branch `dev`, WICH-28)
+- ✓ (grün) und ✗ (rot) statt „Passt“/„Passt nicht“; nochmal tippen setzt zurück; Kommentar über die Sprechblase.
+- Englische Oberfläche: `AutoTranslate` übersetzt Punkte, „Es erscheint“ und Kommentare gleich beim Öffnen mit dem Übersetzer des Browsers (keine KI). Kann der Browser nicht, bleibt Deutsch mit dem Knopf „Übersetzen“.
+
 ## Prüfliste entscheidet beim Abnehmen, Doku für die Live-Version (18.12.2026, Branch `dev`, WICH-28 / WICH-26.1)
 - Migration `0110_checklist_review.sql`: Kommentar je Punkt (`note`), „Passt nicht“ nur mit Kommentar, Abnehmen aus „Zur Prüfung“ nur wenn alle Punkte „Passt“ (Trigger `it_tickets_checks_gate`), nach Erledigt keine Änderung der Liste (`it_ticket_checks_locked`). Zurück zur Prüfung: nur „Passt nicht“-Punkte wieder offen.
 - Ticket-Seite: `CheckMark` je Punkt; „Abnehmen“ gesperrt bis alles „Passt“; „Zurückschicken“ nur bei „Passt nicht“, Grund mit Kommentaren. Editor schließt nach dem Speichern („Bearbeiten“).
