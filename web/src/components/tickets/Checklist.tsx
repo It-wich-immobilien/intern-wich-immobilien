@@ -49,7 +49,7 @@ export function Checklist({
       {canEdit && status === "pruefung" && checks.length === 0 && <p className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-900">{t.missingOnReview}</p>}
       {checks.length > 0 && (
         <AutoTranslate
-          key={checks.map((c) => `${c.id}:${c.result ?? ""}:${c.note ?? ""}`).join("|")}
+          key={`${locale}|${checks.map((c) => `${c.id}:${c.result ?? ""}:${c.note ?? ""}`).join("|")}`}
           active={locale === "en"}
           busyLabel={t.translating}
           fallback={<TextActions text={checksText(checks, t.where, t.appears)} target="en" labels={textLabels} />}
@@ -69,7 +69,7 @@ export function Checklist({
                 </p>
                 {c.result && !reviewing && (
                   <span title={c.result === "ok" ? t.ok : t.notOk} aria-label={c.result === "ok" ? t.ok : t.notOk}
-                    className={`grid h-6 w-6 place-items-center rounded-full text-white ${c.result === "ok" ? "bg-green-700" : "bg-red-700"}`}>
+                    className={`grid h-6 w-9 place-items-center rounded-md text-white ${c.result === "ok" ? "bg-green-700" : "bg-red-700"}`}>
                     {c.result === "ok" ? <Check className="h-4 w-4" aria-hidden /> : <X className="h-4 w-4" aria-hidden />}
                   </span>
                 )}

@@ -1359,7 +1359,7 @@
       "progress": "{n} of {m} checked",
       "ok": "Fine",
       "notOk": "Not fine",
-      "undo": "reset",
+      "undo": "Reset",
       "where": "Where",
       "appears": "You should see",
       "edit": "Edit",

@@ -3,7 +3,7 @@
 //   ✓ "Passt" – one tap, a comment if you like
 //   ✗ "Passt nicht" – only with a comment (it goes into the reason when sending back)
 import { useState } from "react";
-import { Check, MessageSquarePlus, X } from "lucide-react";
+import { Check, MessageSquarePlus, RotateCcw, X } from "lucide-react";
 import { setCheck } from "@/lib/tickets/checks";
 
 type T = { ok: string; notOk: string; undo: string; notePh: string; noteNeeded: string; noteAdd: string; noteSave: string; cancel: string };
@@ -53,7 +53,7 @@ export function CheckMark({ id, ticketKey, result, note, t }: {
   // symbols only (Caleb 18.12.): green ✓ and red ✗; tapping the marked one again resets it
   const sym = (r: "ok" | "nicht_ok", on: boolean) => {
     const green = r === "ok";
-    const cls = `grid h-9 w-9 place-items-center rounded-full border-2 transition-colors ${
+    const cls = `grid h-9 w-14 place-items-center rounded-lg border-2 transition-colors ${
       green
         ? on ? "border-green-700 bg-green-700 text-white" : "border-green-700 text-green-700 hover:bg-green-50"
         : on ? "border-red-700 bg-red-700 text-white" : "border-red-700 text-red-700 hover:bg-red-50"
@@ -77,10 +77,19 @@ export function CheckMark({ id, ticketKey, result, note, t }: {
       {sym("ok", result === "ok")}
       {sym("nicht_ok", result === "nicht_ok")}
       {result === "ok" && (
-        <button type="button" onClick={() => setOpen("ok")} className="grid h-9 w-9 place-items-center rounded-full text-neutral-500 hover:bg-neutral-100"
+        <button type="button" onClick={() => setOpen("ok")} className="grid h-9 w-9 place-items-center rounded-lg text-neutral-500 hover:bg-neutral-100"
           aria-label={t.noteAdd} title={t.noteAdd}>
           <MessageSquarePlus className="h-5 w-5" aria-hidden />
         </button>
+      )}
+      {result && (
+        // go back: the point is open again (Caleb 18.12.)
+        <form action={setCheck}>
+          {hidden("")}
+          <button type="submit" className="flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm text-neutral-600 hover:bg-neutral-100" title={t.undo}>
+            <RotateCcw className="h-4 w-4" aria-hidden /> {t.undo}
+          </button>
+        </form>
       )}
     </div>
   );

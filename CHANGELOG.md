@@ -1,5 +1,9 @@
 # Changelog
 
+## Prüfliste: Quadrate, „Zurücksetzen“, Sprachwechsel ohne Neuladen (18.12.2026, Branch `dev`, WICH-28)
+- ✓ und ✗ als breite Quadrate; markierter Punkt zeigt „Zurücksetzen“.
+- `AutoTranslate` hängt an der Sprache: Wechsel EN → DE zeigt sofort wieder Deutsch (vorher erst nach Neuladen).
+
 ## Prüfliste: nur Zeichen, sofort auf Englisch (18.12.2026, Branch `dev`, WICH-28)
 - ✓ (grün) und ✗ (rot) statt „Passt“/„Passt nicht“; nochmal tippen setzt zurück; Kommentar über die Sprechblase.
 - Englische Oberfläche: `AutoTranslate` übersetzt Punkte, „Es erscheint“ und Kommentare gleich beim Öffnen mit dem Übersetzer des Browsers (keine KI). Kann der Browser nicht, bleibt Deutsch mit dem Knopf „Übersetzen“.
