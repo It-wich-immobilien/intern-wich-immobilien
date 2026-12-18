@@ -1,5 +1,8 @@
 # Changelog
 
+## Prüfliste: „Abbrechen“ im Editor (18.12.2026, Branch `dev`, WICH-28)
+- Nach „Bearbeiten“ steht „Abbrechen“ sofort da, auch ohne Änderung. Vorher kam der Knopf erst nach einer Änderung. Bei einem Vorschlag von Olivia heißt er weiter „Verwerfen“.
+
 ## Prüfliste: prüfende Person darf ändern, Sperre bis zur nächsten Prüfung (18.12.2026, Branch `dev`, WICH-28)
 - Migration `0111_checklist_lock.sql`: `it_tickets.checks_locked` (bei „erledigt“ gesetzt, bei „pruefung“ aufgehoben), `ticket_checks_save` auch für die prüfende Person, Sperre nach der Spalte statt nach dem Status.
 - Ticket-Seite: Editor für Verantwortliche und prüfende Person, solange nicht gesperrt; Hinweis bei Sperre.

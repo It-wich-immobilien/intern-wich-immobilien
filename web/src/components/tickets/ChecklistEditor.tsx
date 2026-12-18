@@ -11,7 +11,7 @@ type TextLabels = { copy: string; copied: string; translate: string; translating
 type T = {
   edit: string; makerTitle: string; empty: string; olivia: string; oliviaBusy: string; byHand: string; add: string; remove: string;
   save: string; saved: string; doPh: string; wherePh: string; appearsPh: string; proposal: string; reject: string; confidential: string;
-  failed: string; off: string; newRound: string; notAllowed: string; generic: string; empty_ticket: string; reviewerOlivia: string; where: string; appears: string; locked: string;
+  failed: string; off: string; newRound: string; notAllowed: string; generic: string; empty_ticket: string; reviewerOlivia: string; where: string; appears: string; locked: string; cancel: string;
 };
 
 const blank: CheckItem = { tun: "", wo: "", erscheint: "" };
@@ -107,7 +107,8 @@ export function ChecklistEditor({ ticketId, ticketKey, initial, confidential, ol
         >
           {t.save}
         </button>
-        {(fromOlivia || changed) && (
+        {/* Abbrechen is always there once a list exists, so "Bearbeiten" can be left without a change (Caleb 18.12.) */}
+        {(initial.length > 0 || fromOlivia || changed) && (
           <button
             type="button"
             onClick={() => {
@@ -118,7 +119,7 @@ export function ChecklistEditor({ ticketId, ticketKey, initial, confidential, ol
             }}
             className="btn btn-secondary px-3 py-2 text-sm"
           >
-            {t.reject}
+            {fromOlivia ? t.reject : t.cancel}
           </button>
         )}
       </div>
