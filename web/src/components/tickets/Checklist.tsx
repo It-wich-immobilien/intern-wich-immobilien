@@ -1,6 +1,6 @@
 // "So prüfst du" (WICH-28): the review checklist on the ticket page.
 //   reviewer (ticket "Zur Prüfung")  → mark each point "Passt" / "Passt nicht" (with comment); "Abnehmen" only when all "Passt" (0110)
-//   person doing the work            → write / change it (by hand or with Olivia), see the ticks
+//   person doing the work or reviewer → write / change it (by hand or with Olivia); locked from "Erledigt" until back in review (0111)
 //   everybody else who sees the ticket → read only
 import { Check, ClipboardCheck, X } from "lucide-react";
 import { AutoTranslate } from "./AutoTranslate";
@@ -29,9 +29,9 @@ function Where({ wo }: { wo: string }) {
 }
 
 export function Checklist({
-  ticketId, ticketKey, checks, reviewing, canEdit, confidential, status, locale, textLabels, t,
+  ticketId, ticketKey, checks, reviewing, canEdit, locked = false, confidential, status, locale, textLabels, t,
 }: {
-  ticketId: string; ticketKey: string; checks: CheckRow[]; reviewing: boolean; canEdit: boolean; confidential: boolean; status: string;
+  ticketId: string; ticketKey: string; checks: CheckRow[]; reviewing: boolean; canEdit: boolean; locked?: boolean; confidential: boolean; status: string;
   locale: string; textLabels: Messages["textActions"]; t: Messages["tickets"]["checks"];
 }) {
   if (!reviewing && !canEdit && checks.length === 0) return null;
@@ -105,13 +105,13 @@ export function Checklist({
         </ol>
         </AutoTranslate>
       )}
-      {((canEdit && status !== "erledigt") || (reviewing && checks.length === 0 && !confidential)) && (
+      {locked && checks.length > 0 && <p className="text-xs text-neutral-500">{t.lockedHint}</p>}
+      {canEdit && (
         <ChecklistEditor
           ticketId={ticketId}
           ticketKey={ticketKey}
           initial={checks.map((c) => ({ tun: c.tun, wo: c.wo, erscheint: c.erscheint }))}
           confidential={confidential}
-          oliviaOnly={!canEdit}
           locale={locale}
           textLabels={textLabels}
           t={t}

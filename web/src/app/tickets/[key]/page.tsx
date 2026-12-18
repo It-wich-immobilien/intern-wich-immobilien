@@ -128,7 +128,12 @@ export default async function TicketPage({
   const isRoute = Boolean(ticket.route_step);
   const reviewing = rights.review && ticket.status === "pruefung" && !isRoute;
   // review checklist (WICH-28)
-  const { data: checkRows } = await supabase.from("it_ticket_checks").select("id, pos, tun, wo, erscheint, result, note").eq("ticket_id", ticket.id).order("pos");
+  const [{ data: checkRows }, { data: lockRow }] = await Promise.all([
+    supabase.from("it_ticket_checks").select("id, pos, tun, wo, erscheint, result, note").eq("ticket_id", ticket.id).order("pos"),
+    // locked from "Erledigt" until the ticket is back in "Zur Prüfung" (0111)
+    supabase.from("it_tickets").select("checks_locked").eq("id", ticket.id).maybeSingle(),
+  ]);
+  const checksLocked = Boolean((lockRow as { checks_locked?: boolean } | null)?.checks_locked);
   const checks = (checkRows ?? []) as CheckRow[];
   const failedChecks = checks.filter((c) => c.result === "nicht_ok");
   // WICH-28 (0110): with a checklist, "Abnehmen" only when every point is "Passt", "Zurückschicken" only with a "Passt nicht"
@@ -357,7 +362,8 @@ export default async function TicketPage({
               ticketKey={ticket.key}
               checks={checks}
               reviewing={reviewing}
-              canEdit={rights.manage && !rights.review}
+              canEdit={(rights.manage || rights.review) && !checksLocked}
+              locked={checksLocked}
               confidential={ticket.confidential}
               status={ticket.status}
               locale={locale}

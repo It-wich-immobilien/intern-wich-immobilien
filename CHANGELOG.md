@@ -1,5 +1,9 @@
 # Changelog
 
+## Prüfliste: prüfende Person darf ändern, Sperre bis zur nächsten Prüfung (18.12.2026, Branch `dev`, WICH-28)
+- Migration `0111_checklist_lock.sql`: `it_tickets.checks_locked` (bei „erledigt“ gesetzt, bei „pruefung“ aufgehoben), `ticket_checks_save` auch für die prüfende Person, Sperre nach der Spalte statt nach dem Status.
+- Ticket-Seite: Editor für Verantwortliche und prüfende Person, solange nicht gesperrt; Hinweis bei Sperre.
+
 ## Prüfliste: Quadrate, „Zurücksetzen“, Sprachwechsel ohne Neuladen (18.12.2026, Branch `dev`, WICH-28)
 - ✓ und ✗ als breite Quadrate; markierter Punkt zeigt „Zurücksetzen“.
 - `AutoTranslate` hängt an der Sprache: Wechsel EN → DE zeigt sofort wieder Deutsch (vorher erst nach Neuladen).

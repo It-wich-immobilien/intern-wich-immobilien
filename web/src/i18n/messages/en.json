@@ -1396,7 +1396,8 @@
       "note": "Comment",
       "approveLocked": "You can approve only when every point of the checklist is \"OK\".",
       "locked": "The ticket is done. The checklist can no longer be changed.",
-      "translating": "Translating …"
+      "translating": "Translating …",
+      "lockedHint": "The checklist is locked since the ticket was done. It can be changed again when the ticket goes back to review."
     }
   },
   "tasks": {

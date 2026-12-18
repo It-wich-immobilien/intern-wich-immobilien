@@ -1396,7 +1396,8 @@
       "note": "Kommentar",
       "approveLocked": "Abnehmen geht erst, wenn jeder Punkt der Prüfliste „Passt“ hat.",
       "locked": "Das Ticket ist erledigt. Die Prüfliste lässt sich nicht mehr ändern.",
-      "translating": "Wird übersetzt …"
+      "translating": "Wird übersetzt …",
+      "lockedHint": "Die Prüfliste ist gesperrt, seit das Ticket erledigt ist. Ändern geht wieder, wenn es zurück zur Prüfung geht."
     }
   },
   "tasks": {
