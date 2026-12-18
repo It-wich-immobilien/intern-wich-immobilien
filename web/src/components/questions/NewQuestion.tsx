@@ -17,7 +17,7 @@ type T = {
   zurueck: string; titel: string; ph: string; bild: string; bildWeg: string; weiter: string; schreibt: string; kundendaten: string;
   esGehtUm: string; art: { frage: string; info: string; aufgabe: string }; kifrage: string; angabe: string; angaben: string;
   leerOffen: string; hierSchreiben: string; kuendPh: string; selbst: string; senden: string; textAendern: string; pflicht: string;
-  einmalig: string; imMonat: string; kosten: string; ohneOlivia: string; nochmal: string; verknuepfen: string; uebersetzt: string; gehtDeutsch: string; gehtDeutschText: string; immerDeutsch: string;
+  einmalig: string; imMonat: string; kosten: string; ohneOlivia: string; nochmal: string; verknuepfen: string; uebersetzt: string; gehtDeutsch: string; gehtDeutschText: string; immerDeutsch: string; bildEingefuegt: string; bildTipp: string;
 };
 type PickerT = Parameters<typeof TicketPicker>[0]["t"];
 
@@ -58,6 +58,18 @@ export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentId
   const [text, setText] = useState("");
   const [bild, setBild] = useState<{ name: string; data: string } | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
+  // "Bild dazu" also with Ctrl + V (Niclas 18.12.): a pasted picture becomes the picture of this question
+  useEffect(() => {
+    if (draft) return;
+    const paste = async (e: ClipboardEvent) => {
+      const img = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith("image/"));
+      if (!img) return;
+      e.preventDefault();
+      setBild({ name: img.name && img.name !== "image.png" ? img.name : t.bildEingefuegt, data: await shrink(img) });
+    };
+    window.addEventListener("paste", paste);
+    return () => window.removeEventListener("paste", paste);
+  }, [draft, t.bildEingefuegt]);
   const [busy, start] = useTransition();
   const [filled, setFilled] = useState<Record<number, string>>({});
   const [sent, sendAction] = useActionState(sendNew, null);
@@ -96,7 +108,7 @@ export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentId
                 <button type="button" onClick={() => setBild(null)}>{t.bildWeg}</button>
               </>
             ) : (
-              <label className="dazu">
+              <label className="dazu" title={t.bildTipp}>
                 {t.bild}
                 <input
                   type="file"

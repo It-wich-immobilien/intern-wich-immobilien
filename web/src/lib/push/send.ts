@@ -3,6 +3,7 @@
 // A message counts as sent once every device was tried; devices that are gone (404/410) are removed.
 import { serviceClient } from "@/lib/supabase/service";
 import { sendPush, vapidKeys } from "./webpush";
+import { inboxCount } from "@/lib/questions/inbox-count";
 
 type Msg = { id: string; user_id: string; title: string; body: string; url: string; question_id: string | null };
 type Device = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; failures: number };
@@ -31,8 +32,10 @@ export async function sendPendingPush(): Promise<{ sent: number; skipped?: strin
     if (!claimed?.length) continue;
     let ok = 0;
     const errors: string[] = [];
+    // the number for the app icon (Niclas 18.12.), counted when the message goes out
+    const badge = await inboxCount(db, m.user_id);
     for (const d of devices.filter((x) => x.user_id === m.user_id)) {
-      const r = await sendPush(d, { title: m.title, body: m.body, url: m.url, tag: m.question_id ?? m.id }, keys);
+      const r = await sendPush(d, { title: m.title, body: m.body, url: m.url, tag: m.question_id ?? m.id, badge }, keys);
       if (r.ok) {
         ok++;
         await db.from("push_devices").update({ last_ok_at: new Date().toISOString(), failures: 0 }).eq("id", d.id);

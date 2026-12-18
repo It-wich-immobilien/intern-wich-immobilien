@@ -1,5 +1,10 @@
 # Changelog
 
+## Bei mir: Zahl im Menü und am App-Symbol, Bild mit Strg + V (18.12.2026, Branch `dev`, WICH-26.1)
+- Niclas 18.12. (Ja): Zahl neben „Bei mir“ im linken Menü (`Sidebar` `counts`) und am App-Symbol (`AppBadge`, Badging API). Zählung `lib/questions/inbox-count.ts` nach derselben Regel wie die Liste (`withWhom`). Jede Handy-Meldung trägt die aktuelle Zahl (`badge`), `sw.js` setzt sie. In „Ansicht als“ zeigt das Symbol die eigene Zahl.
+- Niclas 18.12.: keine Dateien, aber „Bild dazu“ auch mit Strg + V.
+- Doku `doku-updates/2026-12-18a.json`.
+
 ## + Neu: Hinweis „Verbindlich ist nur die deutsche Fassung“, Feldantworten auf Deutsch, Fokus nach Fehler (18.12.2026, Branch `dev`, WICH-26.1)
 - Gelber Hinweis auf der englischen Oberfläche (Eingabe und Prüfschritt): nur die deutsche Fassung ist verbindlich und wird gesendet; darunter der deutsche Text.
 - Antworten in den Feldern werden bei englischer Oberfläche vor dem Senden ins Deutsche übersetzt (`toGerman`).

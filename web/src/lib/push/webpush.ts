@@ -5,7 +5,7 @@
 import { createECDH, createCipheriv, type ECDH, createHmac, createPrivateKey, randomBytes, sign } from "node:crypto";
 
 export type PushTarget = { endpoint: string; p256dh: string; auth: string };
-export type PushPayload = { title: string; body: string; url: string; tag?: string };
+export type PushPayload = { title: string; body: string; url: string; tag?: string; badge?: number };
 export type VapidKeys = { publicKey: string; privateKey: string; subject: string };
 
 const b64u = (b: Buffer) => b.toString("base64url");

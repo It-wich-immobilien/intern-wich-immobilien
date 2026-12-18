@@ -11,6 +11,10 @@ self.addEventListener("push", (event) => {
     data = { title: "Wich Intern", body: event.data ? event.data.text() : "" };
   }
   const title = data.title || "Wich Intern";
+  // the number on the app icon: what is "bei mir" right now (Niclas 18.12.)
+  if (typeof data.badge === "number" && self.navigator && "setAppBadge" in self.navigator) {
+    (data.badge > 0 ? self.navigator.setAppBadge(data.badge) : self.navigator.clearAppBadge()).catch(() => {});
+  }
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || "",

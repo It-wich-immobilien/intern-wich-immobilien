@@ -15,6 +15,8 @@ import { getViewer, OfflineError, type Viewer } from "@/lib/shell/viewer";
 import { OfflineBar, RememberViewer } from "@/components/shell/OfflineBar";
 import { menuFor } from "@/lib/shell/nav";
 import { Sidebar, MenuButton } from "@/components/shell/Sidebar";
+import { AppBadge } from "@/components/shell/AppBadge";
+import { inboxCount } from "@/lib/questions/inbox-count";
 import { BackButton } from "@/components/shell/BackButton";
 import { ThemeToggle, THEME_COOKIE } from "@/components/shell/ThemeToggle";
 import { ViewAsBanner } from "@/components/shell/ViewAsBanner";
@@ -81,6 +83,16 @@ export default async function RootLayout({
     unread = count ?? 0;
   }
 
+  // "Bei mir": the number next to the entry in the menu and on the app icon (Niclas 18.12.)
+  let inbox = 0;
+  let myInbox = 0;
+  if (viewer && !offline && viewer.id && (viewer.roles.includes("management") || viewer.roles.includes("admin"))) {
+    const supabase = await createClient();
+    inbox = await inboxCount(supabase, viewer.id);
+    // the app icon belongs to this device, so it shows the logged-in person, also while viewing as someone else
+    myInbox = viewer.actingAs ? await inboxCount(supabase, viewer.realId) : inbox;
+  }
+
   const bar = (
     <div className="flex shrink-0 items-center gap-1 md:gap-3">
       {viewer && !offline && <NotificationToasts unread={unread} kinds={t.notifications.kinds} closeLabel={t.notifications.close} openLabel={t.notifications.open} soundOnLabel={t.notifications.soundOn} soundOffLabel={t.notifications.soundOff} />}
@@ -115,8 +127,10 @@ export default async function RootLayout({
         )}
         {viewer ? (
           <div className="flex min-h-screen">
+            {!offline && <AppBadge count={myInbox} />}
             <Sidebar
               items={menuFor(viewer.roles, viewer.viewAdmin)}
+              counts={{ inbox }}
               labels={t.shell.nav}
               footer={
                 <div className="space-y-2 px-2 text-sm">

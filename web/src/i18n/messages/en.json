@@ -3425,7 +3425,9 @@
         "uebersetzt": "Olivia (AI) is translating …",
         "gehtDeutsch": "Only the German version is binding.",
         "immerDeutsch": "You can write in German or English. A German version is always what gets sent, including your answers in the fields.",
-        "gehtDeutschText": "This German version is what will be sent. The English translation is for reading only."
+        "gehtDeutschText": "This German version is what will be sent. The English translation is for reading only.",
+        "bildEingefuegt": "Pasted picture",
+        "bildTipp": "Choose a picture or paste it with Ctrl + V"
       },
       "regelnGeld": "Rules & money",
       "lauf": "Go through one by one",
