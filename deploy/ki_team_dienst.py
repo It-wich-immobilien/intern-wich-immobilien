@@ -803,6 +803,8 @@ def main() -> int:
             log(f"Anton Wochenlauf nicht gestartet: {e.read().decode('utf-8', 'replace')[:300]}")
             return 1
         log(f"Anton Wochenlauf: {res['key']} {'(war schon offen)' if res.get('schon_offen') else 'angelegt'}")
+        if res.get("fehler"):
+            log(f"Anton Wochenlauf: alte Bewertung {res['key']} nicht abgeschlossen: {res['fehler'][:300]}")
         return 0
 
     if args.zeigen:

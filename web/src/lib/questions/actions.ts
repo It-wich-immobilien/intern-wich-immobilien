@@ -316,6 +316,36 @@ export async function sendNew(_prev: { error: string } | null, formData: FormDat
   redirect("/bei-mir?m=gesendet");
 }
 
+// Gesendetes ändern (Caleb 21.12.): as long as the other side has not answered, IT changes the text or links a ticket.
+// The other side always sees the newest text; no new phone message.
+export async function editSent(_prev: { error: string } | null, formData: FormData): Promise<{ error: string } | null> {
+  const { as, blocked } = await actingFor();
+  if (blocked) return { error: "previewOnly" };
+  const id = String(formData.get("id") ?? "");
+  const title = String(formData.get("title") ?? "").trim();
+  let kurz = String(formData.get("short") ?? "").trim();
+  let more = String(formData.get("more") ?? "").trim();
+  if (!id || !title) return { error: "missingFields" };
+  const supabase = await createClient();
+  const { data: old } = await supabase.from("ticket_questions").select("ticket_id").eq("id", id).maybeSingle();
+  const ticketKey = String(formData.get("ticket") ?? "");
+  let ticket: string | null = null;
+  if (ticketKey) {
+    const { data: t } = await supabase.from("it_tickets").select("id, title").eq("key", ticketKey).is("deleted_at", null).maybeSingle();
+    if (!t) return { error: "notAllowed" };
+    ticket = t.id;
+    // newly linked: the one line "Es geht um …" (A4), the short text moves to "Mehr Kontext", like at sending
+    if (t.id !== old?.ticket_id && !kurz.startsWith("Es geht um")) {
+      more = [kurz, more].filter(Boolean).join("\n\n");
+      kurz = `Es geht um „${t.title}“.`;
+    }
+  }
+  const { error } = await supabase.rpc("question_edit_sent", { p_id: id, p_title: title, p_short: kurz, p_more: more, p_ticket: ticket, p_as: as });
+  if (error) return { error: code(error.message) };
+  revalidatePath("/", "layout");
+  redirect(`/bei-mir?f=${id}&m=geaendert`);
+}
+
 // ---- phone ----
 export async function pushPublicKey(): Promise<string | null> {
   return vapidKeys()?.publicKey ?? null;
