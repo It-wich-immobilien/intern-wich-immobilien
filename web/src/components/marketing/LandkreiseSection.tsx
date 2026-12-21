@@ -30,7 +30,7 @@ type Antwort = {
   stand: string | null;
 };
 
-export async function LandkreiseSection({ zeitraum }: { zeitraum: LkZeitraum }) {
+export async function LandkreiseSection({ zeitraum, offen: aufgeklappt = false }: { zeitraum: LkZeitraum; offen?: boolean }) {
   const { t, locale } = await getMessages();
   const tl = t.kennzahlen.landkreise;
   const today = new Date();
@@ -128,10 +128,13 @@ export async function LandkreiseSection({ zeitraum }: { zeitraum: LkZeitraum }) 
       </div>
 
       {/* campaign → districts */}
-      <details className="card p-0" open={(a.ohne_kreis?.kampagnen ?? 0) > 0 || offen > 0}>
+      {/* closed unless opened by hand or reached through "zuordnen=lk" (after saving, from a task or a notification);
+          something to do only shows as a note in the heading (Caleb 21.12.) */}
+      <details className="card p-0" open={aufgeklappt}>
         <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 p-4 font-semibold">
           {tl.assignHeading}
-          <span className="text-sm font-normal text-neutral-500">
+          <span className={`inline-flex items-center gap-1 text-sm font-normal ${(a.ohne_kreis?.kampagnen ?? 0) > 0 || offen > 0 ? "text-amber-800 dark:text-amber-300" : "text-neutral-500"}`}>
+            {((a.ohne_kreis?.kampagnen ?? 0) > 0 || offen > 0) && <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden />}
             – {(a.ohne_kreis?.kampagnen ?? 0) > 0
               ? singularOne(tl.withoutDistrict.replace("{n}", num(a.ohne_kreis!.kampagnen)).replace("{eur}", eur(a.ohne_kreis!.ausgaben)))
               : offen > 0 ? tl.openSuggestions.replace("{n}", num(offen)) : tl.allAssigned}

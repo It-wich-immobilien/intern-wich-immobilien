@@ -1,5 +1,9 @@
 # Changelog
 
+## Marketing: Zuordnen-Listen bleiben zu (21.12.2026, Branch `dev`, WICH-7.8)
+- „Kampagnen den Landkreisen zuordnen“ und „Kampagnen zuordnen“ öffnen sich nicht mehr von selbst, wenn etwas offen ist. Offenes steht gelb mit Warnzeichen in der Überschrift.
+- Aufgeklappt nur mit `zuordnen=lk` bzw. `zuordnen=kat` in der Adresse: nach Speichern/Übernehmen, aus „Heute“, aus Vorschlägen und aus der Meldung „neue Kampagne“.
+
 ## Landkreise der Kampagnen von dev nach prod (21.12.2026, Branch `dev`, WICH-7.8)
 - `deploy/kreise_nach_prod.py` (neu, Python, nur Standardbibliothek): kopiert die Zuordnung Kampagne → Landkreise (`meta_kampagnen_kreis`) einmalig von wich-dev nach wich-prod. Ohne Schalter nur Anzeige; `--schreiben` legt fehlende Zeilen an, in prod abweichende bleiben (außer `--ueberschreiben`). wich-dev wird nur gelesen, Schlüssel werden nicht ausgegeben.
 

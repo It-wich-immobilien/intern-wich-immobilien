@@ -52,13 +52,13 @@ type Version = { ticket_id: string; nr: number; body: string; body_en?: string |
 
 const COLS = "id, key, title, team_task, route_step, route_writer, route_checker, route_details, route_waiting, route_question, route_first_pass, updated_at";
 
-export default async function MarketingDashboard({ searchParams }: { searchParams: Promise<{ ok?: string; fehler?: string; alle?: string; tab?: string; sort?: string; q?: string; zr?: string; von?: string; bis?: string; ziel?: string; plan?: string; kat?: string; lk?: string; zeit?: string; sicht?: string; wer?: string; w?: string; search?: string; state?: string; category?: string; order?: string; page?: string }> }) {
+export default async function MarketingDashboard({ searchParams }: { searchParams: Promise<{ ok?: string; fehler?: string; alle?: string; tab?: string; sort?: string; q?: string; zr?: string; von?: string; bis?: string; ziel?: string; plan?: string; kat?: string; lk?: string; zuordnen?: string; zeit?: string; sicht?: string; wer?: string; w?: string; search?: string; state?: string; category?: string; order?: string; page?: string }> }) {
   const { t, locale } = await getMessages();
   const tm = t.marketing_dash;
   const tr = t.route;
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
-  const { ok, fehler, alle, tab, sort, q, zr, von, bis, ziel, plan, kat, lk, zeit, sicht, wer, w, search, state, category, order, page } = await searchParams;
+  const { ok, fehler, alle, tab, sort, q, zr, von, bis, ziel, plan, kat, lk, zuordnen, zeit, sicht, wer, w, search, state, category, order, page } = await searchParams;
   const all = viewer.isAdmin && alle === "1"; // Admins: auch Freigaben anderer sehen
   const isAdmin = viewer.isAdmin && viewer.viewAdmin;
 
@@ -137,7 +137,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
         </header>
         {tabs("kennzahlen")}
         {fehler && <Alert kind="error">{t.tickets.errors[fehler as keyof typeof t.tickets.errors] ?? t.tickets.errors.generic}</Alert>}
-        <KennzahlenSection sort={kpiSort} trichter={{ q, zr, von, bis, ziel, plan }} kat={AD_VIEWS.includes(kat as AdView) ? (kat as AdView) : "verkaeufer"} lk={lk === "12m" ? "12m" : "jahr"} />
+        <KennzahlenSection sort={kpiSort} trichter={{ q, zr, von, bis, ziel, plan }} kat={AD_VIEWS.includes(kat as AdView) ? (kat as AdView) : "verkaeufer"} lk={lk === "12m" ? "12m" : "jahr"} zuordnen={zuordnen} />
       </div>
     );
   }

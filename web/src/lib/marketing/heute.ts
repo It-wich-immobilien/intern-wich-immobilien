@@ -190,7 +190,7 @@ export async function ladeHeute({ viewerId, t, locale }: { viewerId: string; t: 
         art: "zuordnen",
         titel: fill(tv.rules[v.regel].titel, v.z),
         satz: fill(tv.rules[v.regel].satz, v.z),
-        href: `/marketing?tab=kennzahlen#${v.regel === "kategorie" ? "kategorien" : "landkreise"}`,
+        href: `/marketing?tab=kennzahlen&zuordnen=${v.regel === "kategorie" ? "kat#kategorien" : "lk#landkreise"}`,
         ticket: null,
         faellig: null,
         seit: "",
