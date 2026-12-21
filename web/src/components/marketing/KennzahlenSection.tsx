@@ -121,7 +121,7 @@ function host(url: string) {
 }
 
 // Only render for admins (the marketing page checks; the database function checks again).
-export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer", lk = "jahr" }: { sort: KpiSort; trichter?: TrichterParams; kat?: AdView; lk?: LkZeitraum }) {
+export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer", lk = "jahr", zuordnen }: { sort: KpiSort; trichter?: TrichterParams; kat?: AdView; lk?: LkZeitraum; zuordnen?: string }) {
   const { t, locale } = await getMessages();
   const tk = t.kennzahlen;
   const supabase = await createClient();
@@ -234,10 +234,10 @@ export async function KennzahlenSection({ sort, trichter = {}, kat = "verkaeufer
       </section>
 
       {/* per district: spend, leads, mandates, commission per ad euro (Fassung 6, 0078) */}
-      <LandkreiseSection zeitraum={lk} />
+      <LandkreiseSection zeitraum={lk} offen={zuordnen === "lk"} />
 
       {/* per category, each with its own measure (Niclas 07.12.2026, 0069) */}
-      <KategorienSection />
+      <KategorienSection offen={zuordnen === "kat"} />
 
       {/* per month */}
       <section className="space-y-2">

@@ -11,6 +11,7 @@
 // what needs me today, biggest impact first. The AI team view moved to ?tab=team. Others see only the AI team view.
 // Daten: it_tickets / it_ticket_versions mit dem Login der Person (Zeilenschutz), Aktionen: lib/ki-team/routeActions.ts.
 import Link from "next/link";
+import { GlideTabs } from "@/components/ui/motion/GlideTabs";
 import { redirect } from "next/navigation";
 import { Bot, CalendarCheck, CalendarRange, Check, CircleHelp, GalleryHorizontal, GraduationCap, ExternalLink, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, TrendingUp, Wrench } from "lucide-react";
 import { AD_VIEWS, KennzahlenSection, KPI_SORTS, type AdView, type KpiSort } from "@/components/marketing/KennzahlenSection";
@@ -52,20 +53,20 @@ type Version = { ticket_id: string; nr: number; body: string; body_en?: string |
 
 const COLS = "id, key, title, team_task, route_step, route_writer, route_checker, route_details, route_waiting, route_question, route_first_pass, updated_at";
 
-export default async function MarketingDashboard({ searchParams }: { searchParams: Promise<{ ok?: string; fehler?: string; alle?: string; tab?: string; sort?: string; q?: string; zr?: string; von?: string; bis?: string; ziel?: string; plan?: string; kat?: string; lk?: string; zeit?: string; sicht?: string; wer?: string; w?: string; search?: string; state?: string; category?: string; order?: string; page?: string }> }) {
+export default async function MarketingDashboard({ searchParams }: { searchParams: Promise<{ ok?: string; fehler?: string; alle?: string; tab?: string; sort?: string; q?: string; zr?: string; von?: string; bis?: string; ziel?: string; plan?: string; kat?: string; lk?: string; zuordnen?: string; zeit?: string; sicht?: string; wer?: string; w?: string; search?: string; state?: string; category?: string; order?: string; page?: string }> }) {
   const { t, locale } = await getMessages();
   const tm = t.marketing_dash;
   const tr = t.route;
   const viewer = await getViewer();
   if (!viewer) redirect("/anmelden");
-  const { ok, fehler, alle, tab, sort, q, zr, von, bis, ziel, plan, kat, lk, zeit, sicht, wer, w, search, state, category, order, page } = await searchParams;
+  const { ok, fehler, alle, tab, sort, q, zr, von, bis, ziel, plan, kat, lk, zuordnen, zeit, sicht, wer, w, search, state, category, order, page } = await searchParams;
   const all = viewer.isAdmin && alle === "1"; // Admins: auch Freigaben anderer sehen
   const isAdmin = viewer.isAdmin && viewer.viewAdmin;
 
   // tabs (admins only): link styled as active/inactive
   const tabs = (active: "heute" | "plan" | "team" | "kennzahlen" | "ads" | "training") =>
     isAdmin ? (
-      <nav className="tabs-sticky flex gap-2 border-b border-neutral-200 pt-2 dark:border-neutral-800" aria-label={tm.title}>
+      <GlideTabs group="marketing" label={tm.title} className="tabs-sticky flex gap-2 border-b border-neutral-200 pt-2 dark:border-neutral-800">
         {([
           ["heute", "/marketing", CalendarCheck, tm.tabToday],
           ["plan", "/marketing?tab=plan", CalendarRange, tm.tabPlan],
@@ -79,13 +80,13 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
             href={href}
             aria-current={active === key ? "page" : undefined}
             className={`-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium ${
-              active === key ? "border-brand text-brand" : "border-transparent text-neutral-600 hover:text-neutral-900 dark:hover:text-neutral-200"
+              active === key ? "border-transparent text-brand" : "border-transparent text-neutral-600 hover:text-neutral-900 dark:hover:text-neutral-200"
             }`}
           >
             <Icon className="h-4 w-4" aria-hidden /> {label}
           </Link>
         ))}
-      </nav>
+      </GlideTabs>
     ) : null;
 
   // "Heute" is the first tab for admins (also without ?tab)
@@ -137,7 +138,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
         </header>
         {tabs("kennzahlen")}
         {fehler && <Alert kind="error">{t.tickets.errors[fehler as keyof typeof t.tickets.errors] ?? t.tickets.errors.generic}</Alert>}
-        <KennzahlenSection sort={kpiSort} trichter={{ q, zr, von, bis, ziel, plan }} kat={AD_VIEWS.includes(kat as AdView) ? (kat as AdView) : "verkaeufer"} lk={lk === "12m" ? "12m" : "jahr"} />
+        <KennzahlenSection sort={kpiSort} trichter={{ q, zr, von, bis, ziel, plan }} kat={AD_VIEWS.includes(kat as AdView) ? (kat as AdView) : "verkaeufer"} lk={lk === "12m" ? "12m" : "jahr"} zuordnen={zuordnen} />
       </div>
     );
   }

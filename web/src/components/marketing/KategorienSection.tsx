@@ -22,7 +22,7 @@ type Antwort = { von: string; kategorien: Partial<Record<Kat | "ohne", Summe>>; 
 
 const STUFE: Record<Kat, string> = { vertrauen: "1", haus: "2", suchauftrag: "3", erstgespraech: "3", retargeting: "3", personal: "1" };
 
-export async function KategorienSection() {
+export async function KategorienSection({ offen: aufgeklappt = false }: { offen?: boolean } = {}) {
   const { t, locale } = await getMessages();
   const tc = t.kennzahlen.kategorien;
   const supabase = await createClient();
@@ -120,10 +120,12 @@ export async function KategorienSection() {
       )}
 
       {/* assignment per campaign */}
-      <details className="card group p-0" open={!!ohne || vorschlaege > 0}>
+      {/* closed unless opened by hand or reached through "zuordnen=kat"; open work only as a note in the heading (Caleb 21.12.) */}
+      <details className="card group p-0" open={aufgeklappt}>
         <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 p-4 font-semibold">
           {tc.assignHeading}
-          <span className="text-sm font-normal text-neutral-500">
+          <span className={`inline-flex items-center gap-1 text-sm font-normal ${vorschlaege > 0 ? "text-amber-800 dark:text-amber-300" : "text-neutral-500"}`}>
+            {vorschlaege > 0 && <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden />}
             – {vorschlaege > 0 ? tc.assignOpen.replace("{n}", num(vorschlaege)) : tc.assignDone}
           </span>
         </summary>

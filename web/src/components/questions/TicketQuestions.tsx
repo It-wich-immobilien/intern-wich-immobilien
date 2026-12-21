@@ -25,7 +25,7 @@ export async function TicketQuestions({
   const me = viewer.id;
   const fmt = (d: string) =>
     new Date(d).toLocaleString(locale === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
-  const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
+  const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })} €`;
   const errorText = error ? (t.errors as Record<string, string>)[error] : null;
 
   // same signs and colours as in "Bei mir" (package: Frage ?, Info i, Bitte as Aufgabe +)

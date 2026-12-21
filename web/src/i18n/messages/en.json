@@ -1398,7 +1398,9 @@
       "locked": "The ticket is done. The checklist can no longer be changed.",
       "translating": "Translating …",
       "lockedHint": "The checklist is locked since the ticket was done. It can be changed again when the ticket goes back to review."
-    }
+    },
+    "holdToDelete": "Hold to delete",
+    "holdHint": "Hold until the button is full to delete. Letting go early cancels."
   },
   "tasks": {
     "title": "Tasks & tickets",
@@ -3693,7 +3695,10 @@
           "gebucht": "It has been booked since {d} and costs {e} a month.",
           "gekauft": "It was bought on {d}."
         }
-      }
+      },
+      "uebersetzen": "Translating …",
+      "nurDeutsch": "Only the German version is binding.",
+      "nurLesen": "Any translation is for reading only."
     }
   }
 }

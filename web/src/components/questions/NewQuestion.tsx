@@ -88,7 +88,7 @@ export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentId
   const pickedTicket = tickets.find((x) => x.id === picked);
   const linkKey = ticketKey ?? pickedTicket?.key;
   const linkTitle = ticketTitle ?? pickedTicket?.title;
-  const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
+  const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })} €`;
 
   // ---------- 1-17 ----------
   if (!draft) {
@@ -207,9 +207,8 @@ export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentId
         )}
       </div>
       <div className="t-unten">
-        {(sent?.error || (!ready && need.length > 0)) && (
-          <div className="fehl" role="alert">{sent?.error ? (errors[sent.error] ?? errors.generic) : t.pflicht}</div>
-        )}
+        {/* 1-18 has no note under the fields: "Senden" stays inactive until everything is filled in (Caleb 21.12.) */}
+        {sent?.error && <div className="fehl" role="alert">{errors[sent.error] ?? errors.generic}</div>}
         <Send label={t.senden} ready={ready && !translating} />
         <button type="button" className="kn" onClick={() => setDraft(null)}>{t.textAendern}</button>
       </div>

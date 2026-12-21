@@ -1,5 +1,48 @@
 # Changelog
 
+## Kleine Animationen in Wich Intern (21.12.2026, Branch `dev`, WICH-29)
+- Testseite unter Admin wieder entfernt; die Animationen sind jetzt an echten Stellen:
+- Schalter mit Dehnung (`ToggleSwitch`): KI-Team › Steuerung, Team und jeder Assistent an/aus.
+- Gedrückt halten zum Löschen (`HoldToConfirm`, 1,4 s, früher loslassen bricht ab): Ticket löschen, Kommentar löschen. Ersetzt den zweiten Bestätigungs-Knopf.
+- Gleitende Reiter (`GlideTabs`, vorne zuerst, hinten zieht nach): Marketing, Admin, Aufgaben & Tickets.
+- Platzhalter beim Laden schimmern statt zu blinken (`.mo-skel`): alle Seiten, Wiki.
+- Knopf wird Fortschritt (`.mo-prog`): `SubmitButton` (Anmelden, Registrieren, Passwort und andere Formulare mit diesem Knopf).
+- „Bei mir“ unverändert (Grundsatz G, nur nach Absprache mit Niclas). „Bewegung reduzieren“ im System schaltet alles ab.
+
+## Hinweis-Fenster am Handy lesbar (21.12.2026, Branch `dev`, WICH-16)
+- Am Handy stehen Zeichen und Text in der ersten Zeile über die ganze Breite, „Öffnen“, Ton und Schließen darunter. Vorher drückten die Knöpfe den Text auf ein Wort je Zeile zusammen.
+
+## Meldung aufs Handy wie 1-03 (21.12.2026, Branch `dev`, WICH-26.1)
+- Neue Frage, Bitte oder Info: Die Meldung zeigt nur noch die Überschrift (ohne „Frage:“ davor), darunter „2 neue“, wenn mehr als eins wartet. „Wich Intern · jetzt“ setzt das Handy selbst davor. Andere Meldungen (Antwort, Erinnerung, Rückfrage …) bleiben wie bisher.
+
+## Bei mir: Leiste „Gesendet“ in „Der Reihe nach“ über den Knöpfen (21.12.2026, Branch `dev`, WICH-26.1)
+- Nach einer Antwort in „Der Reihe nach“ steht „Gesendet.“ mit „Rückgängig“ direkt über den Antwort-Knöpfen. Seit die Knöpfe unten am Bildschirm kleben, lag die Leiste sonst darunter und war am Handy nicht zu sehen.
+
+## Bei mir am Handy wie die Bildschirme 1-04 bis 1-24 (21.12.2026, Branch `dev`, WICH-26.1)
+- Antworten untereinander wie 1-04: „Ja“ und „Ja, mit Zusatz“ in voller Breite, darunter „Nein“ und „Rückfrage“ nebeneinander. Am Laptop bleibt eine Reihe (laptop-2).
+- Die Leiste unten nur bei Liste, Regeln und Geld (1-01, 1-10, 1-22 bis 1-24); bei einer geöffneten Frage, „Der Reihe nach“, „Antwort ändern“, Rückfrage und „Gilt das immer?“ nicht. Die Frage füllt den Bildschirm, die Knöpfe stehen unten.
+- Leiste und Antwort-Knöpfe kleben am Handy unten am Bildschirm, auch wenn oben Hinweisleisten stehen (Testversion, „Ansicht als“).
+- Beträge mit Cent immer mit zwei Stellen („18,50 €“), ganze Beträge ohne („4 €“).
+- 1-18: kein roter Hinweis unter den Feldern; „Senden“ bleibt inaktiv, bis alles ausgefüllt ist.
+
+## Bei mir auf Englisch: Texte der anderen Seite übersetzt (21.12.2026, Branch `dev`, WICH-26.1)
+- Englische Oberfläche: Überschrift, Satz, Angaben (Name und Wert), „Mehr Kontext“, frühere Rückfragen und die Titel in der Liste übersetzt der Übersetzer des Browsers (keine KI). Gelber Hinweis: nur die deutsche Fassung ist verbindlich. Kann der Browser nicht übersetzen, bleibt Deutsch.
+- `AutoTranslate` mit `className` (behält das Layout), `MoreToggle` lässt den zugeklappten Teil versteckt im Seiteninhalt, damit er mit übersetzt wird.
+
+## Marketing: Zuordnen-Listen bleiben zu (21.12.2026, Branch `dev`, WICH-7.8)
+- „Kampagnen den Landkreisen zuordnen“ und „Kampagnen zuordnen“ öffnen sich nicht mehr von selbst, wenn etwas offen ist. Offenes steht gelb mit Warnzeichen in der Überschrift.
+- Aufgeklappt nur mit `zuordnen=lk` bzw. `zuordnen=kat` in der Adresse: nach Speichern/Übernehmen, aus „Heute“, aus Vorschlägen und aus der Meldung „neue Kampagne“.
+
+## Landkreise der Kampagnen von dev nach prod (21.12.2026, Branch `dev`, WICH-7.8)
+- `deploy/kreise_nach_prod.py` (neu, Python, nur Standardbibliothek): kopiert die Zuordnung Kampagne → Landkreise (`meta_kampagnen_kreis`) einmalig von wich-dev nach wich-prod. Ohne Schalter nur Anzeige; `--schreiben` legt fehlende Zeilen an, in prod abweichende bleiben (außer `--ueberschreiben`). wich-dev wird nur gelesen, Schlüssel werden nicht ausgegeben.
+
+## Bei mir: Reihenfolge der Regeln wie 1-22 (21.12.2026, Branch `dev`, WICH-26.1)
+- Regeln nach Zeit und dann nach Schlüssel sortiert: „Bis 50 € …“ steht immer vor „Was jeden Monat Geld kostet …“. Beide Startregeln haben dieselbe Zeit, deshalb kam die Reihenfolge vorher zufällig.
+- Seite in „Bei mir“: die Rolle „management“ entscheidet, auch wenn die Person zusätzlich „admin“ hat. Vorher bekam Niclas mit beiden Rollen die IT-Seite (ohne „+ Neue Regel“, nur zwei Suchbeispiele). Olivia schreibt für diese Person als Geschäftsführung.
+
+## Livegang 18.12.2026: Server-Doku (Betrieb)
+- Doku `doku-updates/2026-12-18c.json`: „Server und Domain“ mit Tabelle „Geplante Läufe“ (prod und dev), Schlüssel in `.env` und `.env.production.local`, Migrationen 0001–0111, Vergleich von Schlüsseln und crontab vor jedem Pull Request, `tail -n`. Entscheidungslog: welche Läufe auf wich-prod laufen.
+
 ## Prüfliste: „Abbrechen“ im Editor (18.12.2026, Branch `dev`, WICH-28)
 - Nach „Bearbeiten“ steht „Abbrechen“ sofort da, auch ohne Änderung. Vorher kam der Knopf erst nach einer Änderung. Bei einem Vorschlag von Olivia heißt er weiter „Verwerfen“.
 

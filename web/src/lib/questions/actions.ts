@@ -209,7 +209,7 @@ export async function oliviaDraft(text: string): Promise<Draft | null> {
   if (!viewer || !text.trim()) return null;
   // IT & KI first: someone with both roles writes as IT & KI here (Caleb)
   // Olivia always writes German; that is what is sent. English is only a translation to read (translateOlivia).
-  const d = await draftWithOlivia(text, viewer.viewAdmin ? "IT & KI" : "Geschäftsführung", false);
+  const d = await draftWithOlivia(text, viewer.roles.includes("management") ? "Geschäftsführung" : "IT & KI", false);
   if (!d.kosten) return d;
   // money: G1 → info, otherwise a question with exactly Kosten, Wo, Kündigung, Wenn nicht (decided here, not by Olivia)
   const supabase = await createClient();

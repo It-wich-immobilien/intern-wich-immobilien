@@ -85,8 +85,8 @@ export async function startVorschlag(formData: FormData) {
     redirect(`/tickets/${t.key}`);
   }
   // categories are assigned on the same page
-  if (v.regel === "kategorie") redirect(`${BACK}#kategorien`);
-  if (v.regel === "landkreis") redirect(`${BACK}#landkreise`);
+  if (v.regel === "kategorie") redirect(`${BACK}&zuordnen=kat#kategorien`);
+  if (v.regel === "landkreis") redirect(`${BACK}&zuordnen=lk#landkreise`);
 
   const a = aufgabe(v);
   if (!a) redirect(`${back}#vorschlaege`);

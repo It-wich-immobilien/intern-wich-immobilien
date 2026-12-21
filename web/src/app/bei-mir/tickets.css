@@ -513,3 +513,17 @@
 :root.dark .bm .de-hinweis{background:#3a3000;border-color:#7a6300;color:#f3e2a6}
 :root.dark .bm .de-hinweis b,:root.dark .bm .de-hinweis .de-text{color:#fff2c4}
 :root.dark .bm .de-hinweis .de-text{border-color:#7a6300}
+
+/* Phone like 1-04 to 1-21 (Caleb 21.12.): answers stacked as in the package (Ja, Ja mit Zusatz, then Nein + Rückfrage side by side),
+   the item fills the screen so the buttons sit at the bottom; the laptop keeps one row (laptop-2) */
+@media (max-width:767px){
+  .bm .t-unten.wahl{display:grid}
+  .bm .t-unten.wahl .reihe{display:grid}
+  .bm .t-unten.wahl .kn{flex:none;font-size:16px;padding:10px 14px}
+  /* fills the screen below the header; overflow visible so the bar and the buttons stay stuck to the bottom of the screen */
+  .bm.lap{min-height:calc(100dvh - 170px);overflow:visible}
+  .bm .lap-r{min-height:inherit}
+  .bm .lap-k .t-unten{position:sticky;bottom:0;z-index:4}
+  .bm .lap-k{flex:1}
+  .bm .lap-k .t-inhalt{flex:1}
+}

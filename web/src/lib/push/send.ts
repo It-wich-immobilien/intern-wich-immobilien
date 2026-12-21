@@ -8,6 +8,14 @@ import { inboxCount } from "@/lib/questions/inbox-count";
 type Msg = { id: string; user_id: string; title: string; body: string; url: string; question_id: string | null };
 type Device = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; failures: number };
 
+// 1-03: a new Frage, Bitte or Info looks like the package on the phone: the phone shows "Wich Intern · jetzt",
+// the bold line is only the heading, below it how many are new ("2 neue"). Other messages keep their wording.
+const NEW = /^(Frage|Bitte|Info): /;
+export function look(m: Pick<Msg, "title" | "body">, badge: number): { title: string; body: string } {
+  if (!NEW.test(m.title)) return { title: m.title, body: m.body };
+  return { title: m.title.replace(NEW, ""), body: badge > 1 ? `${badge} neue` : "" };
+}
+
 export async function sendPendingPush(): Promise<{ sent: number; skipped?: string }> {
   const keys = vapidKeys();
   if (!keys) return { sent: 0, skipped: "no VAPID keys" };
@@ -35,7 +43,7 @@ export async function sendPendingPush(): Promise<{ sent: number; skipped?: strin
     // the number for the app icon (Niclas 18.12.), counted when the message goes out
     const badge = await inboxCount(db, m.user_id);
     for (const d of devices.filter((x) => x.user_id === m.user_id)) {
-      const r = await sendPush(d, { title: m.title, body: m.body, url: m.url, tag: m.question_id ?? m.id, badge }, keys);
+      const r = await sendPush(d, { ...look(m, badge), url: m.url, tag: m.question_id ?? m.id, badge }, keys);
       if (r.ok) {
         ok++;
         await db.from("push_devices").update({ last_ok_at: new Date().toISOString(), failures: 0 }).eq("id", d.id);

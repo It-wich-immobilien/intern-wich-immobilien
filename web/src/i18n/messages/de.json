@@ -1398,7 +1398,9 @@
       "locked": "Das Ticket ist erledigt. Die Prüfliste lässt sich nicht mehr ändern.",
       "translating": "Wird übersetzt …",
       "lockedHint": "Die Prüfliste ist gesperrt, seit das Ticket erledigt ist. Ändern geht wieder, wenn es zurück zur Prüfung geht."
-    }
+    },
+    "holdToDelete": "Gedrückt halten zum Löschen",
+    "holdHint": "Zum Löschen gedrückt halten, bis der Knopf voll ist. Früher loslassen bricht ab."
   },
   "tasks": {
     "title": "Aufgaben & Tickets",
@@ -3689,7 +3691,10 @@
           "gebucht": "Gebucht ist es seit dem {d} und kostet {e} im Monat.",
           "gekauft": "Gekauft ist es seit dem {d}."
         }
-      }
+      },
+      "uebersetzen": "Übersetzen …",
+      "nurDeutsch": "Verbindlich ist nur die deutsche Fassung.",
+      "nurLesen": "Eine Übersetzung dient nur zum Lesen."
     }
   }
 }

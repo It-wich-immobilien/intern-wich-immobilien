@@ -1,6 +1,7 @@
 // Header of "Aufgaben & Tickets": title, "Neue Aufgabe" (+ "Neue Idee" for Admins/Geschäftsführung) and the tabs
 // Für mich · Von mir vergeben · Zu prüfen · Beteiligt · Ideen · Alle (= all tickets of the company, with filters).
 import Link from "next/link";
+import { GlideTabs } from "@/components/ui/motion/GlideTabs";
 import type { Messages } from "@/i18n/config";
 import { Lightbulb, ListChecks, Plus } from "lucide-react";
 
@@ -51,7 +52,7 @@ export function TasksHeader({
           </Link>
         </div>
       </div>
-      <div className="tabs-sticky flex flex-wrap items-center gap-2 border-b border-neutral-200 py-2">
+      <GlideTabs group="aufgaben" variant="pill" className="tabs-sticky flex flex-wrap items-center gap-2 border-b border-neutral-200 py-2">
         {tabs.map((x) => (
           <Link
             key={x.value}
@@ -59,14 +60,14 @@ export function TasksHeader({
             aria-current={tab === x.value ? "page" : undefined}
             className={
               "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors " +
-              (tab === x.value ? "bg-brand/10 text-brand" : "text-neutral-600 hover:bg-neutral-100")
+              (tab === x.value ? "text-brand" : "text-neutral-600 hover:bg-neutral-100")
             }
           >
             {x.label}
           </Link>
         ))}
         {extra && <span className="ml-auto">{extra}</span>}
-      </div>
+      </GlideTabs>
     </>
   );
 }

@@ -110,16 +110,17 @@ export function NotificationToasts({
       {toasts.map((n) => (
         <div
           key={n.id}
-          className="pointer-events-auto mx-auto flex w-full max-w-6xl items-center gap-4 rounded-2xl border-2 border-brand/40 bg-white px-5 py-4 shadow-2xl dark:border-brand/60 dark:bg-neutral-900"
+          className="pointer-events-auto mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border-2 border-brand/40 bg-white px-4 py-3 shadow-2xl md:flex-nowrap md:gap-4 md:px-5 md:py-4 dark:border-brand/60 dark:bg-neutral-900"
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand/10">
+          {/* phone: icon and text on the first line, the buttons below (the text was one word per line, Caleb 21.12.) */}
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/10 md:h-11 md:w-11">
             <Bell className="h-6 w-6 text-brand" aria-hidden />
           </span>
-          <button type="button" onClick={() => open(n)} className="min-w-0 flex-1 text-left">
+          <button type="button" onClick={() => open(n)} className="min-w-0 flex-1 basis-[calc(100%-3rem)] text-left md:basis-auto">
             <span className="block text-base font-semibold">{kinds[n.kind] ?? n.kind}</span>
             <span className="line-clamp-2 block text-base text-neutral-700 dark:text-neutral-300">{n.title}</span>
           </button>
-          <button type="button" onClick={() => open(n)} className="btn btn-primary shrink-0 px-4 py-2">
+          <button type="button" onClick={() => open(n)} className="btn btn-primary ml-auto shrink-0 px-4 py-2 md:ml-0">
             {openLabel} <ArrowRight className="h-4 w-4" aria-hidden />
           </button>
           <SoundToggle onLabel={soundOnLabel} offLabel={soundOffLabel} />

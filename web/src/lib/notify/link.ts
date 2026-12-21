@@ -3,7 +3,7 @@ export function notificationHref(kind: string, ticketKey: string | null, pagePat
   // „Bitte freigeben“ (KI-Team) öffnet das Marketing-Dashboard – dort gibt Niclas frei (Wunsch 01.12.2026)
   if (kind === "route_approve") return ticketKey ? `/marketing?tab=team#t-${ticketKey}` : "/marketing?tab=team#freigaben";
   // a new Meta campaign asks to be assigned (0079): KPIs page, at the districts
-  if (kind === "kampagne_neu") return "/marketing?tab=kennzahlen#landkreise";
+  if (kind === "kampagne_neu") return "/marketing?tab=kennzahlen&zuordnen=lk#landkreise";
   if (kind === "morgen_check") return "/admin/morgen-check";
   // questions between management and IT & KI (WICH-26.1): answered on "Bei mir"
   if (kind.startsWith("frage_")) return "/bei-mir";

@@ -63,7 +63,7 @@ export type SentenceT = {
   kuendigen: string; gekuendigt: string; gebucht: string; gekauft: string;
 };
 const noEnd = (s: string) => s.replace(/[.!?]+$/, "");
-const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { maximumFractionDigits: 2 })} €`;
+const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })} €`;
 
 // one sentence from the data (demo: satz())
 export function sentence(h: Hit, me: string, isGf: boolean, t: SentenceT, fmt: (d: string) => string, withWhom: (q: Question) => string | null): string {
