@@ -45,7 +45,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const tab: Tab = (["ich", "regeln", "geld", "mehr", "such"] as const).find((x) => x === sp.tab) ?? "ich";
   const me = viewer.id;
-  const isGf = viewer.roles.includes("management") && !viewer.viewAdmin;
+  // the role "management" decides the side, also when the person is admin as well (Niclas has both)
+  const isGf = viewer.roles.includes("management");
   const r: Side = isGf ? "gf" : "it";
   const supabase = await createClient();
   const loc = locale === "de" ? "de-DE" : "en-GB";

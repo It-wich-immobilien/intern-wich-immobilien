@@ -2,7 +2,7 @@
 
 ## Bei mir: Reihenfolge der Regeln wie 1-22 (21.12.2026, Branch `dev`, WICH-26.1)
 - Regeln nach Zeit und dann nach Schlüssel sortiert: „Bis 50 € …“ steht immer vor „Was jeden Monat Geld kostet …“. Beide Startregeln haben dieselbe Zeit, deshalb kam die Reihenfolge vorher zufällig.
-- Live-Version: Niclas sah die IT-Seite von „Bei mir“ (ohne „+ Neue Regel“, nur zwei Suchbeispiele), weil er die Rolle „admin“ hatte. Rolle „admin“ bei Niclas entfernt (Admin → Personen), „management“ bleibt.
+- Seite in „Bei mir“: die Rolle „management“ entscheidet, auch wenn die Person zusätzlich „admin“ hat. Vorher bekam Niclas mit beiden Rollen die IT-Seite (ohne „+ Neue Regel“, nur zwei Suchbeispiele). Olivia schreibt für diese Person als Geschäftsführung.
 
 ## Livegang 18.12.2026: Server-Doku (Betrieb)
 - Doku `doku-updates/2026-12-18c.json`: „Server und Domain“ mit Tabelle „Geplante Läufe“ (prod und dev), Schlüssel in `.env` und `.env.production.local`, Migrationen 0001–0111, Vergleich von Schlüsseln und crontab vor jedem Pull Request, `tail -n`. Entscheidungslog: welche Läufe auf wich-prod laufen.
