@@ -352,7 +352,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   // ---------- 1-22 / 1-23: Regeln ----------
   let regeln: React.ReactNode = null;
   if (tab === "regeln") {
-    const { data: rl } = await supabase.from("ticket_rules").select("id, text, active, created_at, key").eq("active", true).order("created_at");
+    const { data: rl } = await supabase.from("ticket_rules").select("id, text, active, created_at, key").eq("active", true).order("created_at").order("key", { nullsFirst: false });
+    // both starting rules have the same time; "grenzen" before "monatlich" as in 1-22
     const rules = (rl ?? []) as Rule[];
     const open1 = sp.regel && sp.regel !== "neu" ? rules.find((x) => x.id === sp.regel) : undefined;
     const vom = (d: string) => b.vom.replace("{d}", fmtDate(d));
