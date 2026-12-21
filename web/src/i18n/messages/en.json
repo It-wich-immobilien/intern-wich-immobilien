@@ -525,7 +525,8 @@
       "views": "Customer data views",
       "trash": "Recycle bin",
       "akquise": "Akquise move",
-      "morningCheck": "Morning check"
+      "morningCheck": "Morning check",
+      "anim": "Animations"
     },
     "sections": {
       "people": "People",
@@ -791,6 +792,82 @@
         "google_bewertungen": "Google reviews (count, average)",
         "markt_kauffaelle": "Purchases per district and year"
       }
+    },
+    "anim": {
+      "title": "Animations to try out",
+      "intro": "Ten small motions. Nothing here changes data. Try them and decide where they fit in Wich Intern. In “Bei mir” only after agreeing with Niclas.",
+      "whereLabel": "Fits in Wich Intern:",
+      "on": "On",
+      "off": "Off",
+      "hold": "Hold to delete",
+      "deleted": "Deleted",
+      "save": "Save",
+      "saved": "Saved",
+      "reload": "Reload",
+      "menu": "Actions",
+      "edit": "Edit",
+      "copy": "Copy",
+      "archive": "Archive",
+      "searchPh": "Search the wiki …",
+      "tabs": [
+        "Today",
+        "Plan",
+        "AI",
+        "KPIs"
+      ],
+      "skeletonText": "143 leads, €13,162 spent, €0.33 per click.",
+      "items": [
+        {
+          "name": "Toggle squash",
+          "what": "The knob stretches as it slides, then snaps back round.",
+          "where": "AI team › controls (agents on/off), notification sound, morning check subscription."
+        },
+        {
+          "name": "Hold to confirm",
+          "what": "Deletes only after holding for 1.4 seconds. Let go early and it drains back. Safer than an “Are you sure?” dialog.",
+          "where": "Delete ticket, wiki page to trash, delete comment."
+        },
+        {
+          "name": "Magnetic button",
+          "what": "The button leans toward the cursor, the label a bit more.",
+          "where": "At most one main button on the laptop, e.g. “+ New”. Use sparingly."
+        },
+        {
+          "name": "Tab pill glide",
+          "what": "The front edge moves first, the back catches up.",
+          "where": "Marketing (Today, Plan, AI at work, KPIs), admin tabs, period Month · Quarter · Year."
+        },
+        {
+          "name": "Skeleton handoff",
+          "what": "Grey bars shimmer until the data is there. Then the shimmer reveals the content, no hard swap.",
+          "where": "KPIs and Marketing, where Meta and VibeTrack take longer to load."
+        },
+        {
+          "name": "Button to progress",
+          "what": "The button becomes the bar, fills to 100 % and turns back into the button.",
+          "where": "“Write with Olivia”, “Save checklist”, manual Meta fetch."
+        },
+        {
+          "name": "Origin-aware menu",
+          "what": "The menu grows from exactly the button you pressed.",
+          "where": "Bell (notifications), “…” menus on tickets, language and view at the top."
+        },
+        {
+          "name": "Search expand",
+          "what": "The magnifier unrolls into the input field.",
+          "where": "Wiki search at the top, search in “All tickets”."
+        },
+        {
+          "name": "Velocity tilt",
+          "what": "The value bubble swings with how fast you drag.",
+          "where": "Mostly for fun. Possible for target values in KPIs."
+        },
+        {
+          "name": "Liquid heart",
+          "what": "Fills like a glass, sloshes, then settles solid.",
+          "where": "Hardly fits a work tool. At most thumbs up for the IT assistant (ticket WICH-25, T3)."
+        }
+      ]
     }
   },
   "morgenCheck": {

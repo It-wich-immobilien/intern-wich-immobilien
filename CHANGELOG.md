@@ -1,6 +1,9 @@
 # Changelog
 
-## Hinweis-Fenster am Handy lesbar (21.12.2026, Branch `dev`)
+## Admin › Animationen: Testseite (21.12.2026, Branch `dev`)
+- Neue Seite `/admin/animationen` (nur Admins): zehn kleine Animationen zum Ausprobieren, je mit „Passt in Wich Intern“. Ändert keine Daten und nichts an bestehenden Seiten. Reine React- und CSS-Umsetzung, keine neue Bibliothek, „Bewegung reduzieren“ wird beachtet.
+
+## Hinweis-Fenster am Handy lesbar (21.12.2026, Branch `dev`, WICH-16)
 - Am Handy stehen Zeichen und Text in der ersten Zeile über die ganze Breite, „Öffnen“, Ton und Schließen darunter. Vorher drückten die Knöpfe den Text auf ein Wort je Zeile zusammen.
 
 ## Meldung aufs Handy wie 1-03 (21.12.2026, Branch `dev`, WICH-26.1)
