@@ -1,5 +1,14 @@
 # Changelog
 
+## Antons Wochenlauf, Korrektur (21.12.2026, Branch `dev`, WICH-7.9)
+- Migration `0114_anton_alte_bewertung_weg.sql`: Die alte Bewertung wird über `ki_route_move` abgeschlossen. 0112 nutzte ein direktes UPDATE, das `it_tickets_route_guard` sperrt („route status only via route“); der Fehler wurde verschluckt, AUF-7 blieb offen.
+- `deploy/ki_team_dienst.py`: Klappt das Abschließen nicht, steht der Grund im Log.
+
+## Gesendetes ändern (21.12.2026, Branch `dev`, WICH-26.1)
+- IT kann eine gesendete Frage, Info oder Bitte ändern (Überschrift, ein Satz, Mehr Kontext) oder mit einem Ticket verknüpfen, solange die andere Seite noch nicht geantwortet hat. Link „Gesendetes ändern“ im geöffneten Eintrag, neue Seite `/bei-mir/gesendet`. Keine neue Meldung; die andere Seite sieht den neuesten Text. Verlauf: `gesendet_geaendert`, beim Verknüpfen `ticket_verknuepft`.
+- Migration `0113_gesendetes_aendern.sql`: `question_editable`, `question_edit_sent` (prüft Absender, keine Antwort, keine Rückfrage, Status offen/ungelesen).
+- Abweichung vom Baupaket (Grundsatz G): nur auf dev, live erst nach Ja der Geschäftsführung.
+
 ## Antons Wochenlauf hängt nicht mehr an einer alten Bewertung (21.12.2026, Branch `dev`, WICH-7.9)
 - Migration `0112_anton_alte_bewertung.sql`: `anton_anzeigen_start` schließt eine offene Bewertung, die älter als 6 Tage ist, als „veraltet“ ab (Status Erledigt, Eintrag im Verlauf) und startet die neue Woche. Eine Bewertung aus dieser Woche bleibt die einzige offene. Grund: AUF-7 aus KW 49 wartete auf die Freigabe und blockierte jeden Montag („war schon offen“).
 - Lokal getestet: alte Bewertung zu, neue angelegt; zweiter Aufruf in derselben Woche gibt die neue zurück.
