@@ -1,5 +1,8 @@
 # Changelog
 
+## Meldung aufs Handy wie 1-03 (21.12.2026, Branch `dev`, WICH-26.1)
+- Neue Frage, Bitte oder Info: Die Meldung zeigt nur noch die Überschrift (ohne „Frage:“ davor), darunter „2 neue“, wenn mehr als eins wartet. „Wich Intern · jetzt“ setzt das Handy selbst davor. Andere Meldungen (Antwort, Erinnerung, Rückfrage …) bleiben wie bisher.
+
 ## Bei mir: Leiste „Gesendet“ in „Der Reihe nach“ über den Knöpfen (21.12.2026, Branch `dev`, WICH-26.1)
 - Nach einer Antwort in „Der Reihe nach“ steht „Gesendet.“ mit „Rückgängig“ direkt über den Antwort-Knöpfen. Seit die Knöpfe unten am Bildschirm kleben, lag die Leiste sonst darunter und war am Handy nicht zu sehen.
 
