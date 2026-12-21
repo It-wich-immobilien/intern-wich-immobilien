@@ -1,5 +1,8 @@
 # Changelog
 
+## Hinweis-Fenster am Handy lesbar (21.12.2026, Branch `dev`)
+- Am Handy stehen Zeichen und Text in der ersten Zeile über die ganze Breite, „Öffnen“, Ton und Schließen darunter. Vorher drückten die Knöpfe den Text auf ein Wort je Zeile zusammen.
+
 ## Meldung aufs Handy wie 1-03 (21.12.2026, Branch `dev`, WICH-26.1)
 - Neue Frage, Bitte oder Info: Die Meldung zeigt nur noch die Überschrift (ohne „Frage:“ davor), darunter „2 neue“, wenn mehr als eins wartet. „Wich Intern · jetzt“ setzt das Handy selbst davor. Andere Meldungen (Antwort, Erinnerung, Rückfrage …) bleiben wie bisher.
 
