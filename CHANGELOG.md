@@ -1,5 +1,8 @@
 # Changelog
 
+## Bei mir: Leiste „Gesendet“ in „Der Reihe nach“ über den Knöpfen (21.12.2026, Branch `dev`, WICH-26.1)
+- Nach einer Antwort in „Der Reihe nach“ steht „Gesendet.“ mit „Rückgängig“ direkt über den Antwort-Knöpfen. Seit die Knöpfe unten am Bildschirm kleben, lag die Leiste sonst darunter und war am Handy nicht zu sehen.
+
 ## Bei mir am Handy wie die Bildschirme 1-04 bis 1-24 (21.12.2026, Branch `dev`, WICH-26.1)
 - Antworten untereinander wie 1-04: „Ja“ und „Ja, mit Zusatz“ in voller Breite, darunter „Nein“ und „Rückfrage“ nebeneinander. Am Laptop bleibt eine Reihe (laptop-2).
 - Die Leiste unten nur bei Liste, Regeln und Geld (1-01, 1-10, 1-22 bis 1-24); bei einer geöffneten Frage, „Der Reihe nach“, „Antwort ändern“, Rückfrage und „Gilt das immer?“ nicht. Die Frage füllt den Bildschirm, die Knöpfe stehen unten.

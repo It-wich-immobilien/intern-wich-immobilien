@@ -141,7 +141,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   );
 
   // ---------- one item (demo: ticket()) ----------
-  const detail = (q: Question) => {
+  // between: shown right above the answer buttons (the bar after an answer in "Der Reihe nach")
+  const detail = (q: Question, between?: React.ReactNode) => {
     const v = view(q, me, vt, fmtDate, changed);
     const buy = purchaseOf(q);
     // English screen: what the other side wrote is translated by the browser (no AI), the German stays binding (Caleb 21.12.)
@@ -182,6 +183,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
             </MoreToggle>
           )}
         </AutoTranslate>
+        {between}
         <DetailActions
           mode={v.mode}
           id={q.id}
@@ -606,7 +608,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                   {Array.from({ length: walkN }, (_, k) => <i key={k} className={k < pos ? "voll" : k === pos ? "jetzt" : ""} />)}
                 </div>
               </div>
-              {detail(walkCurrent)}
+              {detail(walkCurrent, undoBar)}
             </>
           ) : (
             <>
@@ -618,10 +620,10 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                   {skips.length > 0 ? " " + b.nSpaeter.replace("{n}", n2w(skips.length)) : ""}
                 </p>
               </div>
+              {undoBar}
               <div className="t-unten"><Link href={href("ich")} className="kn h">{b.zurueckZuBeiMir}</Link></div>
             </>
           )}
-          {undoBar}
         </div>
       </div>
     );
