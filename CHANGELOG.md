@@ -3,6 +3,7 @@
 ## Bei mir am Handy wie die Bildschirme 1-04 bis 1-24 (21.12.2026, Branch `dev`, WICH-26.1)
 - Antworten untereinander wie 1-04: „Ja“ und „Ja, mit Zusatz“ in voller Breite, darunter „Nein“ und „Rückfrage“ nebeneinander. Am Laptop bleibt eine Reihe (laptop-2).
 - Die Leiste unten nur bei Liste, Regeln und Geld (1-01, 1-10, 1-22 bis 1-24); bei einer geöffneten Frage, „Der Reihe nach“, „Antwort ändern“, Rückfrage und „Gilt das immer?“ nicht. Die Frage füllt den Bildschirm, die Knöpfe stehen unten.
+- Leiste und Antwort-Knöpfe kleben am Handy unten am Bildschirm, auch wenn oben Hinweisleisten stehen (Testversion, „Ansicht als“).
 - Beträge mit Cent immer mit zwei Stellen („18,50 €“), ganze Beträge ohne („4 €“).
 - 1-18: kein roter Hinweis unter den Feldern; „Senden“ bleibt inaktiv, bis alles ausgefüllt ist.
 
