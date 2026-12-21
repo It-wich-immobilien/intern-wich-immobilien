@@ -1,5 +1,8 @@
 # Changelog
 
+## Landkreise der Kampagnen von dev nach prod (21.12.2026, Branch `dev`, WICH-7.8)
+- `deploy/kreise_nach_prod.py` (neu, Python, nur Standardbibliothek): kopiert die Zuordnung Kampagne → Landkreise (`meta_kampagnen_kreis`) einmalig von wich-dev nach wich-prod. Ohne Schalter nur Anzeige; `--schreiben` legt fehlende Zeilen an, in prod abweichende bleiben (außer `--ueberschreiben`). wich-dev wird nur gelesen, Schlüssel werden nicht ausgegeben.
+
 ## Bei mir: Reihenfolge der Regeln wie 1-22 (21.12.2026, Branch `dev`, WICH-26.1)
 - Regeln nach Zeit und dann nach Schlüssel sortiert: „Bis 50 € …“ steht immer vor „Was jeden Monat Geld kostet …“. Beide Startregeln haben dieselbe Zeit, deshalb kam die Reihenfolge vorher zufällig.
 - Seite in „Bei mir“: die Rolle „management“ entscheidet, auch wenn die Person zusätzlich „admin“ hat. Vorher bekam Niclas mit beiden Rollen die IT-Seite (ohne „+ Neue Regel“, nur zwei Suchbeispiele). Olivia schreibt für diese Person als Geschäftsführung.
