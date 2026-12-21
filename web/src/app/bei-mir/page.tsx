@@ -53,7 +53,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const loc = locale === "de" ? "de-DE" : "en-GB";
   const en = locale === "en";
   const fmtDate = (d: string) => new Date(d).toLocaleDateString(loc, { day: "numeric", month: "long", timeZone: "Europe/Berlin" });
-  const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
+  const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })} €`;
   const href = (tb: Tab, extra = "") => `/bei-mir${tb === "ich" ? "" : `?tab=${tb}`}${extra ? `${tb === "ich" ? "?" : "&"}${extra}` : ""}`;
 
   // everything open that I am part of; done ones only when opened directly (from the ticket page)
@@ -686,7 +686,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       <div className="lap-r">
         {tabs}
         {body}
-        {phoneNav}
+        {!(sp.f || walkN > 0 || sp.aendern || sp.rfrage || sp.immer) && phoneNav}
       </div>
     </div>
   );

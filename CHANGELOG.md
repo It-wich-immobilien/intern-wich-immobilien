@@ -1,5 +1,11 @@
 # Changelog
 
+## Bei mir am Handy wie die Bildschirme 1-04 bis 1-24 (21.12.2026, Branch `dev`, WICH-26.1)
+- Antworten untereinander wie 1-04: „Ja“ und „Ja, mit Zusatz“ in voller Breite, darunter „Nein“ und „Rückfrage“ nebeneinander. Am Laptop bleibt eine Reihe (laptop-2).
+- Die Leiste unten nur bei Liste, Regeln und Geld (1-01, 1-10, 1-22 bis 1-24); bei einer geöffneten Frage, „Der Reihe nach“, „Antwort ändern“, Rückfrage und „Gilt das immer?“ nicht. Die Frage füllt den Bildschirm, die Knöpfe stehen unten.
+- Beträge mit Cent immer mit zwei Stellen („18,50 €“), ganze Beträge ohne („4 €“).
+- 1-18: kein roter Hinweis unter den Feldern; „Senden“ bleibt inaktiv, bis alles ausgefüllt ist.
+
 ## Bei mir auf Englisch: Texte der anderen Seite übersetzt (21.12.2026, Branch `dev`, WICH-26.1)
 - Englische Oberfläche: Überschrift, Satz, Angaben (Name und Wert), „Mehr Kontext“, frühere Rückfragen und die Titel in der Liste übersetzt der Übersetzer des Browsers (keine KI). Gelber Hinweis: nur die deutsche Fassung ist verbindlich. Kann der Browser nicht übersetzen, bleibt Deutsch.
 - `AutoTranslate` mit `className` (behält das Layout), `MoreToggle` lässt den zugeklappten Teil versteckt im Seiteninhalt, damit er mit übersetzt wird.
