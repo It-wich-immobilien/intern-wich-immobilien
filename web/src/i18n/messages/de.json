@@ -3689,7 +3689,10 @@
           "gebucht": "Gebucht ist es seit dem {d} und kostet {e} im Monat.",
           "gekauft": "Gekauft ist es seit dem {d}."
         }
-      }
+      },
+      "uebersetzen": "Übersetzen …",
+      "nurDeutsch": "Verbindlich ist nur die deutsche Fassung.",
+      "nurLesen": "Eine Übersetzung dient nur zum Lesen."
     }
   }
 }

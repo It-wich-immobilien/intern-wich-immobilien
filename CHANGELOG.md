@@ -1,5 +1,9 @@
 # Changelog
 
+## Bei mir auf Englisch: Texte der anderen Seite übersetzt (21.12.2026, Branch `dev`, WICH-26.1)
+- Englische Oberfläche: Überschrift, Satz, Angaben (Name und Wert), „Mehr Kontext“, frühere Rückfragen und die Titel in der Liste übersetzt der Übersetzer des Browsers (keine KI). Gelber Hinweis: nur die deutsche Fassung ist verbindlich. Kann der Browser nicht übersetzen, bleibt Deutsch.
+- `AutoTranslate` mit `className` (behält das Layout), `MoreToggle` lässt den zugeklappten Teil versteckt im Seiteninhalt, damit er mit übersetzt wird.
+
 ## Marketing: Zuordnen-Listen bleiben zu (21.12.2026, Branch `dev`, WICH-7.8)
 - „Kampagnen den Landkreisen zuordnen“ und „Kampagnen zuordnen“ öffnen sich nicht mehr von selbst, wenn etwas offen ist. Offenes steht gelb mit Warnzeichen in der Überschrift.
 - Aufgeklappt nur mit `zuordnen=lk` bzw. `zuordnen=kat` in der Adresse: nach Speichern/Übernehmen, aus „Heute“, aus Vorschlägen und aus der Meldung „neue Kampagne“.

@@ -3693,7 +3693,10 @@
           "gebucht": "It has been booked since {d} and costs {e} a month.",
           "gekauft": "It was bought on {d}."
         }
-      }
+      },
+      "uebersetzen": "Translating …",
+      "nurDeutsch": "Only the German version is binding.",
+      "nurLesen": "Any translation is for reading only."
     }
   }
 }

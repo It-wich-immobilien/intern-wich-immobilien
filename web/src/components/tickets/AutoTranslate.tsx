@@ -11,8 +11,8 @@ type TranslatorApi = {
   create: (o: { sourceLanguage: string; targetLanguage: string }) => Promise<TranslatorLike>;
 };
 
-export function AutoTranslate({ active, busyLabel, fallback, children }: {
-  active: boolean; busyLabel: string; fallback?: React.ReactNode; children: React.ReactNode;
+export function AutoTranslate({ active, busyLabel, fallback, className, children }: {
+  active: boolean; busyLabel: string; fallback?: React.ReactNode; className?: string; children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"busy" | "done" | "off">(active ? "busy" : "off");
@@ -41,9 +41,9 @@ export function AutoTranslate({ active, busyLabel, fallback, children }: {
     };
   }, [active]);
   return (
-    <div ref={ref} aria-busy={state === "busy"}>
+    <div ref={ref} aria-busy={state === "busy"} style={className ? { display: "contents" } : undefined}>
       {state === "busy" && <p className="text-sm text-neutral-500">{busyLabel}</p>}
-      <div style={state === "busy" ? { display: "none" } : undefined}>{children}</div>
+      <div className={className} style={state === "busy" ? { display: "none" } : undefined}>{children}</div>
       {state === "off" && fallback}
     </div>
   );

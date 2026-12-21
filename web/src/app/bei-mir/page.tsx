@@ -13,6 +13,7 @@ import { DetailActions } from "@/components/questions/DetailActions";
 import { MoreToggle } from "@/components/questions/MoreToggle";
 import { PendingButton } from "@/components/questions/PendingButton";
 import { UndoBar } from "@/components/questions/UndoBar";
+import { AutoTranslate } from "@/components/tickets/AutoTranslate";
 import { Q_SELECT, type Question } from "@/components/questions/types";
 import { addRule, answerQuestion, answerFollowup, ruleFromAnswer, setRule } from "@/lib/questions/actions";
 import { find, ruleFor, sentence, type Ticket as STicket } from "@/lib/questions/search";
@@ -50,6 +51,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const r: Side = isGf ? "gf" : "it";
   const supabase = await createClient();
   const loc = locale === "de" ? "de-DE" : "en-GB";
+  const en = locale === "en";
   const fmtDate = (d: string) => new Date(d).toLocaleDateString(loc, { day: "numeric", month: "long", timeZone: "Europe/Berlin" });
   const eur = (n: number) => `${Number(n).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
   const href = (tb: Tab, extra = "") => `/bei-mir${tb === "ich" ? "" : `?tab=${tb}`}${extra ? `${tb === "ich" ? "?" : "&"}${extra}` : ""}`;
@@ -142,41 +144,44 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const detail = (q: Question) => {
     const v = view(q, me, vt, fmtDate, changed);
     const buy = purchaseOf(q);
+    // English screen: what the other side wrote is translated by the browser (no AI), the German stays binding (Caleb 21.12.)
+    const tr = en ? { "data-tr": "" } : {};
     return (
       <>
-        <div className={`t-inhalt z-${v.art}`}>
+        <AutoTranslate key={`${locale}-${q.id}-${q.updated_at ?? ""}`} active={en} busyLabel={b.uebersetzen} className={`t-inhalt z-${v.art}`}>
           <div className="t-marke"><i className="zei" aria-hidden="true">{ZEI[v.art]}</i>{b.art[v.art]}</div>
-          <h3>{v.kopf}</h3>
+          <h3 {...tr}>{v.kopf}</h3>
           {v.neukarte && (
             <div className="neukarte">
               <small>{b.antwortet.replace("{wer}", b.wer[v.neukarte.wer])}</small>
-              <p>{withMail(v.neukarte.text)}</p>
+              <p {...(v.neukarte.text.includes("@") ? {} : tr)}>{withMail(v.neukarte.text)}</p>
               <small>{b.gefragtWar.replace("{f}", v.neukarte.frage)}</small>
             </div>
           )}
-          {v.kurz && <p className="t-kurz">{v.kurz}</p>}
+          {v.kurz && <p className="t-kurz" {...tr}>{v.kurz}</p>}
           {v.facts.length > 0 && (
             <dl className="fakten">
               {v.facts.map((f, i) => (
-                <div key={i}><dt>{f.name}</dt><dd>{withMail(f.wert)}</dd></div>
+                <div key={i}><dt {...tr}>{f.name}</dt><dd {...(f.wert.includes("@") ? {} : tr)}>{withMail(f.wert)}</dd></div>
               ))}
             </dl>
           )}
+          {en && <div className="de-hinweis" role="note"><b>{b.nurDeutsch}</b><span>{b.nurLesen}</span></div>}
           {(q.images ?? []).map((p) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img key={p} className="foto" src={`/bei-mir/bild/${p}`} alt={b.bildAlt} />
           ))}
           {q.more_context && !q.followup_at && (
             <MoreToggle open={b.mehr} close={b.weniger}>
-              <div className="mehrtext"><div style={{ whiteSpace: "pre-wrap" }}>{q.more_context}</div></div>
+              <div className="mehrtext"><div style={{ whiteSpace: "pre-wrap" }} {...tr}>{q.more_context}</div></div>
             </MoreToggle>
           )}
           {pairs.length > 0 && !(q.followup_at && pairs.length === 1 && !pairs[0][1]) && (
             <MoreToggle open={b.frueher} close={b.frueherZu}>
-              <div className="paare">{pairs.map(([fr, an], i) => <div key={i}><b>{fr}</b>{withMail(an)}</div>)}</div>
+              <div className="paare">{pairs.map(([fr, an], i) => <div key={i}><b {...tr}>{fr}</b>{an.includes("@") ? withMail(an) : <span {...tr}>{an}</span>}</div>)}</div>
             </MoreToggle>
           )}
-        </div>
+        </AutoTranslate>
         <DetailActions
           mode={v.mode}
           id={q.id}
@@ -300,7 +305,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   // ---------- the list (1-01, 1-02) ----------
   const group = (q: Question) => (lesen(q) ? b.grLesen : r === "gf" ? b.grAntwort : b.grTun);
   const liste = (
-    <div className="s-inhalt">
+    <AutoTranslate key={`${locale}-${ich.map((q) => q.id + (q.updated_at ?? "")).join(",")}`} active={en} busyLabel={b.uebersetzen} className="s-inhalt">
       <div className="kopfz"><h3>{b.beiMir}</h3><Link className="lupe md:hidden" href={href("such")}>{b.suchen}</Link></div>
       {banner}
       <PushToggle quiet t={tq.push} />
@@ -319,7 +324,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                 {head && <h4 className="gr"><span>{g}</span>{ich.filter((x) => group(x) === g).length}</h4>}
                 <Link href={href("ich", `f=${q.id}`)} className={`ball z-${a}${selected?.id === q.id ? " gewaehlt" : ""}`}>
                   <i className="zei" aria-hidden="true">{ZEI[a]}</i>
-                  <span>{q.followup_at && withWhom(q) === me ? q.followup_text : q.title}<small>{b.art[a]}{age}</small></span>
+                  <span><span {...(en ? { "data-tr": "" } : {})}>{q.followup_at && withWhom(q) === me ? q.followup_text : q.title}</span><small>{b.art[a]}{age}</small></span>
                   <em className="pf" aria-hidden="true">›</em>
                 </Link>
               </div>
@@ -327,7 +332,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           })}
         </>
       )}
-    </div>
+    </AutoTranslate>
   );
 
   const erledigtListe = (

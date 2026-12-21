@@ -9,7 +9,8 @@ export function MoreToggle({ open: openLabel, close, children }: { open: string;
       <button type="button" className="mehr" onClick={() => setOpen(!open)} aria-expanded={open}>
         {open ? close : openLabel}
       </button>
-      {open && children}
+      {/* always in the page (hidden while closed), so the browser translation also covers it */}
+      <div style={open ? { display: "contents" } : { display: "none" }}>{children}</div>
     </>
   );
 }
