@@ -1,7 +1,13 @@
 # Changelog
 
-## Admin › Animationen: Testseite (21.12.2026, Branch `dev`)
-- Neue Seite `/admin/animationen` (nur Admins): zehn kleine Animationen zum Ausprobieren, je mit „Passt in Wich Intern“. Ändert keine Daten und nichts an bestehenden Seiten. Reine React- und CSS-Umsetzung, keine neue Bibliothek, „Bewegung reduzieren“ wird beachtet.
+## Kleine Animationen in Wich Intern (21.12.2026, Branch `dev`, WICH-29)
+- Testseite unter Admin wieder entfernt; die Animationen sind jetzt an echten Stellen:
+- Schalter mit Dehnung (`ToggleSwitch`): KI-Team › Steuerung, Team und jeder Assistent an/aus.
+- Gedrückt halten zum Löschen (`HoldToConfirm`, 1,4 s, früher loslassen bricht ab): Ticket löschen, Kommentar löschen. Ersetzt den zweiten Bestätigungs-Knopf.
+- Gleitende Reiter (`GlideTabs`, vorne zuerst, hinten zieht nach): Marketing, Admin, Aufgaben & Tickets.
+- Platzhalter beim Laden schimmern statt zu blinken (`.mo-skel`): alle Seiten, Wiki.
+- Knopf wird Fortschritt (`.mo-prog`): `SubmitButton` (Anmelden, Registrieren, Passwort und andere Formulare mit diesem Knopf).
+- „Bei mir“ unverändert (Grundsatz G, nur nach Absprache mit Niclas). „Bewegung reduzieren“ im System schaltet alles ab.
 
 ## Hinweis-Fenster am Handy lesbar (21.12.2026, Branch `dev`, WICH-16)
 - Am Handy stehen Zeichen und Text in der ersten Zeile über die ganze Breite, „Öffnen“, Ton und Schließen darunter. Vorher drückten die Knöpfe den Text auf ein Wort je Zeile zusammen.

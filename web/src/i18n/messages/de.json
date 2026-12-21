@@ -525,8 +525,7 @@
       "views": "Einsicht Kundendaten",
       "trash": "Papierkorb",
       "akquise": "Akquise-Umzug",
-      "morningCheck": "Morgen-Check",
-      "anim": "Animationen"
+      "morningCheck": "Morgen-Check"
     },
     "sections": {
       "people": "Personen",
@@ -792,82 +791,6 @@
         "google_bewertungen": "Google-Bewertungen (Anzahl, Schnitt)",
         "markt_kauffaelle": "Kauffälle je Landkreis und Jahr"
       }
-    },
-    "anim": {
-      "title": "Animationen zum Ausprobieren",
-      "intro": "Zehn kleine Bewegungen. Hier ändert sich nichts an Daten. Ausprobieren und entscheiden, wo sie in Wich Intern passen. In „Bei mir“ nur nach Absprache mit Niclas.",
-      "whereLabel": "Passt in Wich Intern:",
-      "on": "An",
-      "off": "Aus",
-      "hold": "Gedrückt halten zum Löschen",
-      "deleted": "Gelöscht",
-      "save": "Speichern",
-      "saved": "Gespeichert",
-      "reload": "Neu laden",
-      "menu": "Aktionen",
-      "edit": "Bearbeiten",
-      "copy": "Kopieren",
-      "archive": "Archivieren",
-      "searchPh": "Wiki durchsuchen …",
-      "tabs": [
-        "Heute",
-        "Plan",
-        "KI",
-        "Kennzahlen"
-      ],
-      "skeletonText": "143 Leads, 13.162 € Ausgaben, 0,33 € je Klick.",
-      "items": [
-        {
-          "name": "Schalter mit Dehnung",
-          "what": "Der Knopf dehnt sich beim Gleiten und schnappt rund zurück.",
-          "where": "KI-Team › Steuerung (Agenten an/aus), Ton bei Meldungen, Morgen-Check-Abo."
-        },
-        {
-          "name": "Gedrückt halten zum Bestätigen",
-          "what": "Erst nach 1,4 Sekunden Halten wird gelöscht. Früher loslassen läuft zurück. Sicherer als ein Fenster mit „Wirklich?“.",
-          "where": "Ticket löschen, Wiki-Seite in den Papierkorb, Kommentar löschen."
-        },
-        {
-          "name": "Magnet-Knopf",
-          "what": "Der Knopf neigt sich zum Mauszeiger, die Schrift noch etwas mehr.",
-          "where": "Höchstens ein Hauptknopf am Laptop, zum Beispiel „+ Neu“. Sparsam einsetzen."
-        },
-        {
-          "name": "Gleitende Reiter",
-          "what": "Die Markierung zieht vorne zuerst, hinten zieht sie nach.",
-          "where": "Marketing (Heute, Plan, KI bei der Arbeit, Kennzahlen), Admin-Reiter, Zeitraum Monat · Quartal · Jahr."
-        },
-        {
-          "name": "Platzhalter, der den Inhalt zeigt",
-          "what": "Graue Balken schimmern, bis die Daten da sind. Dann deckt der Schimmer den Inhalt auf, ohne harten Wechsel.",
-          "where": "Kennzahlen und Marketing, wo Meta und VibeTrack länger laden."
-        },
-        {
-          "name": "Knopf wird Fortschritt",
-          "what": "Der Knopf wird zum Balken, füllt sich bis 100 % und wird wieder zum Knopf.",
-          "where": "„Mit Olivia schreiben“, „Prüfliste speichern“, Meta-Abruf von Hand."
-        },
-        {
-          "name": "Menü aus dem Knopf",
-          "what": "Das Menü wächst genau aus dem Knopf, den man gedrückt hat.",
-          "where": "Glocke (Benachrichtigungen), „…“-Menüs an Tickets, Sprache und Ansicht oben."
-        },
-        {
-          "name": "Suche klappt auf",
-          "what": "Die Lupe rollt sich zum Eingabefeld aus.",
-          "where": "Wiki-Suche oben, Suche in „Alle Tickets“."
-        },
-        {
-          "name": "Schieber mit Schwung",
-          "what": "Die Wertanzeige schwingt mit, je schneller man zieht.",
-          "where": "Eher Spielerei. Denkbar bei Zielwerten in Kennzahlen."
-        },
-        {
-          "name": "Flüssiges Herz",
-          "what": "Füllt sich wie ein Glas, schwappt und wird dann fest.",
-          "where": "Passt kaum zu einem Arbeitswerkzeug. Höchstens Daumen hoch beim IT-Assistenten (Ticket WICH-25, T3)."
-        }
-      ]
     }
   },
   "morgenCheck": {
@@ -1475,7 +1398,9 @@
       "locked": "Das Ticket ist erledigt. Die Prüfliste lässt sich nicht mehr ändern.",
       "translating": "Wird übersetzt …",
       "lockedHint": "Die Prüfliste ist gesperrt, seit das Ticket erledigt ist. Ändern geht wieder, wenn es zurück zur Prüfung geht."
-    }
+    },
+    "holdToDelete": "Gedrückt halten zum Löschen",
+    "holdHint": "Zum Löschen gedrückt halten, bis der Knopf voll ist. Früher loslassen bricht ab."
   },
   "tasks": {
     "title": "Aufgaben & Tickets",

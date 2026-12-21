@@ -110,3 +110,33 @@ main [id] {
 @utility label-sm {
   @apply text-xs font-medium uppercase tracking-wide text-brand-grey;
 }
+
+/* ---------- small animations (WICH-29, Caleb 21.12.2026) ---------- */
+/* 1 switch: knob stretches while sliding, snaps back round */
+.mo-switch{position:relative;display:inline-block;flex:none;width:52px;height:30px;border-radius:999px;background:#d4d4d8;transition:background .25s}
+.mo-switch.on{background:var(--color-brand)}
+.mo-switch i{position:absolute;top:3px;left:3px;height:24px;width:24px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .28s cubic-bezier(.3,1.4,.5,1),width .14s ease-out}
+.mo-switch.on i{left:25px}
+.mo-switch.moving i{width:32px}
+.mo-switch.on.moving i{left:17px}
+.mo-switch:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px}
+/* 2 hold to confirm */
+.mo-hold{position:relative;overflow:hidden;display:inline-flex;align-items:center;border-radius:.5rem;padding:.5rem .9rem;background:#fee2e2;color:#991b1b;font-weight:600;font-size:.875rem;user-select:none;-webkit-user-select:none;touch-action:none}
+.mo-hold b{position:absolute;inset:0;background:#b91c1c;transform-origin:left;transform:scaleX(var(--p,0))}
+.mo-hold span{position:relative;display:inline-flex;align-items:center;gap:.5rem}
+.mo-hold[data-full] span{color:#fff}
+/* 4 tabs: sliding marker */
+.mo-glide{position:absolute;pointer-events:none}
+.mo-tabs-line .mo-glide{bottom:-1px;height:2px;background:currentColor;color:var(--color-brand)}
+.mo-tabs-pill .mo-glide{top:.5rem;bottom:.5rem;border-radius:.5rem;background:color-mix(in srgb,var(--color-brand) 10%,transparent)}
+.mo-tabs-pill > a{position:relative}
+/* 5 loading placeholder: shimmer instead of blinking */
+.mo-skel{background:linear-gradient(90deg,#e5e5e5 0%,#f4f4f5 40%,#e5e5e5 80%);background-size:300% 100%;animation:mo-shim 1.3s linear infinite}
+.dark .mo-skel{background:linear-gradient(90deg,#27272a 0%,#3f3f46 40%,#27272a 80%);background-size:300% 100%}
+@keyframes mo-shim{from{background-position:100% 0}to{background-position:-200% 0}}
+/* 6 button becomes progress */
+.mo-prog{position:relative;overflow:hidden;isolation:isolate}
+.mo-prog > .mo-fill{position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.28);transform-origin:left;transform:scaleX(0)}
+.mo-prog[data-busy="1"] > .mo-fill{animation:mo-fill 6s cubic-bezier(.1,.7,.2,1) forwards}
+@keyframes mo-fill{to{transform:scaleX(.92)}}
+@media (prefers-reduced-motion:reduce){.mo-switch i,.mo-glide{transition:none!important}.mo-skel,.mo-prog > .mo-fill{animation:none!important}}

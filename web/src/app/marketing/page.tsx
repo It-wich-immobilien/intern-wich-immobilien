@@ -11,6 +11,7 @@
 // what needs me today, biggest impact first. The AI team view moved to ?tab=team. Others see only the AI team view.
 // Daten: it_tickets / it_ticket_versions mit dem Login der Person (Zeilenschutz), Aktionen: lib/ki-team/routeActions.ts.
 import Link from "next/link";
+import { GlideTabs } from "@/components/ui/motion/GlideTabs";
 import { redirect } from "next/navigation";
 import { Bot, CalendarCheck, CalendarRange, Check, CircleHelp, GalleryHorizontal, GraduationCap, ExternalLink, Megaphone, Pencil, Send, ShieldAlert, ShieldCheck, TrendingUp, Wrench } from "lucide-react";
 import { AD_VIEWS, KennzahlenSection, KPI_SORTS, type AdView, type KpiSort } from "@/components/marketing/KennzahlenSection";
@@ -65,7 +66,7 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
   // tabs (admins only): link styled as active/inactive
   const tabs = (active: "heute" | "plan" | "team" | "kennzahlen" | "ads" | "training") =>
     isAdmin ? (
-      <nav className="tabs-sticky flex gap-2 border-b border-neutral-200 pt-2 dark:border-neutral-800" aria-label={tm.title}>
+      <GlideTabs group="marketing" label={tm.title} className="tabs-sticky flex gap-2 border-b border-neutral-200 pt-2 dark:border-neutral-800">
         {([
           ["heute", "/marketing", CalendarCheck, tm.tabToday],
           ["plan", "/marketing?tab=plan", CalendarRange, tm.tabPlan],
@@ -79,13 +80,13 @@ export default async function MarketingDashboard({ searchParams }: { searchParam
             href={href}
             aria-current={active === key ? "page" : undefined}
             className={`-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium ${
-              active === key ? "border-brand text-brand" : "border-transparent text-neutral-600 hover:text-neutral-900 dark:hover:text-neutral-200"
+              active === key ? "border-transparent text-brand" : "border-transparent text-neutral-600 hover:text-neutral-900 dark:hover:text-neutral-200"
             }`}
           >
             <Icon className="h-4 w-4" aria-hidden /> {label}
           </Link>
         ))}
-      </nav>
+      </GlideTabs>
     ) : null;
 
   // "Heute" is the first tab for admins (also without ?tab)

@@ -21,6 +21,7 @@ import { PriorityBadge, TicketStatusBadge } from "@/components/tickets/Badges";
 import { CommentBox } from "@/components/tickets/CommentBox";
 import { DiffText } from "@/components/tickets/DiffText";
 import { Alert } from "@/components/ui/Alert";
+import { HoldToConfirm } from "@/components/ui/motion/HoldToConfirm";
 import { LAST_LIST_COOKIE } from "@/lib/shell/lastList";
 import { RouteBox } from "@/components/ki-team/RouteBox";
 import { AntonPunkte } from "@/components/ki-team/AntonPunkte";
@@ -659,9 +660,8 @@ export default async function TicketPage({
                                 <input type="hidden" name="comment" value={item.comment.id} />
                                 <input type="hidden" name="key" value={ticket.key} />
                                 <span>{tt.deleteCommentConfirm}</span>
-                                <button type="submit" className="rounded-md bg-red-700 px-2 py-1 font-medium text-white hover:bg-red-800">
-                                  {tt.deleteCommentYes}
-                                </button>
+                                {/* WICH-29: hold to delete instead of a second click */}
+                                <HoldToConfirm label={tt.holdToDelete} />
                               </form>
                             </details>
                           )}
@@ -956,9 +956,9 @@ export default async function TicketPage({
               <form action={deleteTicketForm} className="mt-3">
                 <input type="hidden" name="id" value={ticket.id} />
                 <input type="hidden" name="key" value={ticket.key} />
-                <button type="submit" className="btn bg-red-700 text-white hover:bg-red-800">
-                  <Trash2 className="h-4 w-4" aria-hidden /> {t.ideas.del.confirm.replace("{key}", ticket.key)}
-                </button>
+                {/* WICH-29: hold to delete, letting go early cancels */}
+                <HoldToConfirm label={t.ideas.del.confirm.replace("{key}", ticket.key)} />
+                <p className="mt-1 text-xs text-red-900/80">{tt.holdHint}</p>
               </form>
             </details>
           )}

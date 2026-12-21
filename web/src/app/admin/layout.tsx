@@ -27,7 +27,6 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           { href: "/admin/papierkorb", label: t.admin.tabs.trash },
           { href: "/admin/akquise", label: t.admin.tabs.akquise },
           { href: "/admin/morgen-check", label: t.admin.tabs.morningCheck },
-          { href: "/admin/animationen", label: t.admin.tabs.anim },
         ]}
       />
       {children}

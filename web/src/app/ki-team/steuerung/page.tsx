@@ -3,6 +3,7 @@
 // er bekommt nur Arbeit, wenn das Team UND der Assistent eingeschaltet sind und das Budget nicht erreicht ist.
 // Daten: ki_control_get (0053). Kosten kommen echt von OpenRouter (US-Dollar), umgerechnet in Euro.
 import Link from "next/link";
+import { ToggleSwitch } from "@/components/ui/motion/ToggleSwitch";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Power, Wallet } from "lucide-react";
 import { getMessages } from "@/i18n/server";
@@ -47,9 +48,8 @@ export default async function KiControlPage({ searchParams }: { searchParams: Pr
         <input key={k} type="hidden" name={k} value={v} />
       ))}
       <input type="hidden" name="enabled" value={on ? "0" : "1"} />
-      <button type="submit" className={`btn ${on ? "btn-secondary" : "btn-primary"} py-1.5 text-sm`}>
-        <Power className="h-4 w-4" aria-hidden /> {on ? tc.switchOff : tc.switchOn}
-      </button>
+      {/* WICH-29: switch instead of a button (animation 1) */}
+      <ToggleSwitch on={on} label={on ? tc.switchOff : tc.switchOn} />
     </form>
   );
 
