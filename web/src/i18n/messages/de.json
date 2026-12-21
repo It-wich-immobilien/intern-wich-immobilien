@@ -3694,7 +3694,19 @@
       },
       "uebersetzen": "Übersetzen …",
       "nurDeutsch": "Verbindlich ist nur die deutsche Fassung.",
-      "nurLesen": "Eine Übersetzung dient nur zum Lesen."
+      "nurLesen": "Eine Übersetzung dient nur zum Lesen.",
+      "gesendetAendern": "Gesendetes ändern",
+      "aendernG": {
+        "titel": "Gesendetes ändern",
+        "hinweis": "Geht, solange noch nicht geantwortet wurde. Die andere Seite sieht nur den neuesten Text.",
+        "ueberschrift": "Überschrift",
+        "kurz": "Ein Satz",
+        "mehr": "Mehr Kontext",
+        "speichern": "Speichern",
+        "abbrechen": "Abbrechen",
+        "ohneTicket": "Ohne Ticket",
+        "geht": "Das lässt sich nicht mehr ändern, es wurde schon geantwortet."
+      }
     }
   }
 }
