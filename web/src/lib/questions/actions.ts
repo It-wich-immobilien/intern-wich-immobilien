@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { sendPendingPush } from "@/lib/push/send";
 import { vapidKeys } from "@/lib/push/webpush";
-import { applyMoney, draftWithOlivia, forWriter, shapeFollowup, toGerman, toGermanLong, translateDraft, type Draft, type DraftEn, type Fact } from "@/lib/questions/olivia";
+import { applyMoney, draftWithOlivia, forWriter, shapeFollowup, toGerman, translateDraft, type Draft, type DraftEn, type Fact } from "@/lib/questions/olivia";
 import { serviceClient } from "@/lib/supabase/service";
 
 function code(message: string) {
@@ -68,10 +68,9 @@ export async function answerQuestion(formData: FormData) {
   if (kind === "rueckfrage") {
     // A4: IT & KI gives one or two ready answers (w1*, w2); the management writes freely
     const choices = [formData.get("w1"), formData.get("w2")].map((x) => String(x ?? "").trim()).filter(Boolean);
-    // like 1-09 (Niclas E-Mail 13): Olivia makes one short question, the proposal as a detail, short answers
-    const shaped = choices.length ? await shapeFollowup(text, choices) : { frage: text, vorschlag: "", antworten: choices };
-    ({ error } = await supabase.rpc("question_followup", { p_question: id, p_text: shaped.frage, p_as: as, p_choices: shaped.antworten }));
-    if (!error && shaped.vorschlag) await supabase.rpc("question_followup_suggest", { p_question: id, p_text: shaped.vorschlag, p_as: as });
+    // A4 (Niclas E-Mail 13/14): one question per Rückfrage – Olivia shortens what IT & KI typed to exactly one question
+    const frage = choices.length ? (await shapeFollowup(text, choices)).frage : text;
+    ({ error } = await supabase.rpc("question_followup", { p_question: id, p_text: frage, p_as: as, p_choices: choices }));
   } else if (kind === "bitte_ok" || kind === "bitte_nein") {
     ({ error } = await supabase.rpc("question_bitte_done", { p_question: id, p_ok: kind === "bitte_ok", p_text: text, p_as: as }));
   } else {
@@ -279,7 +278,7 @@ export async function sendNew(_prev: { error: string } | null, formData: FormDat
       const [de] = await toGerman([antwort]);
       facts = [...facts, { name: d.eineFrage.frage.replace(/\?$/, ""), wert: de || antwort }];
     }
-    const more = d.ohneOlivia ? "" : await toGermanLong(d.original);
+    const more = d.ohneOlivia ? "" : d.original; // O4: the original text stays as written
     const { data: qid, error } = d.art === "aufgabe"
       ? await supabase.rpc("task_create", {
           p_to: person, p_title: d.ueberschrift, p_short: d.kurztext, p_more: more, p_facts: facts,
@@ -313,7 +312,7 @@ export async function sendNew(_prev: { error: string } | null, formData: FormDat
   const ticketKey = String(formData.get("ticket") ?? "");
   let ticket: string | null = null;
   let kurz = d.kurztext;
-  let more = d.ohneOlivia ? "" : await toGermanLong(d.original);
+  let more = d.ohneOlivia ? "" : d.original; // O4: the original text stays as written (Niclas E-Mail 14)
   if (ticketKey) {
     const { data: t } = await supabase.from("it_tickets").select("id, title").eq("key", ticketKey).is("deleted_at", null).maybeSingle();
     if (t) {

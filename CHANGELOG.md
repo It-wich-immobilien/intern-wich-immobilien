@@ -1,5 +1,11 @@
 # Changelog
 
+## Ticket-Übernahme für Schritt 2, Korrekturen der Geschäftsführung (23.12.2026, Branch `dev`, WICH-26.2, WICH-26.1)
+- Migration `0119_aufgaben_uebernahme.sql`: Funktion `task_takeover()` (nur service_role / SQL-Editor). Stellt um, wenn sie aufgerufen wird – dev jetzt, prod am Tag, an dem Schritt 2 live geht. Nach Niclas' Antwort vom 23.12.: offene WICH-Tickets mit der Geschäftsführung als Prüfer werden Aufgaben; künftiger Tag → In Arbeit, vergangener oder kein Tag → Wartet auf Tag; Zur Prüfung → Zur Freigabe; offene BUG, die die Geschäftsführung gemeldet hat → Aufgabe „kaputt“. Alles andere bleibt im IT-Board, nichts wird gelöscht, nichts doppelt. Gibt die Zahlen vorher/nachher zurück.
+- Korrektur: Der Originaltext unter „Mehr Kontext“ bleibt, wie er geschrieben wurde (Regel O4) – die Übersetzung von vorhin ist wieder raus.
+- Korrektur: Bei der Rückfrage von IT & KI macht Olivia nur noch genau eine Frage daraus (Regel A4); die Antworten bleiben, wie getippt, kein eigener Vorschlag. Der Knopf „Rückfrage“ bei der Geschäftsführung bleibt. (Spalte `followup_suggestion` aus 0118 wird dafür nicht mehr gefüllt.)
+- Lokal getestet: Prüfer-Ticket mit Termin 15.01. → In Arbeit, alter Termin → Wartet auf Tag, Prüfung → Zur Freigabe, BUG der GF → kaputt, eigenes Ticket bleibt; zweiter Aufruf übernimmt nichts.
+
 ## Abnahme 26.1: Punkte aus Niclas' Antwort vom 23.12. nachmittags (23.12.2026, Branch `dev`, WICH-26.1)
 - Olivia erfindet nichts (Regel 1): Beträge und Angaben mit Zahlen, die nicht im Text stehen, und „Kündigung“ ohne ein Wort dazu kommen in „fehlt“ statt in die Angaben (`grounded`). Dienste wie OpenRouter, Supabase, Meta erklärt sie in einfachen Worten; nie „Die Geschäftsführung möchte …“; immer „du“. Was die andere Seite selbst liefert (Prüfergebnis, Freigabe), kommt nicht in „fehlt“.
 - „Mehr Kontext“ geht auf Deutsch raus (`toGermanLong`). Bei einer Info fällt eine leer gelassene Angabe weg statt „Noch offen“.
