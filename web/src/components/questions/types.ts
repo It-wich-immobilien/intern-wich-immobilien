@@ -26,6 +26,7 @@ export type Question = {
   followup_at: string | null;
   followup_by?: string | null;
   followup_choices?: string[];
+  followup_suggestion?: string | null; // 1-09: the proposal of a Rückfrage, shown as "Vorschlag"
   followup_last?: { by: string; text: string; frage: string } | null;
   images?: string[];
   with_since: string;
@@ -38,7 +39,7 @@ export type Question = {
   askee: QPerson | QPerson[];
 };
 export const Q_SELECT =
-  "id, ticket_id, kind, facts, asked_by, asked_to, title, short_text, more_context, suggestion, choices, status, answer_kind, answer_text, answered_at, followup_text, followup_at, followup_by, followup_choices, followup_last, images, with_since, created_at, updated_at, source_question, due_at, first_due, urgent_reason, broken, " +
+  "id, ticket_id, kind, facts, asked_by, asked_to, title, short_text, more_context, suggestion, choices, status, answer_kind, answer_text, answered_at, followup_text, followup_at, followup_by, followup_choices, followup_last, images, with_since, created_at, updated_at, source_question, due_at, first_due, urgent_reason, broken, followup_suggestion, " +
   "ticket:it_tickets(key, title), asker:profiles!ticket_questions_asked_by_fkey(full_name, email), askee:profiles!ticket_questions_asked_to_fkey(full_name, email), purchase:it_purchases(id, what, recurring, status, amount, booked_at, ends_on, decided)";
 
 const one = <X,>(v: X | X[] | null | undefined): X | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));

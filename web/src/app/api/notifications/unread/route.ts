@@ -22,6 +22,9 @@ export async function GET() {
       .select("id, kind, title, created_at, page:pages(path), ticket:it_tickets(key)")
       .is("read_at", null)
       .is("popup_closed_at", null)
+      // "Bei mir" comes as a message on the phone and as the number in the menu, not as a box over the page
+      // (build package; Niclas E-Mail 13: four boxes covered the laptop page)
+      .not("kind", "like", "frage%")
       .gt("created_at", since)
       .order("created_at", { ascending: false })
       .limit(4),

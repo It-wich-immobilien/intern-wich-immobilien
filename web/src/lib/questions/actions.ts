@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { sendPendingPush } from "@/lib/push/send";
 import { vapidKeys } from "@/lib/push/webpush";
-import { applyMoney, draftWithOlivia, forWriter, toGerman, translateDraft, type Draft, type DraftEn, type Fact } from "@/lib/questions/olivia";
+import { applyMoney, draftWithOlivia, forWriter, shapeFollowup, toGerman, toGermanLong, translateDraft, type Draft, type DraftEn, type Fact } from "@/lib/questions/olivia";
 import { serviceClient } from "@/lib/supabase/service";
 
 function code(message: string) {
@@ -68,7 +68,10 @@ export async function answerQuestion(formData: FormData) {
   if (kind === "rueckfrage") {
     // A4: IT & KI gives one or two ready answers (w1*, w2); the management writes freely
     const choices = [formData.get("w1"), formData.get("w2")].map((x) => String(x ?? "").trim()).filter(Boolean);
-    ({ error } = await supabase.rpc("question_followup", { p_question: id, p_text: text, p_as: as, p_choices: choices }));
+    // like 1-09 (Niclas E-Mail 13): Olivia makes one short question, the proposal as a detail, short answers
+    const shaped = choices.length ? await shapeFollowup(text, choices) : { frage: text, vorschlag: "", antworten: choices };
+    ({ error } = await supabase.rpc("question_followup", { p_question: id, p_text: shaped.frage, p_as: as, p_choices: shaped.antworten }));
+    if (!error && shaped.vorschlag) await supabase.rpc("question_followup_suggest", { p_question: id, p_text: shaped.vorschlag, p_as: as });
   } else if (kind === "bitte_ok" || kind === "bitte_nein") {
     ({ error } = await supabase.rpc("question_bitte_done", { p_question: id, p_ok: kind === "bitte_ok", p_text: text, p_as: as }));
   } else {
@@ -266,6 +269,8 @@ export async function sendNew(_prev: { error: string } | null, formData: FormDat
   const person = list.find((p) => p.id !== me && (fromGf ? !p.management : p.management))?.id;
   if (!person) return { error: "notAllowed" };
 
+  // step 2 runs only where it is switched on (dev: TICKETS_SCHRITT2=1 in .env) until the management approves it
+  if (fromGf && process.env.TICKETS_SCHRITT2 !== "1") return { error: "notAllowed" };
   if (fromGf) {
     // 2-02: the answer to Olivia's one question becomes a detail; missing things stay "Noch offen, klärt IT & KI" (O1)
     const antwort = String(formData.get("eine") ?? "").trim();
@@ -274,7 +279,7 @@ export async function sendNew(_prev: { error: string } | null, formData: FormDat
       const [de] = await toGerman([antwort]);
       facts = [...facts, { name: d.eineFrage.frage.replace(/\?$/, ""), wert: de || antwort }];
     }
-    const more = d.ohneOlivia ? "" : d.original;
+    const more = d.ohneOlivia ? "" : await toGermanLong(d.original);
     const { data: qid, error } = d.art === "aufgabe"
       ? await supabase.rpc("task_create", {
           p_to: person, p_title: d.ueberschrift, p_short: d.kurztext, p_more: more, p_facts: facts,
@@ -300,13 +305,15 @@ export async function sendNew(_prev: { error: string } | null, formData: FormDat
     filled = filled.map((f, i) => ({ ...f, wert: de[i] ?? f.wert }));
   }
   if ((d.kostenFehlt ?? []).some((n) => !filled.find((f) => f.name === n)?.wert)) return { error: "costDetailsMissing" };
-  const facts: Fact[] = [...(d.angaben ?? []), ...filled.map((f) => ({ name: f.name, wert: f.wert, offen: !f.wert }))];
+  // an info needs no answer: what was left empty is simply left out (Niclas E-Mail 13: no "Prüfergebnis: Noch offen")
+  const facts: Fact[] = [...(d.angaben ?? []),
+    ...filled.filter((f) => f.wert || d.art !== "info").map((f) => ({ name: f.name, wert: f.wert, offen: !f.wert }))];
 
   // "Es geht um …" (Niclas E-Mail 7, A4): only when written from a task's page; then that is the one line
   const ticketKey = String(formData.get("ticket") ?? "");
   let ticket: string | null = null;
   let kurz = d.kurztext;
-  let more = d.ohneOlivia ? "" : d.original;
+  let more = d.ohneOlivia ? "" : await toGermanLong(d.original);
   if (ticketKey) {
     const { data: t } = await supabase.from("it_tickets").select("id, title").eq("key", ticketKey).is("deleted_at", null).maybeSingle();
     if (t) {

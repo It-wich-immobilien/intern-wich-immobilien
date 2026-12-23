@@ -1,5 +1,13 @@
 # Changelog
 
+## Abnahme 26.1: Punkte aus Niclas' Antwort vom 23.12. nachmittags (23.12.2026, Branch `dev`, WICH-26.1)
+- Olivia erfindet nichts (Regel 1): Beträge und Angaben mit Zahlen, die nicht im Text stehen, und „Kündigung“ ohne ein Wort dazu kommen in „fehlt“ statt in die Angaben (`grounded`). Dienste wie OpenRouter, Supabase, Meta erklärt sie in einfachen Worten; nie „Die Geschäftsführung möchte …“; immer „du“. Was die andere Seite selbst liefert (Prüfergebnis, Freigabe), kommt nicht in „fehlt“.
+- „Mehr Kontext“ geht auf Deutsch raus (`toGermanLong`). Bei einer Info fällt eine leer gelassene Angabe weg statt „Noch offen“.
+- Rückfrage von IT & KI wie 1-09: Olivia macht daraus eine kurze Frage mit „du“, den Vorschlag als Angabe „Vorschlag“ und kurze Antwort-Knöpfe (`shapeFollowup`). Migration `0118_rueckfrage_vorschlag.sql`: Spalte `followup_suggestion`, `question_followup_suggest`, eine neue Rückfrage nimmt den alten Vorschlag weg. Bei der Geschäftsführung stehen „Etwas anderes“ und „Rückfrage“ unter den Antworten.
+- Schritt 2 nur, wo eingeschaltet: `TICKETS_SCHRITT2=1` in der `.env` (dev). Ohne den Schalter kann die Geschäftsführung unter „+ Neu“ nichts senden, wie in Schritt 1. So kann 26.1 live gehen, ohne dass Schritt 2 mitgeht.
+- Pop-ups: Meldungen aus „Bei mir“ (frage…) erscheinen nicht mehr als Kästen über der Seite – sie kommen aufs Handy und als Zahl im Menü, wie im Baupaket.
+- Ursache „Die Geschäftsführung möchte …“ bei Calebs OpenRouter-Frage: Calebs Konto hatte auf prod noch die Rolle Geschäftsführung (entfernt 23.12.).
+
 ## Schritt 2, Teil A: Aufgaben geben und Tag zusagen (23.12.2026, Branch `dev`, WICH-26.2)
 - Migration `0117_aufgaben_schritt2a.sql`: Art „aufgabe“ in `ticket_questions` mit den Status aus dem Baupaket (wartet_auf_tag, in_arbeit, zur_freigabe, neu_planen, ueberfaellig, erledigt) und den Feldern due_at, first_due (erster Tag), urgent_reason, broken, round, important. Jede Aufgabe bekommt ein normales WICH-Ticket (Prüfer = Geschäftsführung); das Ticket-Board folgt dem Stand (Trigger `task_sync_ticket`). `question_with` kennt Aufgaben (zur_freigabe → Geschäftsführung, sonst IT & KI). Neue Funktionen `task_create` (2-01 bis 2-03), `task_commit` (T1, T4: erster Tag, Info „… fertig bis …“ an die Geschäftsführung), `question_reply` (2-09, A7: Antwort auf eine Frage der Geschäftsführung geht als Info zurück), `de_day`. Meldung „Aufgabe: …“.
 - „+ Neu“ der Geschäftsführung: Olivia (KI) macht eine Aufgabe oder eine Frage an IT & KI (Regel 5), mit „Fertig, wenn“, „Eilig, weil“, höchstens einer Frage mit Antworten zum Antippen (2-02, 2-03). Fehlendes steht als „Noch offen, klärt IT & KI“. Keine Ticket-Auswahl bei Aufgaben.

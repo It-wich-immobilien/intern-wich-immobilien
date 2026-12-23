@@ -84,12 +84,13 @@ export function view(q: Question, me: string, t: ViewText, fmtDate: (d: string) 
     }
     v.kopf = q.followup_text ?? q.title;
     v.kurz = t.esGehtUm.replace("{t}", q.title);
+    const vorschlag = q.followup_suggestion ? [{ name: t.f.vorschlag, wert: q.followup_suggestion }] : [];
     if (q.followup_choices?.length) {
-      v.facts = [];
+      v.facts = vorschlag;
       v.mode = "rf_wahl";
       v.choices = q.followup_choices;
     } else {
-      v.facts = [];
+      v.facts = vorschlag;
       v.mode = "rf_text";
     }
     v.neukarte = null;

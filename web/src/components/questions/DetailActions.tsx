@@ -149,7 +149,8 @@ export function DetailActions({
       items = [...choices.map((c, i) => one("auswahl", c, i === 0, c)), btn("anders", t.etwasAnderes), R];
       break;
     case "rf_wahl": // the answer to a Rückfrage of IT & KI, by tapping
-      items = [...choices.map((c, i) => one("", c, i === 0, c, answerFollowup)), btn("anders", t.etwasAnderes)];
+      // 1-09 / 3-knoepfe (Niclas E-Mail 13): answers to tap, "Etwas anderes" and "Rückfrage"
+      items = [...choices.map((c, i) => one("", c, i === 0, c, answerFollowup)), btn("anders", t.etwasAnderes), R];
       break;
     case "gf_bitte":
       items = [one("bitte_ok", t.erledigt, true), btn("ezusatz", t.erledigtZusatz), btn("gehtnicht", t.gehtNicht), R];
