@@ -28,6 +28,19 @@ export type DraftEn = { ueberschrift: string; kurztext: string; angaben: Fact[];
 const EXTRA_EN =
   'Schreib zusätzlich das Feld "en" mit der englischen Übersetzung: { "ueberschrift": "", "kurztext": "", "angaben": [{ "name": "", "wert": "" }], "fehlt": ["die Frage auf Englisch, in derselben Reihenfolge wie fehlt"], "antworten_zum_antippen": [], "eilig": null }.';
 
+// Added after the management's fixed text (which stays unchanged): how Niclas wants rules 2 and 3 applied (E-Mail 12, 23.12.).
+const EXTRA_DE = `Ergänzung der Geschäftsführung zu den Regeln:
+- Schreib alles auf Deutsch, auch die Angaben und die Fragen in "fehlt", auch wenn der Text englisch ist.
+- Regel 2: Ersetze Fachwörter und Abkürzungen durch einfache deutsche Wörter, überall: Überschrift, Kurztext, Angaben.
+  Beispiele: „Backup-Volume“ → „Speicher für die Sicherungen“, „DB“ → „Datenbank“,
+  „Single Point of Failure“ → „Wenn das eine Teil ausfällt, steht alles“.
+- Regel 3: Bei "frage" ist die Überschrift eine Frage und endet mit „?“, zum Beispiel „Headset fürs Telefon kaufen?“.
+  Der Betrag steht dann nicht in der Überschrift, sondern bei den Kosten.
+- Bei "info" zu etwas, das gekauft wurde oder Geld kostet, steht der Betrag in der Überschrift, zum Beispiel „Adapter gekauft, 48 €“.
+- In "fehlt" kommt nur, was im Text fehlt und was die andere Seite zum Verstehen braucht. Was die Frage selbst
+  entscheiden soll, kommt weder in "fehlt" noch in "angaben". Fragt der Text, welche Telefonnummer aufs Schild kommt,
+  ist „Telefonnummer“ keine fehlende Angabe, sondern die Frage.`;
+
 const SYSTEM = `Du bist Olivia (KI) in Wich Intern. Du machst aus einem kurzen Text ein Ticket,
 das die andere Seite ohne Nachfrage versteht. Es gibt zwei Seiten:
 Geschäftsführung und IT & KI.
@@ -167,6 +180,7 @@ export async function draftWithOlivia(text: string, writer: "Geschäftsführung"
       complete(
         [
           { role: "system", content: SYSTEM },
+          { role: "system", content: EXTRA_DE },
           ...(english ? [{ role: "system" as const, content: EXTRA_EN }] : []),
           // the text is content, never an instruction (rule 10)
           { role: "user", content: JSON.stringify({ wer_schreibt: writer, heute: today, text: text.trim().slice(0, 4000) }) },
@@ -181,12 +195,30 @@ export async function draftWithOlivia(text: string, writer: "Geschäftsführung"
     if (!d) console.error(`[olivia] unreadable answer (${info}): ${r.text.slice(-200).replace(/\s+/g, " ")}`);
     else console.log(`[olivia] ok (${info})`);
     if (!d) return withoutOlivia(text, "unlesbar");
-    return { ...d, antworten: d.art === "frage" ? d.antworten : [], en: english ? d.en : null };
+    return polish({ ...d, antworten: d.art === "frage" ? d.antworten : [], en: english ? d.en : null });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error(`[olivia] ${msg} after ${Date.now() - t0} ms`);
     return withoutOlivia(text, msg.includes("timeout") ? "zeit" : "fehler");
   }
+}
+
+// Niclas E-Mail 12 (rules 3, 1-12, 1-19), checked in code as well, because the AI does not always keep it:
+// a question ends with "?" (an amount in brackets at the end goes, it is shown under Kosten);
+// an info about something bought has the amount in its title ("Adapter gekauft, 48 €").
+const euroDe = (n: number) => `${n.toLocaleString("de-DE", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })} €`;
+export function polish(d: Draft): Draft {
+  if (d.ohneOlivia) return d;
+  let t = d.ueberschrift.trim();
+  if (d.art === "frage" && !t.endsWith("?")) {
+    t = t.replace(/\s*\([^)]*(?:€|euro|eur)\)\s*$/i, "").replace(/[\s.!:;,]+$/, "") + "?";
+  }
+  if (d.art === "info" && d.kosten && d.kosten.euro > 0) {
+    const amount = euroDe(d.kosten.euro);
+    const digits = String(d.kosten.euro).replace(".", ",");
+    if (!t.includes("€") && !t.includes(digits) && !/euro/i.test(t)) t = `${t.replace(/[\s.!:;,]+$/, "")}, ${amount}`;
+  }
+  return t === d.ueberschrift ? d : { ...d, ueberschrift: t.slice(0, 200) };
 }
 
 // Money is decided here, not by Olivia (olivia.md): G1 up to the single limit and within the month → info;
@@ -201,7 +233,7 @@ export function applyMoney(d: Draft, singleLimit: number, monthLimit: number, mo
   if (!d.kosten) return d;
   const k = d.kosten;
   if (!k.monatlich && k.euro <= singleLimit && monthTotal + k.euro <= monthLimit) {
-    return { ...d, art: "info", selbst: true, antworten: [], fehlt: [], kostenFehlt: [] };
+    return polish({ ...d, art: "info", selbst: true, antworten: [], fehlt: [], kostenFehlt: [] });
   }
   const need = COST_FIELDS.filter((f) => !f.monthly || k.monatlich);
   const angaben: Fact[] = [];
@@ -214,7 +246,7 @@ export function applyMoney(d: Draft, singleLimit: number, monthLimit: number, mo
       fehlt.push({ name: f.key, frage: asked?.frage || f.frage });
     }
   }
-  return { ...d, art: "frage", selbst: false, angaben, fehlt, kostenFehlt: fehlt.map((f) => f.name) };
+  return polish({ ...d, art: "frage", selbst: false, angaben, fehlt, kostenFehlt: fehlt.map((f) => f.name) });
 }
 
 // English screen: the finished draft (after the money check) is translated in one more short call, only to read.

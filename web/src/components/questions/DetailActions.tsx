@@ -123,7 +123,15 @@ export function DetailActions({
         <div className="s-kopf"><b>{t.deineAntwort}</b></div>
         <textarea name="text" rows={2} className="feld" placeholder={t.hierSchreiben} onInput={() => setEmpty(false)} />
         {empty && <div className="fehl" role="alert">{t.leerFehler}</div>}
-        <Kn primary>{t.antwortSenden}</Kn>
+        {/* laptop-1 / 3-knoepfe: an open Rückfrage with IT & KI has "Antwort senden" and "Rückfrage" (Niclas E-Mail 12, 7) */}
+        {rfrageHref ? (
+          <div className="reihe zwei">
+            <Kn primary>{t.antwortSenden}</Kn>
+            <Link href={rfrageHref} className="kn">{t.rueckfrage}</Link>
+          </div>
+        ) : (
+          <Kn primary>{t.antwortSenden}</Kn>
+        )}
       </form>
     );
   }

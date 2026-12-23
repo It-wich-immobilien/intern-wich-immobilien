@@ -1,5 +1,11 @@
 # Changelog
 
+## Abnahme 26.1: Punkte aus Niclas' Antwort vom 23.12. (23.12.2026, Branch `dev`, WICH-26.1)
+- Olivia (KI): zweite feste Anweisung nach dem unveränderten Text der Geschäftsführung (`EXTRA_DE`): alles auf Deutsch, Fachwörter und Abkürzungen ersetzt (Fall 3), Frage-Überschrift mit „?“, Info zu einem Kauf mit Betrag in der Überschrift, die Frage selbst ist keine fehlende Angabe (1-09).
+- `polish()` prüft das zusätzlich im Code: Frage endet mit „?“ (Betrag in Klammern am Ende fällt weg), Kauf-Info bekommt „, 48 €“ (1-12, 1-19).
+- Leere Angabe heißt jetzt „Noch offen, klärt IT & KI“ (Regel O1).
+- laptop-1: Liegt eine Rückfrage der Geschäftsführung bei IT & KI, stehen „Antwort senden“ und „Rückfrage“ nebeneinander. Migration `0115_rueckfrage_auf_rueckfrage.sql`: `question_followup` erlaubt eine Rückfrage auf die offene Rückfrage der anderen Seite.
+
 ## Antons Wochenlauf, Korrektur (21.12.2026, Branch `dev`, WICH-7.9)
 - Migration `0114_anton_alte_bewertung_weg.sql`: Die alte Bewertung wird über `ki_route_move` abgeschlossen. 0112 nutzte ein direktes UPDATE, das `it_tickets_route_guard` sperrt („route status only via route“); der Fehler wurde verschluckt, AUF-7 blieb offen.
 - `deploy/ki_team_dienst.py`: Klappt das Abschließen nicht, steht der Grund im Log.
