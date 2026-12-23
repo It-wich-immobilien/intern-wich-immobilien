@@ -9,8 +9,9 @@ Acquiza (Niclas's acquisition app) knows what happens after a lead: appointment,
 This job copies that into Wich Intern (tables from 0061), so the KPI tab can follow a lead from the Meta ad to the
 commission and compute the return per campaign.
 
-Source for now: an export file of Acquiza (JSON, gzip), e.g. wich-akquise-datenexport-2026-12-03.json.gz.
-Later: directly from Acquiza's Turso database with a read-only key (same tables, same rules).
+Source: Niclas's read interface (AKQUISE_API_URL / AKQUISE_API_KEY, the same as akquise_kopie.py), every 30 minutes
+(--schnittstelle, Caleb 23.12.2026). The rows pass through memory only; what is saved follows the rules below.
+Still possible: an export file of Acquiza (JSON, gzip), e.g. wich-akquise-datenexport-2026-12-03.json.gz (--datei).
 
 NO personal data is stored: no names, e-mails, phone numbers, street addresses, notes or employee names.
 Kept: source, stages, appointment result and reason, property type, motive, timing, occupancy, postcode AREA
@@ -21,10 +22,16 @@ Each import replaces the previous one (snapshot).
 The export file itself contains personal data: copy it to the server only for the import and delete it right after.
 
 Run on the server:
-  python3 deploy/acquiza_import.py --env /opt/wich-intern-dev/shared/.env --datei ~/acquiza-export.json.gz --probe
-  python3 deploy/acquiza_import.py --env /opt/wich-intern-dev/shared/.env --datei ~/acquiza-export.json.gz
+  python3 deploy/acquiza_import.py --env /opt/wich-intern-dev/shared/.env --schnittstelle --probe   # count only
+  python3 deploy/acquiza_import.py --env /opt/wich-intern-dev/shared/.env --schnittstelle
+Every 30 minutes (crontab of user "wich"), after the Akquise copy:
+  12,42 * * * * flock -n /tmp/acquiza-dev.lock /usr/bin/python3 /opt/wich-intern-dev/current/deploy/acquiza_import.py --env /opt/wich-intern-dev/shared/.env --schnittstelle >> /opt/wich-intern-dev/shared/acquiza-import.log 2>&1
+  27,57 * * * * flock -n /tmp/acquiza-prod.lock /usr/bin/python3 /opt/wich-intern/current/deploy/acquiza_import.py --env /opt/wich-intern/shared/.env --schnittstelle >> /opt/wich-intern/shared/acquiza-import.log 2>&1
+From a file (old way):
+  python3 deploy/acquiza_import.py --env <.env> --datei ~/acquiza-export.json.gz
 
-Keys from the .env file: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, VIBETRACK_HASH_SALT.
+Keys from the .env file: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, VIBETRACK_HASH_SALT,
+and for --schnittstelle AKQUISE_API_URL, AKQUISE_API_KEY.
 Python standard library only – nothing to install.
 """
 from __future__ import annotations
@@ -35,7 +42,9 @@ import hashlib
 import json
 import re
 import sys
+import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime
 
@@ -66,6 +75,59 @@ def read_env(path: str) -> dict:
     return env
 
 
+# the Akquise tables this import reads (the same names as in the export file)
+QUELLEN = ["contacts", "properties", "akquise_termine", "beurkundung_objekt", "sales", "lead_herkunft", "kampagne_quelle"]
+PAGE = 2000  # the interface allows at most 2000 rows per page
+
+
+class Akquise:
+    """Niclas's read interface: GET only (same as akquise_kopie.py)."""
+
+    def __init__(self, url: str, key: str):
+        self.url = url.rstrip("/")
+        self.headers = {"Authorization": f"Bearer {key}", "Accept": "application/json", "Accept-Encoding": "gzip",
+                        "User-Agent": USER_AGENT}
+
+    def get(self, path: str, tries: int = 3) -> object:
+        for n in range(tries):
+            req = urllib.request.Request(self.url + path, headers=self.headers)
+            try:
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    raw = r.read()
+                    if r.headers.get("Content-Encoding") == "gzip":
+                        raw = gzip.decompress(raw)
+                return json.loads(raw.decode("utf-8"))
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403):
+                    raise SystemExit(f"FEHLER Akquise: HTTP {e.code} – Schlüssel falsch oder nicht aktiv")
+                if n == tries - 1 or e.code < 500:
+                    raise SystemExit(f"FEHLER Akquise ({path.split('?')[0]}): HTTP {e.code}")
+            except urllib.error.URLError as e:
+                if n == tries - 1:
+                    raise SystemExit(f"FEHLER Akquise: keine Verbindung ({e.reason})")
+            time.sleep(5 * (n + 1))
+        raise SystemExit("FEHLER Akquise: keine Antwort")
+
+    def table_names(self) -> list[str]:
+        data = self.get("")
+        return [str(t["name"]) for t in (data.get("tabellen") or []) if isinstance(t, dict) and t.get("name")] \
+            if isinstance(data, dict) else []
+
+    def rows(self, table: str) -> list[dict]:
+        out: list[dict] = []
+        nach: object = 0
+        for _ in range(10_000):
+            page = self.get(f"/tabellen/{urllib.parse.quote(table)}?nach={urllib.parse.quote(str(nach))}&limit={PAGE}")
+            batch = page.get("zeilen", page.get("rows")) if isinstance(page, dict) else None
+            if not isinstance(batch, list):
+                raise SystemExit(f"FEHLER Akquise: keine Zeilen in der Antwort für {table}")
+            out += [r for r in batch if isinstance(r, dict)]
+            nach = page.get("naechsteNach")
+            if nach is None or not batch:
+                return out
+        raise SystemExit(f"FEHLER Akquise: zu viele Seiten für {table}")
+
+
 class Supabase:
     """Writes to the database through PostgREST with the secret key (service_role)."""
 
@@ -85,6 +147,19 @@ class Supabase:
 
     def delete_all(self, table: str) -> None:
         self._send("DELETE", f"{table}?{DELETE_ALL[table]}")
+
+    def last_contacts(self) -> int:
+        """Contacts of the last import (to notice an interface hiccup)."""
+        req = urllib.request.Request(self.rest + "acq_importe?select=anzahl&order=importiert_am.desc&limit=1", headers=self.headers)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                rows = json.loads(r.read().decode("utf-8"))
+            return int((rows[0].get("anzahl") or {}).get("acq_kontakte") or 0) if rows else 0
+        except (urllib.error.URLError, ValueError, TypeError):
+            return 0
+
+    def prune_runs(self, before_iso: str) -> None:
+        self._send("DELETE", f"acq_importe?art=eq.schnittstelle&importiert_am=lt.{urllib.parse.quote(before_iso)}")
 
     def insert(self, table: str, rows: list[dict]) -> None:
         for i in range(0, len(rows), 500):
@@ -170,7 +245,9 @@ def build(t: dict, salt: str) -> dict[str, list[dict]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Acquiza import for Anton (WICH-7.5).")
     parser.add_argument("--env", required=True, help="path to the .env file with the keys")
-    parser.add_argument("--datei", required=True, help="Acquiza export (.json or .json.gz)")
+    src = parser.add_mutually_exclusive_group(required=True)
+    src.add_argument("--schnittstelle", action="store_true", help="read from the Akquise read interface")
+    src.add_argument("--datei", help="Acquiza export (.json or .json.gz)")
     parser.add_argument("--probe", action="store_true", help="only count what would be imported, save nothing")
     args = parser.parse_args()
 
@@ -179,15 +256,33 @@ def main() -> int:
     if not salt:
         print("FEHLER: VIBETRACK_HASH_SALT fehlt in der .env (gleicher Wert wie für VibeTrack nötig)")
         return 1
-    opener = gzip.open if args.datei.endswith(".gz") else open
-    with opener(args.datei, "rt", encoding="utf-8") as f:
-        export = json.load(f)
-    tabellen = export.get("tabellen") or {}
+    if args.schnittstelle:
+        if not env.get("AKQUISE_API_URL") or not env.get("AKQUISE_API_KEY"):
+            print("FEHLER: AKQUISE_API_URL oder AKQUISE_API_KEY fehlt in der .env")
+            return 1
+        ak = Akquise(env["AKQUISE_API_URL"], env["AKQUISE_API_KEY"])
+        names = ak.table_names()
+        missing = [q for q in QUELLEN if q not in names]
+        if missing:
+            # only table NAMES are printed, never rows
+            print(f"FEHLER: Die Schnittstelle hat diese Tabellen nicht: {', '.join(missing)}. Vorhanden: {', '.join(sorted(names))}")
+            return 1
+        tabellen = {q: ak.rows(q) for q in QUELLEN}  # in memory only; build() keeps the allowed fields
+        stand = datetime.now().astimezone().isoformat(timespec="seconds")
+        art = "schnittstelle"
+    else:
+        opener = gzip.open if args.datei.endswith(".gz") else open
+        with opener(args.datei, "rt", encoding="utf-8") as f:
+            export = json.load(f)
+        tabellen = export.get("tabellen") or {}
+        stand = export.get("erstellt")
+        art = "datei"
     rows = build(tabellen, salt)
+    del tabellen  # the raw rows (with names, e-mails …) are not needed any more
     anzahl = {k: len(v) for k, v in rows.items()}
     anzahl["mit_email_fingerabdruck"] = sum(1 for k in rows["acq_kontakte"] if k["email_hash"])
     anzahl["verkaeufe_mit_objekt"] = sum(1 for v in rows["acq_verkaeufe"] if v["objekt_id"])
-    log(f"Export vom {export.get('erstellt', '?')}: " + ", ".join(f"{k} {v}" for k, v in anzahl.items()))
+    log(f"Stand {stand or '?'} ({art}): " + ", ".join(f"{k} {v}" for k, v in anzahl.items()))
     if args.probe:
         return 0
 
@@ -196,13 +291,22 @@ def main() -> int:
         print("FEHLER: NEXT_PUBLIC_SUPABASE_URL oder SUPABASE_SECRET_KEY fehlt in der .env")
         return 1
     db = Supabase(url, secret)
+    before = db.last_contacts()
+    if art == "schnittstelle" and before > 20 and anzahl["acq_kontakte"] < before * 0.5:
+        # far fewer contacts than last time: keep the old import, report instead of replacing
+        log(f"FEHLER: nur {anzahl['acq_kontakte']} statt {before} Kontakte – nichts ersetzt")
+        return 1
     for table in TABLES:  # children first, so nothing points to a deleted row in between
         db.delete_all(table)
     for table in reversed(TABLES):
         db.insert(table, rows[table])
         log(f"  {table}: {len(rows[table])}")
-    db.insert("acq_importe", [{"stand": export.get("erstellt"), "art": "datei", "anzahl": anzahl}])
-    log("fertig – bitte die Exportdatei jetzt vom Server löschen (enthält Personendaten)")
+    db.insert("acq_importe", [{"stand": stand, "art": art, "anzahl": anzahl}])
+    if art == "schnittstelle":
+        db.prune_runs(datetime.fromtimestamp(time.time() - 7 * 86400).astimezone().isoformat(timespec="seconds"))
+        log("fertig")
+    else:
+        log("fertig – bitte die Exportdatei jetzt vom Server löschen (enthält Personendaten)")
     return 0
 
 

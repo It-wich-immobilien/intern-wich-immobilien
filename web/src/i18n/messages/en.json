@@ -3710,7 +3710,8 @@
         "abbrechen": "Cancel",
         "ohneTicket": "No ticket",
         "geht": "This can no longer be changed, there is already an answer."
-      }
+      },
+      "bildZu": "Close"
     }
   }
 }

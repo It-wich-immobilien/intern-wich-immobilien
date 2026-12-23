@@ -1,5 +1,11 @@
 # Changelog
 
+## Akquise-Trichter aus der Lese-Schnittstelle, Bild groß ansehen (23.12.2026, Branch `dev`, WICH-7.5, WICH-26.1)
+- `deploy/acquiza_import.py --schnittstelle`: liest Kontakte, Objekte, Termine, Verkäufe, Herkunft und Kampagnen-Quelle über die Lese-Schnittstelle der Akquise-App (gleicher Schlüssel wie die Akquise-Kopie) und füllt die Tabellen aus 0061 – mit denselben Regeln wie der Datei-Import: keine Namen, E-Mails, Telefonnummern, Adressen; E-Mail nur als Fingerabdruck, PLZ nur dreistellig, OFI fällt weg. Die Rohdaten liegen nur im Speicher. Vorher kam der Kasten „Von der Anfrage zum Verkauf“ einmal aus einer Exportdatei (03.12., nur dev); prod zeigte „Noch keine Akquise-Daten importiert“.
+- Schutz: Kommen weniger als halb so viele Kontakte wie beim letzten Lauf, wird nichts ersetzt. Läufe älter als 7 Tage werden aus `acq_importe` gelöscht. `--datei` geht weiter.
+- Neue crontab-Zeilen (alle 30 Minuten, 5 Minuten nach der Akquise-Kopie): dev 12,42 · prod 27,57, Log `acquiza-import.log`.
+- „Bei mir“: Bild antippen → groß über der Seite; Antippen, X oder Escape schließt (`ZoomBild`).
+
 ## Monatsgrenze zählt nur „IT & KI allein“ (23.12.2026, Branch `dev`, WICH-26.1)
 - Migration `0116_monatsgrenze_nur_allein.sql`: `purchases_month_total` zählt nur Käufe mit `decided = 'selbst'`, Monatliches in jedem Monat bis zur Kündigung – genau wie die Geld-Seite. Vorher zählten Käufe mit Ja der Geschäftsführung mit (Test-Maus 450 €), darum wurde „Adapter für 48 € gekauft“ zur Frage.
 - Lokal getestet: Maus 450 € mit Ja + Kabel 44,50 € + Abo 3 €/Monat → 47,50 €.

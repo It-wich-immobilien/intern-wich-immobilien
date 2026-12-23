@@ -3706,7 +3706,8 @@
         "abbrechen": "Abbrechen",
         "ohneTicket": "Ohne Ticket",
         "geht": "Das lässt sich nicht mehr ändern, es wurde schon geantwortet."
-      }
+      },
+      "bildZu": "Schließen"
     }
   }
 }
