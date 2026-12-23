@@ -5,7 +5,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
-import { answerFollowup, answerQuestion, bookPurchase, markSeen, undoPurchase } from "@/lib/questions/actions";
+import { answerFollowup, answerQuestion, bookPurchase, commitTask, markSeen, replyQuestion, undoPurchase } from "@/lib/questions/actions";
 import type { Mode } from "@/lib/questions/view";
 
 type ModT = string[]; // [title, send label] – from the JSON, so typed as a list
@@ -39,10 +39,13 @@ function Buttons({ items }: { items: React.ReactNode[] }) {
 }
 
 export function DetailActions({
-  mode, id, back, choices = [], purchase, aendernHref, rfrageHref, t,
+  mode, id, back, choices = [], purchase, aendernHref, rfrageHref, tag, t,
 }: {
   mode: Mode; id: string; back: string; choices?: string[];
-  purchase?: { id: string; recurring: boolean } | null; aendernHref?: string; rfrageHref?: string; t: ActionT;
+  purchase?: { id: string; recurring: boolean } | null; aendernHref?: string; rfrageHref?: string;
+  // 2-05 (WICH-26.2): the proposed day (T2/T3) and the page to choose another one
+  tag?: { label: string; due: string; href: string; anderer: string };
+  t: ActionT;
 }) {
   const [open, setOpen] = useState<Form | null>(null);
   const [empty, setEmpty] = useState(false);
@@ -104,11 +107,12 @@ export function DetailActions({
     <button key={f} type="button" className="kn" onClick={() => setOpen(f)}>{label}</button>
   );
 
-  // IT & KI answers a free Rückfrage of the management (demo: feld "Deine Antwort" → "Antwort senden")
-  if (mode === "rf_text") {
+  // IT & KI answers a free Rückfrage of the management (demo: feld "Deine Antwort" → "Antwort senden"),
+  // and since step 2 also a question of the management (2-09, A7: the answer goes back as an info)
+  if (mode === "rf_text" || mode === "it_antwort") {
     return (
       <form
-        action={answerFollowup}
+        action={mode === "it_antwort" ? replyQuestion : answerFollowup}
         className="t-unten"
         onSubmit={(e) => {
           if (!String(new FormData(e.currentTarget).get("text") ?? "").trim()) {
@@ -186,6 +190,19 @@ export function DetailActions({
     }
     case "gf_aendern":
       items = [<Link key="a" href={aendernHref ?? back} className="kn">{t.antwortAendern}</Link>, R];
+      break;
+    case "it_tag": // 2-05: "Bis morgen" (the proposal) · "Anderer Tag" · "Rückfrage"
+      items = tag
+        ? [
+            <form key="t" action={commitTask}>
+              {hidden()}
+              <input type="hidden" name="due" value={tag.due} />
+              <Kn primary>{tag.label}</Kn>
+            </form>,
+            <Link key="a" href={tag.href} className="kn">{tag.anderer}</Link>,
+            R,
+          ]
+        : [R];
       break;
     case "gf_aendern_nur":
       items = [<Link key="a" href={aendernHref ?? back} className="kn">{t.antwortAendern}</Link>];

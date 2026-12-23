@@ -7,7 +7,8 @@ export type Art = "frage" | "info" | "aufgabe";
 export type Mode =
   | "gf_frage" | "gf_wahl" | "gf_bitte" | "gf_aendern" | "gf_aendern_nur"
   | "seen" | "it_seen" | "it_book" | "it_kuend" | "it_zurueck"
-  | "rf_wahl" | "rf_text" | "none";
+  | "rf_wahl" | "rf_text" | "none"
+  | "it_tag" | "it_antwort"; // WICH-26.2: IT & KI says a day for a task (2-05), answers the management's question (2-09)
 export type View = {
   art: Art;
   kopf: string;
@@ -17,6 +18,7 @@ export type View = {
   mode: Mode;
   choices: string[];
   withMe: boolean;
+  eilig?: boolean; // a task with "Eilig, weil" shows "! Eilig" (2-03, 2-07)
 };
 
 export type ViewText = {
@@ -25,7 +27,7 @@ export type ViewText = {
   f: {
     vorschlag: string; liegtBei: string; offeneFrage: string; antwort: string; deineAntwort: string; dazu: string; grund: string;
     stand: string; gebucht: string; gekauft: string; am: string; gebuchtAm: string; gekauftAm: string; gekuendigtZum: string;
-    liegtIT: string; itKuendigt: string; offen: string;
+    liegtIT: string; itKuendigt: string; offen: string; bis?: string; uhr?: string;
   };
   kurzBeantwortet: string; kurzJetzt: string; anders: string; kuendigen: string; zurueckgeben: string; esGehtUm: string;
   liegtBeiKurz: string; ja: string; nein: string;
@@ -54,17 +56,20 @@ export function answerText(q: Pick<Question, "answer_kind" | "answer_text">, t: 
   return q.answer_kind === "ja" || q.answer_kind === "ja_zusatz" ? t.ja : q.answer_kind === "nein" ? t.nein : (q.answer_text ?? "");
 }
 
-export function view(q: Question, me: string, t: ViewText, fmtDate: (d: string) => string, changed: boolean): View {
+// mySide: the side of the person looking (from the role). Step 1 could read it from the row (IT & KI always asked);
+// since step 2 the management writes too, so the page passes it.
+export function view(q: Question, me: string, t: ViewText, fmtDate: (d: string) => string, changed: boolean, mySide?: Side): View {
   const w = withWhom(q);
   const m = w === me;
-  const r: Side = me === q.asked_to && q.kind !== "info" ? "gf" : me === q.asked_by ? "it" : "gf";
+  const r: Side = mySide ?? (me === q.asked_to && q.kind !== "info" ? "gf" : me === q.asked_by ? "it" : "gf");
+  const other: Side = r === "gf" ? "it" : "gf";
   const facts = [...(q.facts ?? [])].map((f) => ({ ...f, wert: f.wert || t.f.offen }));
   const buy = purchaseOf(q);
   const art = artOf(q);
-  const wSide: Side = w === q.asked_to ? "gf" : "it";
+  const wSide: Side = mySide ? (w === me ? r : other) : w === q.asked_to ? "gf" : "it";
   const v: View = { art, kopf: q.title, kurz: q.short_text, facts, neukarte: null, mode: "none", choices: [], withMe: m };
   const fb = q.followup_last;
-  if (fb && m && fb.by !== me) v.neukarte = { wer: fb.by === q.asked_to ? "gf" : "it", text: fb.text, frage: fb.frage };
+  if (fb && m && fb.by !== me) v.neukarte = { wer: mySide ? other : fb.by === q.asked_to ? "gf" : "it", text: fb.text, frage: fb.frage };
 
   if (q.kind === "info") {
     if (m && q.status === "ungelesen") v.mode = "seen";
@@ -88,6 +93,25 @@ export function view(q: Question, me: string, t: ViewText, fmtDate: (d: string) 
       v.mode = "rf_text";
     }
     v.neukarte = null;
+    return v;
+  }
+  // a task (WICH-26.2): IT & KI says a day (2-05); afterwards "Bis …" stands in the details
+  if (q.kind === "aufgabe") {
+    v.eilig = !!q.urgent_reason;
+    if (q.status === "wartet_auf_tag") {
+      if (m) v.mode = "it_tag";
+      else v.facts = [{ name: t.f.liegtBei, wert: t.wer[wSide] }, ...facts];
+      return v;
+    }
+    if (q.due_at) {
+      const hour = new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Berlin" }).format(new Date(q.due_at));
+      v.facts = [{ name: t.f.bis ?? "Bis", wert: fmtDate(q.due_at) + (q.urgent_reason && t.f.uhr ? `, ${t.f.uhr.replace("{h}", hour)}` : "") }, ...facts];
+    }
+    return v;
+  }
+  // 2-09: a question of the management to IT & KI – answered with a text, or a Rückfrage
+  if (q.kind === "frage" && q.status === "offen" && m && r === "it") {
+    v.mode = "it_antwort";
     return v;
   }
   if (q.status === "offen") {

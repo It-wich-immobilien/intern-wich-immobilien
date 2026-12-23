@@ -15,7 +15,7 @@ import { TicketPicker, type PickTicket } from "./TicketPicker";
 
 type T = {
   zurueck: string; titel: string; ph: string; bild: string; bildWeg: string; weiter: string; schreibt: string; kundendaten: string;
-  esGehtUm: string; art: { frage: string; info: string; aufgabe: string }; kifrage: string; angabe: string; angaben: string;
+  esGehtUm: string; art: { frage: string; info: string; aufgabe: string; eilig?: string }; kifrage: string; oliviaFragt?: string; angabe: string; angaben: string;
   leerOffen: string; hierSchreiben: string; kuendPh: string; selbst: string; senden: string; textAendern: string; pflicht: string;
   einmalig: string; imMonat: string; kosten: string; ohneOlivia: string; nochmal: string; verknuepfen: string; uebersetzt: string; gehtDeutsch: string; gehtDeutschText: string; immerDeutsch: string; bildEingefuegt: string; bildTipp: string;
 };
@@ -72,6 +72,8 @@ export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentId
   }, [draft, t.bildEingefuegt]);
   const [busy, start] = useTransition();
   const [filled, setFilled] = useState<Record<number, string>>({});
+  // 2-02: the answer to Olivia's one question – a chip or an own text
+  const [eine, setEine] = useState("");
   const [sent, sendAction] = useActionState(sendNew, null);
   // English screen: the German draft is translated to read; switching the language back shows the German again
   const [tr, setTr] = useState<{ of: Draft; en: DraftEn | null } | null>(null);
@@ -125,7 +127,7 @@ export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentId
         </div>
         <div className="t-unten">
           <button type="button" className="kn h" disabled={busy || !text.trim()} aria-busy={busy}
-            onClick={() => start(async () => { setFilled({}); setDraft(await oliviaDraft(text)); })}>
+            onClick={() => start(async () => { setFilled({}); setEine(""); setDraft(await oliviaDraft(text)); })}>
             {busy ? t.schreibt : t.weiter}
           </button>
         </div>
@@ -134,8 +136,10 @@ export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentId
   }
 
   // ---------- 1-18 / 1-19 ----------
-  const art = draft.art === "info" ? "info" : draft.art === "bitte" ? "aufgabe" : "frage";
-  const zei = { frage: "?", info: "i", aufgabe: "+" }[art];
+  const aufgabe = draft.art === "aufgabe";
+  const eilig = aufgabe && !!draft.eilig;
+  const art = draft.art === "info" ? "info" : draft.art === "bitte" || aufgabe ? "aufgabe" : "frage";
+  const zei = eilig ? "!" : { frage: "?", info: "i", aufgabe: "+" }[art];
   const en = english && tr?.of === draft ? tr.en : null;
   const kurz = linkTitle ? t.esGehtUm.replace("{t}", linkTitle) : en ? en.kurztext : draft.kurztext;
   const angaben = en && en.angaben.length === draft.angaben.length ? en.angaben : draft.angaben;
@@ -151,9 +155,10 @@ export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentId
       {english && <input type="hidden" name="english" value="1" />}
       {linkKey && <input type="hidden" name="ticket" value={linkKey} />}
       {bild && <input type="hidden" name="bild" value={bild.data} />}
+      {draft.eineFrage && <input type="hidden" name="eine" value={eine} />}
       <div className="t-kopf"><button type="button" onClick={() => setDraft(null)}>{t.zurueck}</button></div>
-      <div className={`t-inhalt z-${art}`}>
-        <div className="t-marke"><i className="zei" aria-hidden="true">{zei}</i>{t.art[art]}</div>
+      <div className={`t-inhalt z-${eilig ? "eilig" : art}`}>
+        <div className="t-marke"><i className="zei" aria-hidden="true">{zei}</i>{eilig ? (t.art.eilig ?? "Eilig") : t.art[art]}</div>
         {translating ? (
           // English screen: nothing German flashes up, Olivia translates first (about a second)
           <p className="ruhe li">{t.uebersetzt}</p>
@@ -168,6 +173,19 @@ export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentId
             {draft.selbst && <p className="ruhe li">{t.selbst}</p>}
             {draft.ohneOlivia && (
               <p className="ruhe li">{t.ohneOlivia} <button type="button" className="f-hilfe" onClick={() => start(async () => setDraft(await oliviaDraft(text)))}>{t.nochmal}</button></p>
+            )}
+            {/* 2-02: Olivia (KI) asks the management at most one question, with answers to tap or an own text */}
+            {draft.eineFrage && (
+              <>
+                <div className="kifrage"><small>{t.oliviaFragt ?? "Olivia (KI) fragt"}</small>{draft.eineFrage.frage}</div>
+                <div className="chips">
+                  {draft.eineFrage.antworten.map((a) => (
+                    <button key={a} type="button" className={eine === a ? "an" : ""} aria-pressed={eine === a} onClick={() => setEine(eine === a ? "" : a)}>{a}</button>
+                  ))}
+                </div>
+                <input className="feld ein" autoComplete="off" placeholder={t.hierSchreiben}
+                  value={draft.eineFrage.antworten.includes(eine) ? "" : eine} onChange={(e) => setEine(e.target.value)} />
+              </>
             )}
             {draft.fehlt.length > 0 && (
               <div className="kifrage"><small>{t.kifrage}</small>{draft.fehlt.length === 1 ? t.angabe : t.angaben.replace("{n}", String(draft.fehlt.length))}</div>
@@ -192,7 +210,7 @@ export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentId
             ))}
           </>
         )}
-        {!ticketKey && (
+        {!ticketKey && !aufgabe && (
           <>
             {/* text link that opens and closes the ticket search (Caleb 17.12.) */}
             <button type="button" className="f-hilfe verkn" aria-expanded={pickOpen} onClick={() => setPickOpen(!pickOpen)}>

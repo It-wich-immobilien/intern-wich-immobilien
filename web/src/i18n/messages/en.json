@@ -3419,7 +3419,8 @@
         "art": {
           "frage": "Question",
           "info": "Info",
-          "aufgabe": "Task"
+          "aufgabe": "Task",
+          "eilig": "Urgent"
         },
         "kifrage": "Olivia (AI) only asks what is still missing",
         "angabe": "1 detail",
@@ -3442,7 +3443,8 @@
         "immerDeutsch": "You can write in German or English. A German version is always what gets sent, including your answers in the fields.",
         "gehtDeutschText": "This German version is what will be sent. The English translation is for reading only.",
         "bildEingefuegt": "Pasted picture",
-        "bildTipp": "Choose a picture or paste it with Ctrl + V"
+        "bildTipp": "Choose a picture or paste it with Ctrl + V",
+        "oliviaFragt": "Olivia (AI) asks"
       },
       "regelnGeld": "Rules & money",
       "lauf": "Go through one by one",
@@ -3543,7 +3545,9 @@
         "gekuendigtZum": ", cancelled as of {d}",
         "liegtIT": "With IT & AI",
         "itKuendigt": "IT & AI cancels it",
-        "offen": "Still open, IT & AI will clarify"
+        "offen": "Still open, IT & AI will clarify",
+        "bis": "By",
+        "uhr": "{h}:00"
       },
       "kurzBeantwortet": "Your question is answered.",
       "kurzJetzt": "The answer is now {a}.",
@@ -3650,7 +3654,8 @@
         "immer": "Applies from now on.",
         "diesmal": "Only this once.",
         "gespeichert": "Saved. IT & AI knows.",
-        "zurueckgeholt": "Taken back."
+        "zurueckgeholt": "Taken back.",
+        "zugesagt": "Committed."
       },
       "nSachen": "{n} things",
       "suchen": "Search",
@@ -3711,7 +3716,24 @@
         "ohneTicket": "No ticket",
         "geht": "This can no longer be changed, there is already an answer."
       },
-      "bildZu": "Close"
+      "bildZu": "Close",
+      "tag": {
+        "eilig": "Urgent",
+        "anderer": "Another day",
+        "morgen": "tomorrow",
+        "heute": "today",
+        "bis": "By {d}",
+        "uhr": "{h}:00",
+        "heuteBis": "Today by {h}:00",
+        "titelTag": "By which day will it work?",
+        "titelZeit": "By when will it work?",
+        "gilt": "Your day counts as committed",
+        "abbrechen": "Cancel",
+        "zusagen": "Commit to {d}",
+        "zusagenZeit": "Commit: {d}",
+        "erstTag": "Tap a day first",
+        "naechstes": "Committed next"
+      }
     }
   }
 }

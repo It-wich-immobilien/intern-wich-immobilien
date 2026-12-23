@@ -3,7 +3,7 @@ export type QPerson = { full_name: string | null; email: string } | null;
 export type Question = {
   id: string;
   ticket_id: string | null;
-  kind: "frage" | "info" | "bitte";
+  kind: "frage" | "info" | "bitte" | "aufgabe";
   asked_by: string;
   asked_to: string;
   title: string;
@@ -12,7 +12,13 @@ export type Question = {
   suggestion: string | null;
   choices: string[];
   facts?: { name: string; wert: string; offen?: boolean }[];
-  status: "offen" | "beantwortet" | "erledigt" | "rueckgaengig_machen" | "ungelesen";
+  status: "offen" | "beantwortet" | "erledigt" | "rueckgaengig_machen" | "ungelesen"
+    | "wartet_auf_tag" | "in_arbeit" | "zur_freigabe" | "neu_planen" | "ueberfaellig";
+  // Aufgabe (WICH-26.2): zugesagt bis, erster Tag, eilig, kaputt
+  due_at?: string | null;
+  first_due?: string | null;
+  urgent_reason?: string | null;
+  broken?: boolean;
   answer_kind: "ja" | "ja_zusatz" | "nein" | "auswahl" | null;
   answer_text: string | null;
   answered_at: string | null;
@@ -32,7 +38,7 @@ export type Question = {
   askee: QPerson | QPerson[];
 };
 export const Q_SELECT =
-  "id, ticket_id, kind, facts, asked_by, asked_to, title, short_text, more_context, suggestion, choices, status, answer_kind, answer_text, answered_at, followup_text, followup_at, followup_by, followup_choices, followup_last, images, with_since, created_at, updated_at, source_question, " +
+  "id, ticket_id, kind, facts, asked_by, asked_to, title, short_text, more_context, suggestion, choices, status, answer_kind, answer_text, answered_at, followup_text, followup_at, followup_by, followup_choices, followup_last, images, with_since, created_at, updated_at, source_question, due_at, first_due, urgent_reason, broken, " +
   "ticket:it_tickets(key, title), asker:profiles!ticket_questions_asked_by_fkey(full_name, email), askee:profiles!ticket_questions_asked_to_fkey(full_name, email), purchase:it_purchases(id, what, recurring, status, amount, booked_at, ends_on, decided)";
 
 const one = <X,>(v: X | X[] | null | undefined): X | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));

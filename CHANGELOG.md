@@ -1,5 +1,13 @@
 # Changelog
 
+## Schritt 2, Teil A: Aufgaben geben und Tag zusagen (23.12.2026, Branch `dev`, WICH-26.2)
+- Migration `0117_aufgaben_schritt2a.sql`: Art „aufgabe“ in `ticket_questions` mit den Status aus dem Baupaket (wartet_auf_tag, in_arbeit, zur_freigabe, neu_planen, ueberfaellig, erledigt) und den Feldern due_at, first_due (erster Tag), urgent_reason, broken, round, important. Jede Aufgabe bekommt ein normales WICH-Ticket (Prüfer = Geschäftsführung); das Ticket-Board folgt dem Stand (Trigger `task_sync_ticket`). `question_with` kennt Aufgaben (zur_freigabe → Geschäftsführung, sonst IT & KI). Neue Funktionen `task_create` (2-01 bis 2-03), `task_commit` (T1, T4: erster Tag, Info „… fertig bis …“ an die Geschäftsführung), `question_reply` (2-09, A7: Antwort auf eine Frage der Geschäftsführung geht als Info zurück), `de_day`. Meldung „Aufgabe: …“.
+- „+ Neu“ der Geschäftsführung: Olivia (KI) macht eine Aufgabe oder eine Frage an IT & KI (Regel 5), mit „Fertig, wenn“, „Eilig, weil“, höchstens einer Frage mit Antworten zum Antippen (2-02, 2-03). Fehlendes steht als „Noch offen, klärt IT & KI“. Keine Ticket-Auswahl bei Aufgaben.
+- „Bei mir“ von IT & KI: neue Aufgabe mit „Bis morgen“ (Vorschlag nach T2/T3), „Anderer Tag“, „Rückfrage“ (2-05). Tag wählen im Kalender, nur Arbeitstage (2-06), bei Eiligem die Stunde heute (2-07). Zugesagte Aufgaben stehen unter „Als Nächstes zugesagt“ (2-04, Z4). Frage der Geschäftsführung: „Antwort senden“ und „Rückfrage“ (2-09).
+- `lib/questions/tage.ts`: Arbeitstage, Vorschlag T2/T3, „Bis morgen / Bis Freitag / Bis 8. Januar“.
+- Lokal getestet (Datenbank): Aufgabe anlegen, liegt bei IT & KI, Tag zusagen, Ticket „In Arbeit“ mit Termin, Info an die Geschäftsführung, zweites Zusagen abgelehnt; Frage beantworten → erledigt + Info. Vorschläge: 23.12. 16:40 → Di 29.12. (Feiertage), kaputt → morgen, eilig 9:10 → heute 11 Uhr.
+- Noch nicht in Teil A: „Klappt es morgen?“, neuer Tag mit Grund, überfällig, Wichtig/Früher nötig, Fertig melden, Freigeben. Wiki-Doku kommt mit dem Livegang von Schritt 2.
+
 ## Doku 23.12.2026 (Branch `dev`, WICH-26.1, WICH-7.5, WICH-7.9)
 - `doku-updates/2026-12-23a.json`: Wiki-Seite „Neu in Wich Intern“ mit allem seit 21.12. (Olivia nur Deutsch, Überschriften, Rückfrage auf Rückfrage, Monatsgrenze, Bild groß, Akquise-Trichter aus der Schnittstelle, Antons Wochenlauf, Gesendetes ändern).
 - Entscheidung Caleb 23.12.: Was die Akquise-App hat, kommt aus der Akquise-App. Aufträge wechseln von onOffice zur Akquise-App (kommt als eigener Umbau); alle Verkäufe zählen, nicht verknüpfte stehen getrennt. Leads bleiben bei VibeTrack, Werbung bei Meta.

@@ -3415,7 +3415,8 @@
         "art": {
           "frage": "Frage",
           "info": "Info",
-          "aufgabe": "Aufgabe"
+          "aufgabe": "Aufgabe",
+          "eilig": "Eilig"
         },
         "kifrage": "Olivia (KI) fragt nur, was noch fehlt",
         "angabe": "1 Angabe",
@@ -3438,7 +3439,8 @@
         "immerDeutsch": "Du kannst auf Deutsch oder Englisch schreiben. Gesendet wird immer eine deutsche Fassung.",
         "gehtDeutschText": "Diese Fassung wird gesendet. Die Übersetzung dient nur zum Lesen.",
         "bildEingefuegt": "Eingefügtes Bild",
-        "bildTipp": "Bild auswählen oder mit Strg + V einfügen"
+        "bildTipp": "Bild auswählen oder mit Strg + V einfügen",
+        "oliviaFragt": "Olivia (KI) fragt"
       },
       "regelnGeld": "Regeln & Geld",
       "lauf": "Der Reihe nach durchgehen",
@@ -3539,7 +3541,9 @@
         "gekuendigtZum": ", gekündigt zum {d}",
         "liegtIT": "Liegt bei IT & KI",
         "itKuendigt": "IT & KI kündigt",
-        "offen": "Noch offen, klärt IT & KI"
+        "offen": "Noch offen, klärt IT & KI",
+        "bis": "Bis",
+        "uhr": "{h} Uhr"
       },
       "kurzBeantwortet": "Deine Frage ist beantwortet.",
       "kurzJetzt": "Die Antwort ist jetzt {a}.",
@@ -3646,7 +3650,8 @@
         "immer": "Gilt ab jetzt immer.",
         "diesmal": "Gilt nur dieses Mal.",
         "gespeichert": "Gespeichert. IT & KI weiß Bescheid.",
-        "zurueckgeholt": "Zurückgeholt."
+        "zurueckgeholt": "Zurückgeholt.",
+        "zugesagt": "Zugesagt."
       },
       "nSachen": "{n} Sachen",
       "suchen": "Suchen",
@@ -3707,7 +3712,24 @@
         "ohneTicket": "Ohne Ticket",
         "geht": "Das lässt sich nicht mehr ändern, es wurde schon geantwortet."
       },
-      "bildZu": "Schließen"
+      "bildZu": "Schließen",
+      "tag": {
+        "eilig": "Eilig",
+        "anderer": "Anderer Tag",
+        "morgen": "morgen",
+        "heute": "heute",
+        "bis": "Bis {d}",
+        "uhr": "{h} Uhr",
+        "heuteBis": "Heute bis {h} Uhr",
+        "titelTag": "Bis zu welchem Tag klappt es?",
+        "titelZeit": "Bis wann klappt es?",
+        "gilt": "Dein Tag gilt als zugesagt",
+        "abbrechen": "Abbrechen",
+        "zusagen": "Bis {d} zusagen",
+        "zusagenZeit": "{d} zusagen",
+        "erstTag": "Erst Tag antippen",
+        "naechstes": "Als Nächstes zugesagt"
+      }
     }
   }
 }
