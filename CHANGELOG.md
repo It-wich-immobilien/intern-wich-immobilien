@@ -1,5 +1,9 @@
 # Changelog
 
+## Monatsgrenze zählt nur „IT & KI allein“ (23.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0116_monatsgrenze_nur_allein.sql`: `purchases_month_total` zählt nur Käufe mit `decided = 'selbst'`, Monatliches in jedem Monat bis zur Kündigung – genau wie die Geld-Seite. Vorher zählten Käufe mit Ja der Geschäftsführung mit (Test-Maus 450 €), darum wurde „Adapter für 48 € gekauft“ zur Frage.
+- Lokal getestet: Maus 450 € mit Ja + Kabel 44,50 € + Abo 3 €/Monat → 47,50 €.
+
 ## Olivia: Angaben immer auf Deutsch, Betrag nicht in der Frage-Überschrift (23.12.2026, Branch `dev`, WICH-26.1)
 - `sendNew`: Was in die fehlenden Angaben getippt wird, geht immer durch `toGerman` (vorher nur am englischen Bildschirm). Olivia sah diese Texte nie, englische Angaben blieben englisch (1-07).
 - `editSent` (Gesendetes ändern): Überschrift, Satz und Mehr Kontext ebenfalls durch `toGerman`.
