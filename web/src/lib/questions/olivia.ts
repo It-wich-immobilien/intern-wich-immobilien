@@ -213,6 +213,15 @@ export function polish(d: Draft): Draft {
   if (d.art === "frage" && !t.endsWith("?")) {
     t = t.replace(/\s*\([^)]*(?:€|euro|eur)\)\s*$/i, "").replace(/[\s.!:;,]+$/, "") + "?";
   }
+  // the amount of a question is shown under "Kosten", not in the heading ("Headset fürs Telefon kaufen?")
+  if (d.art === "frage" && d.kosten && d.kosten.euro > 0) {
+    const cut = t
+      .replace(/,?\s*(?:für|zu|um|von|à)?\s*(?:ca\.\s*)?\d[\d.,]*\s*(?:€|euro\b|eur\b)(?:\s*(?:im|pro|je)\s+monat\b|\s*monatlich\b|\s*einmalig\b)?/gi, "")
+      .replace(/\s{2,}/g, " ")
+      .replace(/\s+\?/, "?")
+      .trim();
+    if (cut.length > 3 && cut !== "?") t = cut;
+  }
   if (d.art === "info" && d.kosten && d.kosten.euro > 0) {
     const amount = euroDe(d.kosten.euro);
     const digits = String(d.kosten.euro).replace(".", ",");

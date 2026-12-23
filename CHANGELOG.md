@@ -1,5 +1,10 @@
 # Changelog
 
+## Olivia: Angaben immer auf Deutsch, Betrag nicht in der Frage-Überschrift (23.12.2026, Branch `dev`, WICH-26.1)
+- `sendNew`: Was in die fehlenden Angaben getippt wird, geht immer durch `toGerman` (vorher nur am englischen Bildschirm). Olivia sah diese Texte nie, englische Angaben blieben englisch (1-07).
+- `editSent` (Gesendetes ändern): Überschrift, Satz und Mehr Kontext ebenfalls durch `toGerman`.
+- `polish()`: Bei einer Frage mit Kosten fällt der Betrag aus der Überschrift („Neue Maus kaufen?“), er steht unter „Kosten“.
+
 ## Abnahme 26.1: Punkte aus Niclas' Antwort vom 23.12. (23.12.2026, Branch `dev`, WICH-26.1)
 - Olivia (KI): zweite feste Anweisung nach dem unveränderten Text der Geschäftsführung (`EXTRA_DE`): alles auf Deutsch, Fachwörter und Abkürzungen ersetzt (Fall 3), Frage-Überschrift mit „?“, Info zu einem Kauf mit Betrag in der Überschrift, die Frage selbst ist keine fehlende Angabe (1-09).
 - `polish()` prüft das zusätzlich im Code: Frage endet mit „?“ (Betrag in Klammern am Ende fällt weg), Kauf-Info bekommt „, 48 €“ (1-12, 1-19).

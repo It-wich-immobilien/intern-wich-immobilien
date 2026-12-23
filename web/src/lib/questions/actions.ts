@@ -264,8 +264,9 @@ export async function sendNew(_prev: { error: string } | null, formData: FormDat
 
   // what was missing (1-18): filled in → a detail; empty → "noch offen" – except the cost details (N2): then nothing goes out
   let filled = (d.fehlt ?? []).map((f, i) => ({ name: f.name, wert: String(formData.get(`fehlt${i}`) ?? "").trim() }));
-  // English screen: the typed answers are translated, because only the German text is binding and goes out
-  if (formData.get("english") === "1" && filled.some((f) => f.wert)) {
+  // Olivia writes German (Niclas E-Mail 12): what is typed into the missing details is translated too, on either screen,
+  // because Olivia did not see it before; German text stays as it is
+  if (filled.some((f) => f.wert)) {
     const de = await toGerman(filled.map((f) => f.wert));
     filled = filled.map((f, i) => ({ ...f, wert: de[i] ?? f.wert }));
   }
@@ -322,10 +323,15 @@ export async function editSent(_prev: { error: string } | null, formData: FormDa
   const { as, blocked } = await actingFor();
   if (blocked) return { error: "previewOnly" };
   const id = String(formData.get("id") ?? "");
-  const title = String(formData.get("title") ?? "").trim();
+  let title = String(formData.get("title") ?? "").trim();
   let kurz = String(formData.get("short") ?? "").trim();
   let more = String(formData.get("more") ?? "").trim();
   if (!id || !title) return { error: "missingFields" };
+  // German only goes out (Olivia's rule); German text stays as it is
+  {
+    const de = await toGerman([title, kurz, more]);
+    [title, kurz, more] = [de[0] || title, de[1] ?? kurz, de[2] ?? more];
+  }
   const supabase = await createClient();
   const { data: old } = await supabase.from("ticket_questions").select("ticket_id").eq("id", id).maybeSingle();
   const ticketKey = String(formData.get("ticket") ?? "");
