@@ -1,5 +1,30 @@
 # Changelog
 
+## Doku 23.12.2026 (Branch `dev`, WICH-26.1, WICH-7.5, WICH-7.9)
+- `doku-updates/2026-12-23a.json`: Wiki-Seite „Neu in Wich Intern“ mit allem seit 21.12. (Olivia nur Deutsch, Überschriften, Rückfrage auf Rückfrage, Monatsgrenze, Bild groß, Akquise-Trichter aus der Schnittstelle, Antons Wochenlauf, Gesendetes ändern).
+- Entscheidung Caleb 23.12.: Was die Akquise-App hat, kommt aus der Akquise-App. Aufträge wechseln von onOffice zur Akquise-App (kommt als eigener Umbau); alle Verkäufe zählen, nicht verknüpfte stehen getrennt. Leads bleiben bei VibeTrack, Werbung bei Meta.
+
+## Akquise-Trichter aus der Lese-Schnittstelle, Bild groß ansehen (23.12.2026, Branch `dev`, WICH-7.5, WICH-26.1)
+- `deploy/acquiza_import.py --schnittstelle`: liest Kontakte, Objekte, Termine, Verkäufe, Herkunft und Kampagnen-Quelle über die Lese-Schnittstelle der Akquise-App (gleicher Schlüssel wie die Akquise-Kopie) und füllt die Tabellen aus 0061 – mit denselben Regeln wie der Datei-Import: keine Namen, E-Mails, Telefonnummern, Adressen; E-Mail nur als Fingerabdruck, PLZ nur dreistellig, OFI fällt weg. Die Rohdaten liegen nur im Speicher. Vorher kam der Kasten „Von der Anfrage zum Verkauf“ einmal aus einer Exportdatei (03.12., nur dev); prod zeigte „Noch keine Akquise-Daten importiert“.
+- Schutz: Kommen weniger als halb so viele Kontakte wie beim letzten Lauf, wird nichts ersetzt. Läufe älter als 7 Tage werden aus `acq_importe` gelöscht. `--datei` geht weiter.
+- Neue crontab-Zeilen (alle 30 Minuten, 5 Minuten nach der Akquise-Kopie): dev 12,42 · prod 27,57, Log `acquiza-import.log`.
+- „Bei mir“: Bild antippen → groß über der Seite; Antippen, X oder Escape schließt (`ZoomBild`).
+
+## Monatsgrenze zählt nur „IT & KI allein“ (23.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0116_monatsgrenze_nur_allein.sql`: `purchases_month_total` zählt nur Käufe mit `decided = 'selbst'`, Monatliches in jedem Monat bis zur Kündigung – genau wie die Geld-Seite. Vorher zählten Käufe mit Ja der Geschäftsführung mit (Test-Maus 450 €), darum wurde „Adapter für 48 € gekauft“ zur Frage.
+- Lokal getestet: Maus 450 € mit Ja + Kabel 44,50 € + Abo 3 €/Monat → 47,50 €.
+
+## Olivia: Angaben immer auf Deutsch, Betrag nicht in der Frage-Überschrift (23.12.2026, Branch `dev`, WICH-26.1)
+- `sendNew`: Was in die fehlenden Angaben getippt wird, geht immer durch `toGerman` (vorher nur am englischen Bildschirm). Olivia sah diese Texte nie, englische Angaben blieben englisch (1-07).
+- `editSent` (Gesendetes ändern): Überschrift, Satz und Mehr Kontext ebenfalls durch `toGerman`.
+- `polish()`: Bei einer Frage mit Kosten fällt der Betrag aus der Überschrift („Neue Maus kaufen?“), er steht unter „Kosten“.
+
+## Abnahme 26.1: Punkte aus Niclas' Antwort vom 23.12. (23.12.2026, Branch `dev`, WICH-26.1)
+- Olivia (KI): zweite feste Anweisung nach dem unveränderten Text der Geschäftsführung (`EXTRA_DE`): alles auf Deutsch, Fachwörter und Abkürzungen ersetzt (Fall 3), Frage-Überschrift mit „?“, Info zu einem Kauf mit Betrag in der Überschrift, die Frage selbst ist keine fehlende Angabe (1-09).
+- `polish()` prüft das zusätzlich im Code: Frage endet mit „?“ (Betrag in Klammern am Ende fällt weg), Kauf-Info bekommt „, 48 €“ (1-12, 1-19).
+- Leere Angabe heißt jetzt „Noch offen, klärt IT & KI“ (Regel O1).
+- laptop-1: Liegt eine Rückfrage der Geschäftsführung bei IT & KI, stehen „Antwort senden“ und „Rückfrage“ nebeneinander. Migration `0115_rueckfrage_auf_rueckfrage.sql`: `question_followup` erlaubt eine Rückfrage auf die offene Rückfrage der anderen Seite.
+
 ## Antons Wochenlauf, Korrektur (21.12.2026, Branch `dev`, WICH-7.9)
 - Migration `0114_anton_alte_bewertung_weg.sql`: Die alte Bewertung wird über `ki_route_move` abgeschlossen. 0112 nutzte ein direktes UPDATE, das `it_tickets_route_guard` sperrt („route status only via route“); der Fehler wurde verschluckt, AUF-7 blieb offen.
 - `deploy/ki_team_dienst.py`: Klappt das Abschließen nicht, steht der Grund im Log.

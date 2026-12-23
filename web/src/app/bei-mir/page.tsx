@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { PushToggle } from "@/components/questions/PushToggle";
 import { DetailActions } from "@/components/questions/DetailActions";
+import { ZoomBild } from "@/components/questions/ZoomBild";
 import { MoreToggle } from "@/components/questions/MoreToggle";
 import { PendingButton } from "@/components/questions/PendingButton";
 import { UndoBar } from "@/components/questions/UndoBar";
@@ -169,8 +170,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           )}
           {en && <div className="de-hinweis" role="note"><b>{b.nurDeutsch}</b><span>{b.nurLesen}</span></div>}
           {(q.images ?? []).map((p) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={p} className="foto" src={`/bei-mir/bild/${p}`} alt={b.bildAlt} />
+            <ZoomBild key={p} src={`/bei-mir/bild/${p}`} alt={b.bildAlt} close={b.bildZu} />
           ))}
           {q.more_context && !q.followup_at && (
             <MoreToggle open={b.mehr} close={b.weniger}>

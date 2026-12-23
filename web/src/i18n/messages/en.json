@@ -3543,7 +3543,7 @@
         "gekuendigtZum": ", cancelled as of {d}",
         "liegtIT": "With IT & AI",
         "itKuendigt": "IT & AI cancels it",
-        "offen": "Still open"
+        "offen": "Still open, IT & AI will clarify"
       },
       "kurzBeantwortet": "Your question is answered.",
       "kurzJetzt": "The answer is now {a}.",
@@ -3710,7 +3710,8 @@
         "abbrechen": "Cancel",
         "ohneTicket": "No ticket",
         "geht": "This can no longer be changed, there is already an answer."
-      }
+      },
+      "bildZu": "Close"
     }
   }
 }
