@@ -9,7 +9,8 @@ export type Mode =
   | "seen" | "it_seen" | "it_book" | "it_kuend" | "it_zurueck"
   | "rf_wahl" | "rf_text" | "none"
   | "it_tag" | "it_antwort"
-  | "nur_rueckfrage"; // a finished question or info: only "Rückfrage" (Caleb 24.12., 0120) // WICH-26.2: IT & KI says a day for a task (2-05), answers the management's question (2-09)
+  | "nur_rueckfrage"
+  | "it_klappt" | "it_lauf" | "it_spaet"; // WICH-26.2 Teil B: „Klappt es morgen?“ (2-11), in Arbeit, überfällig (2-13) // a finished question or info: only "Rückfrage" (Caleb 24.12., 0120) // WICH-26.2: IT & KI says a day for a task (2-05), answers the management's question (2-09)
 export type View = {
   art: Art;
   kopf: string;
@@ -29,6 +30,12 @@ export type ViewText = {
     vorschlag: string; liegtBei: string; offeneFrage: string; antwort: string; deineAntwort: string; dazu: string; grund: string;
     stand: string; gebucht: string; gekauft: string; am: string; gebuchtAm: string; gekauftAm: string; gekuendigtZum: string;
     liegtIT: string; itKuendigt: string; offen: string; bis?: string; uhr?: string;
+  };
+  // texts of a committed task (tage.ts, built by the page with today's date): "bis morgen, 18. Dezember", "Klappt es morgen?"
+  task?: {
+    untilLong: (iso: string, urgent: boolean) => string; question: (iso: string, urgent: boolean) => string;
+    date: (iso: string, urgent: boolean) => string; clock: (iso: string) => string;
+    zugesagt: string; fertig: string; spaet: string; verspaetet: string;
   };
   kurzBeantwortet: string; kurzJetzt: string; anders: string; kuendigen: string; zurueckgeben: string; esGehtUm: string;
   liegtBeiKurz: string; ja: string; nein: string;
@@ -106,6 +113,31 @@ export function view(q: Question, me: string, t: ViewText, fmtDate: (d: string) 
     if (q.status === "wartet_auf_tag") {
       if (m) v.mode = "it_tag";
       else v.facts = [{ name: t.f.liegtBei, wert: t.wer[wSide] }, ...facts];
+      return v;
+    }
+    const k = t.task;
+    const urgent = !!q.urgent_reason;
+    // the demo (3-seiten.js): IT & KI sees „Zugesagt“, the management „Fertig“
+    if (k && q.due_at && (q.status === "in_arbeit" || q.status === "ueberfaellig")) {
+      if (m && q.status === "ueberfaellig") { // 2-13
+        v.kurz = k.spaet.replace("{u}", q.reply_by ? k.clock(q.reply_by) : "");
+        v.facts = [{ name: k.zugesagt, wert: k.date(q.due_at, urgent) }, ...facts];
+        v.mode = "it_spaet";
+        return v;
+      }
+      if (m && q.check_state === "gefragt") { // 2-11
+        v.kopf = k.question(q.due_at, urgent);
+        v.kurz = q.title;
+        v.facts = [{ name: k.zugesagt, wert: k.untilLong(q.due_at, urgent) }];
+        v.mode = "it_klappt";
+        return v;
+      }
+      if (m) {
+        v.facts = [{ name: k.zugesagt, wert: k.untilLong(q.due_at, urgent) }, ...facts];
+        v.mode = "it_lauf";
+        return v;
+      }
+      v.facts = [{ name: k.fertig, wert: q.status === "ueberfaellig" ? k.verspaetet : k.untilLong(q.due_at, urgent) }, ...facts];
       return v;
     }
     if (q.due_at) {

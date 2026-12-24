@@ -390,6 +390,36 @@ export async function commitTask(formData: FormData) {
   redirect(withParam(to, "m", "zugesagt"));
 }
 
+// 2-11 (T6): "Ja, klappt" – no further question
+export async function klapptTask(formData: FormData) {
+  const { as, blocked } = await actingFor();
+  const id = String(formData.get("id") ?? "");
+  const to = back(formData.get("back"), "/bei-mir");
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("task_klappt", { p_id: id, p_as: as });
+  if (error) redirect(withParam(`/bei-mir?f=${id}`, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect(withParam(to, "m", "klappt"));
+}
+
+// 2-12 / 2-13 (T7): a new day, only with a reason; the management gets an info with the old day, the new day and the reason
+export async function newDayTask(formData: FormData) {
+  const { as, blocked } = await actingFor();
+  const id = String(formData.get("id") ?? "");
+  const due = String(formData.get("due") ?? "");
+  const reason = String(formData.get("grund") ?? "").trim();
+  const to = back(formData.get("back"), "/bei-mir");
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  if (!id || !due || Number.isNaN(Date.parse(due))) redirect(withParam(`/bei-mir?tagneu=${id}`, "frageFehler", "missingFields"));
+  if (!reason) redirect(withParam(`/bei-mir?tagneu=${id}`, "frageFehler", "reasonRequired"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("task_new_day", { p_id: id, p_due: due, p_reason: reason, p_as: as });
+  if (error) redirect(withParam(`/bei-mir?f=${id}`, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect(withParam(to, "m", "neuer_tag"));
+}
+
 // ---- phone ----
 export async function pushPublicKey(): Promise<string | null> {
   return vapidKeys()?.publicKey ?? null;

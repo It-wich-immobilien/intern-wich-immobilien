@@ -4,6 +4,8 @@
 //  3. Daily Stand-up der KI-Agenten: ab 9:00 (deutsche Zeit) einmal pro Tag (WICH-6.7).
 //  5. Fragen zwischen Geschäftsführung und IT & KI (WICH-26.1): genau eine Erinnerung am nächsten Arbeitstag um 8 Uhr
 //     (question_remind_due, fällt genau einmal aus), danach alle noch nicht gesendeten Meldungen aufs Handy senden.
+//     Aufgaben (WICH-26.2 Teil B, task_tick): „Klappt es morgen?“ am Arbeitstag davor um 9 Uhr (T5),
+//     „überfällig“ am Arbeitstag danach um 8 Uhr (T8) – bei Eiligem eine Stunde vorher bzw. sofort.
 //  4. Papierkorb: Tickets, die seit mehr als 30 Tagen gelöscht sind, endgültig entfernen – erst die Dateien im
 //     Speicher, dann die Tickets (0047). Schlägt das Löschen der Dateien fehl, bleiben die Tickets bis zum nächsten Lauf.
 // Protected by CRON_SECRET (in .env.production.local, never in Git). Without the right secret: 404, nothing happens.
@@ -85,7 +87,9 @@ export async function GET(request: NextRequest) {
   try {
     const due = await db.rpc("question_remind_due");
     if (due.error) throw new Error(due.error.message);
-    result.questions = { reminded: due.data ?? 0, push: await sendPendingPush() };
+    const tasks = await db.rpc("task_tick");
+    if (tasks.error) console.error("[cron] task_tick", tasks.error.message);
+    result.questions = { reminded: due.data ?? 0, tasks: tasks.error ? { error: tasks.error.message } : tasks.data, push: await sendPendingPush() };
   } catch (e) {
     result.questions = { error: e instanceof Error ? e.message : String(e) };
     console.error("[cron] questions", result.questions);

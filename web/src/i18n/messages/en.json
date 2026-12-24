@@ -3656,7 +3656,9 @@
         "diesmal": "Only this once.",
         "gespeichert": "Saved. IT & AI knows.",
         "zurueckgeholt": "Taken back.",
-        "zugesagt": "Committed."
+        "zugesagt": "Committed.",
+        "klappt": "Thanks. Then it stays that way.",
+        "neuer_tag": "New day sent."
       },
       "nSachen": "{n} things",
       "suchen": "Search",
@@ -3721,7 +3723,27 @@
         "zusagen": "Commit to {d}",
         "zusagenZeit": "Commit: {d}",
         "erstTag": "Tap a day first",
-        "naechstes": "Committed next"
+        "naechstes": "Committed next",
+        "bisKlein": "by {d}",
+        "am": "on {d}",
+        "klappt": "Will it work out {d}?",
+        "klapptBis": "Will it work out by {u}?",
+        "zugesagt": "Committed",
+        "zugesagtSatz": "Committed {d}.",
+        "spaet": "The day has passed. Answer by {u}.",
+        "jaKlappt": "Yes, it works",
+        "neinTag": "No, new day",
+        "neinZeit": "No, new time",
+        "neuerTag": "New day",
+        "neueZeit": "New time",
+        "grund": "What is the reason?",
+        "grundPh": "One sentence is enough",
+        "grundFehlt": "It can't go on without a reason. One sentence is enough.",
+        "tagFehlt": "Tap a day first.",
+        "jetzt": "Now by {d}",
+        "fertig": "Done",
+        "verspaetet": "Running late, a new day is coming",
+        "jetztZeit": "Now {d}"
       }
     }
   }

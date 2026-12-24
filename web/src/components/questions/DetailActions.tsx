@@ -5,7 +5,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
-import { answerFollowup, answerQuestion, bookPurchase, commitTask, markSeen, replyQuestion, undoPurchase } from "@/lib/questions/actions";
+import { answerFollowup, answerQuestion, bookPurchase, commitTask, klapptTask, markSeen, replyQuestion, undoPurchase } from "@/lib/questions/actions";
 import type { Mode } from "@/lib/questions/view";
 
 type ModT = string[]; // [title, send label] – from the JSON, so typed as a list
@@ -39,12 +39,14 @@ function Buttons({ items }: { items: React.ReactNode[] }) {
 }
 
 export function DetailActions({
-  mode, id, back, choices = [], purchase, aendernHref, rfrageHref, tag, t,
+  mode, id, back, choices = [], purchase, aendernHref, rfrageHref, tag, neu, t,
 }: {
   mode: Mode; id: string; back: string; choices?: string[];
   purchase?: { id: string; recurring: boolean } | null; aendernHref?: string; rfrageHref?: string;
   // 2-05 (WICH-26.2): the proposed day (T2/T3) and the page to choose another one
   tag?: { label: string; due: string; href: string; anderer: string };
+  // Teil B (2-11 to 2-13): "Ja, klappt" and the page for a new day with a reason
+  neu?: { href: string; urgent: boolean; ja: string; tagLabel: string; neinLabel: string };
   t: ActionT;
 }) {
   const [open, setOpen] = useState<Form | null>(null);
@@ -210,6 +212,18 @@ export function DetailActions({
       break;
     case "nur_rueckfrage":
       items = [R];
+      break;
+    case "it_klappt": // 2-11: "Ja, klappt" · "Nein, neuer Tag" (urgent: "Nein, neue Zeit")
+      items = neu ? [
+        <form key="k" action={klapptTask}>{hidden()}<Kn primary>{neu.ja}</Kn></form>,
+        <Link key="n" href={neu.href} className="kn">{neu.neinLabel}</Link>,
+      ] : [];
+      break;
+    case "it_lauf": // in Arbeit: "Neuer Tag" · "Rückfrage" – "Fertig melden" comes with building block 5 (F1)
+      items = neu ? [<Link key="n" href={neu.href} className="kn">{neu.tagLabel}</Link>, R] : [R];
+      break;
+    case "it_spaet": // 2-13: "Neuer Tag" first – "Fertig melden" comes with building block 5 (F1)
+      items = neu ? [<Link key="n" href={neu.href} className="kn h">{neu.tagLabel}</Link>] : [];
       break;
   }
   return (

@@ -77,3 +77,37 @@ export function untilLabel(p: { day: string; hour: number }, urgent: boolean, no
   const base = t.bis.replace("{d}", name);
   return urgent ? `${base} ${t.uhr.replace("{h}", String(p.hour))}` : base;
 }
+
+// ---- WICH-26.2 Teil B: texts of a committed task, as in the demo (2-logik.js tagT, bisL, klapptText) ----
+export type WhenT = { heute: string; morgen: string; bisKlein: string; am: string; klappt: string; klapptBis: string; uhr: string };
+const hourMin = (d: Date) => {
+  const p = new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Berlin" }).formatToParts(d);
+  return { h: Number(p.find((x) => x.type === "hour")?.value ?? 0), m: Number(p.find((x) => x.type === "minute")?.value ?? 0) };
+};
+// "15 Uhr", "15:30 Uhr"
+export function clockLabel(iso: string, t: WhenT) {
+  const { h, m } = hourMin(new Date(iso));
+  return t.uhr.replace("{h}", m ? `${h}:${String(m).padStart(2, "0")}` : String(h));
+}
+const daysUntil = (now: Date, iso: string) =>
+  Math.round((new Date(`${berlinDay(new Date(iso))}T12:00:00Z`).getTime() - new Date(`${berlinDay(now)}T12:00:00Z`).getTime()) / 86_400_000);
+const dateLabel = (iso: string, loc: string) => new Date(iso).toLocaleDateString(loc, { day: "numeric", month: "long", timeZone: "Europe/Berlin" });
+const weekdayLabel = (iso: string, loc: string) => new Date(iso).toLocaleDateString(loc, { weekday: "long", timeZone: "Europe/Berlin" });
+// tagT: "heute", "morgen", "Montag" (within the week), otherwise "8. Januar"
+export function dayWord(iso: string, now: Date, loc: string, t: WhenT) {
+  const n = daysUntil(now, iso);
+  return n === 0 ? t.heute : n === 1 ? t.morgen : n > 1 && n < 7 ? weekdayLabel(iso, loc) : dateLabel(iso, loc);
+}
+// bisL: "bis morgen, 18. Dezember", "bis heute", "bis 8. Januar"; urgent: "heute bis 15 Uhr", "morgen bis 10 Uhr"
+export function untilLong(iso: string, urgent: boolean, now: Date, loc: string, t: WhenT) {
+  const n = daysUntil(now, iso);
+  if (urgent) return `${n ? dayWord(iso, now, loc, t) : t.heute} ${t.bisKlein.replace("{d}", clockLabel(iso, t))}`;
+  if (n >= 0 && n < 7) return t.bisKlein.replace("{d}", n ? `${dayWord(iso, now, loc, t)}, ${dateLabel(iso, loc)}` : t.heute);
+  return t.bisKlein.replace("{d}", dateLabel(iso, loc));
+}
+// klapptText: "Klappt es morgen?", "Klappt es am Montag?", urgent "Klappt es bis 15 Uhr?"
+export function checkQuestion(iso: string, urgent: boolean, now: Date, loc: string, t: WhenT) {
+  if (urgent) return t.klapptBis.replace("{u}", clockLabel(iso, t));
+  const n = daysUntil(now, iso);
+  return t.klappt.replace("{d}", n > 1 && n < 7 ? t.am.replace("{d}", weekdayLabel(iso, loc)) : dayWord(iso, now, loc, t));
+}

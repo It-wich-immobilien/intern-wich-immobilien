@@ -1,5 +1,12 @@
 # Changelog
 
+## Aufgaben: „Klappt es morgen?“, neuer Tag mit Grund, überfällig (24.12.2026, Branch `dev`, WICH-26.2 Teil B, Baustein 3)
+- Baupaket: 2-regeln.md T5 bis T8, 3-knoepfe.md (`klapptja`, `s:tagneu`), Bildschirme 2-11, 2-12, 2-13, 2-23; Texte wie in der Vorführung (3-seiten.js, 4-bedienen.js).
+- Migration `0123_aufgaben_klappt_neuer_tag.sql`: Spalten `check_state` (gefragt, ja, entfaellt) und `reply_by`; `task_klappt()` (T6), `task_new_day()` (T7, nur mit Grund, `first_due` bleibt, Info an die Geschäftsführung „… jetzt bis …“, „Vorher war es der …“, Grund), `task_tick()` (T8 überfällig am nächsten Arbeitstag um 8 Uhr, Antwort bis 12 Uhr, Verlauf `verstrichen`, Info an die Geschäftsführung; T5 „Klappt es morgen?“ am Arbeitstag davor um 9 Uhr; bei Eiligem eine Stunde vorher bzw. sofort). `task_commit()` merkt sich, wenn die Fragezeit schon vorbei ist. Meldungen `frage_klappt`, `frage_ueberfaellig`.
+- `/api/cron`: ruft `task_tick` im 5-Minuten-Lauf auf.
+- Bei mir (IT & KI): „Klappt es morgen?“ mit „Ja, klappt“ / „Nein, neuer Tag“; in Arbeit „Zugesagt bis …“ mit „Neuer Tag“ und „Rückfrage“; überfällig „Der Tag ist vorbei. Antwort bis 12 Uhr.“ mit „Neuer Tag“. Kalender für den neuen Tag mit „Was ist der Grund?“ und „Jetzt bis …“ (`TagWahl`, `?tagneu=`). Die Geschäftsführung sieht „Fertig: bis …“ bzw. „Verspätet sich, neuer Tag kommt“.
+- Noch nicht: „Fertig melden“ (Baustein 5), „Wichtig“/„Früher nötig“ (Baustein 4), T9 (länger als zwei Wochen → Projekt).
+
 ## „Rückgängig“ statt „Gesendetes ändern“, Rückfrage ohne Olivia (24.12.2026, Branch `dev`, WICH-26.1)
 - Niclas 24.12.: Nein zu „Gesendetes ändern“ (Regel Z7). `/bei-mir/gesendet`, `EditSent.tsx`, `editSent` und die Funktionen `question_edit_sent` / `question_editable` (0113) sind entfernt.
 - Migration `0122_zurueckholen_statt_aendern.sql`: `question_withdraw()` – der Absender holt Gesendetes zurück, solange die andere Seite nichts getan hat (keine Antwort, keine Rückfrage, nicht gesehen, kein Tag). Frage/Info/Bitte/Aufgabe, ihr Verlauf, ein noch nicht gesendeter Handy-Hinweis und ein gemeldeter Kauf fallen weg; ein nur für die Aufgabe angelegtes Ticket wird gelöscht markiert. War der Hinweis schon auf dem Handy, kommt „Zurückgeholt.“ hinterher. Am vorhandenen Ticket bleibt „zurückgeholt“ im Verlauf.

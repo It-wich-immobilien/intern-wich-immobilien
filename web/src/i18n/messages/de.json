@@ -3652,7 +3652,9 @@
         "diesmal": "Gilt nur dieses Mal.",
         "gespeichert": "Gespeichert. IT & KI weiß Bescheid.",
         "zurueckgeholt": "Zurückgeholt.",
-        "zugesagt": "Zugesagt."
+        "zugesagt": "Zugesagt.",
+        "klappt": "Danke. Dann bleibt es dabei.",
+        "neuer_tag": "Neuer Tag gesendet."
       },
       "nSachen": "{n} Sachen",
       "suchen": "Suchen",
@@ -3717,7 +3719,27 @@
         "zusagen": "Bis {d} zusagen",
         "zusagenZeit": "{d} zusagen",
         "erstTag": "Erst Tag antippen",
-        "naechstes": "Als Nächstes zugesagt"
+        "naechstes": "Als Nächstes zugesagt",
+        "bisKlein": "bis {d}",
+        "am": "am {d}",
+        "klappt": "Klappt es {d}?",
+        "klapptBis": "Klappt es bis {u}?",
+        "zugesagt": "Zugesagt",
+        "zugesagtSatz": "Zugesagt {d}.",
+        "spaet": "Der Tag ist vorbei. Antwort bis {u}.",
+        "jaKlappt": "Ja, klappt",
+        "neinTag": "Nein, neuer Tag",
+        "neinZeit": "Nein, neue Zeit",
+        "neuerTag": "Neuer Tag",
+        "neueZeit": "Neue Zeit",
+        "grund": "Was ist der Grund?",
+        "grundPh": "Ein Satz reicht",
+        "grundFehlt": "Ohne Grund geht es nicht weiter. Ein Satz reicht.",
+        "tagFehlt": "Tippe zuerst auf einen Tag.",
+        "jetzt": "Jetzt bis {d}",
+        "fertig": "Fertig",
+        "verspaetet": "Verspätet sich, neuer Tag kommt",
+        "jetztZeit": "Jetzt {d}"
       }
     }
   }
