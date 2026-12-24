@@ -1,5 +1,8 @@
 # Changelog
 
+## Doku 24.12.2026 (Branch `dev`, WICH-26.1)
+- `doku-updates/2026-12-24a.json`: Wiki-Seite „Neu in Wich Intern“, Abschnitt 24.12.2026 mit den 26.1-Punkten aus Niclas' Mails vom 23.12. (Olivia erfindet nichts, eine Frage je Rückfrage, Info ohne leere Angaben, keine Kästen über der Seite, Mehr Kontext bleibt Original). Schritt 2 kommt erst ins Wiki, wenn er live geht.
+
 ## Ticket-Übernahme für Schritt 2, Korrekturen der Geschäftsführung (23.12.2026, Branch `dev`, WICH-26.2, WICH-26.1)
 - Migration `0119_aufgaben_uebernahme.sql`: Funktion `task_takeover()` (nur service_role / SQL-Editor). Stellt um, wenn sie aufgerufen wird – dev jetzt, prod am Tag, an dem Schritt 2 live geht. Nach Niclas' Antwort vom 23.12.: offene WICH-Tickets mit der Geschäftsführung als Prüfer werden Aufgaben; künftiger Tag → In Arbeit, vergangener oder kein Tag → Wartet auf Tag; Zur Prüfung → Zur Freigabe; offene BUG, die die Geschäftsführung gemeldet hat → Aufgabe „kaputt“. Alles andere bleibt im IT-Board, nichts wird gelöscht, nichts doppelt. Gibt die Zahlen vorher/nachher zurück.
 - Korrektur: Der Originaltext unter „Mehr Kontext“ bleibt, wie er geschrieben wurde (Regel O4) – die Übersetzung von vorhin ist wieder raus.
