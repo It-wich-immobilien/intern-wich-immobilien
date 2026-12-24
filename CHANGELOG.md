@@ -2,6 +2,7 @@
 
 ## Übernommene Aufgaben gehen an IT & KI (24.12.2026, Branch `dev`, WICH-26.2)
 - Migration `0121_aufgaben_an_it.sql`: Im Testsystem war bei einigen Tickets die Geschäftsführung als zuständig eingetragen; `task_takeover()` hat sie als Empfänger der Aufgabe übernommen, „Wartet auf Tag“ lag dann bei ihr. Bereits übernommene Aufgaben werden richtiggestellt (an IT & KI), und `task_takeover()` nimmt nie die Geschäftsführung als Empfänger.
+- `web/src/lib/questions/view.ts`: `withWhom()` kannte die Aufgabe nicht und hat sie immer der Geschäftsführung zugeordnet. Jetzt wie `question_with` in der Datenbank: Aufgabe liegt bei IT & KI, nur „Zur Freigabe“ bei der Geschäftsführung.
 - „Zur Freigabe“ liegt richtig bei der Geschäftsführung; die Knöpfe „Freigeben“, „Freigeben, mit Zusatz“, „Nicht freigeben“ kommen mit Schritt 2 Teil B.
 
 ## Rückfrage auch nach der Antwort (24.12.2026, Branch `dev`, WICH-26.1)

@@ -42,6 +42,8 @@ export function withWhom(q: Question): string | null {
   if (q.status === "erledigt") return null;
   if (q.followup_at) return q.followup_by === q.asked_by ? q.asked_to : q.asked_by;
   if (q.kind === "info") return q.asked_to;
+  // a task (WICH-26.2) is with IT & KI; only "Zur Freigabe" is with the management (same as question_with in the database)
+  if (q.kind === "aufgabe") return q.status === "zur_freigabe" ? q.asked_by : q.asked_to;
   if ((q.kind === "frage" || q.kind === "bitte") && q.status === "offen") return q.asked_to;
   return q.asked_by;
 }
