@@ -1,5 +1,11 @@
 # Changelog
 
+## Rückfrage auch nach der Antwort (24.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0120_rueckfrage_nach_antwort.sql`: `question_followup` erlaubt eine Rückfrage auch auf einer erledigten Frage (mit Antwort) und einer erledigten Info. Die Frage wird wieder „beantwortet“ (die Antwort bleibt), die Rückfrage liegt bei der anderen Seite; danach wie gewohnt. Info: wie A6 eine neue Frage „Es geht um …“.
+- „Bei mir“: Bei erledigten Fragen und Infos steht „Rückfrage“ (bei der Geschäftsführung neben „Antwort ändern“).
+- Grund (Caleb): Nach einem Ja kommt oft noch etwas zum selben Thema, z. B. ein bezahlter Dienst fällt weg. Ergänzung zum Baupaket – Vorschlag an die Geschäftsführung folgt (Grundsatz G).
+- Lokal getestet: erledigte Frage mit „Ja“ → Rückfrage von IT & KI → „beantwortet“, liegt bei der Geschäftsführung, Antwort bleibt.
+
 ## Doku 24.12.2026 (Branch `dev`, WICH-26.1)
 - `doku-updates/2026-12-24a.json`: Wiki-Seite „Neu in Wich Intern“, Abschnitt 24.12.2026 mit den 26.1-Punkten aus Niclas' Mails vom 23.12. (Olivia erfindet nichts, eine Frage je Rückfrage, Info ohne leere Angaben, keine Kästen über der Seite, Mehr Kontext bleibt Original). Schritt 2 kommt erst ins Wiki, wenn er live geht.
 

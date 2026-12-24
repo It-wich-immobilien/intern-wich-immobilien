@@ -8,7 +8,8 @@ export type Mode =
   | "gf_frage" | "gf_wahl" | "gf_bitte" | "gf_aendern" | "gf_aendern_nur"
   | "seen" | "it_seen" | "it_book" | "it_kuend" | "it_zurueck"
   | "rf_wahl" | "rf_text" | "none"
-  | "it_tag" | "it_antwort"; // WICH-26.2: IT & KI says a day for a task (2-05), answers the management's question (2-09)
+  | "it_tag" | "it_antwort"
+  | "nur_rueckfrage"; // a finished question or info: only "Rückfrage" (Caleb 24.12., 0120) // WICH-26.2: IT & KI says a day for a task (2-05), answers the management's question (2-09)
 export type View = {
   art: Art;
   kopf: string;
@@ -73,6 +74,7 @@ export function view(q: Question, me: string, t: ViewText, fmtDate: (d: string) 
 
   if (q.kind === "info") {
     if (m && q.status === "ungelesen") v.mode = "seen";
+    else if (q.status === "erledigt" && me === q.asked_to) v.mode = "nur_rueckfrage";
     return v;
   }
   // an open Rückfrage
@@ -140,6 +142,7 @@ export function view(q: Question, me: string, t: ViewText, fmtDate: (d: string) 
       : [];
     v.facts = [...facts, ...(q.answer_kind ? [{ name: r === "it" ? t.f.antwort : t.f.deineAntwort, wert: antw }] : []), ...zusatzF, ...stand];
     if (r === "gf" && me === q.asked_to && q.answer_kind) v.mode = "gf_aendern_nur";
+    else if (q.kind === "frage" && q.answer_kind) v.mode = "nur_rueckfrage";
     return v;
   }
   // beantwortet or rueckgaengig_machen: with IT & KI

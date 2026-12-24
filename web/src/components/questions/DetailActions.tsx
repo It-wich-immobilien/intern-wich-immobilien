@@ -205,8 +205,11 @@ export function DetailActions({
           ]
         : [R];
       break;
-    case "gf_aendern_nur":
-      items = [<Link key="a" href={aendernHref ?? back} className="kn">{t.antwortAendern}</Link>];
+    case "gf_aendern_nur": // since 0120 also "Rückfrage" on a finished question (Caleb 24.12.)
+      items = [<Link key="a" href={aendernHref ?? back} className="kn">{t.antwortAendern}</Link>, R];
+      break;
+    case "nur_rueckfrage":
+      items = [R];
       break;
   }
   return (
