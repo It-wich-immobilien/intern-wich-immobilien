@@ -201,10 +201,6 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
             </MoreToggle>
           )}
         </AutoTranslate>
-        {/* Gesendetes ändern (Caleb 21.12.): only the sender, only until the other side answers; nothing changes for the other side */}
-        {q.asked_by === me && !q.answer_kind && !q.followup_at && (q.status === "offen" || q.status === "ungelesen") && (
-          <Link className="f-hilfe" href={`/bei-mir/gesendet?id=${q.id}`}>{b.gesendetAendern}</Link>
-        )}
         {between}
         <DetailActions
           mode={v.mode}

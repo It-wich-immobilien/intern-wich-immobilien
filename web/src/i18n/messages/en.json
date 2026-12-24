@@ -3148,6 +3148,7 @@
       "generic": "That did not work. Please try again.",
       "costMissing": "For a purchase, please enter the amount.",
       "undoExpired": "It can no longer be taken back. Change the answer instead.",
+      "withdrawExpired": "It can no longer be taken back, the other side has already done something.",
       "costDetailsMissing": "With costs, Where, Cancellation (if monthly) and If not are required."
     },
     "ticketBox": {
@@ -3704,18 +3705,6 @@
       "uebersetzen": "Translating …",
       "nurDeutsch": "Only the German version is binding.",
       "nurLesen": "Any translation is for reading only.",
-      "gesendetAendern": "Change what you sent",
-      "aendernG": {
-        "titel": "Change what you sent",
-        "hinweis": "Possible until there is an answer. The other side only sees the newest text.",
-        "ueberschrift": "Heading",
-        "kurz": "One sentence",
-        "mehr": "More context",
-        "speichern": "Save",
-        "abbrechen": "Cancel",
-        "ohneTicket": "No ticket",
-        "geht": "This can no longer be changed, there is already an answer."
-      },
       "bildZu": "Close",
       "tag": {
         "eilig": "Urgent",

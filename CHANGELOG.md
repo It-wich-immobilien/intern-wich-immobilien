@@ -1,5 +1,12 @@
 # Changelog
 
+## „Rückgängig“ statt „Gesendetes ändern“, Rückfrage ohne Olivia (24.12.2026, Branch `dev`, WICH-26.1)
+- Niclas 24.12.: Nein zu „Gesendetes ändern“ (Regel Z7). `/bei-mir/gesendet`, `EditSent.tsx`, `editSent` und die Funktionen `question_edit_sent` / `question_editable` (0113) sind entfernt.
+- Migration `0122_zurueckholen_statt_aendern.sql`: `question_withdraw()` – der Absender holt Gesendetes zurück, solange die andere Seite nichts getan hat (keine Antwort, keine Rückfrage, nicht gesehen, kein Tag). Frage/Info/Bitte/Aufgabe, ihr Verlauf, ein noch nicht gesendeter Handy-Hinweis und ein gemeldeter Kauf fallen weg; ein nur für die Aufgabe angelegtes Ticket wird gelöscht markiert. War der Hinweis schon auf dem Handy, kommt „Zurückgeholt.“ hinterher. Am vorhandenen Ticket bleibt „zurückgeholt“ im Verlauf.
+- Nach dem Senden: „Gesendet.“ mit „Rückgängig“ (wie 1-10). Danach öffnet „+ Neu“ wieder mit Text und Bild (nur im Browser-Tab gespeichert, nie in der Adresse).
+- Rückfrage von IT & KI (Regel A4): Die Frage geht so raus, wie sie im Feld steht. `shapeFollowup` ist entfernt – Olivia arbeitet nur bei „+ Neu“ (olivia.md).
+- Wiki: `doku-updates/2026-12-24b.json` (Neu in Wich Intern, 24.12.).
+
 ## Übernommene Aufgaben gehen an IT & KI (24.12.2026, Branch `dev`, WICH-26.2)
 - Migration `0121_aufgaben_an_it.sql`: Im Testsystem war bei einigen Tickets die Geschäftsführung als zuständig eingetragen; `task_takeover()` hat sie als Empfänger der Aufgabe übernommen, „Wartet auf Tag“ lag dann bei ihr. Bereits übernommene Aufgaben werden richtiggestellt (an IT & KI), und `task_takeover()` nimmt nie die Geschäftsführung als Empfänger.
 - `web/src/lib/questions/view.ts`: `withWhom()` kannte die Aufgabe nicht und hat sie immer der Geschäftsführung zugeordnet. Jetzt wie `question_with` in der Datenbank: Aufgabe liegt bei IT & KI, nur „Zur Freigabe“ bei der Geschäftsführung.

@@ -9,7 +9,7 @@ import { getViewer } from "@/lib/shell/viewer";
 import { NewQuestion } from "@/components/questions/NewQuestion";
 import { recentTicketIds } from "@/lib/tickets/recent";
 
-export default async function NewPage({ searchParams }: { searchParams: Promise<{ ticket?: string }> }) {
+export default async function NewPage({ searchParams }: { searchParams: Promise<{ ticket?: string; zurueck?: string }> }) {
   const { t, locale } = await getMessages();
   const tq = t.questions;
   const viewer = await getViewer();
@@ -30,7 +30,7 @@ export default async function NewPage({ searchParams }: { searchParams: Promise<
         <div className="lap-k eine">
           <div>
             <NewQuestion english={locale === "en"} ticketKey={ticketTitle ? sp.ticket : undefined} ticketTitle={ticketTitle} tickets={tickets} recentIds={recentIds}
-              statusLabel={t.tickets.statuses as Record<string, string>} pickerT={tq.neu.picker} errors={tq.errors as Record<string, string>} t={tq.bp.neu} />
+              statusLabel={t.tickets.statuses as Record<string, string>} pickerT={tq.neu.picker} errors={tq.errors as Record<string, string>} t={tq.bp.neu} restore={sp.zurueck === "1"} />
           </div>
         </div>
       </div>

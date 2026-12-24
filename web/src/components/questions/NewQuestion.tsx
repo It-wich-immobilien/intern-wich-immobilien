@@ -51,13 +51,27 @@ async function shrink(file: File): Promise<string> {
   }
 }
 
-export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentIds, statusLabel, pickerT, errors, t }: {
-  english: boolean; ticketKey?: string; ticketTitle?: string; tickets: PickTicket[]; recentIds: string[]; statusLabel: Record<string, string>; pickerT: PickerT;
+const KEEP = "wich-neu-zurueck";
+
+export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentIds, statusLabel, pickerT, errors, t, restore }: {
+  english: boolean; restore?: boolean; ticketKey?: string; ticketTitle?: string; tickets: PickTicket[]; recentIds: string[]; statusLabel: Record<string, string>; pickerT: PickerT;
   errors: Record<string, string>; t: T;
 }) {
   const [text, setText] = useState("");
   const [bild, setBild] = useState<{ name: string; data: string } | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
+  // Z7 "Rückgängig" right after sending (Niclas 24.12.): "+ Neu" opens again with the text and the picture.
+  // Kept only in this browser tab (sessionStorage), never in the address.
+  useEffect(() => {
+    if (!restore) return;
+    try {
+      const raw = sessionStorage.getItem(KEEP);
+      sessionStorage.removeItem(KEEP);
+      const k = raw ? (JSON.parse(raw) as { text?: string; bild?: { name: string; data: string } | null }) : null;
+      if (k?.text) setText(k.text);
+      if (k?.bild?.data) setBild(k.bild);
+    } catch { /* nothing kept */ }
+  }, [restore]);
   // "Bild dazu" also with Ctrl + V (Niclas 18.12.): a pasted picture becomes the picture of this question
   useEffect(() => {
     if (draft) return;
@@ -150,7 +164,9 @@ export function NewQuestion({ english, ticketKey, ticketTitle, tickets, recentId
   const need = draft.kostenFehlt ?? [];
   const ready = draft.fehlt.every((f, i) => !need.includes(f.name) || (filled[i] ?? "").trim() !== "");
   return (
-    <form action={sendAction} style={{ display: "contents" }}>
+    <form action={sendAction} style={{ display: "contents" }} onSubmit={() => {
+      try { sessionStorage.setItem(KEEP, JSON.stringify({ text, bild })); } catch { try { sessionStorage.setItem(KEEP, JSON.stringify({ text })); } catch { /* full */ } }
+    }}>
       <input type="hidden" name="draft" value={JSON.stringify(draft)} />
       {english && <input type="hidden" name="english" value="1" />}
       {linkKey && <input type="hidden" name="ticket" value={linkKey} />}

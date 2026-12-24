@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/shell/viewer";
 import { sendPendingPush } from "@/lib/push/send";
 import { vapidKeys } from "@/lib/push/webpush";
-import { applyMoney, draftWithOlivia, forWriter, shapeFollowup, toGerman, translateDraft, type Draft, type DraftEn, type Fact } from "@/lib/questions/olivia";
+import { applyMoney, draftWithOlivia, forWriter, toGerman, translateDraft, type Draft, type DraftEn, type Fact } from "@/lib/questions/olivia";
 import { serviceClient } from "@/lib/supabase/service";
 
 function code(message: string) {
@@ -17,6 +17,7 @@ function code(message: string) {
   if (message.includes("missing fields")) return "missingFields";
   if (message.includes("cost missing")) return "costMissing";
   if (message.includes("cost details missing")) return "costDetailsMissing";
+  if (message.includes("withdraw expired")) return "withdrawExpired";
   if (message.includes("undo expired")) return "undoExpired";
   if (message.includes("too many choices")) return "tooManyChoices";
   if (message.includes("invalid answer")) return "invalidAnswer";
@@ -68,9 +69,8 @@ export async function answerQuestion(formData: FormData) {
   if (kind === "rueckfrage") {
     // A4: IT & KI gives one or two ready answers (w1*, w2); the management writes freely
     const choices = [formData.get("w1"), formData.get("w2")].map((x) => String(x ?? "").trim()).filter(Boolean);
-    // A4 (Niclas E-Mail 13/14): one question per Rückfrage – Olivia shortens what IT & KI typed to exactly one question
-    const frage = choices.length ? (await shapeFollowup(text, choices)).frage : text;
-    ({ error } = await supabase.rpc("question_followup", { p_question: id, p_text: frage, p_as: as, p_choices: choices }));
+    // A4: the field takes one question as typed – Olivia only works at "+ Neu" (olivia.md, Niclas 24.12.)
+    ({ error } = await supabase.rpc("question_followup", { p_question: id, p_text: text.trim(), p_as: as, p_choices: choices }));
   } else if (kind === "bitte_ok" || kind === "bitte_nein") {
     ({ error } = await supabase.rpc("question_bitte_done", { p_question: id, p_ok: kind === "bitte_ok", p_text: text, p_as: as }));
   } else {
@@ -111,13 +111,21 @@ export async function ruleFromAnswer(formData: FormData) {
   redirect("/bei-mir?m=immer");
 }
 
-// take an answer back (for 2 minutes, checked in the database)
+// take an answer back (for 2 minutes, checked in the database) – or something just sent (kind "neu")
 export async function undoAnswer(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const to = back(formData.get("back"), "/bei-mir");
   const { as, blocked } = await actingFor();
   if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
   const supabase = await createClient();
+  // Z7 (Niclas 24.12.): something just sent is taken back as long as the other side has done nothing,
+  // and "+ Neu" opens again with the text (kept in the browser), to send it anew
+  if (formData.get("kind") === "neu") {
+    const { error } = await supabase.rpc("question_withdraw", { p_question: id, p_as: as });
+    if (error) redirect(withParam(to, "frageFehler", code(error.message)));
+    await afterChange();
+    redirect("/bei-mir/neu?zurueck=1");
+  }
   const { error } =
     formData.get("kind") === "rueckfrage"
       ? await supabase.rpc("question_followup_undo", { p_question: id, p_as: as })
@@ -292,7 +300,7 @@ export async function sendNew(_prev: { error: string } | null, formData: FormDat
     const image = String(formData.get("bild") ?? "");
     if (image && typeof qid === "string") await saveImage(qid, image);
     await afterChange();
-    redirect("/bei-mir?m=gesendet");
+    redirect(typeof qid === "string" ? `/bei-mir?m=gesendet&rueck=${qid}&was=neu&um=${Date.now()}` : "/bei-mir?m=gesendet");
   }
 
   // what was missing (1-18): filled in → a detail; empty → "noch offen" – except the cost details (N2): then nothing goes out
@@ -337,19 +345,18 @@ export async function sendNew(_prev: { error: string } | null, formData: FormDat
           });
   if (error) return { error: code(error.message) };
 
-  const image = String(formData.get("bild") ?? "");
-  if (image) {
-    // purchase_report answers "info"/"frage", the others the id → find the new one by title
-    let qid = typeof rid === "string" && /^[0-9a-f-]{36}$/.test(rid) ? rid : null;
-    if (!qid) {
-      const { data: q } = await supabase.from("ticket_questions").select("id").eq("asked_by", me).eq("title", d.ueberschrift)
-        .order("created_at", { ascending: false }).limit(1).maybeSingle();
-      qid = q?.id ?? null;
-    }
-    if (qid) await saveImage(qid, image);
+  // purchase_report answers "info"/"frage", the others the id → find the new one by title
+  let qid = typeof rid === "string" && /^[0-9a-f-]{36}$/.test(rid) ? rid : null;
+  if (!qid) {
+    const { data: q } = await supabase.from("ticket_questions").select("id").eq("asked_by", me).eq("title", d.ueberschrift)
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    qid = q?.id ?? null;
   }
+  const image = String(formData.get("bild") ?? "");
+  if (image && qid) await saveImage(qid, image);
   await afterChange();
-  redirect("/bei-mir?m=gesendet");
+  // Z7: "Gesendet." with "Rückgängig" (Niclas 24.12., instead of "Gesendetes ändern")
+  redirect(qid ? `/bei-mir?m=gesendet&rueck=${qid}&was=neu&um=${Date.now()}` : "/bei-mir?m=gesendet");
 }
 
 // 2-09 (WICH-26.2, A7): IT & KI answers a question of the management; the question is done, the answer goes back as an info
@@ -381,41 +388,6 @@ export async function commitTask(formData: FormData) {
   if (error) redirect(withParam(`/bei-mir?f=${id}`, "frageFehler", code(error.message)));
   await afterChange();
   redirect(withParam(to, "m", "zugesagt"));
-}
-
-// Gesendetes ändern (Caleb 21.12.): as long as the other side has not answered, IT changes the text or links a ticket.
-// The other side always sees the newest text; no new phone message.
-export async function editSent(_prev: { error: string } | null, formData: FormData): Promise<{ error: string } | null> {
-  const { as, blocked } = await actingFor();
-  if (blocked) return { error: "previewOnly" };
-  const id = String(formData.get("id") ?? "");
-  let title = String(formData.get("title") ?? "").trim();
-  let kurz = String(formData.get("short") ?? "").trim();
-  let more = String(formData.get("more") ?? "").trim();
-  if (!id || !title) return { error: "missingFields" };
-  // German only goes out (Olivia's rule); German text stays as it is
-  {
-    const de = await toGerman([title, kurz, more]);
-    [title, kurz, more] = [de[0] || title, de[1] ?? kurz, de[2] ?? more];
-  }
-  const supabase = await createClient();
-  const { data: old } = await supabase.from("ticket_questions").select("ticket_id").eq("id", id).maybeSingle();
-  const ticketKey = String(formData.get("ticket") ?? "");
-  let ticket: string | null = null;
-  if (ticketKey) {
-    const { data: t } = await supabase.from("it_tickets").select("id, title").eq("key", ticketKey).is("deleted_at", null).maybeSingle();
-    if (!t) return { error: "notAllowed" };
-    ticket = t.id;
-    // newly linked: the one line "Es geht um …" (A4), the short text moves to "Mehr Kontext", like at sending
-    if (t.id !== old?.ticket_id && !kurz.startsWith("Es geht um")) {
-      more = [kurz, more].filter(Boolean).join("\n\n");
-      kurz = `Es geht um „${t.title}“.`;
-    }
-  }
-  const { error } = await supabase.rpc("question_edit_sent", { p_id: id, p_title: title, p_short: kurz, p_more: more, p_ticket: ticket, p_as: as });
-  if (error) return { error: code(error.message) };
-  revalidatePath("/", "layout");
-  redirect(`/bei-mir?f=${id}&m=geaendert`);
 }
 
 // ---- phone ----
