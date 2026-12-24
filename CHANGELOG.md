@@ -1,5 +1,9 @@
 # Changelog
 
+## Übernommene Aufgaben gehen an IT & KI (24.12.2026, Branch `dev`, WICH-26.2)
+- Migration `0121_aufgaben_an_it.sql`: Im Testsystem war bei einigen Tickets die Geschäftsführung als zuständig eingetragen; `task_takeover()` hat sie als Empfänger der Aufgabe übernommen, „Wartet auf Tag“ lag dann bei ihr. Bereits übernommene Aufgaben werden richtiggestellt (an IT & KI), und `task_takeover()` nimmt nie die Geschäftsführung als Empfänger.
+- „Zur Freigabe“ liegt richtig bei der Geschäftsführung; die Knöpfe „Freigeben“, „Freigeben, mit Zusatz“, „Nicht freigeben“ kommen mit Schritt 2 Teil B.
+
 ## Rückfrage auch nach der Antwort (24.12.2026, Branch `dev`, WICH-26.1)
 - Migration `0120_rueckfrage_nach_antwort.sql`: `question_followup` erlaubt eine Rückfrage auch auf einer erledigten Frage (mit Antwort) und einer erledigten Info. Die Frage wird wieder „beantwortet“ (die Antwort bleibt), die Rückfrage liegt bei der anderen Seite; danach wie gewohnt. Info: wie A6 eine neue Frage „Es geht um …“.
 - „Bei mir“: Bei erledigten Fragen und Infos steht „Rückfrage“ (bei der Geschäftsführung neben „Antwort ändern“).
