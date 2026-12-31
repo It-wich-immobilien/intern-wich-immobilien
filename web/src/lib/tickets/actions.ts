@@ -15,6 +15,7 @@ type Result = { ok: true; id: string; key: string } | { ok: false; error: string
 
 function code(message: string) {
   if (message.includes("act as not allowed")) return "previewOnly";
+  if (message.includes("planned by task")) return "plannedByTask";
   if (message.includes("open subtickets")) return "openSubs";
   if (message.includes("checks open")) return "checksOpen";
   if (message.includes("review required")) return "reviewRequired";

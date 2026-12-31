@@ -1,5 +1,11 @@
 # Changelog
 
+## Sperre am Ticket, erster Tag im Verlauf, Ticketnummer und Unteraufgaben in der Aufgabe (31.12.2026, Branch `dev`, WICH-26.2)
+- Niclas 26.12.: Tag und Status einer Aufgabe nur über die Aufgabe. Migration `0124_ticket_sperre_erster_tag.sql`: Trigger `it_tickets_task_lock` – hat ein Ticket eine offene Aufgabe, lehnt die Datenbank Änderungen an Status, Tag und Prüfer direkt am Ticket, auf dem Board und über Lena ab („planned by task“). Was die Aufgabe selbst ändert (task_sync_ticket) und Regeln im Hintergrund laufen weiter. Tickets ohne Aufgabe (eigene IT-Tickets) ändern sich wie bisher.
+- Ticket-Seite: bei einer Aufgabe Status, Prüfer und Tag nur zum Lesen, dazu „Tag, Status und Prüfer dieser Aufgabe werden über „Bei mir“ geplant.“ mit Link; kein Prüfkasten und kein „Zur Prüfung“ am Ticket (Freigabe kommt über Bei mir, Baustein 6). Fehlertext `plannedByTask`.
+- Niclas 26.12. (Verlauf): `task_takeover()` schreibt bei „in Arbeit“ den ersten Tag (`tag_zugesagt`) in den Verlauf und setzt `check_state` wie 0123; schon übernommene Aufgaben bekommen den Eintrag nachträglich.
+- Bei mir (Caleb 31.12.): eine Aufgabe zeigt ihre Ticketnummer als Link und die Unteraufgaben des Tickets mit Nummer und Status, nur zum Lesen – Brücke bis zu den Projekten in Schritt 3.
+
 ## Aufgaben: „Klappt es morgen?“, neuer Tag mit Grund, überfällig (24.12.2026, Branch `dev`, WICH-26.2 Teil B, Baustein 3)
 - Baupaket: 2-regeln.md T5 bis T8, 3-knoepfe.md (`klapptja`, `s:tagneu`), Bildschirme 2-11, 2-12, 2-13, 2-23; Texte wie in der Vorführung (3-seiten.js, 4-bedienen.js).
 - Migration `0123_aufgaben_klappt_neuer_tag.sql`: Spalten `check_state` (gefragt, ja, entfaellt) und `reply_by`; `task_klappt()` (T6), `task_new_day()` (T7, nur mit Grund, `first_due` bleibt, Info an die Geschäftsführung „… jetzt bis …“, „Vorher war es der …“, Grund), `task_tick()` (T8 überfällig am nächsten Arbeitstag um 8 Uhr, Antwort bis 12 Uhr, Verlauf `verstrichen`, Info an die Geschäftsführung; T5 „Klappt es morgen?“ am Arbeitstag davor um 9 Uhr; bei Eiligem eine Stunde vorher bzw. sofort). `task_commit()` merkt sich, wenn die Fragezeit schon vorbei ist. Meldungen `frage_klappt`, `frage_ueberfaellig`.

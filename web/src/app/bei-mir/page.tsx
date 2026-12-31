@@ -149,6 +149,15 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     if (h.what === "rueckfrage_antwort" && pairs.length && !pairs[pairs.length - 1][1]) pairs[pairs.length - 1][1] = h.new_value ?? "";
   }
   const changed = hist.some((h) => h.what === "antwort_geaendert");
+  // WICH-26.2 (Caleb 31.12.): a task shows its ticket number as a link and the ticket's subtasks, read only –
+  // a bridge until the projects of step 3 (each subtask is already its own ticket)
+  type Sub = { key: string; title: string; status: string };
+  let subs: Sub[] = [];
+  if (selected?.kind === "aufgabe" && selected.ticket_id) {
+    const { data: sd } = await supabase.from("it_tickets").select("key, title, status")
+      .eq("parent_id", selected.ticket_id).is("deleted_at", null).order("created_at");
+    subs = (sd ?? []) as Sub[];
+  }
 
   const banner = sp.frageFehler ? (
     <p className="ok fehler" role="alert">{(tq.errors as Record<string, string>)[sp.frageFehler] ?? tq.errors.generic}</p>
@@ -173,6 +182,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       ? { label: untilLabel(pr, !!q.urgent_reason, now, loc, b.tag), due: pr.iso, href: `/bei-mir?tag=${q.id}`, anderer: b.tag.anderer }
       : undefined;
     const buy = purchaseOf(q);
+    const tkey = (Array.isArray(q.ticket) ? q.ticket[0] : q.ticket)?.key ?? null;
     // English screen: what the other side wrote is translated by the browser (no AI), the German stays binding (Caleb 21.12.)
     const tr = en ? { "data-tr": "" } : {};
     return (
@@ -193,6 +203,21 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
               {v.facts.map((f, i) => (
                 <div key={i}><dt {...tr}>{f.name}</dt><dd {...(f.wert.includes("@") ? {} : tr)}>{withMail(f.wert)}</dd></div>
               ))}
+            </dl>
+          )}
+          {q.kind === "aufgabe" && tkey && (
+            <dl className="fakten">
+              <div><dt>{b.tag.ticket}</dt><dd><Link href={`/tickets/${tkey}`}>{tkey}</Link></dd></div>
+              {q.id === selected?.id && subs.length > 0 && (
+                <div><dt>{b.tag.unteraufgaben}</dt><dd>
+                  {subs.map((x) => (
+                    <span key={x.key} style={{ display: "block" }}>
+                      <Link href={`/tickets/${x.key}`}>{x.key}</Link> {x.title}{" "}
+                      <small style={{ display: "inline" }}>· {(t.tickets.statuses as Record<string, string>)[x.status] ?? x.status}</small>
+                    </span>
+                  ))}
+                </dd></div>
+              )}
             </dl>
           )}
           {en && <div className="de-hinweis" role="note"><b>{b.nurDeutsch}</b><span>{b.nurLesen}</span></div>}

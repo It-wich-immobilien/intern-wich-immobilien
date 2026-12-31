@@ -1207,7 +1207,8 @@
       "notYourTurn": "It is not your turn on this route right now.",
       "checksOpen": "You can approve only when every point of the checklist is \"OK\".",
       "commentRequired": "For \"Not OK\", please write briefly what is wrong.",
-      "checklistLocked": "The ticket is done. The checklist can no longer be changed."
+      "checklistLocked": "The ticket is done. The checklist can no longer be changed.",
+      "plannedByTask": "Day, status and reviewer of this task only change in \"With me\"."
     },
     "responsible": "responsible:",
     "dueOn": "due",
@@ -1400,7 +1401,9 @@
       "lockedHint": "The checklist is locked since the ticket was done. It can be changed again when the ticket goes back to review."
     },
     "holdToDelete": "Hold to delete",
-    "holdHint": "Hold until the button is full to delete. Letting go early cancels."
+    "holdHint": "Hold until the button is full to delete. Letting go early cancels.",
+    "taskLock": "Day, status and reviewer of this task are planned in \"With me\".",
+    "taskLockLink": "Open in \"With me\""
   },
   "tasks": {
     "title": "Tasks & tickets",
@@ -3743,7 +3746,9 @@
         "jetzt": "Now by {d}",
         "fertig": "Done",
         "verspaetet": "Running late, a new day is coming",
-        "jetztZeit": "Now {d}"
+        "jetztZeit": "Now {d}",
+        "ticket": "Ticket",
+        "unteraufgaben": "Subtasks"
       }
     }
   }

@@ -127,7 +127,13 @@ export default async function TicketPage({
   };
   // Marketing-Aufgabe auf dem Weg (WICH-7.3): Status, Prüfung und Freigabe laufen über den Kasten „Weg der Aufgabe“
   const isRoute = Boolean(ticket.route_step);
-  const reviewing = rights.review && ticket.status === "pruefung" && !isRoute;
+  // WICH-26.2 (Niclas 26.12.): a ticket with an open task in "Bei mir" – day, status and reviewer only through the task
+  // (the database refuses other changes: 0124 it_tickets_task_lock)
+  const { data: taskRow } = await supabase.from("ticket_questions").select("id, status")
+    .eq("ticket_id", ticket.id).eq("kind", "aufgabe").neq("status", "erledigt").limit(1).maybeSingle();
+  const isTask = Boolean(taskRow);
+  const taskHref = taskRow ? `/bei-mir?f=${(taskRow as { id: string }).id}` : "/bei-mir";
+  const reviewing = rights.review && ticket.status === "pruefung" && !isRoute && !isTask;
   // review checklist (WICH-28)
   const [{ data: checkRows }, { data: lockRow }] = await Promise.all([
     supabase.from("it_ticket_checks").select("id, pos, tun, wo, erscheint, result, note").eq("ticket_id", ticket.id).order("pos"),
@@ -483,7 +489,7 @@ export default async function TicketPage({
               </div>
               {openSubs > 0 && rights.manage && <p className="text-xs text-neutral-500">{tt.subsRule}</p>}
               {/* Alle Unteraufgaben erledigt → Hauptticket zur Prüfung geben (ein Klick) */}
-              {rights.manage && !isRoute && subtickets.length > 0 && openSubs === 0 && ["neu", "in_arbeit", "wartet"].includes(ticket.status) && (
+              {rights.manage && !isRoute && !isTask && subtickets.length > 0 && openSubs === 0 && ["neu", "in_arbeit", "wartet"].includes(ticket.status) && (
                 <form action={updateTicketForm} className="flex flex-wrap items-center gap-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm">
                   <input type="hidden" name="id" value={ticket.id} />
                   <input type="hidden" name="key" value={ticket.key} />
@@ -763,7 +769,7 @@ export default async function TicketPage({
                 )}
               </div>
             )}
-            {ticket.reviewer && !rights.finish && ticket.status !== "erledigt" && rights.manage && (
+            {ticket.reviewer && !rights.finish && ticket.status !== "erledigt" && rights.manage && !isTask && (
               <p className="mb-2 text-xs text-neutral-500">{tt.reviewHint.replace("{person}", nameOf(ticket.reviewer))}</p>
             )}
 
@@ -785,7 +791,17 @@ export default async function TicketPage({
                       <span className="py-1.5 text-sm font-medium">{statusLabel(ticket.status)}</span>
                     </Row>
                   )}
-                  {!isIdea && !isRoute && (
+                  {!isIdea && isTask && (
+                    <>
+                      <Row label={tt.status}>
+                        <span className="py-1.5 text-sm font-medium">{statusLabel(ticket.status)}</span>
+                      </Row>
+                      <p className="py-2 text-xs text-neutral-600">
+                        {tt.taskLock} <Link href={taskHref} className="font-medium text-brand underline">{tt.taskLockLink}</Link>
+                      </p>
+                    </>
+                  )}
+                  {!isIdea && !isRoute && !isTask && (
                     <Row label={tt.status}>
                       <select name="status" defaultValue={ticket.status} className="field w-full py-1.5 font-medium">
                         {STATUSES.map((st) => (
@@ -811,7 +827,8 @@ export default async function TicketPage({
                       </select>
                     </Row>
                   )}
-                  {!isIdea && (
+                  {!isIdea && isTask && <Row label={tt.reviewerLabel}>{ticket.reviewer ? nameOf(ticket.reviewer) : "–"}</Row>}
+                  {!isIdea && !isTask && (
                   <Row label={tt.reviewerLabel}>
                     <select name="reviewer" defaultValue={ticket.reviewer?.id ?? ""} className="field w-full py-1.5">
                       <option value="">— {t.tasks.nobody} —</option>
@@ -835,7 +852,8 @@ export default async function TicketPage({
                       ))}
                     </select>
                   </Row>
-                  {!isSupport(ticket.series) && (
+                  {!isSupport(ticket.series) && isTask && <Row label={t.tasks.due}>{ticket.due_date ? fmtDay(ticket.due_date) : "–"}</Row>}
+                  {!isSupport(ticket.series) && !isTask && (
                     <Row label={t.tasks.due}>
                       <input type="date" name="due" defaultValue={ticket.due_date ?? ""} className="field w-full py-1.5" />
                     </Row>
