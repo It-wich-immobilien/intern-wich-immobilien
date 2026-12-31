@@ -21,6 +21,11 @@ export type Question = {
   important?: boolean;         // T10 „Wichtig“
   earlier_text?: string | null; // T13 „Früher nötig“: what the management wrote
   plan?: { id: string; title: string; day: string }[] | null; // T11: first row = this task
+  done_text?: string | null;   // F1 „Was ist neu?“
+  show_kind?: "bilder" | "video" | "testsystem" | "ohne" | null;
+  show_where?: string | null;
+  show_files?: string[] | null; // paths in the bucket "aufgaben-nachweis"
+  done_at?: string | null;      // F5
   first_due?: string | null;
   urgent_reason?: string | null;
   broken?: boolean;
@@ -44,7 +49,7 @@ export type Question = {
   askee: QPerson | QPerson[];
 };
 export const Q_SELECT =
-  "id, ticket_id, kind, facts, asked_by, asked_to, title, short_text, more_context, suggestion, choices, status, answer_kind, answer_text, answered_at, followup_text, followup_at, followup_by, followup_choices, followup_last, images, with_since, created_at, updated_at, source_question, due_at, first_due, urgent_reason, broken, followup_suggestion, check_state, reply_by, important, earlier_text, plan, " +
+  "id, ticket_id, kind, facts, asked_by, asked_to, title, short_text, more_context, suggestion, choices, status, answer_kind, answer_text, answered_at, followup_text, followup_at, followup_by, followup_choices, followup_last, images, with_since, created_at, updated_at, source_question, due_at, first_due, urgent_reason, broken, followup_suggestion, check_state, reply_by, important, earlier_text, plan, done_text, show_kind, show_where, show_files, done_at, " +
   "ticket:it_tickets(key, title), asker:profiles!ticket_questions_asked_by_fkey(full_name, email), askee:profiles!ticket_questions_asked_to_fkey(full_name, email), purchase:it_purchases(id, what, recurring, status, amount, booked_at, ends_on, decided)";
 
 const one = <X,>(v: X | X[] | null | undefined): X | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));

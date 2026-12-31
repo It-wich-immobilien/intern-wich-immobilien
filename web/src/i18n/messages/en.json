@@ -3775,7 +3775,32 @@
         "dafuerSpaeter": "Later instead",
         "erstAm": "{t}, not until {d}",
         "neuGeplant": "The day is being re-planned",
-        "keinTag": "IT & KI hasn't named a day yet"
+        "keinTag": "IT & KI hasn't named a day yet",
+        "wo": "Where"
+      },
+      "fertig": {
+        "wasNeu": "What is new?",
+        "woranLag": "What was the cause?",
+        "wieZeigen": "How do you show it?",
+        "bilder": "With pictures",
+        "video": "With video",
+        "testsystem": "On the test system",
+        "ohne": "No picture",
+        "wo": "Where?",
+        "woPh": "e.g. Wich Intern, page Objekte",
+        "senden": "Send",
+        "abbrechen": "Cancel",
+        "leer": "Write briefly what is new.",
+        "leerKaputt": "Write briefly what the cause was.",
+        "woFehlt": "Write briefly where to find it.",
+        "dateiFehlt": "Choose the file first.",
+        "zuGross": "The file is too big. At most {mb} MB.",
+        "laedt": "Uploading …",
+        "fehler": "The upload didn't work. Try again.",
+        "ph": "One sentence is enough",
+        "istFertig": "{t} is done",
+        "fertigMelden": "Report done",
+        "bildAlt": "Picture from IT & KI"
       }
     }
   }

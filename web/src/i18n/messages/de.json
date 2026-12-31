@@ -3771,7 +3771,32 @@
         "dafuerSpaeter": "Dafür später",
         "erstAm": "{t}, erst am {d}",
         "neuGeplant": "Der Tag wird neu geplant",
-        "keinTag": "IT & KI hat noch keinen Tag genannt"
+        "keinTag": "IT & KI hat noch keinen Tag genannt",
+        "wo": "Wo"
+      },
+      "fertig": {
+        "wasNeu": "Was ist neu?",
+        "woranLag": "Woran lag es?",
+        "wieZeigen": "Wie zeigst du es?",
+        "bilder": "Mit Bildern",
+        "video": "Mit Video",
+        "testsystem": "Im Testsystem",
+        "ohne": "Ohne Bild",
+        "wo": "Wo?",
+        "woPh": "z. B. Wich Intern, Seite Objekte",
+        "senden": "Senden",
+        "abbrechen": "Abbrechen",
+        "leer": "Schreib kurz, was neu ist.",
+        "leerKaputt": "Schreib kurz, woran es lag.",
+        "woFehlt": "Schreib kurz, wo man es findet.",
+        "dateiFehlt": "Wähle zuerst die Datei.",
+        "zuGross": "Die Datei ist zu groß. Höchstens {mb} MB.",
+        "laedt": "Lädt hoch …",
+        "fehler": "Das Hochladen hat nicht geklappt. Versuch es noch einmal.",
+        "ph": "Ein Satz reicht",
+        "istFertig": "{t} ist fertig",
+        "fertigMelden": "Fertig melden",
+        "bildAlt": "Bild von IT & KI"
       }
     }
   }

@@ -52,7 +52,7 @@ export function DetailActions({
   // 2-05 (WICH-26.2): the proposed day (T2/T3) and the page to choose another one
   tag?: { label: string; due: string; href: string; anderer: string };
   // Teil B (2-11 to 2-13): "Ja, klappt" and the page for a new day with a reason
-  neu?: { href: string; urgent: boolean; ja: string; tagLabel: string; neinLabel: string };
+  neu?: { href: string; urgent: boolean; ja: string; tagLabel: string; neinLabel: string; fertigHref: string; fertig: string };
   // Baustein 4: „Wichtig“, „Früher nötig“ (management), the plan (IT & KI)
   task?: { important: boolean; canEarlier: boolean; rows: { id: string; title: string; day: string }[]; today: string; t: TaskT };
   t: ActionT;
@@ -269,8 +269,8 @@ export function DetailActions({
         <Link key="n" href={neu.href} className="kn">{neu.neinLabel}</Link>,
       ] : [];
       break;
-    case "it_lauf": // in Arbeit: "Neuer Tag" · "Rückfrage" – "Fertig melden" comes with building block 5 (F1)
-      items = neu ? [<Link key="n" href={neu.href} className="kn">{neu.tagLabel}</Link>, R] : [R];
+    case "it_lauf": // in Arbeit: "Fertig melden" · "Neuer Tag" · "Rückfrage"
+      items = neu ? [<Link key="f" href={neu.fertigHref} className="kn h">{neu.fertig}</Link>, <Link key="n" href={neu.href} className="kn">{neu.tagLabel}</Link>, R] : [R];
       break;
     case "it_plan": // 2-14: „So machen“ · „Tage ändern“ · „Geht nicht früher“
       items = task ? [
@@ -286,8 +286,8 @@ export function DetailActions({
         ...(task.canEarlier ? [<button key="f" type="button" className="kn" onClick={() => setTf("frueher")}>{task.t.frueher}</button>] : []),
       ] : [];
       break;
-    case "it_spaet": // 2-13: "Neuer Tag" first – "Fertig melden" comes with building block 5 (F1)
-      items = neu ? [<Link key="n" href={neu.href} className="kn h">{neu.tagLabel}</Link>] : [];
+    case "it_spaet": // 2-13: "Neuer Tag" first, then "Fertig melden"
+      items = neu ? [<Link key="n" href={neu.href} className="kn h">{neu.tagLabel}</Link>, <Link key="f" href={neu.fertigHref} className="kn">{neu.fertig}</Link>] : [];
       break;
   }
   return (

@@ -40,6 +40,8 @@ export type ViewText = {
     // Baustein 4 (demo 3-seiten.js)
     wichtig: string; wichtigJa: string; wichtigDu: string; jetztWichtig: string; frueherGebraucht: string; schreibtDazu: string;
     neuerTag: string; dafuerSpaeter: string; erstAm: string; neuGeplant: string; keinTag: string;
+    // Baustein 5 (2-17 to 2-19)
+    istFertig: string; wo: string;
   };
   kurzBeantwortet: string; kurzJetzt: string; anders: string; kuendigen: string; zurueckgeben: string; esGehtUm: string;
   liegtBeiKurz: string; ja: string; nein: string;
@@ -124,6 +126,13 @@ export function view(q: Question, me: string, t: ViewText, fmtDate: (d: string) 
         : q.status === "wartet_auf_tag" || !q.due_at ? k.keinTag : k.untilLong(q.due_at, urgent);
       v.facts = [{ name: k.fertig, wert: fertig }, ...(q.important ? [{ name: k.wichtig, wert: k.wichtigDu }] : []), ...facts];
       v.mode = "gf_lauf";
+      return v;
+    }
+    // 2-17 to 2-19: the finished work – „… ist fertig“, what is new, where (the buttons come with Baustein 6)
+    if (k && q.status === "zur_freigabe" && q.done_text) {
+      v.kopf = k.istFertig.replace("{t}", q.title);
+      v.kurz = q.done_text;
+      v.facts = [...(q.show_where ? [{ name: k.wo, wert: q.show_where }] : []), ...(m ? [] : [{ name: t.f.liegtBei, wert: t.wer[wSide] }])];
       return v;
     }
     if (q.status === "wartet_auf_tag") {

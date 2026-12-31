@@ -11,6 +11,7 @@ import { getViewer } from "@/lib/shell/viewer";
 import { PushToggle } from "@/components/questions/PushToggle";
 import { DetailActions } from "@/components/questions/DetailActions";
 import { ZoomBild } from "@/components/questions/ZoomBild";
+import { FertigMelden } from "@/components/questions/FertigMelden";
 import { TagWahl } from "@/components/questions/TagWahl";
 import { berlinDay, berlinIso, checkQuestion, clockLabel, isWorking, nextWorking, plusDays, proposal, untilLabel, untilLong } from "@/lib/questions/tage";
 import { MoreToggle } from "@/components/questions/MoreToggle";
@@ -28,7 +29,7 @@ type Buy = { id: string; what: string; amount: number; recurring: boolean; decid
 type SP = {
   tab?: string; f?: string; frageFehler?: string; gesendet?: string; rueck?: string; was?: string; um?: string; zurueck?: string;
   lauf?: string; skip?: string; aendern?: string; rfrage?: string; immer?: string; satz?: string; edit?: string; regel?: string;
-  per?: string; p?: string; erledigt?: string; m?: string; q?: string; tag?: string; tagneu?: string;
+  per?: string; p?: string; erledigt?: string; m?: string; q?: string; tag?: string; tagneu?: string; fertig?: string;
 };
 
 const MONTHS_DE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
@@ -70,7 +71,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   if (error) console.error("[bei-mir]", error.message);
   const open = (data ?? []) as unknown as Question[];
   let direct: Question | undefined;
-  const wanted = sp.f ?? sp.aendern ?? sp.rfrage ?? sp.tag ?? sp.tagneu;
+  const wanted = sp.f ?? sp.aendern ?? sp.rfrage ?? sp.tag ?? sp.tagneu ?? sp.fertig;
   if (wanted && !open.find((q) => q.id === wanted)) {
     const { data: one } = await supabase.from("ticket_questions").select(Q_SELECT).eq("id", wanted).maybeSingle();
     direct = (one ?? undefined) as unknown as Question | undefined;
@@ -119,6 +120,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       wichtig: b.plan.wichtig, wichtigJa: b.plan.wichtigJa, wichtigDu: b.plan.wichtigDu, jetztWichtig: b.plan.jetztWichtig,
       frueherGebraucht: b.plan.frueherGebraucht, schreibtDazu: b.plan.schreibtDazu, neuerTag: b.plan.neuerTag,
       dafuerSpaeter: b.plan.dafuerSpaeter, erstAm: b.plan.erstAm, neuGeplant: b.plan.neuGeplant, keinTag: b.plan.keinTag,
+      istFertig: b.fertig.istFertig, wo: b.plan.wo,
     },
   };
   const actionT = {
@@ -228,6 +230,13 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           {(q.images ?? []).map((p) => (
             <ZoomBild key={p} src={`/bei-mir/bild/${p}`} alt={b.bildAlt} close={b.bildZu} />
           ))}
+          {/* 2-17 / 2-18: the proof of „Fertig melden“ – video to play (also on the iPhone), pictures to enlarge */}
+          {q.kind === "aufgabe" && q.status === "zur_freigabe" && q.show_kind === "video" && (q.show_files ?? []).map((p) => (
+            <video key={p} className="foto" src={`/bei-mir/nachweis/${p}`} controls playsInline preload="metadata" />
+          ))}
+          {q.kind === "aufgabe" && q.status === "zur_freigabe" && q.show_kind === "bilder" && (q.show_files ?? []).map((p) => (
+            <ZoomBild key={p} src={`/bei-mir/nachweis/${p}`} alt={b.fertig.bildAlt} close={b.bildZu} />
+          ))}
           {q.more_context && !q.followup_at && (
             <MoreToggle open={b.mehr} close={b.weniger}>
               <div className="mehrtext"><div style={{ whiteSpace: "pre-wrap" }} {...tr}>{q.more_context}</div></div>
@@ -251,6 +260,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           tag={tag}
           task={{ important: !!q.important, canEarlier: q.status === "in_arbeit", rows: q.plan ?? [], today: berlinDay(now), t: b.plan }}
           neu={{ href: `/bei-mir?tagneu=${q.id}`, urgent: !!q.urgent_reason, ja: b.tag.jaKlappt,
+                 fertigHref: `/bei-mir?fertig=${q.id}`, fertig: b.fertig.fertigMelden,
                  tagLabel: q.urgent_reason ? b.tag.neueZeit : b.tag.neuerTag, neinLabel: q.urgent_reason ? b.tag.neinZeit : b.tag.neinTag }}
           t={actionT}
         />
@@ -708,6 +718,21 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     body = <div className="lap-k eine"><div>{rfrage(selected)}</div></div>;
   } else if (sp.tag && selected && selected.kind === "aufgabe" && selected.status === "wartet_auf_tag" && withWhom(selected) === me) {
     body = <div className="lap-k eine"><div>{tagWahl(selected)}</div></div>;
+  } else if (sp.fertig && selected && selected.kind === "aufgabe" && ["in_arbeit", "ueberfaellig", "neu_planen"].includes(selected.status)
+             && withWhom(selected) === me) {
+    // 2-15: „Fertig melden“
+    const q = selected;
+    const urgent = !!q.urgent_reason;
+    body = (
+      <div className="lap-k eine"><div>
+        <FertigMelden id={q.id} back={href("ich")} cancel={href("ich", `f=${q.id}`)} broken={!!q.broken} t={b.fertig}
+          head={<>
+            <div className="t-marke"><i className="zei" aria-hidden="true">{urgent ? "!" : "+"}</i>{urgent ? b.tag.eilig : b.art.aufgabe}</div>
+            <h3>{q.title}</h3>
+            {q.due_at && <p className="t-kurz">{b.tag.zugesagtSatz.replace("{d}", untilLong(q.due_at, urgent, now, loc, b.tag))}</p>}
+          </>} />
+      </div></div>
+    );
   } else if (sp.tagneu && selected && selected.kind === "aufgabe" && (selected.status === "in_arbeit" || selected.status === "ueberfaellig")
              && withWhom(selected) === me) {
     body = <div className="lap-k eine"><div>{tagWahl(selected, true)}</div></div>;
@@ -812,7 +837,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       <div className="lap-r">
         {tabs}
         {body}
-        {!(sp.f || walkN > 0 || sp.aendern || sp.rfrage || sp.immer || sp.tag || sp.tagneu) && phoneNav}
+        {!(sp.f || walkN > 0 || sp.aendern || sp.rfrage || sp.immer || sp.tag || sp.tagneu || sp.fertig) && phoneNav}
       </div>
     </div>
   );

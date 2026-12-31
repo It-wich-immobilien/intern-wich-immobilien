@@ -482,6 +482,49 @@ export async function notEarlierTask(formData: FormData) {
   redirect(withParam(to, "m", "gesendet"));
 }
 
+// ---- Baustein 5 (F1): „Fertig melden“ – proof uploaded from the browser straight into the storage ----
+const PROOF_EXT: Record<string, string> = {
+  jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic", heif: "image/heif",
+  mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm",
+};
+// a signed upload address for one file (only IT & KI, only while the task runs); the file never passes our server
+export async function proofUploadUrl(id: string, ext: string): Promise<{ path: string; token: string } | { error: string }> {
+  const { as, blocked } = await actingFor();
+  if (blocked) return { error: "previewOnly" };
+  const e = ext.toLowerCase();
+  if (!PROOF_EXT[e] || !/^[0-9a-f-]{36}$/.test(id)) return { error: "notAllowed" };
+  const supabase = await createClient();
+  const { data: ok } = await supabase.rpc("task_can_report", { p_id: id, p_as: as });
+  if (!ok) return { error: "notAllowed" };
+  const path = `${id}/${crypto.randomUUID()}.${e}`;
+  const { data, error } = await serviceClient().storage.from("aufgaben-nachweis").createSignedUploadUrl(path);
+  if (error || !data) {
+    console.error("[nachweis]", error?.message);
+    return { error: "generic" };
+  }
+  return { path: data.path, token: data.token };
+}
+
+// 2-15: "Was ist neu?" + "Wie zeigst du es?" → status "Zur Freigabe" with the management
+export async function doneTask(formData: FormData) {
+  const { as, blocked } = await actingFor();
+  const id = String(formData.get("id") ?? "");
+  const to = back(formData.get("back"), "/bei-mir");
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  let files: string[] = [];
+  try {
+    files = JSON.parse(String(formData.get("files") ?? "[]")) as string[];
+  } catch { /* none */ }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("task_done", {
+    p_id: id, p_text: String(formData.get("text") ?? "").trim(), p_kind: String(formData.get("kind") ?? ""),
+    p_where: String(formData.get("wo") ?? "").trim() || null, p_files: files.length ? files : null, p_as: as,
+  });
+  if (error) redirect(withParam(`/bei-mir?fertig=${id}`, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect(withParam(to, "m", "gesendet"));
+}
+
 // ---- phone ----
 export async function pushPublicKey(): Promise<string | null> {
   return vapidKeys()?.publicKey ?? null;

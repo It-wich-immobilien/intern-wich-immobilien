@@ -1,5 +1,12 @@
 # Changelog
 
+## Aufgaben: „Fertig melden“ mit Bildern, Video, Testsystem oder ohne Bild (31.12.2026, Branch `dev`, WICH-26.2 Teil B, Baustein 5)
+- Baupaket: 2-regeln.md F1, F5, Bildschirme 2-15 (IT fertig melden), 2-17 bis 2-19 (was die Geschäftsführung sieht). Auftrag Schritt 2: größte Videodatei → **200 MB** (Caleb 31.12., Supabase Pro).
+- Migration `0126_aufgaben_fertig_melden.sql`: privater Bucket `aufgaben-nachweis` (200 MB, Bilder + Videos), Spalten `done_text`, `show_kind`, `show_where`, `show_files`, `done_at`; `task_can_report()`, `task_done()` (Satz nötig, Bilder 1–8, Video genau 1, Testsystem mit „Wo“; Status „Zur Freigabe“, Runde +1, Fertig-Datum F5, Verlauf `fertig`). Meldung `frage_fertig` an die Geschäftsführung: „… ist fertig“ mit dem Satz.
+- Hochladen vom Browser direkt in den Speicher (signierte Upload-Adresse, `proofUploadUrl`), nie über unseren Server. Ansehen über `/bei-mir/nachweis/…`: nur die beiden Seiten der Aufgabe (RLS), dann eine kurzlebige signierte Adresse – Videos spielen so auch auf dem iPhone.
+- Bei mir: „Fertig melden“ bei laufenden und überfälligen Aufgaben (auch aus „Als Nächstes zugesagt“, Niclas 26.12.), Seite „Was ist neu?“ (bei kaputt: „Woran lag es?“) und „Wie zeigst du es?“. Die Geschäftsführung sieht „… ist fertig“, den Satz, Video oder Bilder und „Wo“. Die Knöpfe zum Freigeben kommen mit Baustein 6.
+- Einmal in Supabase (dev und prod): Storage → Settings → „Upload file size limit“ mindestens 200 MB.
+
 ## Aufgaben: „Wichtig“, „Früher nötig“, neu planen (31.12.2026, Branch `dev`, WICH-26.2 Teil B, Baustein 4)
 - Baupaket: 2-regeln.md T10 bis T14, Bildschirme 2-14, 2-21, 2-22; Texte wie in der Vorführung (2-logik.js `planen`, 4-bedienen.js).
 - Migration `0125_aufgaben_wichtig_frueher.sql`: Spalten `earlier_text`, `plan`; `plus_working_days()`, `task_make_plan()` (T11: in fünf Arbeitstagen, nie später, sonst morgen; die nächste zugesagte Aufgabe dazwischen rückt drei Arbeitstage nach hinten), `task_important()` (T10, läuft sie noch nicht: nur markiert), `task_earlier()` (T13, nur mit Grund), `task_plan_apply()` (T12 „So machen“ / „Tage ändern“: Info je geänderte Aufgabe, bei der verschobenen zählt der neue Tag als erster Tag, Verlauf `neuer_tag` mit Grund), `task_not_earlier()` (T14, nur mit Grund, alter Tag bleibt, Info). Meldung `frage_wichtig` an IT & KI („Jetzt wichtig: …“ / „Früher nötig: …“).
