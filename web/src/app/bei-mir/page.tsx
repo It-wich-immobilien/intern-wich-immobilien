@@ -116,6 +116,9 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       date: (iso: string, urgent: boolean) => (urgent ? clockLabel(iso, b.tag) : fmtDate(iso)),
       clock: (iso: string) => clockLabel(iso, b.tag),
       zugesagt: b.tag.zugesagt, fertig: b.tag.fertig, spaet: b.tag.spaet, verspaetet: b.tag.verspaetet,
+      wichtig: b.plan.wichtig, wichtigJa: b.plan.wichtigJa, wichtigDu: b.plan.wichtigDu, jetztWichtig: b.plan.jetztWichtig,
+      frueherGebraucht: b.plan.frueherGebraucht, schreibtDazu: b.plan.schreibtDazu, neuerTag: b.plan.neuerTag,
+      dafuerSpaeter: b.plan.dafuerSpaeter, erstAm: b.plan.erstAm, neuGeplant: b.plan.neuGeplant, keinTag: b.plan.keinTag,
     },
   };
   const actionT = {
@@ -155,8 +158,9 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   let subs: Sub[] = [];
   if (selected?.kind === "aufgabe" && selected.ticket_id) {
     const { data: sd } = await supabase.from("it_tickets").select("key, title, status")
-      .eq("parent_id", selected.ticket_id).is("deleted_at", null).order("created_at");
-    subs = (sd ?? []) as Sub[];
+      .eq("parent_id", selected.ticket_id).is("deleted_at", null);
+    // by number: WICH-4.1, WICH-4.2, … WICH-4.10
+    subs = ((sd ?? []) as Sub[]).sort((x, y) => x.key.localeCompare(y.key, "de", { numeric: true }));
   }
 
   const banner = sp.frageFehler ? (
@@ -245,6 +249,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           aendernHref={`/bei-mir?aendern=${q.id}`}
           rfrageHref={r === "it" && q.kind !== "info" ? `/bei-mir?rfrage=${q.id}` : undefined}
           tag={tag}
+          task={{ important: !!q.important, canEarlier: q.status === "in_arbeit", rows: q.plan ?? [], today: berlinDay(now), t: b.plan }}
           neu={{ href: `/bei-mir?tagneu=${q.id}`, urgent: !!q.urgent_reason, ja: b.tag.jaKlappt,
                  tagLabel: q.urgent_reason ? b.tag.neueZeit : b.tag.neuerTag, neinLabel: q.urgent_reason ? b.tag.neinZeit : b.tag.neinTag }}
           t={actionT}

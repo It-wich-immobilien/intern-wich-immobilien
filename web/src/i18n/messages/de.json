@@ -3657,7 +3657,11 @@
         "zurueckgeholt": "Zurückgeholt.",
         "zugesagt": "Zugesagt.",
         "klappt": "Danke. Dann bleibt es dabei.",
-        "neuer_tag": "Neuer Tag gesendet."
+        "neuer_tag": "Neuer Tag gesendet.",
+        "wichtig": "Als wichtig markiert.",
+        "unwichtig": "Nicht mehr wichtig.",
+        "frueher": "Gesendet. IT & KI plant neu.",
+        "neu_geplant": "Neu geplant."
       },
       "nSachen": "{n} Sachen",
       "suchen": "Suchen",
@@ -3745,6 +3749,29 @@
         "jetztZeit": "Jetzt {d}",
         "ticket": "Ticket",
         "unteraufgaben": "Unteraufgaben"
+      },
+      "plan": {
+        "wichtig": "Wichtig",
+        "nichtWichtig": "Nicht mehr wichtig",
+        "frueher": "Früher nötig",
+        "frueherKopf": "Bis wann brauchst du es, und warum?",
+        "senden": "Senden",
+        "soMachen": "So machen",
+        "tageAendern": "Tage ändern",
+        "tageZusagen": "Tage zusagen",
+        "nichtFrueher": "Geht nicht früher",
+        "nichtFrueherKopf": "Warum geht es nicht früher?",
+        "grundFehlt": "Ohne Grund geht es nicht weiter. Ein Satz reicht.",
+        "wichtigJa": "Ja",
+        "wichtigDu": "Ja, von dir markiert",
+        "jetztWichtig": "Jetzt wichtig.",
+        "frueherGebraucht": "Wird früher gebraucht.",
+        "schreibtDazu": "Schreibt dazu",
+        "neuerTag": "Neuer Tag",
+        "dafuerSpaeter": "Dafür später",
+        "erstAm": "{t}, erst am {d}",
+        "neuGeplant": "Der Tag wird neu geplant",
+        "keinTag": "IT & KI hat noch keinen Tag genannt"
       }
     }
   }

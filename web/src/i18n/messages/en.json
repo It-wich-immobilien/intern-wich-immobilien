@@ -3661,7 +3661,11 @@
         "zurueckgeholt": "Taken back.",
         "zugesagt": "Committed.",
         "klappt": "Thanks. Then it stays that way.",
-        "neuer_tag": "New day sent."
+        "neuer_tag": "New day sent.",
+        "wichtig": "Marked as important.",
+        "unwichtig": "No longer important.",
+        "frueher": "Sent. IT & KI is re-planning.",
+        "neu_geplant": "Re-planned."
       },
       "nSachen": "{n} things",
       "suchen": "Search",
@@ -3749,6 +3753,29 @@
         "jetztZeit": "Now {d}",
         "ticket": "Ticket",
         "unteraufgaben": "Subtasks"
+      },
+      "plan": {
+        "wichtig": "Important",
+        "nichtWichtig": "No longer important",
+        "frueher": "Needed earlier",
+        "frueherKopf": "By when do you need it, and why?",
+        "senden": "Send",
+        "soMachen": "Do it like this",
+        "tageAendern": "Change days",
+        "tageZusagen": "Commit to these days",
+        "nichtFrueher": "Can't be earlier",
+        "nichtFrueherKopf": "Why can't it be earlier?",
+        "grundFehlt": "It can't go on without a reason. One sentence is enough.",
+        "wichtigJa": "Yes",
+        "wichtigDu": "Yes, marked by you",
+        "jetztWichtig": "Now important.",
+        "frueherGebraucht": "Needed earlier.",
+        "schreibtDazu": "Adds",
+        "neuerTag": "New day",
+        "dafuerSpaeter": "Later instead",
+        "erstAm": "{t}, not until {d}",
+        "neuGeplant": "The day is being re-planned",
+        "keinTag": "IT & KI hasn't named a day yet"
       }
     }
   }

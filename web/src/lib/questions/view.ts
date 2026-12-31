@@ -10,7 +10,8 @@ export type Mode =
   | "rf_wahl" | "rf_text" | "none"
   | "it_tag" | "it_antwort"
   | "nur_rueckfrage"
-  | "it_klappt" | "it_lauf" | "it_spaet"; // WICH-26.2 Teil B: „Klappt es morgen?“ (2-11), in Arbeit, überfällig (2-13) // a finished question or info: only "Rückfrage" (Caleb 24.12., 0120) // WICH-26.2: IT & KI says a day for a task (2-05), answers the management's question (2-09)
+  | "it_klappt" | "it_lauf" | "it_spaet" // WICH-26.2 Teil B: „Klappt es morgen?“ (2-11), in Arbeit, überfällig (2-13)
+  | "it_plan" | "gf_lauf"; // Baustein 4: neu planen (2-14), die Geschäftsführung bei einer laufenden Aufgabe (2-21) // a finished question or info: only "Rückfrage" (Caleb 24.12., 0120) // WICH-26.2: IT & KI says a day for a task (2-05), answers the management's question (2-09)
 export type View = {
   art: Art;
   kopf: string;
@@ -36,6 +37,9 @@ export type ViewText = {
     untilLong: (iso: string, urgent: boolean) => string; question: (iso: string, urgent: boolean) => string;
     date: (iso: string, urgent: boolean) => string; clock: (iso: string) => string;
     zugesagt: string; fertig: string; spaet: string; verspaetet: string;
+    // Baustein 4 (demo 3-seiten.js)
+    wichtig: string; wichtigJa: string; wichtigDu: string; jetztWichtig: string; frueherGebraucht: string; schreibtDazu: string;
+    neuerTag: string; dafuerSpaeter: string; erstAm: string; neuGeplant: string; keinTag: string;
   };
   kurzBeantwortet: string; kurzJetzt: string; anders: string; kuendigen: string; zurueckgeben: string; esGehtUm: string;
   liegtBeiKurz: string; ja: string; nein: string;
@@ -110,13 +114,36 @@ export function view(q: Question, me: string, t: ViewText, fmtDate: (d: string) 
   // a task (WICH-26.2): IT & KI says a day (2-05); afterwards "Bis …" stands in the details
   if (q.kind === "aufgabe") {
     v.eilig = !!q.urgent_reason;
+    const k = t.task;
+    const urgent = !!q.urgent_reason;
+    // 2-21: the management at its own task that runs with IT & KI – „Wichtig“, „Früher nötig“
+    const gfOwn = !m && r === "gf" && me === q.asked_by && !!k
+      && ["wartet_auf_tag", "in_arbeit", "neu_planen", "ueberfaellig"].includes(q.status);
+    if (gfOwn && k) {
+      const fertig = q.status === "neu_planen" ? k.neuGeplant : q.status === "ueberfaellig" ? k.verspaetet
+        : q.status === "wartet_auf_tag" || !q.due_at ? k.keinTag : k.untilLong(q.due_at, urgent);
+      v.facts = [{ name: k.fertig, wert: fertig }, ...(q.important ? [{ name: k.wichtig, wert: k.wichtigDu }] : []), ...facts];
+      v.mode = "gf_lauf";
+      return v;
+    }
     if (q.status === "wartet_auf_tag") {
       if (m) v.mode = "it_tag";
       else v.facts = [{ name: t.f.liegtBei, wert: t.wer[wSide] }, ...facts];
       return v;
     }
-    const k = t.task;
-    const urgent = !!q.urgent_reason;
+    // 2-14: „Jetzt wichtig.“ / „Wird früher gebraucht.“ with the plan
+    if (k && m && q.status === "neu_planen" && q.plan?.length) {
+      v.kurz = q.earlier_text ? k.frueherGebraucht : k.jetztWichtig;
+      v.facts = [
+        ...(q.earlier_text ? [{ name: k.schreibtDazu, wert: q.earlier_text }] : []),
+        ...q.plan.map((z, i) => i === 0
+          ? { name: k.neuerTag, wert: k.date(`${z.day}T12:00:00Z`, false) }
+          : { name: k.dafuerSpaeter, wert: k.erstAm.replace("{t}", z.title).replace("{d}", k.date(`${z.day}T12:00:00Z`, false)) }),
+      ];
+      v.mode = "it_plan";
+      return v;
+    }
+    const wichtigF = q.important && k ? [{ name: k.wichtig, wert: k.wichtigJa }] : [];
     // the demo (3-seiten.js): IT & KI sees „Zugesagt“, the management „Fertig“
     if (k && q.due_at && (q.status === "in_arbeit" || q.status === "ueberfaellig")) {
       if (m && q.status === "ueberfaellig") { // 2-13
@@ -133,7 +160,7 @@ export function view(q: Question, me: string, t: ViewText, fmtDate: (d: string) 
         return v;
       }
       if (m) {
-        v.facts = [{ name: k.zugesagt, wert: k.untilLong(q.due_at, urgent) }, ...facts];
+        v.facts = [{ name: k.zugesagt, wert: k.untilLong(q.due_at, urgent) }, ...wichtigF, ...facts];
         v.mode = "it_lauf";
         return v;
       }

@@ -5,7 +5,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
-import { answerFollowup, answerQuestion, bookPurchase, commitTask, klapptTask, markSeen, replyQuestion, undoPurchase } from "@/lib/questions/actions";
+import { answerFollowup, answerQuestion, bookPurchase, commitTask, earlierTask, importantTask, klapptTask, markSeen, notEarlierTask, planTask, replyQuestion, undoPurchase } from "@/lib/questions/actions";
 import type { Mode } from "@/lib/questions/view";
 
 type ModT = string[]; // [title, send label] – from the JSON, so typed as a list
@@ -17,6 +17,12 @@ export type ActionT = {
   mod: { zusatz: ModT; nein: ModT; frage: ModT; anders: ModT; ezusatz: ModT; gehtnicht: ModT };
 };
 type Form = keyof ActionT["mod"];
+// Teil B, Baustein 4 (2-14, 2-21, 2-22): texts from bp.plan
+export type TaskT = {
+  wichtig: string; nichtWichtig: string; frueher: string; frueherKopf: string; senden: string; soMachen: string;
+  tageAendern: string; tageZusagen: string; nichtFrueher: string; nichtFrueherKopf: string; grundFehlt: string;
+};
+type TaskForm = "frueher" | "nichtfrueher" | "tage";
 
 function Kn({ children, primary = false, name, value }: { children: React.ReactNode; primary?: boolean; name?: string; value?: string }) {
   const { pending } = useFormStatus();
@@ -39,7 +45,7 @@ function Buttons({ items }: { items: React.ReactNode[] }) {
 }
 
 export function DetailActions({
-  mode, id, back, choices = [], purchase, aendernHref, rfrageHref, tag, neu, t,
+  mode, id, back, choices = [], purchase, aendernHref, rfrageHref, tag, neu, task, t,
 }: {
   mode: Mode; id: string; back: string; choices?: string[];
   purchase?: { id: string; recurring: boolean } | null; aendernHref?: string; rfrageHref?: string;
@@ -47,9 +53,12 @@ export function DetailActions({
   tag?: { label: string; due: string; href: string; anderer: string };
   // Teil B (2-11 to 2-13): "Ja, klappt" and the page for a new day with a reason
   neu?: { href: string; urgent: boolean; ja: string; tagLabel: string; neinLabel: string };
+  // Baustein 4: „Wichtig“, „Früher nötig“ (management), the plan (IT & KI)
+  task?: { important: boolean; canEarlier: boolean; rows: { id: string; title: string; day: string }[]; today: string; t: TaskT };
   t: ActionT;
 }) {
   const [open, setOpen] = useState<Form | null>(null);
+  const [tf, setTf] = useState<TaskForm | null>(null);
   const [empty, setEmpty] = useState(false);
   if (mode === "none") return null;
   const hidden = (kind?: string) => (
@@ -59,6 +68,47 @@ export function DetailActions({
       {kind && <input type="hidden" name="kind" value={kind} />}
     </>
   );
+
+  // Baustein 4: a form of the task is open – "Bis wann brauchst du es, und warum?" (2-22), "Warum geht es nicht früher?",
+  // "Tage ändern" (one day per row of the plan)
+  if (tf && task) {
+    const k = task.t;
+    const cancel = <button type="button" onClick={() => { setTf(null); setEmpty(false); }}>{t.abbrechen}</button>;
+    if (tf === "tage") {
+      return (
+        <form action={planTask} className="t-unten">
+          {hidden()}
+          <div className="s-kopf"><b>{k.tageAendern}</b>{cancel}</div>
+          {task.rows.map((x) => (
+            <label key={x.id} className="planzeile" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 8, alignItems: "center", margin: "6px 0" }}>
+              <span>{x.title}</span>
+              <input type="date" name={`day_${x.id}`} defaultValue={x.day} min={task.today} required className="feld" style={{ width: "auto" }} />
+            </label>
+          ))}
+          <Kn primary>{k.tageZusagen}</Kn>
+        </form>
+      );
+    }
+    return (
+      <form
+        action={tf === "frueher" ? earlierTask : notEarlierTask}
+        className="t-unten"
+        onSubmit={(e) => {
+          if (!String(new FormData(e.currentTarget).get("text") ?? "").trim()) {
+            e.preventDefault();
+            setEmpty(true);
+            e.currentTarget.querySelector("textarea")?.focus();
+          }
+        }}
+      >
+        {hidden()}
+        <div className="s-kopf"><b>{tf === "frueher" ? k.frueherKopf : k.nichtFrueherKopf}</b>{cancel}</div>
+        <textarea name="text" rows={2} autoFocus className="feld" placeholder={t.hierSchreiben} onInput={() => setEmpty(false)} />
+        {empty && <div className="fehl" role="alert">{k.grundFehlt}</div>}
+        <Kn primary>{k.senden}</Kn>
+      </form>
+    );
+  }
 
   // a form is open (MOD): header with "Abbrechen", field, send button
   if (open) {
@@ -221,6 +271,20 @@ export function DetailActions({
       break;
     case "it_lauf": // in Arbeit: "Neuer Tag" · "Rückfrage" – "Fertig melden" comes with building block 5 (F1)
       items = neu ? [<Link key="n" href={neu.href} className="kn">{neu.tagLabel}</Link>, R] : [R];
+      break;
+    case "it_plan": // 2-14: „So machen“ · „Tage ändern“ · „Geht nicht früher“
+      items = task ? [
+        <form key="p" action={planTask}>{hidden()}<Kn primary>{task.t.soMachen}</Kn></form>,
+        <button key="t" type="button" className="kn" onClick={() => setTf("tage")}>{task.t.tageAendern}</button>,
+        <button key="n" type="button" className="kn" onClick={() => setTf("nichtfrueher")}>{task.t.nichtFrueher}</button>,
+      ] : [];
+      break;
+    case "gf_lauf": // 2-21: „Wichtig“ / „Nicht mehr wichtig“ · „Früher nötig“ (only while it runs)
+      items = task ? [
+        <form key="w" action={importantTask}>{hidden()}<input type="hidden" name="on" value={task.important ? "0" : "1"} />
+          <Kn primary={!task.important}>{task.important ? task.t.nichtWichtig : task.t.wichtig}</Kn></form>,
+        ...(task.canEarlier ? [<button key="f" type="button" className="kn" onClick={() => setTf("frueher")}>{task.t.frueher}</button>] : []),
+      ] : [];
       break;
     case "it_spaet": // 2-13: "Neuer Tag" first – "Fertig melden" comes with building block 5 (F1)
       items = neu ? [<Link key="n" href={neu.href} className="kn h">{neu.tagLabel}</Link>] : [];

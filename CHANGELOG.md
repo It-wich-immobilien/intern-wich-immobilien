@@ -1,5 +1,11 @@
 # Changelog
 
+## Aufgaben: „Wichtig“, „Früher nötig“, neu planen (31.12.2026, Branch `dev`, WICH-26.2 Teil B, Baustein 4)
+- Baupaket: 2-regeln.md T10 bis T14, Bildschirme 2-14, 2-21, 2-22; Texte wie in der Vorführung (2-logik.js `planen`, 4-bedienen.js).
+- Migration `0125_aufgaben_wichtig_frueher.sql`: Spalten `earlier_text`, `plan`; `plus_working_days()`, `task_make_plan()` (T11: in fünf Arbeitstagen, nie später, sonst morgen; die nächste zugesagte Aufgabe dazwischen rückt drei Arbeitstage nach hinten), `task_important()` (T10, läuft sie noch nicht: nur markiert), `task_earlier()` (T13, nur mit Grund), `task_plan_apply()` (T12 „So machen“ / „Tage ändern“: Info je geänderte Aufgabe, bei der verschobenen zählt der neue Tag als erster Tag, Verlauf `neuer_tag` mit Grund), `task_not_earlier()` (T14, nur mit Grund, alter Tag bleibt, Info). Meldung `frage_wichtig` an IT & KI („Jetzt wichtig: …“ / „Früher nötig: …“).
+- Bei mir: Geschäftsführung bei ihrer laufenden Aufgabe „Fertig: …“, „Wichtig: Ja, von dir markiert“, Knöpfe „Wichtig“ / „Nicht mehr wichtig“ und „Früher nötig“ (Feld „Bis wann brauchst du es, und warum?“). IT & KI: „Jetzt wichtig.“ / „Wird früher gebraucht.“ mit „Neuer Tag“ und „Dafür später“, Knöpfe „So machen“, „Tage ändern“ (ein Tag je Zeile, „Tage zusagen“), „Geht nicht früher“ (Feld „Warum geht es nicht früher?“). „Wichtig: Ja“ bei laufenden Aufgaben.
+- Unteraufgaben in der Aufgabe jetzt nach Nummer sortiert (WICH-4.1, 4.2, …).
+
 ## Sperre am Ticket, erster Tag im Verlauf, Ticketnummer und Unteraufgaben in der Aufgabe (31.12.2026, Branch `dev`, WICH-26.2)
 - Niclas 26.12.: Tag und Status einer Aufgabe nur über die Aufgabe. Migration `0124_ticket_sperre_erster_tag.sql`: Trigger `it_tickets_task_lock` – hat ein Ticket eine offene Aufgabe, lehnt die Datenbank Änderungen an Status, Tag und Prüfer direkt am Ticket, auf dem Board und über Lena ab („planned by task“). Was die Aufgabe selbst ändert (task_sync_ticket) und Regeln im Hintergrund laufen weiter. Tickets ohne Aufgabe (eigene IT-Tickets) ändern sich wie bisher.
 - Ticket-Seite: bei einer Aufgabe Status, Prüfer und Tag nur zum Lesen, dazu „Tag, Status und Prüfer dieser Aufgabe werden über „Bei mir“ geplant.“ mit Link; kein Prüfkasten und kein „Zur Prüfung“ am Ticket (Freigabe kommt über Bei mir, Baustein 6). Fehlertext `plannedByTask`.

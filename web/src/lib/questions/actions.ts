@@ -420,6 +420,68 @@ export async function newDayTask(formData: FormData) {
   redirect(withParam(to, "m", "neuer_tag"));
 }
 
+// ---- Baustein 4 (T10 to T14): „Wichtig“, „Früher nötig“, neu planen ----
+// 2-21: the management marks a task as important (on = "1") or takes it back
+export async function importantTask(formData: FormData) {
+  const { as, blocked } = await actingFor();
+  const id = String(formData.get("id") ?? "");
+  const on = formData.get("on") === "1";
+  const to = back(formData.get("back"), "/bei-mir");
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("task_important", { p_id: id, p_on: on, p_as: as });
+  if (error) redirect(withParam(`/bei-mir?f=${id}`, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect(withParam(`/bei-mir?f=${id}`, "m", on ? "wichtig" : "unwichtig"));
+}
+
+// 2-22 (T13): "Bis wann brauchst du es, und warum?"
+export async function earlierTask(formData: FormData) {
+  const { as, blocked } = await actingFor();
+  const id = String(formData.get("id") ?? "");
+  const text = String(formData.get("text") ?? "").trim();
+  const to = back(formData.get("back"), "/bei-mir");
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  if (!text) redirect(withParam(`/bei-mir?f=${id}`, "frageFehler", "reasonRequired"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("task_earlier", { p_id: id, p_text: text, p_as: as });
+  if (error) redirect(withParam(`/bei-mir?f=${id}`, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect(withParam(`/bei-mir?f=${id}`, "m", "frueher"));
+}
+
+// 2-14 (T12): "So machen" (no days sent) or "Tage ändern" (day_<id> per row of the plan)
+export async function planTask(formData: FormData) {
+  const { as, blocked } = await actingFor();
+  const id = String(formData.get("id") ?? "");
+  const to = back(formData.get("back"), "/bei-mir");
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  const rows: { id: string; day: string }[] = [];
+  for (const [k, v] of formData.entries()) {
+    if (k.startsWith("day_") && /^\d{4}-\d{2}-\d{2}$/.test(String(v))) rows.push({ id: k.slice(4), day: String(v) });
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("task_plan_apply", { p_id: id, p_rows: rows.length ? rows : null, p_as: as });
+  if (error) redirect(withParam(`/bei-mir?f=${id}`, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect(withParam(to, "m", "neu_geplant"));
+}
+
+// 2-14 (T14): "Geht nicht früher" – only with a reason, the old day stays
+export async function notEarlierTask(formData: FormData) {
+  const { as, blocked } = await actingFor();
+  const id = String(formData.get("id") ?? "");
+  const text = String(formData.get("text") ?? "").trim();
+  const to = back(formData.get("back"), "/bei-mir");
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  if (!text) redirect(withParam(`/bei-mir?f=${id}`, "frageFehler", "reasonRequired"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("task_not_earlier", { p_id: id, p_reason: text, p_as: as });
+  if (error) redirect(withParam(`/bei-mir?f=${id}`, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect(withParam(to, "m", "gesendet"));
+}
+
 // ---- phone ----
 export async function pushPublicKey(): Promise<string | null> {
   return vapidKeys()?.publicKey ?? null;
