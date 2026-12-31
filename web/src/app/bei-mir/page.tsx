@@ -121,6 +121,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       frueherGebraucht: b.plan.frueherGebraucht, schreibtDazu: b.plan.schreibtDazu, neuerTag: b.plan.neuerTag,
       dafuerSpaeter: b.plan.dafuerSpaeter, erstAm: b.plan.erstAm, neuGeplant: b.plan.neuGeplant, keinTag: b.plan.keinTag,
       istFertig: b.fertig.istFertig, wo: b.plan.wo,
+      nichtFrei: b.frei.noch, fehltNoch: b.frei.fehltNoch, woranLag: b.fertig.woranLag, neu: b.fertig.wasNeu,
     },
   };
   const actionT = {
@@ -237,6 +238,15 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           {q.kind === "aufgabe" && q.status === "zur_freigabe" && q.show_kind === "bilder" && (q.show_files ?? []).map((p) => (
             <ZoomBild key={p} src={`/bei-mir/nachweis/${p}`} alt={b.fertig.bildAlt} close={b.bildZu} />
           ))}
+          {/* 2-16: back with a marked spot – the picture with the spot for IT & KI */}
+          {q.kind === "aufgabe" && q.status !== "zur_freigabe" && q.return_text && q.return_mark && (
+            <div style={{ position: "relative", maxWidth: 520 }} aria-label={b.frei.stelle}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="foto" src={`/bei-mir/nachweis/${q.return_mark.file}`} alt={b.frei.stelle} style={{ display: "block", width: "100%" }} />
+              <span aria-hidden style={{ position: "absolute", left: `${q.return_mark.x}%`, top: `${q.return_mark.y}%`, width: 26, height: 26,
+                marginLeft: -13, marginTop: -13, borderRadius: "50%", border: "3px solid #dc2626", background: "rgba(220,38,38,.15)" }} />
+            </div>
+          )}
           {q.more_context && !q.followup_at && (
             <MoreToggle open={b.mehr} close={b.weniger}>
               <div className="mehrtext"><div style={{ whiteSpace: "pre-wrap" }} {...tr}>{q.more_context}</div></div>
@@ -258,6 +268,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           aendernHref={`/bei-mir?aendern=${q.id}`}
           rfrageHref={r === "it" && q.kind !== "info" ? `/bei-mir?rfrage=${q.id}` : undefined}
           tag={tag}
+          frei={{ pics: q.show_kind === "bilder" ? (q.show_files ?? []).map((f) => ({ file: f, src: `/bei-mir/nachweis/${f}` })) : [], t: b.frei }}
           task={{ important: !!q.important, canEarlier: q.status === "in_arbeit", rows: q.plan ?? [], today: berlinDay(now), t: b.plan }}
           neu={{ href: `/bei-mir?tagneu=${q.id}`, urgent: !!q.urgent_reason, ja: b.tag.jaKlappt,
                  fertigHref: `/bei-mir?fertig=${q.id}`, fertig: b.fertig.fertigMelden,
@@ -725,7 +736,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     const urgent = !!q.urgent_reason;
     body = (
       <div className="lap-k eine"><div>
-        <FertigMelden id={q.id} back={href("ich")} cancel={href("ich", `f=${q.id}`)} broken={!!q.broken} t={b.fertig}
+        <FertigMelden id={q.id} back={href("ich")} cancel={href("ich", `f=${q.id}`)} broken={!!q.broken} urgent={urgent} t={b.fertig}
           head={<>
             <div className="t-marke"><i className="zei" aria-hidden="true">{urgent ? "!" : "+"}</i>{urgent ? b.tag.eilig : b.art.aufgabe}</div>
             <h3>{q.title}</h3>

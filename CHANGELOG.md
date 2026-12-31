@@ -1,5 +1,11 @@
 # Changelog
 
+## Aufgaben: „Freigeben“, „Freigeben, mit Zusatz“, „Nicht freigeben“ mit Stelle im Bild (31.12.2026, Branch `dev`, WICH-26.2 Teil B, Baustein 6)
+- Baupaket: 2-regeln.md F2 bis F5, Bildschirme 2-16 bis 2-20; Texte wie in der Vorführung („Freigegeben, mit Zusatz.“, „Geht zurück an IT & KI.“).
+- Migration `0127_aufgaben_freigeben.sql`: Spalten `return_text`, `return_mark`; `task_release()` (F2 erledigt + Info an IT & KI; F3 der Zusatz wird eine neue Aufgabe „Wartet auf Tag“ im selben Ticket, außer er ist nur ein Dank), `task_return()` (F4 Grund nötig, Stelle in einem Bild auf Wunsch, Status „Wartet auf Tag“; pünktlich fertig gemeldet → erster Tag geleert, sonst bleibt er). Verlauf `freigegeben` / `zurueckgegeben` mit Grund. Meldungen `frage_freigegeben`, `frage_nicht_frei`.
+- Bei mir: Geschäftsführung bei „… ist fertig“ mit „Freigeben“, „Freigeben, mit Zusatz“ („Freigeben, und was noch?“), „Nicht freigeben“ („Was passt nicht?“, Stelle in einem Bild antippen). IT & KI sieht „Noch nicht freigegeben.“, „Fehlt noch“, „Wo“, das Bild mit der Stelle und nennt den Tag neu.
+- „Fertig melden“: Zeichen „Aufgabe“ oben wieder in Farbe.
+
 ## Aufgaben: „Fertig melden“ mit Bildern, Video, Testsystem oder ohne Bild (31.12.2026, Branch `dev`, WICH-26.2 Teil B, Baustein 5)
 - Baupaket: 2-regeln.md F1, F5, Bildschirme 2-15 (IT fertig melden), 2-17 bis 2-19 (was die Geschäftsführung sieht). Auftrag Schritt 2: größte Videodatei → **200 MB** (Caleb 31.12., Supabase Pro).
 - Migration `0126_aufgaben_fertig_melden.sql`: privater Bucket `aufgaben-nachweis` (200 MB, Bilder + Videos), Spalten `done_text`, `show_kind`, `show_where`, `show_files`, `done_at`; `task_can_report()`, `task_done()` (Satz nötig, Bilder 1–8, Video genau 1, Testsystem mit „Wo“; Status „Zur Freigabe“, Runde +1, Fertig-Datum F5, Verlauf `fertig`). Meldung `frage_fertig` an die Geschäftsführung: „… ist fertig“ mit dem Satz.

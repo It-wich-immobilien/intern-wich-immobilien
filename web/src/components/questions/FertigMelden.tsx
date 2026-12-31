@@ -17,8 +17,8 @@ type Way = "bilder" | "video" | "testsystem" | "ohne";
 const MAX_VIDEO = 200 * 1024 * 1024;
 const MAX_IMAGE = 20 * 1024 * 1024;
 
-export function FertigMelden({ id, back, cancel, broken, head, t }: {
-  id: string; back: string; cancel: string; broken: boolean; head: React.ReactNode; t: FertigT;
+export function FertigMelden({ id, back, cancel, broken, urgent, head, t }: {
+  id: string; back: string; cancel: string; broken: boolean; urgent: boolean; head: React.ReactNode; t: FertigT;
 }) {
   const [way, setWay] = useState<Way | null>(null);
   const [files, setFiles] = useState<string[]>([]);
@@ -84,7 +84,7 @@ export function FertigMelden({ id, back, cancel, broken, head, t }: {
       <input type="hidden" name="back" value={back} />
       <input type="hidden" name="kind" value={way ?? ""} />
       <input type="hidden" name="files" value={JSON.stringify(files)} />
-      <div className="t-inhalt">
+      <div className={`t-inhalt z-${urgent ? "eilig" : "aufgabe"}`}>
         {head}
         <p className="t-kurz"><b>{broken ? t.woranLag : t.wasNeu}</b></p>
         <textarea ref={textRef} name="text" rows={2} className="feld" placeholder={t.ph} onInput={() => setFehl("")} />

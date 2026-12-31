@@ -3661,7 +3661,10 @@
         "wichtig": "Als wichtig markiert.",
         "unwichtig": "Nicht mehr wichtig.",
         "frueher": "Gesendet. IT & KI plant neu.",
-        "neu_geplant": "Neu geplant."
+        "neu_geplant": "Neu geplant.",
+        "freigegeben": "Freigegeben.",
+        "frei_zusatz": "Freigegeben, mit Zusatz.",
+        "zurueck_an_it": "Geht zurück an IT & KI."
       },
       "nSachen": "{n} Sachen",
       "suchen": "Suchen",
@@ -3797,6 +3800,22 @@
         "istFertig": "{t} ist fertig",
         "fertigMelden": "Fertig melden",
         "bildAlt": "Bild von IT & KI"
+      },
+      "frei": {
+        "freigeben": "Freigeben",
+        "mitZusatz": "Freigeben, mit Zusatz",
+        "nichtFrei": "Nicht freigeben",
+        "zusatzKopf": "Freigeben, und was noch?",
+        "zusatzSenden": "Freigeben und senden",
+        "neinKopf": "Was passt nicht?",
+        "neinSenden": "An IT & KI zurück",
+        "stelleHilfe": "Tippe auf die Stelle im Bild, wenn es um eine bestimmte Stelle geht.",
+        "stelleGesetzt": "Stelle in Bild {n} markiert.",
+        "stelleWeg": "Stelle entfernen",
+        "leer": "Schreib kurz etwas in das Feld.",
+        "noch": "Noch nicht freigegeben.",
+        "fehltNoch": "Fehlt noch",
+        "stelle": "Markierte Stelle"
       }
     }
   }

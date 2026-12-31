@@ -525,6 +525,38 @@ export async function doneTask(formData: FormData) {
   redirect(withParam(to, "m", "gesendet"));
 }
 
+// ---- Baustein 6 (F2 to F4): the management releases the finished work, with an extra, or gives it back ----
+export async function releaseTask(formData: FormData) {
+  const { as, blocked } = await actingFor();
+  const id = String(formData.get("id") ?? "");
+  const extra = String(formData.get("text") ?? "").trim();
+  const withExtra = formData.get("zusatz") === "1";
+  const to = back(formData.get("back"), "/bei-mir");
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  if (withExtra && !extra) redirect(withParam(`/bei-mir?f=${id}`, "frageFehler", "missingFields"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("task_release", { p_id: id, p_extra: withExtra ? extra : null, p_as: as });
+  if (error) redirect(withParam(`/bei-mir?f=${id}`, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect(withParam(to, "m", withExtra ? "frei_zusatz" : "freigegeben"));
+}
+
+export async function returnTask(formData: FormData) {
+  const { as, blocked } = await actingFor();
+  const id = String(formData.get("id") ?? "");
+  const reason = String(formData.get("text") ?? "").trim();
+  const to = back(formData.get("back"), "/bei-mir");
+  if (blocked) redirect(withParam(to, "frageFehler", "previewOnly"));
+  if (!reason) redirect(withParam(`/bei-mir?f=${id}`, "frageFehler", "reasonRequired"));
+  let mark: unknown = null;
+  try { mark = JSON.parse(String(formData.get("stelle") ?? "null")); } catch { /* none */ }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("task_return", { p_id: id, p_reason: reason, p_mark: mark, p_as: as });
+  if (error) redirect(withParam(`/bei-mir?f=${id}`, "frageFehler", code(error.message)));
+  await afterChange();
+  redirect(withParam(to, "m", "zurueck_an_it"));
+}
+
 // ---- phone ----
 export async function pushPublicKey(): Promise<string | null> {
   return vapidKeys()?.publicKey ?? null;

@@ -3665,7 +3665,10 @@
         "wichtig": "Marked as important.",
         "unwichtig": "No longer important.",
         "frueher": "Sent. IT & KI is re-planning.",
-        "neu_geplant": "Re-planned."
+        "neu_geplant": "Re-planned.",
+        "freigegeben": "Released.",
+        "frei_zusatz": "Released, with an extra.",
+        "zurueck_an_it": "Goes back to IT & KI."
       },
       "nSachen": "{n} things",
       "suchen": "Search",
@@ -3801,6 +3804,22 @@
         "istFertig": "{t} is done",
         "fertigMelden": "Report done",
         "bildAlt": "Picture from IT & KI"
+      },
+      "frei": {
+        "freigeben": "Release",
+        "mitZusatz": "Release, with an extra",
+        "nichtFrei": "Don't release",
+        "zusatzKopf": "Release, and what else?",
+        "zusatzSenden": "Release and send",
+        "neinKopf": "What isn't right?",
+        "neinSenden": "Back to IT & KI",
+        "stelleHilfe": "Tap the spot in the picture if it's about a certain spot.",
+        "stelleGesetzt": "Spot marked in picture {n}.",
+        "stelleWeg": "Remove spot",
+        "leer": "Write something in the field.",
+        "noch": "Not released yet.",
+        "fehltNoch": "Still missing",
+        "stelle": "Marked spot"
       }
     }
   }

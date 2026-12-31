@@ -11,7 +11,7 @@ export type Mode =
   | "it_tag" | "it_antwort"
   | "nur_rueckfrage"
   | "it_klappt" | "it_lauf" | "it_spaet" // WICH-26.2 Teil B: „Klappt es morgen?“ (2-11), in Arbeit, überfällig (2-13)
-  | "it_plan" | "gf_lauf"; // Baustein 4: neu planen (2-14), die Geschäftsführung bei einer laufenden Aufgabe (2-21) // a finished question or info: only "Rückfrage" (Caleb 24.12., 0120) // WICH-26.2: IT & KI says a day for a task (2-05), answers the management's question (2-09)
+  | "it_plan" | "gf_lauf" | "gf_frei"; // gf_frei: Baustein 6 (2-17 to 2-20) – Baustein 4: neu planen (2-14), die Geschäftsführung bei einer laufenden Aufgabe (2-21) // a finished question or info: only "Rückfrage" (Caleb 24.12., 0120) // WICH-26.2: IT & KI says a day for a task (2-05), answers the management's question (2-09)
 export type View = {
   art: Art;
   kopf: string;
@@ -42,6 +42,8 @@ export type ViewText = {
     neuerTag: string; dafuerSpaeter: string; erstAm: string; neuGeplant: string; keinTag: string;
     // Baustein 5 (2-17 to 2-19)
     istFertig: string; wo: string;
+    // Baustein 6 (2-16)
+    nichtFrei: string; fehltNoch: string; woranLag: string; neu: string;
   };
   kurzBeantwortet: string; kurzJetzt: string; anders: string; kuendigen: string; zurueckgeben: string; esGehtUm: string;
   liegtBeiKurz: string; ja: string; nein: string;
@@ -133,6 +135,15 @@ export function view(q: Question, me: string, t: ViewText, fmtDate: (d: string) 
       v.kopf = k.istFertig.replace("{t}", q.title);
       v.kurz = q.done_text;
       v.facts = [...(q.show_where ? [{ name: k.wo, wert: q.show_where }] : []), ...(m ? [] : [{ name: t.f.liegtBei, wert: t.wer[wSide] }])];
+      if (m) v.mode = "gf_frei";
+      return v;
+    }
+    // 2-16: back from the management – „Noch nicht freigegeben.“, „Fehlt noch“, „Wo“, then the day again
+    if (k && q.status === "wartet_auf_tag" && q.return_text) {
+      v.kurz = k.nichtFrei;
+      v.facts = [{ name: k.fehltNoch, wert: q.return_text }, ...(q.show_where ? [{ name: k.wo, wert: q.show_where }] : []),
+        ...(m ? [] : [{ name: t.f.liegtBei, wert: t.wer[wSide] }])];
+      if (m) v.mode = "it_tag";
       return v;
     }
     if (q.status === "wartet_auf_tag") {

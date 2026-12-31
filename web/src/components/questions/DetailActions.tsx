@@ -5,7 +5,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
-import { answerFollowup, answerQuestion, bookPurchase, commitTask, earlierTask, importantTask, klapptTask, markSeen, notEarlierTask, planTask, replyQuestion, undoPurchase } from "@/lib/questions/actions";
+import { answerFollowup, answerQuestion, bookPurchase, commitTask, earlierTask, importantTask, klapptTask, markSeen, notEarlierTask, planTask, releaseTask, replyQuestion, returnTask, undoPurchase } from "@/lib/questions/actions";
 import type { Mode } from "@/lib/questions/view";
 
 type ModT = string[]; // [title, send label] – from the JSON, so typed as a list
@@ -22,7 +22,12 @@ export type TaskT = {
   wichtig: string; nichtWichtig: string; frueher: string; frueherKopf: string; senden: string; soMachen: string;
   tageAendern: string; tageZusagen: string; nichtFrueher: string; nichtFrueherKopf: string; grundFehlt: string;
 };
-type TaskForm = "frueher" | "nichtfrueher" | "tage";
+type TaskForm = "frueher" | "nichtfrueher" | "tage" | "fzusatz" | "fnein";
+// Baustein 6 (2-17 to 2-20): texts from bp.frei
+export type FreiT = {
+  freigeben: string; mitZusatz: string; nichtFrei: string; zusatzKopf: string; zusatzSenden: string; neinKopf: string;
+  neinSenden: string; stelleHilfe: string; stelleGesetzt: string; stelleWeg: string; leer: string;
+};
 
 function Kn({ children, primary = false, name, value }: { children: React.ReactNode; primary?: boolean; name?: string; value?: string }) {
   const { pending } = useFormStatus();
@@ -45,7 +50,7 @@ function Buttons({ items }: { items: React.ReactNode[] }) {
 }
 
 export function DetailActions({
-  mode, id, back, choices = [], purchase, aendernHref, rfrageHref, tag, neu, task, t,
+  mode, id, back, choices = [], purchase, aendernHref, rfrageHref, tag, neu, task, frei, t,
 }: {
   mode: Mode; id: string; back: string; choices?: string[];
   purchase?: { id: string; recurring: boolean } | null; aendernHref?: string; rfrageHref?: string;
@@ -55,10 +60,13 @@ export function DetailActions({
   neu?: { href: string; urgent: boolean; ja: string; tagLabel: string; neinLabel: string; fertigHref: string; fertig: string };
   // Baustein 4: „Wichtig“, „Früher nötig“ (management), the plan (IT & KI)
   task?: { important: boolean; canEarlier: boolean; rows: { id: string; title: string; day: string }[]; today: string; t: TaskT };
+  // Baustein 6: release; pictures of „Fertig melden“ to mark a spot (F4)
+  frei?: { pics: { file: string; src: string }[]; t: FreiT };
   t: ActionT;
 }) {
   const [open, setOpen] = useState<Form | null>(null);
   const [tf, setTf] = useState<TaskForm | null>(null);
+  const [mark, setMark] = useState<{ file: string; x: number; y: number } | null>(null);
   const [empty, setEmpty] = useState(false);
   if (mode === "none") return null;
   const hidden = (kind?: string) => (
@@ -71,6 +79,56 @@ export function DetailActions({
 
   // Baustein 4: a form of the task is open – "Bis wann brauchst du es, und warum?" (2-22), "Warum geht es nicht früher?",
   // "Tage ändern" (one day per row of the plan)
+  // 2-20 (F4) / F3: „Was passt nicht?“ with a spot in a picture, „Freigeben, und was noch?“
+  if (tf && frei && (tf === "fzusatz" || tf === "fnein")) {
+    const k = frei.t;
+    const nein = tf === "fnein";
+    return (
+      <form
+        action={nein ? returnTask : releaseTask}
+        className="t-unten"
+        onSubmit={(e) => {
+          if (!String(new FormData(e.currentTarget).get("text") ?? "").trim()) {
+            e.preventDefault();
+            setEmpty(true);
+            e.currentTarget.querySelector("textarea")?.focus();
+          }
+        }}
+      >
+        {hidden()}
+        {!nein && <input type="hidden" name="zusatz" value="1" />}
+        {nein && <input type="hidden" name="stelle" value={mark ? JSON.stringify(mark) : ""} />}
+        <div className="s-kopf"><b>{nein ? k.neinKopf : k.zusatzKopf}</b>
+          <button type="button" onClick={() => { setTf(null); setEmpty(false); setMark(null); }}>{t.abbrechen}</button></div>
+        {nein && frei.pics.length > 0 && (
+          <>
+            <small>{mark ? k.stelleGesetzt.replace("{n}", String(frei.pics.findIndex((x) => x.file === mark.file) + 1)) : k.stelleHilfe}</small>
+            <div style={{ display: "flex", gap: 8, overflowX: "auto", margin: "6px 0" }}>
+              {frei.pics.map((x) => (
+                <div key={x.file} style={{ position: "relative", flex: "0 0 auto", width: 160, cursor: "crosshair" }}
+                  onClick={(e) => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    setMark({ file: x.file, x: Math.round(((e.clientX - r.left) / r.width) * 100), y: Math.round(((e.clientY - r.top) / r.height) * 100) });
+                  }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={x.src} alt="" style={{ width: "100%", borderRadius: 8, display: "block" }} />
+                  {mark?.file === x.file && (
+                    <span aria-hidden style={{ position: "absolute", left: `${mark.x}%`, top: `${mark.y}%`, width: 22, height: 22, marginLeft: -11, marginTop: -11,
+                      borderRadius: "50%", border: "3px solid #dc2626", background: "rgba(220,38,38,.15)" }} />
+                  )}
+                </div>
+              ))}
+            </div>
+            {mark && <button type="button" className="f-hilfe" onClick={() => setMark(null)}>{k.stelleWeg}</button>}
+          </>
+        )}
+        <textarea name="text" rows={2} autoFocus className="feld" placeholder={t.hierSchreiben} onInput={() => setEmpty(false)} />
+        {empty && <div className="fehl" role="alert">{k.leer}</div>}
+        <Kn primary>{nein ? k.neinSenden : k.zusatzSenden}</Kn>
+      </form>
+    );
+  }
+
   if (tf && task) {
     const k = task.t;
     const cancel = <button type="button" onClick={() => { setTf(null); setEmpty(false); }}>{t.abbrechen}</button>;
@@ -284,6 +342,13 @@ export function DetailActions({
         <form key="w" action={importantTask}>{hidden()}<input type="hidden" name="on" value={task.important ? "0" : "1"} />
           <Kn primary={!task.important}>{task.important ? task.t.nichtWichtig : task.t.wichtig}</Kn></form>,
         ...(task.canEarlier ? [<button key="f" type="button" className="kn" onClick={() => setTf("frueher")}>{task.t.frueher}</button>] : []),
+      ] : [];
+      break;
+    case "gf_frei": // 2-17 to 2-19: „Freigeben“ · „Freigeben, mit Zusatz“ · „Nicht freigeben“
+      items = frei ? [
+        <form key="f" action={releaseTask}>{hidden()}<Kn primary>{frei.t.freigeben}</Kn></form>,
+        <button key="z" type="button" className="kn" onClick={() => setTf("fzusatz")}>{frei.t.mitZusatz}</button>,
+        <button key="n" type="button" className="kn" onClick={() => setTf("fnein")}>{frei.t.nichtFrei}</button>,
       ] : [];
       break;
     case "it_spaet": // 2-13: "Neuer Tag" first, then "Fertig melden"
