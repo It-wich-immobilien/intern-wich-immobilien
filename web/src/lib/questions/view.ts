@@ -7,7 +7,10 @@ export type Art = "frage" | "info" | "aufgabe";
 export type Mode =
   | "gf_frage" | "gf_wahl" | "gf_bitte" | "gf_aendern" | "gf_aendern_nur"
   | "seen" | "it_seen" | "it_book" | "it_kuend" | "it_zurueck"
-  | "rf_wahl" | "rf_text" | "none";
+  | "rf_wahl" | "rf_text" | "none"
+  | "it_tag" | "it_antwort"
+  | "nur_rueckfrage"
+  | "it_klappt" | "it_lauf" | "it_spaet"; // WICH-26.2 Teil B: „Klappt es morgen?“ (2-11), in Arbeit, überfällig (2-13) // a finished question or info: only "Rückfrage" (Caleb 24.12., 0120) // WICH-26.2: IT & KI says a day for a task (2-05), answers the management's question (2-09)
 export type View = {
   art: Art;
   kopf: string;
@@ -17,6 +20,7 @@ export type View = {
   mode: Mode;
   choices: string[];
   withMe: boolean;
+  eilig?: boolean; // a task with "Eilig, weil" shows "! Eilig" (2-03, 2-07)
 };
 
 export type ViewText = {
@@ -25,7 +29,13 @@ export type ViewText = {
   f: {
     vorschlag: string; liegtBei: string; offeneFrage: string; antwort: string; deineAntwort: string; dazu: string; grund: string;
     stand: string; gebucht: string; gekauft: string; am: string; gebuchtAm: string; gekauftAm: string; gekuendigtZum: string;
-    liegtIT: string; itKuendigt: string; offen: string;
+    liegtIT: string; itKuendigt: string; offen: string; bis?: string; uhr?: string;
+  };
+  // texts of a committed task (tage.ts, built by the page with today's date): "bis morgen, 18. Dezember", "Klappt es morgen?"
+  task?: {
+    untilLong: (iso: string, urgent: boolean) => string; question: (iso: string, urgent: boolean) => string;
+    date: (iso: string, urgent: boolean) => string; clock: (iso: string) => string;
+    zugesagt: string; fertig: string; spaet: string; verspaetet: string;
   };
   kurzBeantwortet: string; kurzJetzt: string; anders: string; kuendigen: string; zurueckgeben: string; esGehtUm: string;
   liegtBeiKurz: string; ja: string; nein: string;
@@ -39,6 +49,8 @@ export function withWhom(q: Question): string | null {
   if (q.status === "erledigt") return null;
   if (q.followup_at) return q.followup_by === q.asked_by ? q.asked_to : q.asked_by;
   if (q.kind === "info") return q.asked_to;
+  // a task (WICH-26.2) is with IT & KI; only "Zur Freigabe" is with the management (same as question_with in the database)
+  if (q.kind === "aufgabe") return q.status === "zur_freigabe" ? q.asked_by : q.asked_to;
   if ((q.kind === "frage" || q.kind === "bitte") && q.status === "offen") return q.asked_to;
   return q.asked_by;
 }
@@ -54,20 +66,24 @@ export function answerText(q: Pick<Question, "answer_kind" | "answer_text">, t: 
   return q.answer_kind === "ja" || q.answer_kind === "ja_zusatz" ? t.ja : q.answer_kind === "nein" ? t.nein : (q.answer_text ?? "");
 }
 
-export function view(q: Question, me: string, t: ViewText, fmtDate: (d: string) => string, changed: boolean): View {
+// mySide: the side of the person looking (from the role). Step 1 could read it from the row (IT & KI always asked);
+// since step 2 the management writes too, so the page passes it.
+export function view(q: Question, me: string, t: ViewText, fmtDate: (d: string) => string, changed: boolean, mySide?: Side): View {
   const w = withWhom(q);
   const m = w === me;
-  const r: Side = me === q.asked_to && q.kind !== "info" ? "gf" : me === q.asked_by ? "it" : "gf";
+  const r: Side = mySide ?? (me === q.asked_to && q.kind !== "info" ? "gf" : me === q.asked_by ? "it" : "gf");
+  const other: Side = r === "gf" ? "it" : "gf";
   const facts = [...(q.facts ?? [])].map((f) => ({ ...f, wert: f.wert || t.f.offen }));
   const buy = purchaseOf(q);
   const art = artOf(q);
-  const wSide: Side = w === q.asked_to ? "gf" : "it";
+  const wSide: Side = mySide ? (w === me ? r : other) : w === q.asked_to ? "gf" : "it";
   const v: View = { art, kopf: q.title, kurz: q.short_text, facts, neukarte: null, mode: "none", choices: [], withMe: m };
   const fb = q.followup_last;
-  if (fb && m && fb.by !== me) v.neukarte = { wer: fb.by === q.asked_to ? "gf" : "it", text: fb.text, frage: fb.frage };
+  if (fb && m && fb.by !== me) v.neukarte = { wer: mySide ? other : fb.by === q.asked_to ? "gf" : "it", text: fb.text, frage: fb.frage };
 
   if (q.kind === "info") {
     if (m && q.status === "ungelesen") v.mode = "seen";
+    else if (q.status === "erledigt" && me === q.asked_to) v.mode = "nur_rueckfrage";
     return v;
   }
   // an open Rückfrage
@@ -79,15 +95,60 @@ export function view(q: Question, me: string, t: ViewText, fmtDate: (d: string) 
     }
     v.kopf = q.followup_text ?? q.title;
     v.kurz = t.esGehtUm.replace("{t}", q.title);
+    const vorschlag = q.followup_suggestion ? [{ name: t.f.vorschlag, wert: q.followup_suggestion }] : [];
     if (q.followup_choices?.length) {
-      v.facts = [];
+      v.facts = vorschlag;
       v.mode = "rf_wahl";
       v.choices = q.followup_choices;
     } else {
-      v.facts = [];
+      v.facts = vorschlag;
       v.mode = "rf_text";
     }
     v.neukarte = null;
+    return v;
+  }
+  // a task (WICH-26.2): IT & KI says a day (2-05); afterwards "Bis …" stands in the details
+  if (q.kind === "aufgabe") {
+    v.eilig = !!q.urgent_reason;
+    if (q.status === "wartet_auf_tag") {
+      if (m) v.mode = "it_tag";
+      else v.facts = [{ name: t.f.liegtBei, wert: t.wer[wSide] }, ...facts];
+      return v;
+    }
+    const k = t.task;
+    const urgent = !!q.urgent_reason;
+    // the demo (3-seiten.js): IT & KI sees „Zugesagt“, the management „Fertig“
+    if (k && q.due_at && (q.status === "in_arbeit" || q.status === "ueberfaellig")) {
+      if (m && q.status === "ueberfaellig") { // 2-13
+        v.kurz = k.spaet.replace("{u}", q.reply_by ? k.clock(q.reply_by) : "");
+        v.facts = [{ name: k.zugesagt, wert: k.date(q.due_at, urgent) }, ...facts];
+        v.mode = "it_spaet";
+        return v;
+      }
+      if (m && q.check_state === "gefragt") { // 2-11
+        v.kopf = k.question(q.due_at, urgent);
+        v.kurz = q.title;
+        v.facts = [{ name: k.zugesagt, wert: k.untilLong(q.due_at, urgent) }];
+        v.mode = "it_klappt";
+        return v;
+      }
+      if (m) {
+        v.facts = [{ name: k.zugesagt, wert: k.untilLong(q.due_at, urgent) }, ...facts];
+        v.mode = "it_lauf";
+        return v;
+      }
+      v.facts = [{ name: k.fertig, wert: q.status === "ueberfaellig" ? k.verspaetet : k.untilLong(q.due_at, urgent) }, ...facts];
+      return v;
+    }
+    if (q.due_at) {
+      const hour = new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Berlin" }).format(new Date(q.due_at));
+      v.facts = [{ name: t.f.bis ?? "Bis", wert: fmtDate(q.due_at) + (q.urgent_reason && t.f.uhr ? `, ${t.f.uhr.replace("{h}", hour)}` : "") }, ...facts];
+    }
+    return v;
+  }
+  // 2-09: a question of the management to IT & KI – answered with a text, or a Rückfrage
+  if (q.kind === "frage" && q.status === "offen" && m && r === "it") {
+    v.mode = "it_antwort";
     return v;
   }
   if (q.status === "offen") {
@@ -115,6 +176,7 @@ export function view(q: Question, me: string, t: ViewText, fmtDate: (d: string) 
       : [];
     v.facts = [...facts, ...(q.answer_kind ? [{ name: r === "it" ? t.f.antwort : t.f.deineAntwort, wert: antw }] : []), ...zusatzF, ...stand];
     if (r === "gf" && me === q.asked_to && q.answer_kind) v.mode = "gf_aendern_nur";
+    else if (q.kind === "frage" && q.answer_kind) v.mode = "nur_rueckfrage";
     return v;
   }
   // beantwortet or rueckgaengig_machen: with IT & KI

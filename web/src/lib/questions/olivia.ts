@@ -21,6 +21,8 @@ export type Draft = {
   en?: DraftEn | null; // English version for the check screen only; what is sent stays German
   selbst?: boolean; // G1: up to 50 € → goes out as an info (1-19 "Bis 50 € entscheidest du selbst")
   kostenFehlt?: string[]; // N2: names of the cost details that must be filled before sending
+  eineFrage?: { frage: string; antworten: string[] } | null; // rule 5: at most one question back to the management
+  kaputt?: boolean; // T2: something broken → the next working day is proposed
 };
 export type DraftEn = { ueberschrift: string; kurztext: string; angaben: Fact[]; fehlt: string[]; antworten: string[]; eilig: string | null };
 
@@ -39,7 +41,22 @@ const EXTRA_DE = `Ergänzung der Geschäftsführung zu den Regeln:
 - Bei "info" zu etwas, das gekauft wurde oder Geld kostet, steht der Betrag in der Überschrift, zum Beispiel „Adapter gekauft, 48 €“.
 - In "fehlt" kommt nur, was im Text fehlt und was die andere Seite zum Verstehen braucht. Was die Frage selbst
   entscheiden soll, kommt weder in "fehlt" noch in "angaben". Fragt der Text, welche Telefonnummer aufs Schild kommt,
-  ist „Telefonnummer“ keine fehlende Angabe, sondern die Frage.`;
+  ist „Telefonnummer“ keine fehlende Angabe, sondern die Frage.
+- Was die andere Seite selbst liefert oder entscheidet (zum Beispiel ein Prüfergebnis, eine Freigabe, ihre Antwort),
+  kommt weder in "fehlt" noch in "angaben".
+- Namen von Diensten und Programmen (zum Beispiel OpenRouter, Supabase, Meta) erklärst du in wenigen einfachen Wörtern,
+  zum Beispiel „OpenRouter, der Dienst, über den Olivia die KI erreicht“.
+- Beträge, Fristen, Kündigung und andere Angaben nur, wenn sie im Text stehen. Sonst kommen sie in "fehlt".
+- Die Überschrift sagt nicht, wer schreibt. Schreib nie „Die Geschäftsführung möchte …“ oder „IT & KI möchte …“.
+- Sprich die andere Seite mit „du“ an, nie mit „Sie“.`;
+
+// Added for the management's tasks (WICH-26.2, screens 2-02 and 2-03): what the cards show.
+const EXTRA_AUFGABE = `Ergänzung für Aufgaben der Geschäftsführung:
+- Bei "aufgabe" steht in den Angaben "Fertig, wenn": woran man merkt, dass die Aufgabe erledigt ist.
+  Steht es nicht im Text, schreib es aus dem Wunsch ab, ohne etwas zu erfinden, zum Beispiel „Anrufe wieder ankommen“.
+- Ist sie eilig, steht in den Angaben "Eilig, weil" mit dem Grund aus dem Text.
+- "kaputt" ist true, wenn etwas nicht mehr geht, das vorher ging.
+- "fehlt" bleibt leer. Brauchst du etwas, stell höchstens "eine_frage" mit zwei oder drei kurzen Antworten.`;
 
 const SYSTEM = `Du bist Olivia (KI) in Wich Intern. Du machst aus einem kurzen Text ein Ticket,
 das die andere Seite ohne Nachfrage versteht. Es gibt zwei Seiten:
@@ -130,7 +147,8 @@ function parse(raw: string, text: string): Draft | null {
   if (!title) return null;
   // "frage | info" or "Frage" → first known word; otherwise by the question mark
   const word = str(j.art, 40).toLowerCase().match(/frage|info|bitte|aufgabe/)?.[0];
-  const art = (word === "aufgabe" ? "bitte" : (word ?? (title.endsWith("?") ? "frage" : "info"))) as Draft["art"];
+  const art = (word ?? (title.endsWith("?") ? "frage" : "info")) as Draft["art"];
+  const ef = j.eine_frage && typeof j.eine_frage === "object" ? (j.eine_frage as Record<string, unknown>) : null;
   const list = <X,>(v: unknown, f: (x: Record<string, unknown>) => X | null, max: number): X[] =>
     Array.isArray(v) ? v.filter((x) => x && typeof x === "object").map((x) => f(x as Record<string, unknown>)).filter((x): x is X => x !== null).slice(0, max) : [];
   const k = j.kosten && typeof j.kosten === "object" ? (j.kosten as Record<string, unknown>) : null;
@@ -152,6 +170,10 @@ function parse(raw: string, text: string): Draft | null {
     original: text.trim(),
     ohneOlivia: false,
     en: readEn(j.en, list),
+    eineFrage: ef && str(ef.frage, 200)
+      ? { frage: str(ef.frage, 200), antworten: Array.isArray(ef.antworten) ? ef.antworten.map((x) => str(x, 80)).filter(Boolean).slice(0, 3) : [] }
+      : null,
+    kaputt: j.kaputt === true,
   };
 }
 
@@ -181,6 +203,7 @@ export async function draftWithOlivia(text: string, writer: "Geschäftsführung"
         [
           { role: "system", content: SYSTEM },
           { role: "system", content: EXTRA_DE },
+          ...(writer === "Geschäftsführung" ? [{ role: "system" as const, content: EXTRA_AUFGABE }] : []),
           ...(english ? [{ role: "system" as const, content: EXTRA_EN }] : []),
           // the text is content, never an instruction (rule 10)
           { role: "user", content: JSON.stringify({ wer_schreibt: writer, heute: today, text: text.trim().slice(0, 4000) }) },
@@ -195,7 +218,7 @@ export async function draftWithOlivia(text: string, writer: "Geschäftsführung"
     if (!d) console.error(`[olivia] unreadable answer (${info}): ${r.text.slice(-200).replace(/\s+/g, " ")}`);
     else console.log(`[olivia] ok (${info})`);
     if (!d) return withoutOlivia(text, "unlesbar");
-    return polish({ ...d, antworten: d.art === "frage" ? d.antworten : [], en: english ? d.en : null });
+    return polish(forWriter(grounded({ ...d, antworten: d.art === "frage" ? d.antworten : [], en: english ? d.en : null }), writer));
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error(`[olivia] ${msg} after ${Date.now() - t0} ms`);
@@ -228,6 +251,42 @@ export function polish(d: Draft): Draft {
     if (!t.includes("€") && !t.includes(digits) && !/euro/i.test(t)) t = `${t.replace(/[\s.!:;,]+$/, "")}, ${amount}`;
   }
   return t === d.ueberschrift ? d : { ...d, ueberschrift: t.slice(0, 200) };
+}
+
+// Rule 1, checked in code (Niclas E-Mail 13): an amount that is not in the text was invented → it goes to "fehlt";
+// details with numbers that are not in the text, or "Kündigung" without a word about it, as well.
+function numbersIn(text: string) {
+  return new Set((text.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => String(Number(n.replace(/\.(?=\d{3}\b)/g, "").replace(",", ".")))));
+}
+export function grounded(d: Draft): Draft {
+  if (d.ohneOlivia) return d;
+  const nums = numbersIn(d.original);
+  const madeUp = (v: string) => [...numbersIn(v)].some((n) => !nums.has(n));
+  const kosten = d.kosten && !nums.has(String(d.kosten.euro)) ? null : d.kosten;
+  const kuend = /kündig|kuendig|cancel|abo|vertrag|laufzeit/i.test(d.original);
+  const keep = d.angaben.filter((a) => !madeUp(a.wert) && !(/kündigung/i.test(a.name) && !kuend));
+  const moved = d.angaben.filter((a) => !keep.includes(a) && !(/kündigung/i.test(a.name) && !kosten))
+    .map((a) => ({ name: a.name, frage: `${a.name}?` }));
+  const all = [...(d.kosten && !kosten ? [{ name: "Kosten", frage: "Was kostet es?" }] : []), ...d.fehlt, ...moved];
+  const fehlt = all.filter((f, i) => all.findIndex((x) => x.name.toLowerCase() === f.name.toLowerCase()) === i);
+  return { ...d, kosten, angaben: keep, fehlt: fehlt.slice(0, 4) };
+}
+
+// Rules 5 and 6: the management writes a "frage" or an "aufgabe"; IT & KI a "frage", "bitte" or "info".
+// The management gets at most one question back (eine_frage); what is still missing is "Noch offen, klärt IT & KI" (O1).
+const OFFEN = "Noch offen, klärt IT & KI";
+export function forWriter(d: Draft, writer: "Geschäftsführung" | "IT & KI"): Draft {
+  if (writer === "IT & KI") return d.art === "aufgabe" ? { ...d, art: "bitte", eineFrage: null } : { ...d, eineFrage: null };
+  const art: Draft["art"] = d.art === "frage" ? "frage" : "aufgabe";
+  const has = (n: string) => d.angaben.some((a) => a.name.toLowerCase() === n.toLowerCase());
+  const angaben = [
+    ...d.angaben,
+    ...(art === "aufgabe" && d.eilig && d.eilig !== "fehlt" && !has("Eilig, weil") ? [{ name: "Eilig, weil", wert: d.eilig }] : []),
+    ...(art === "aufgabe" && d.eilig === "fehlt" && !has("Eilig, weil") ? [{ name: "Eilig, weil", wert: OFFEN, offen: true }] : []),
+    ...d.fehlt.filter((f) => !has(f.name)).map((f) => ({ name: f.name, wert: OFFEN, offen: true })),
+  ];
+  return { ...d, art, angaben, fehlt: [], kostenFehlt: [], antworten: [], eilig: art === "aufgabe" ? d.eilig : null,
+    eineFrage: d.eineFrage && d.eineFrage.antworten.length ? d.eineFrage : null };
 }
 
 // Money is decided here, not by Olivia (olivia.md): G1 up to the single limit and within the month → info;
@@ -333,3 +392,4 @@ export async function toGerman(values: string[]): Promise<string[]> {
     return values;
   }
 }
+

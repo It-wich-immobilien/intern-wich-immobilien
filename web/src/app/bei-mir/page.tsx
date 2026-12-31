@@ -11,6 +11,8 @@ import { getViewer } from "@/lib/shell/viewer";
 import { PushToggle } from "@/components/questions/PushToggle";
 import { DetailActions } from "@/components/questions/DetailActions";
 import { ZoomBild } from "@/components/questions/ZoomBild";
+import { TagWahl } from "@/components/questions/TagWahl";
+import { berlinDay, berlinIso, checkQuestion, clockLabel, isWorking, nextWorking, plusDays, proposal, untilLabel, untilLong } from "@/lib/questions/tage";
 import { MoreToggle } from "@/components/questions/MoreToggle";
 import { PendingButton } from "@/components/questions/PendingButton";
 import { UndoBar } from "@/components/questions/UndoBar";
@@ -26,7 +28,7 @@ type Buy = { id: string; what: string; amount: number; recurring: boolean; decid
 type SP = {
   tab?: string; f?: string; frageFehler?: string; gesendet?: string; rueck?: string; was?: string; um?: string; zurueck?: string;
   lauf?: string; skip?: string; aendern?: string; rfrage?: string; immer?: string; satz?: string; edit?: string; regel?: string;
-  per?: string; p?: string; erledigt?: string; m?: string; q?: string;
+  per?: string; p?: string; erledigt?: string; m?: string; q?: string; tag?: string; tagneu?: string;
 };
 
 const MONTHS_DE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
@@ -68,7 +70,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   if (error) console.error("[bei-mir]", error.message);
   const open = (data ?? []) as unknown as Question[];
   let direct: Question | undefined;
-  const wanted = sp.f ?? sp.aendern ?? sp.rfrage;
+  const wanted = sp.f ?? sp.aendern ?? sp.rfrage ?? sp.tag ?? sp.tagneu;
   if (wanted && !open.find((q) => q.id === wanted)) {
     const { data: one } = await supabase.from("ticket_questions").select(Q_SELECT).eq("id", wanted).maybeSingle();
     direct = (one ?? undefined) as unknown as Question | undefined;
@@ -89,13 +91,32 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     done = (dn ?? []) as unknown as Question[];
   }
 
+  // working days for the tasks (WICH-26.2): Bavarian holidays from the database
+  const { data: hol } = await supabase.from("public_holidays").select("day").gte("day", berlinDay(new Date()));
+  const holidays = new Set(((hol ?? []) as { day: string }[]).map((h) => h.day));
+  const now = new Date();
+
+  // Z4: a committed task whose day is still coming and about which nothing is asked is not in "Bei mir";
+  // IT & KI sees it under "Als Nächstes zugesagt" (2-04)
+  // T5: once "Klappt es morgen?" is asked, the task is in "Bei mir" again (demo: dran() with t.klappt)
+  const scheduled = (q: Question) => q.kind === "aufgabe" && q.status === "in_arbeit" && !q.followup_at && !!q.due_at && new Date(q.due_at) >= now
+    && q.check_state !== "gefragt";
+  const naechste = open.filter((q) => withWhom(q) === me && scheduled(q))
+    .sort((a, b2) => (a.due_at ?? "").localeCompare(b2.due_at ?? ""));
   // "Bei mir" (Z4, Z5): what is with me – questions and requests first, then infos; the oldest first
-  const mine = open.filter((q) => withWhom(q) === me);
+  const mine = open.filter((q) => withWhom(q) === me && !scheduled(q));
   const lesen = (q: Question) => q.kind === "info";
   const ich = [...mine.filter((q) => !lesen(q)), ...mine.filter(lesen)];
   const vt = {
     art: b.art, wer: b.wer, f: b.f, kurzBeantwortet: b.kurzBeantwortet, kurzJetzt: b.kurzJetzt, anders: b.anders,
     kuendigen: b.kuendigen, zurueckgeben: b.zurueckgeben, esGehtUm: b.esGehtUm, liegtBeiKurz: b.liegtBeiKurz, ja: b.ja, nein: b.nein,
+    task: {
+      untilLong: (iso: string, urgent: boolean) => untilLong(iso, urgent, now, loc, b.tag),
+      question: (iso: string, urgent: boolean) => checkQuestion(iso, urgent, now, loc, b.tag),
+      date: (iso: string, urgent: boolean) => (urgent ? clockLabel(iso, b.tag) : fmtDate(iso)),
+      clock: (iso: string) => clockLabel(iso, b.tag),
+      zugesagt: b.tag.zugesagt, fertig: b.tag.fertig, spaet: b.tag.spaet, verspaetet: b.tag.verspaetet,
+    },
   };
   const actionT = {
     ja: b.ja, jaZusatz: b.jaZusatz, nein: b.nein, rueckfrage: b.rueckfrage, etwasAnderes: b.etwasAnderes, gesehen: b.gesehen,
@@ -144,14 +165,20 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   // ---------- one item (demo: ticket()) ----------
   // between: shown right above the answer buttons (the bar after an answer in "Der Reihe nach")
   const detail = (q: Question, between?: React.ReactNode) => {
-    const v = view(q, me, vt, fmtDate, changed);
+    const v = view(q, me, vt, fmtDate, changed, r);
+    const art = v.eilig ? "eilig" : v.art;
+    // 2-05: the proposed day (T2, T3) as the first button
+    const pr = v.mode === "it_tag" ? proposal(!!q.urgent_reason, !!q.broken, now, holidays) : null;
+    const tag = pr
+      ? { label: untilLabel(pr, !!q.urgent_reason, now, loc, b.tag), due: pr.iso, href: `/bei-mir?tag=${q.id}`, anderer: b.tag.anderer }
+      : undefined;
     const buy = purchaseOf(q);
     // English screen: what the other side wrote is translated by the browser (no AI), the German stays binding (Caleb 21.12.)
     const tr = en ? { "data-tr": "" } : {};
     return (
       <>
-        <AutoTranslate key={`${locale}-${q.id}-${q.updated_at ?? ""}`} active={en} busyLabel={b.uebersetzen} className={`t-inhalt z-${v.art}`}>
-          <div className="t-marke"><i className="zei" aria-hidden="true">{ZEI[v.art]}</i>{b.art[v.art]}</div>
+        <AutoTranslate key={`${locale}-${q.id}-${q.updated_at ?? ""}`} active={en} busyLabel={b.uebersetzen} className={`t-inhalt z-${art}`}>
+          <div className="t-marke"><i className="zei" aria-hidden="true">{art === "eilig" ? "!" : ZEI[v.art]}</i>{art === "eilig" ? b.tag.eilig : b.art[v.art]}</div>
           <h3 {...tr}>{v.kopf}</h3>
           {v.neukarte && (
             <div className="neukarte">
@@ -183,10 +210,6 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
             </MoreToggle>
           )}
         </AutoTranslate>
-        {/* Gesendetes ändern (Caleb 21.12.): only the sender, only until the other side answers; nothing changes for the other side */}
-        {q.asked_by === me && !q.answer_kind && !q.followup_at && (q.status === "offen" || q.status === "ungelesen") && (
-          <Link className="f-hilfe" href={`/bei-mir/gesendet?id=${q.id}`}>{b.gesendetAendern}</Link>
-        )}
         {between}
         <DetailActions
           mode={v.mode}
@@ -195,7 +218,10 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           choices={v.choices}
           purchase={buy ? { id: buy.id, recurring: buy.recurring } : null}
           aendernHref={`/bei-mir?aendern=${q.id}`}
-          rfrageHref={me === q.asked_by && q.kind !== "info" ? `/bei-mir?rfrage=${q.id}` : undefined}
+          rfrageHref={r === "it" && q.kind !== "info" ? `/bei-mir?rfrage=${q.id}` : undefined}
+          tag={tag}
+          neu={{ href: `/bei-mir?tagneu=${q.id}`, urgent: !!q.urgent_reason, ja: b.tag.jaKlappt,
+                 tagLabel: q.urgent_reason ? b.tag.neueZeit : b.tag.neuerTag, neinLabel: q.urgent_reason ? b.tag.neinZeit : b.tag.neinTag }}
           t={actionT}
         />
       </>
@@ -276,6 +302,54 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     </>
   );
 
+  // ---------- 2-06 / 2-07: choose the day (or today's hour for an urgent task) ----------
+  const tagWahl = (q: Question, neu = false) => {
+    const urgent = !!q.urgent_reason;
+    // 2-12: the day committed so far cannot be chosen again
+    const was = neu && q.due_at ? berlinDay(new Date(q.due_at)) : "";
+    const today = berlinDay(now);
+    // from this week's Monday, eight weeks, Monday to Friday
+    const wd = new Date(`${today}T12:00:00Z`).getUTCDay();
+    const monday = plusDays(today, -((wd + 6) % 7));
+    const days = [];
+    for (let i = 0; i < 56; i++) {
+      const d = plusDays(monday, i);
+      const w = new Date(`${d}T12:00:00Z`).getUTCDay();
+      if (w === 0 || w === 6) continue;
+      const date = new Date(`${d}T12:00:00Z`);
+      const first = i === 0 || d.endsWith("-01") || (date.getUTCDate() <= 3 && w === 1);
+      days.push({
+        day: d, iso: berlinIso(d, 18), today: d === today, off: d < today || !isWorking(d, holidays) || (!urgent && d === was),
+        short: String(date.getUTCDate()), month: first ? date.toLocaleDateString(loc, { month: "short", timeZone: "UTC" }).replace(".", "") : undefined,
+        label: untilLabel({ day: d, hour: 18 }, false, now, loc, b.tag).replace(/^\S+\s/, ""),
+      });
+    }
+    const nowH = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Berlin" }).format(now));
+    const hours: { h: number; iso: string; label?: string }[] = isWorking(today, holidays)
+      ? Array.from({ length: 18 - Math.max(8, nowH + 1) + 1 }, (_, k) => Math.max(8, nowH + 1) + k).filter((h) => h <= 18)
+          .map((h): { h: number; iso: string; label?: string } => ({ h, iso: berlinIso(today, h) }))
+      : [];
+    // a new time for an urgent task may also be the next working day
+    if (neu && urgent) {
+      const nx = nextWorking(today, holidays);
+      for (let h = 8; h <= 18; h++) hours.push({ h, iso: berlinIso(nx, h), label: untilLabel({ day: nx, hour: h }, true, now, loc, b.tag) });
+    }
+    const hoursLeft = hours.filter((x) => !q.due_at || x.iso !== new Date(q.due_at).toISOString());
+    return (
+      <>
+        <div className="t-kopf"><Link href={href("ich", `f=${q.id}`)}>{b.zurueck}</Link></div>
+        <TagWahl id={q.id} back={href("ich")} cancel={href("ich", `f=${q.id}`)} urgent={urgent} days={days} hours={hoursLeft} t={b.tag}
+          neu={neu ? { grund: b.tag.grund, grundPh: b.tag.grundPh, grundFehlt: b.tag.grundFehlt, tagFehlt: b.tag.tagFehlt, jetzt: b.tag.jetzt, jetztZeit: b.tag.jetztZeit } : undefined}
+          head={<>
+            <div className="t-marke"><i className="zei" aria-hidden="true">{urgent ? "!" : "+"}</i>{urgent ? b.tag.eilig : b.art.aufgabe}</div>
+            {/* 2-12: after "Klappt es morgen?" the heading stays the question; "Zugesagt bis morgen, 18. Dezember." */}
+            <h3>{neu && q.check_state === "gefragt" && q.due_at ? checkQuestion(q.due_at, urgent, now, loc, b.tag) : q.title}</h3>
+            {neu && q.due_at && <p className="t-kurz">{b.tag.zugesagtSatz.replace("{d}", untilLong(q.due_at, urgent, now, loc, b.tag))}</p>}
+          </>} />
+      </>
+    );
+  };
+
   // ---------- 1-16: Soll das ab jetzt immer gelten? ----------
   const immer = (id: string, satz: string) => (
     <>
@@ -323,19 +397,30 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           {ich.map((q, i) => {
             const g = group(q);
             const head = i === 0 || group(ich[i - 1]) !== g;
-            const a = artOf(q);
+            const a = q.kind === "aufgabe" && q.urgent_reason ? "eilig" : artOf(q);
             const age = lesen(q) ? "" : sinceText(q.with_since, new Date(), b.seitGestern, b.seitDatum, fmtDate);
             return (
               <div key={q.id} style={{ display: "contents" }}>
                 {head && <h4 className="gr"><span>{g}</span>{ich.filter((x) => group(x) === g).length}</h4>}
                 <Link href={href("ich", `f=${q.id}`)} className={`ball z-${a}${selected?.id === q.id ? " gewaehlt" : ""}`}>
-                  <i className="zei" aria-hidden="true">{ZEI[a]}</i>
-                  <span><span {...(en ? { "data-tr": "" } : {})}>{q.followup_at && withWhom(q) === me ? q.followup_text : q.title}</span><small>{b.art[a]}{age}</small></span>
+                  <i className="zei" aria-hidden="true">{a === "eilig" ? "!" : ZEI[a]}</i>
+                  <span><span {...(en ? { "data-tr": "" } : {})}>{q.followup_at && withWhom(q) === me ? q.followup_text : q.title}</span><small>{a === "eilig" ? b.tag.eilig : b.art[a]}{age}</small></span>
                   <em className="pf" aria-hidden="true">›</em>
                 </Link>
               </div>
             );
           })}
+        </>
+      )}
+      {naechste.length > 0 && (
+        <>
+          <h4 className="gr"><span>{b.tag.naechstes}</span></h4>
+          {naechste.map((q) => (
+            <Link key={q.id} href={href("ich", `f=${q.id}`)} className="treffer">
+              <span className="t-o"><span {...(en ? { "data-tr": "" } : {})}>{q.title}</span>
+                <em>{untilLabel({ day: berlinDay(new Date(q.due_at ?? "")), hour: Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Berlin" }).format(new Date(q.due_at ?? ""))) }, !!q.urgent_reason, now, loc, b.tag).replace(/^\S+/, (x) => x.toLowerCase())}</em></span>
+            </Link>
+          ))}
         </>
       )}
     </AutoTranslate>
@@ -591,6 +676,11 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     body = <div className="lap-k eine"><div>{aendern(selected)}</div></div>;
   } else if (sp.rfrage && selected) {
     body = <div className="lap-k eine"><div>{rfrage(selected)}</div></div>;
+  } else if (sp.tag && selected && selected.kind === "aufgabe" && selected.status === "wartet_auf_tag" && withWhom(selected) === me) {
+    body = <div className="lap-k eine"><div>{tagWahl(selected)}</div></div>;
+  } else if (sp.tagneu && selected && selected.kind === "aufgabe" && (selected.status === "in_arbeit" || selected.status === "ueberfaellig")
+             && withWhom(selected) === me) {
+    body = <div className="lap-k eine"><div>{tagWahl(selected, true)}</div></div>;
   } else if (walkN > 0) {
     const pos = walkN - queue.length;
     const done = Math.max(0, walkN - skips.length - queue.length);
@@ -692,7 +782,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       <div className="lap-r">
         {tabs}
         {body}
-        {!(sp.f || walkN > 0 || sp.aendern || sp.rfrage || sp.immer) && phoneNav}
+        {!(sp.f || walkN > 0 || sp.aendern || sp.rfrage || sp.immer || sp.tag || sp.tagneu) && phoneNav}
       </div>
     </div>
   );

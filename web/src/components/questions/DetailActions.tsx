@@ -5,7 +5,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
-import { answerFollowup, answerQuestion, bookPurchase, markSeen, undoPurchase } from "@/lib/questions/actions";
+import { answerFollowup, answerQuestion, bookPurchase, commitTask, klapptTask, markSeen, replyQuestion, undoPurchase } from "@/lib/questions/actions";
 import type { Mode } from "@/lib/questions/view";
 
 type ModT = string[]; // [title, send label] – from the JSON, so typed as a list
@@ -39,10 +39,15 @@ function Buttons({ items }: { items: React.ReactNode[] }) {
 }
 
 export function DetailActions({
-  mode, id, back, choices = [], purchase, aendernHref, rfrageHref, t,
+  mode, id, back, choices = [], purchase, aendernHref, rfrageHref, tag, neu, t,
 }: {
   mode: Mode; id: string; back: string; choices?: string[];
-  purchase?: { id: string; recurring: boolean } | null; aendernHref?: string; rfrageHref?: string; t: ActionT;
+  purchase?: { id: string; recurring: boolean } | null; aendernHref?: string; rfrageHref?: string;
+  // 2-05 (WICH-26.2): the proposed day (T2/T3) and the page to choose another one
+  tag?: { label: string; due: string; href: string; anderer: string };
+  // Teil B (2-11 to 2-13): "Ja, klappt" and the page for a new day with a reason
+  neu?: { href: string; urgent: boolean; ja: string; tagLabel: string; neinLabel: string };
+  t: ActionT;
 }) {
   const [open, setOpen] = useState<Form | null>(null);
   const [empty, setEmpty] = useState(false);
@@ -104,11 +109,12 @@ export function DetailActions({
     <button key={f} type="button" className="kn" onClick={() => setOpen(f)}>{label}</button>
   );
 
-  // IT & KI answers a free Rückfrage of the management (demo: feld "Deine Antwort" → "Antwort senden")
-  if (mode === "rf_text") {
+  // IT & KI answers a free Rückfrage of the management (demo: feld "Deine Antwort" → "Antwort senden"),
+  // and since step 2 also a question of the management (2-09, A7: the answer goes back as an info)
+  if (mode === "rf_text" || mode === "it_antwort") {
     return (
       <form
-        action={answerFollowup}
+        action={mode === "it_antwort" ? replyQuestion : answerFollowup}
         className="t-unten"
         onSubmit={(e) => {
           if (!String(new FormData(e.currentTarget).get("text") ?? "").trim()) {
@@ -145,7 +151,8 @@ export function DetailActions({
       items = [...choices.map((c, i) => one("auswahl", c, i === 0, c)), btn("anders", t.etwasAnderes), R];
       break;
     case "rf_wahl": // the answer to a Rückfrage of IT & KI, by tapping
-      items = [...choices.map((c, i) => one("", c, i === 0, c, answerFollowup)), btn("anders", t.etwasAnderes)];
+      // 1-09 / 3-knoepfe (Niclas E-Mail 13): answers to tap, "Etwas anderes" and "Rückfrage"
+      items = [...choices.map((c, i) => one("", c, i === 0, c, answerFollowup)), btn("anders", t.etwasAnderes), R];
       break;
     case "gf_bitte":
       items = [one("bitte_ok", t.erledigt, true), btn("ezusatz", t.erledigtZusatz), btn("gehtnicht", t.gehtNicht), R];
@@ -187,8 +194,36 @@ export function DetailActions({
     case "gf_aendern":
       items = [<Link key="a" href={aendernHref ?? back} className="kn">{t.antwortAendern}</Link>, R];
       break;
-    case "gf_aendern_nur":
-      items = [<Link key="a" href={aendernHref ?? back} className="kn">{t.antwortAendern}</Link>];
+    case "it_tag": // 2-05: "Bis morgen" (the proposal) · "Anderer Tag" · "Rückfrage"
+      items = tag
+        ? [
+            <form key="t" action={commitTask}>
+              {hidden()}
+              <input type="hidden" name="due" value={tag.due} />
+              <Kn primary>{tag.label}</Kn>
+            </form>,
+            <Link key="a" href={tag.href} className="kn">{tag.anderer}</Link>,
+            R,
+          ]
+        : [R];
+      break;
+    case "gf_aendern_nur": // since 0120 also "Rückfrage" on a finished question (Caleb 24.12.)
+      items = [<Link key="a" href={aendernHref ?? back} className="kn">{t.antwortAendern}</Link>, R];
+      break;
+    case "nur_rueckfrage":
+      items = [R];
+      break;
+    case "it_klappt": // 2-11: "Ja, klappt" · "Nein, neuer Tag" (urgent: "Nein, neue Zeit")
+      items = neu ? [
+        <form key="k" action={klapptTask}>{hidden()}<Kn primary>{neu.ja}</Kn></form>,
+        <Link key="n" href={neu.href} className="kn">{neu.neinLabel}</Link>,
+      ] : [];
+      break;
+    case "it_lauf": // in Arbeit: "Neuer Tag" · "Rückfrage" – "Fertig melden" comes with building block 5 (F1)
+      items = neu ? [<Link key="n" href={neu.href} className="kn">{neu.tagLabel}</Link>, R] : [R];
+      break;
+    case "it_spaet": // 2-13: "Neuer Tag" first – "Fertig melden" comes with building block 5 (F1)
+      items = neu ? [<Link key="n" href={neu.href} className="kn h">{neu.tagLabel}</Link>] : [];
       break;
   }
   return (

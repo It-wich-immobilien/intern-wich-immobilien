@@ -1,5 +1,55 @@
 # Changelog
 
+## Aufgaben: „Klappt es morgen?“, neuer Tag mit Grund, überfällig (24.12.2026, Branch `dev`, WICH-26.2 Teil B, Baustein 3)
+- Baupaket: 2-regeln.md T5 bis T8, 3-knoepfe.md (`klapptja`, `s:tagneu`), Bildschirme 2-11, 2-12, 2-13, 2-23; Texte wie in der Vorführung (3-seiten.js, 4-bedienen.js).
+- Migration `0123_aufgaben_klappt_neuer_tag.sql`: Spalten `check_state` (gefragt, ja, entfaellt) und `reply_by`; `task_klappt()` (T6), `task_new_day()` (T7, nur mit Grund, `first_due` bleibt, Info an die Geschäftsführung „… jetzt bis …“, „Vorher war es der …“, Grund), `task_tick()` (T8 überfällig am nächsten Arbeitstag um 8 Uhr, Antwort bis 12 Uhr, Verlauf `verstrichen`, Info an die Geschäftsführung; T5 „Klappt es morgen?“ am Arbeitstag davor um 9 Uhr; bei Eiligem eine Stunde vorher bzw. sofort). `task_commit()` merkt sich, wenn die Fragezeit schon vorbei ist. Meldungen `frage_klappt`, `frage_ueberfaellig`.
+- `/api/cron`: ruft `task_tick` im 5-Minuten-Lauf auf.
+- Bei mir (IT & KI): „Klappt es morgen?“ mit „Ja, klappt“ / „Nein, neuer Tag“; in Arbeit „Zugesagt bis …“ mit „Neuer Tag“ und „Rückfrage“; überfällig „Der Tag ist vorbei. Antwort bis 12 Uhr.“ mit „Neuer Tag“. Kalender für den neuen Tag mit „Was ist der Grund?“ und „Jetzt bis …“ (`TagWahl`, `?tagneu=`). Die Geschäftsführung sieht „Fertig: bis …“ bzw. „Verspätet sich, neuer Tag kommt“.
+- Noch nicht: „Fertig melden“ (Baustein 5), „Wichtig“/„Früher nötig“ (Baustein 4), T9 (länger als zwei Wochen → Projekt).
+
+## „Rückgängig“ statt „Gesendetes ändern“, Rückfrage ohne Olivia (24.12.2026, Branch `dev`, WICH-26.1)
+- Niclas 24.12.: Nein zu „Gesendetes ändern“ (Regel Z7). `/bei-mir/gesendet`, `EditSent.tsx`, `editSent` und die Funktionen `question_edit_sent` / `question_editable` (0113) sind entfernt.
+- Migration `0122_zurueckholen_statt_aendern.sql`: `question_withdraw()` – der Absender holt Gesendetes zurück, solange die andere Seite nichts getan hat (keine Antwort, keine Rückfrage, nicht gesehen, kein Tag). Frage/Info/Bitte/Aufgabe, ihr Verlauf, ein noch nicht gesendeter Handy-Hinweis und ein gemeldeter Kauf fallen weg; ein nur für die Aufgabe angelegtes Ticket wird gelöscht markiert. War der Hinweis schon auf dem Handy, kommt „Zurückgeholt.“ hinterher. Am vorhandenen Ticket bleibt „zurückgeholt“ im Verlauf.
+- Nach dem Senden: „Gesendet.“ mit „Rückgängig“ (wie 1-10). Danach öffnet „+ Neu“ wieder mit Text und Bild (nur im Browser-Tab gespeichert, nie in der Adresse).
+- Rückfrage von IT & KI (Regel A4): Die Frage geht so raus, wie sie im Feld steht. `shapeFollowup` ist entfernt – Olivia arbeitet nur bei „+ Neu“ (olivia.md).
+- Wiki: `doku-updates/2026-12-24b.json` (Neu in Wich Intern, 24.12.).
+
+## Übernommene Aufgaben gehen an IT & KI (24.12.2026, Branch `dev`, WICH-26.2)
+- Migration `0121_aufgaben_an_it.sql`: Im Testsystem war bei einigen Tickets die Geschäftsführung als zuständig eingetragen; `task_takeover()` hat sie als Empfänger der Aufgabe übernommen, „Wartet auf Tag“ lag dann bei ihr. Bereits übernommene Aufgaben werden richtiggestellt (an IT & KI), und `task_takeover()` nimmt nie die Geschäftsführung als Empfänger.
+- `web/src/lib/questions/view.ts`: `withWhom()` kannte die Aufgabe nicht und hat sie immer der Geschäftsführung zugeordnet. Jetzt wie `question_with` in der Datenbank: Aufgabe liegt bei IT & KI, nur „Zur Freigabe“ bei der Geschäftsführung.
+- „Zur Freigabe“ liegt richtig bei der Geschäftsführung; die Knöpfe „Freigeben“, „Freigeben, mit Zusatz“, „Nicht freigeben“ kommen mit Schritt 2 Teil B.
+
+## Rückfrage auch nach der Antwort (24.12.2026, Branch `dev`, WICH-26.1)
+- Migration `0120_rueckfrage_nach_antwort.sql`: `question_followup` erlaubt eine Rückfrage auch auf einer erledigten Frage (mit Antwort) und einer erledigten Info. Die Frage wird wieder „beantwortet“ (die Antwort bleibt), die Rückfrage liegt bei der anderen Seite; danach wie gewohnt. Info: wie A6 eine neue Frage „Es geht um …“.
+- „Bei mir“: Bei erledigten Fragen und Infos steht „Rückfrage“ (bei der Geschäftsführung neben „Antwort ändern“).
+- Grund (Caleb): Nach einem Ja kommt oft noch etwas zum selben Thema, z. B. ein bezahlter Dienst fällt weg. Ergänzung zum Baupaket – Vorschlag an die Geschäftsführung folgt (Grundsatz G).
+- Lokal getestet: erledigte Frage mit „Ja“ → Rückfrage von IT & KI → „beantwortet“, liegt bei der Geschäftsführung, Antwort bleibt.
+
+## Doku 24.12.2026 (Branch `dev`, WICH-26.1)
+- `doku-updates/2026-12-24a.json`: Wiki-Seite „Neu in Wich Intern“, Abschnitt 24.12.2026 mit den 26.1-Punkten aus Niclas' Mails vom 23.12. (Olivia erfindet nichts, eine Frage je Rückfrage, Info ohne leere Angaben, keine Kästen über der Seite, Mehr Kontext bleibt Original). Schritt 2 kommt erst ins Wiki, wenn er live geht.
+
+## Ticket-Übernahme für Schritt 2, Korrekturen der Geschäftsführung (23.12.2026, Branch `dev`, WICH-26.2, WICH-26.1)
+- Migration `0119_aufgaben_uebernahme.sql`: Funktion `task_takeover()` (nur service_role / SQL-Editor). Stellt um, wenn sie aufgerufen wird – dev jetzt, prod am Tag, an dem Schritt 2 live geht. Nach Niclas' Antwort vom 23.12.: offene WICH-Tickets mit der Geschäftsführung als Prüfer werden Aufgaben; künftiger Tag → In Arbeit, vergangener oder kein Tag → Wartet auf Tag; Zur Prüfung → Zur Freigabe; offene BUG, die die Geschäftsführung gemeldet hat → Aufgabe „kaputt“. Alles andere bleibt im IT-Board, nichts wird gelöscht, nichts doppelt. Gibt die Zahlen vorher/nachher zurück.
+- Korrektur: Der Originaltext unter „Mehr Kontext“ bleibt, wie er geschrieben wurde (Regel O4) – die Übersetzung von vorhin ist wieder raus.
+- Korrektur: Bei der Rückfrage von IT & KI macht Olivia nur noch genau eine Frage daraus (Regel A4); die Antworten bleiben, wie getippt, kein eigener Vorschlag. Der Knopf „Rückfrage“ bei der Geschäftsführung bleibt. (Spalte `followup_suggestion` aus 0118 wird dafür nicht mehr gefüllt.)
+- Lokal getestet: Prüfer-Ticket mit Termin 15.01. → In Arbeit, alter Termin → Wartet auf Tag, Prüfung → Zur Freigabe, BUG der GF → kaputt, eigenes Ticket bleibt; zweiter Aufruf übernimmt nichts.
+
+## Abnahme 26.1: Punkte aus Niclas' Antwort vom 23.12. nachmittags (23.12.2026, Branch `dev`, WICH-26.1)
+- Olivia erfindet nichts (Regel 1): Beträge und Angaben mit Zahlen, die nicht im Text stehen, und „Kündigung“ ohne ein Wort dazu kommen in „fehlt“ statt in die Angaben (`grounded`). Dienste wie OpenRouter, Supabase, Meta erklärt sie in einfachen Worten; nie „Die Geschäftsführung möchte …“; immer „du“. Was die andere Seite selbst liefert (Prüfergebnis, Freigabe), kommt nicht in „fehlt“.
+- „Mehr Kontext“ geht auf Deutsch raus (`toGermanLong`). Bei einer Info fällt eine leer gelassene Angabe weg statt „Noch offen“.
+- Rückfrage von IT & KI wie 1-09: Olivia macht daraus eine kurze Frage mit „du“, den Vorschlag als Angabe „Vorschlag“ und kurze Antwort-Knöpfe (`shapeFollowup`). Migration `0118_rueckfrage_vorschlag.sql`: Spalte `followup_suggestion`, `question_followup_suggest`, eine neue Rückfrage nimmt den alten Vorschlag weg. Bei der Geschäftsführung stehen „Etwas anderes“ und „Rückfrage“ unter den Antworten.
+- Schritt 2 nur, wo eingeschaltet: `TICKETS_SCHRITT2=1` in der `.env` (dev). Ohne den Schalter kann die Geschäftsführung unter „+ Neu“ nichts senden, wie in Schritt 1. So kann 26.1 live gehen, ohne dass Schritt 2 mitgeht.
+- Pop-ups: Meldungen aus „Bei mir“ (frage…) erscheinen nicht mehr als Kästen über der Seite – sie kommen aufs Handy und als Zahl im Menü, wie im Baupaket.
+- Ursache „Die Geschäftsführung möchte …“ bei Calebs OpenRouter-Frage: Calebs Konto hatte auf prod noch die Rolle Geschäftsführung (entfernt 23.12.).
+
+## Schritt 2, Teil A: Aufgaben geben und Tag zusagen (23.12.2026, Branch `dev`, WICH-26.2)
+- Migration `0117_aufgaben_schritt2a.sql`: Art „aufgabe“ in `ticket_questions` mit den Status aus dem Baupaket (wartet_auf_tag, in_arbeit, zur_freigabe, neu_planen, ueberfaellig, erledigt) und den Feldern due_at, first_due (erster Tag), urgent_reason, broken, round, important. Jede Aufgabe bekommt ein normales WICH-Ticket (Prüfer = Geschäftsführung); das Ticket-Board folgt dem Stand (Trigger `task_sync_ticket`). `question_with` kennt Aufgaben (zur_freigabe → Geschäftsführung, sonst IT & KI). Neue Funktionen `task_create` (2-01 bis 2-03), `task_commit` (T1, T4: erster Tag, Info „… fertig bis …“ an die Geschäftsführung), `question_reply` (2-09, A7: Antwort auf eine Frage der Geschäftsführung geht als Info zurück), `de_day`. Meldung „Aufgabe: …“.
+- „+ Neu“ der Geschäftsführung: Olivia (KI) macht eine Aufgabe oder eine Frage an IT & KI (Regel 5), mit „Fertig, wenn“, „Eilig, weil“, höchstens einer Frage mit Antworten zum Antippen (2-02, 2-03). Fehlendes steht als „Noch offen, klärt IT & KI“. Keine Ticket-Auswahl bei Aufgaben.
+- „Bei mir“ von IT & KI: neue Aufgabe mit „Bis morgen“ (Vorschlag nach T2/T3), „Anderer Tag“, „Rückfrage“ (2-05). Tag wählen im Kalender, nur Arbeitstage (2-06), bei Eiligem die Stunde heute (2-07). Zugesagte Aufgaben stehen unter „Als Nächstes zugesagt“ (2-04, Z4). Frage der Geschäftsführung: „Antwort senden“ und „Rückfrage“ (2-09).
+- `lib/questions/tage.ts`: Arbeitstage, Vorschlag T2/T3, „Bis morgen / Bis Freitag / Bis 8. Januar“.
+- Lokal getestet (Datenbank): Aufgabe anlegen, liegt bei IT & KI, Tag zusagen, Ticket „In Arbeit“ mit Termin, Info an die Geschäftsführung, zweites Zusagen abgelehnt; Frage beantworten → erledigt + Info. Vorschläge: 23.12. 16:40 → Di 29.12. (Feiertage), kaputt → morgen, eilig 9:10 → heute 11 Uhr.
+- Noch nicht in Teil A: „Klappt es morgen?“, neuer Tag mit Grund, überfällig, Wichtig/Früher nötig, Fertig melden, Freigeben. Wiki-Doku kommt mit dem Livegang von Schritt 2.
+
 ## Doku 23.12.2026 (Branch `dev`, WICH-26.1, WICH-7.5, WICH-7.9)
 - `doku-updates/2026-12-23a.json`: Wiki-Seite „Neu in Wich Intern“ mit allem seit 21.12. (Olivia nur Deutsch, Überschriften, Rückfrage auf Rückfrage, Monatsgrenze, Bild groß, Akquise-Trichter aus der Schnittstelle, Antons Wochenlauf, Gesendetes ändern).
 - Entscheidung Caleb 23.12.: Was die Akquise-App hat, kommt aus der Akquise-App. Aufträge wechseln von onOffice zur Akquise-App (kommt als eigener Umbau); alle Verkäufe zählen, nicht verknüpfte stehen getrennt. Leads bleiben bei VibeTrack, Werbung bei Meta.
